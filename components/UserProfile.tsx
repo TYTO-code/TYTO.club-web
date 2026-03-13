@@ -9,7 +9,7 @@ import {
   Award,
   ChevronRight
 } from 'lucide-react'
-import { hierarchyTiers } from '../constants/tiers' // Certifique-se de exportar seu array de tiers
+import { hierarchyTiers } from '../constants/tiers'
 
 interface UserProfileProps {
   user: {
@@ -22,12 +22,11 @@ interface UserProfileProps {
 }
 
 export default function UserProfile({ user }: UserProfileProps) {
-  // Lógica para encontrar o tier atual e o próximo
   const currentTierIndex = hierarchyTiers.findIndex(t => t.label === user.tier)
   const currentTier = hierarchyTiers[currentTierIndex]
   const nextTier = hierarchyTiers[currentTierIndex + 1]
 
-  // Cálculo de progresso para a barra
+
   const calculateProgress = () => {
     if (!nextTier) return 100;
     const range = nextTier.minXp - currentTier.minXp
