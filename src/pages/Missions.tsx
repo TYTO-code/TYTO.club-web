@@ -13,6 +13,10 @@ import {
 
 
 export default function MissionsPage({ user }: { user: any }) {
+  if (!user || !user.uid) {
+    return <div className="p-20 text-center text-cyan-500 font-mono">IDENTIFICANDO MEMBRO DO CLÃ...</div>;
+  }
+
   const [searchTerm, setSearchTerm] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
 
@@ -39,8 +43,13 @@ export default function MissionsPage({ user }: { user: any }) {
 
           <div className="flex gap-4">
             <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col items-center min-w-[100px]">
-              <span className="text-[10px] font-black uppercase text-slate-500">Nível Atual</span>
-              <span className="text-2xl font-black text-white">{user.level || 1}</span>
+              <span className="text-2xl font-black text-white">
+                {user?.level || 0}
+              </span>
+
+              <span className="text-sm font-black text-cyan-400 uppercase">
+                {user?.tier || 'Iniciante'}
+              </span>
             </div>
             <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col items-center min-w-[100px]">
               <span className="text-[10px] font-black uppercase text-slate-500">Patente</span>

@@ -17,12 +17,32 @@ export default function AdminPanel() {
 
   const handleCreateMission = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Garantir que os números sejam números e campos não sejam nulos
+    const missionData = {
+      ...newMission,
+      rewardXp: Number(newMission.rewardXp) || 0,
+      rewardDracmas: Number(newMission.rewardDracmas) || 0,
+      createdAt: new Date().toISOString()
+    };
+
     try {
-      await addDoc(collection(db, 'missions'), newMission);
-      alert("New mission forged successfully!");
+      await addDoc(collection(db, 'missions'), missionData);
+      alert("Missão forjada com sucesso!");
+      
+      // Resetar o formulário
+      setNewMission({
+        title: '',
+        description: '',
+        rewardXp: 0,
+        rewardDracmas: 0,
+        minTier: 'Neófito',
+        category: 'Backend'
+      });
       setIsOpen(false);
-    } catch (error) {
-      console.error("Error forging mission:", error);
+    } catch (error: any) {
+      console.error("Erro detalhado:", error);
+      alert(`Falha na forja: ${error.message}`);
     }
   };
 
