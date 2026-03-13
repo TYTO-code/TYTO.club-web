@@ -25,10 +25,8 @@ export default function Dashboard({ userData }: DashboardProps) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-6xl">
           
           <main className="container mx-auto px-4 py-12 flex flex-col items-center">
-            {/* Usando o max-w-5xl para dar mais espaço ao Mission Board */}
             <div className="w-full max-w-5xl"> 
               
-              {/* O novo Componente de Missões renderizado aqui */}
               <MissionBoard user={safeUser} />
 
             </div>

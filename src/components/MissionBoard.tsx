@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, Unlock, Clock, Coins, Star, ShieldAlert, Terminal, Layers, Server, X } from 'lucide-react';
+import { useMissions } from '../hooks/useMissions';
+
 
 interface UserData {
   name?: string;
@@ -42,7 +44,16 @@ const truncateText = (text: string, maxLength: number): string => {
 };
 
 export default function MissionBoard({ user }: MissionBoardProps) {
+  const { missions, loading } = useMissions();
   const [selectedMission, setSelectedMission] = useState<Mission | null>(null);
+
+  const getIcon = (category: string) => {
+    switch (category.toLowerCase()) {
+      case 'infrastructure': return Terminal;
+      case 'backend': return Server;
+      default: return Layers;
+    }
+  };
 
   const mockMissions: Mission[] = [
     {
@@ -129,21 +140,27 @@ export default function MissionBoard({ user }: MissionBoardProps) {
                   {truncateText(mission.description, 30)}
                 </p>
               </div>
+              <div className="grid grid-cols-1 gap-4">
+                {missions.map((mission) => {
+                  const isUnlocked = checkAccess(user.tier, mission.minTier);
+                  const Icon = getIcon(mission.category);
 
-              <div className="flex items-center gap-4 shrink-0">
-                <div className="hidden sm:flex items-center gap-3 mr-4">
-                  <div className="flex items-center gap-1">
-                    <Star className="w-3 h-3 text-yellow-500" />
-                    <span className="text-xs font-bold text-yellow-500">{mission.rewardXp}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Coins className="w-3 h-3 text-emerald-400" />
-                    <span className="text-xs font-bold text-emerald-400">{mission.rewardDracmas}</span>
-                  </div>
-                </div>
-
-                {!isUnlocked && <Lock className="w-4 h-4 text-red-500 shrink-0" />}
+                  return (
+                    <div 
+                      key={mission.id}
+                      onClick={() => handleOpenMission(mission)}
+                      className={`relative overflow-hidden rounded-xl border transition-all duration-300 cursor-pointer flex items-center p-4 ${
+                        isUnlocked 
+                          ? 'bg-[#0b0e17]/80 border-purple-500/30 hover:border-purple-500/80' 
+                          : 'bg-black/40 border-white/5 opacity-75 grayscale'
+                      }`}
+                    >
+                    </div>
+                  );
+                })}
               </div>
+
+              
             </div>
           );
         })}
