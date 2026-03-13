@@ -139,8 +139,7 @@ export default function Login() {
               <div className='absolute inset-0 rounded-full bg-purple-600/30 blur-xl animate-pulse' />
               <div className='relative z-10 w-full h-full rounded-full border-2 border-purple-500/40 p-1 bg-slate-900'>
                 <div className='w-full h-full rounded-full bg-[#06080f] flex items-center justify-center overflow-hidden'>
-                   {/* Aqui você pode colocar a logo ou imagem da coruja */}
-                   <span className='text-4xl'>🦉</span>
+                   <span className='text-4xl'></span>
                 </div>
               </div>
             </div>
