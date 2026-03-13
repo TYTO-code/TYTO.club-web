@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   signInWithEmailAndPassword, 
@@ -12,7 +12,6 @@ import {
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../services/firebase'; 
 import { Eye, EyeOff, ArrowLeft, Shield, Loader2, Mail, Lock, User, Users } from 'lucide-react';
-
 
 export default function Login() {
   const navigate = useNavigate();
@@ -52,9 +51,11 @@ export default function Login() {
         });
       }
       
-      navigate('/dashboard'); // Redireciona após Google Login
+      navigate('/dashboard');
     } catch (err: any) {
       setError('Erro ao conectar com Google.');
+    } finally {
+      setIsGoogleLoading(false);
     }
   };
 
@@ -66,7 +67,7 @@ export default function Login() {
     try {
       if (isLogin) {
         await signInWithEmailAndPassword(auth, formData.email, formData.password);
-        navigate('/dashboard'); // Redireciona após login
+        navigate('/dashboard');
       } else {
         const userCredential = await createUserWithEmailAndPassword(auth, formData.email, formData.password);
         const user = userCredential.user;
@@ -82,10 +83,9 @@ export default function Login() {
           createdAt: new Date().toISOString()
         });
         
-        navigate('/dashboard'); // Redireciona após criar conta
+        navigate('/dashboard');
       }
     } catch (err: any) {
-      // Melhore a mensagem de erro para o usuário
       if (err.code === 'auth/invalid-credential') {
         setError('E-mail ou senha incorretos.');
       } else if (err.code === 'auth/email-already-in-use') {
@@ -93,43 +93,53 @@ export default function Login() {
       } else {
         setError('Erro ao processar solicitação.');
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
     <div className='min-h-screen bg-[#06080f] flex flex-col relative overflow-hidden font-sans text-slate-200'>
-      {/* Background Effects */}
-      <div className='absolute inset-0 pointer-events-none'>
-        <div className='absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[120px] animate-pulse' />
+      
+      <div 
+        className='absolute inset-0 bg-cover bg-center scale-105 pointer-events-none blur-sm brightness-[0.35]' 
+        style={{ 
+          backgroundImage: `url('https://github-production-user-asset-6210df.s3.amazonaws.com/77745454/593541664-716f8faa-057b-4793-b6c8-7e7373cf8396.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAVCODYLSA53PQK4ZA%2F20260516%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260516T150241Z&X-Amz-Expires=300&X-Amz-Signature=20ac44ed23a7aa236f57c4104a7e0e753dde21151b2daab0518711645ab4b51b&X-Amz-SignedHeaders=host&response-content-type=image%2Fpng')` 
+        }} 
+      />
+
+      {/* Background Effects (Glows e Grid por cima da imagem) */}
+      <div className='absolute inset-0 pointer-events-none z-0'>
+        <div className='absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-purple-600/15 rounded-full blur-[120px] animate-pulse' />
         <div className='absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-[#00e5ff]/10 rounded-full blur-[120px]' />
-        <div className='absolute inset-0 opacity-[0.05]' style={{ backgroundImage: 'radial-gradient(#9B00FF 0.5px, transparent 0.5px)', backgroundSize: '24px 24px' }} />
+        <div className='absolute inset-0 opacity-[0.05]' style={{ backgroundImage: 'radial-gradient(#9B00FF 0.5px, transparent 0.9px)', backgroundSize: '24px 24px' }} />
       </div>
 
       <header className='relative z-10 flex items-center justify-between px-6 py-6'>
-          <div className='flex items-center gap-4'>
-            <button 
-              onClick={() => window.location.href = 'https://tytocode.com.br'}
-              className='flex items-center gap-2 text-sm text-slate-400 hover:text-purple-400 transition-colors group'
-            >
-              <ArrowLeft className='h-4 w-4 group-hover:-translate-x-1 transition-transform' />
-              Voltar ao Portal
-            </button>
+        <div className='flex items-center gap-4'>
+          <button 
+            onClick={() => window.location.href = 'https://tytocode.com.br'}
+            className='flex items-center gap-2 text-sm text-slate-400 hover:text-purple-400 transition-colors group'
+          >
+            <ArrowLeft className='h-4 w-4 group-hover:-translate-x-1 transition-transform' />
+            Voltar ao Portal
+          </button>
 
-            <div className='w-px h-4 bg-white/10'></div>
-            <button 
-              onClick={() => navigate('/hierarquia')}
-              className='flex items-center gap-2 text-sm text-slate-400 hover:text-[#00e5ff] transition-colors group'
-            >
-              <Users className='h-4 w-4 group-hover:scale-110 transition-transform' />
-              Ver Hierarquia
-            </button>
-          </div>
-          
-          <div className='flex items-center gap-2 bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20'>
-            <Shield className='h-4 w-4 text-purple-400' />
-            <span className='text-[10px] font-bold uppercase tracking-widest text-purple-300'>Acesso Encriptado</span>
-          </div>
-        </header>
+          <div className='w-px h-4 bg-white/10'></div>
+          <button 
+            onClick={() => navigate('/hierarquia')}
+            className='flex items-center gap-2 text-sm text-slate-400 hover:text-[#00e5ff] transition-colors group'
+          >
+            <Users className='h-4 w-4 group-hover:scale-110 transition-transform' />
+            Ver Hierarquia
+          </button>
+        </div>
+        
+        <div className='flex items-center gap-2 bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20'>
+          <Shield className='h-4 w-4 text-purple-400' />
+          <span className='text-[10px] font-bold uppercase tracking-widest text-purple-300'>Acesso Encriptado</span>
+        </div>
+      </header>
 
       {/* Main Form */}
       <main className='relative z-10 flex-1 flex items-center justify-center px-4 py-8'>
@@ -153,7 +163,7 @@ export default function Login() {
 
           <div className='relative group'>
             <div className='absolute -inset-0.5 rounded-2xl bg-gradient-to-b from-purple-600/50 to-[#00e5ff]/50 opacity-20 blur' />
-            <div className='relative bg-[#0b0e17]/90 backdrop-blur-sm rounded-2xl border border-white/10 p-8 shadow-2xl'>
+            <div className='relative bg-[#0b0e17]/85 backdrop-blur-md rounded-2xl border border-white/10 p-8 shadow-2xl'>
               
               <button 
                 onClick={handleGoogleLogin}
@@ -240,9 +250,6 @@ export default function Login() {
               </form>
 
               <div className='mt-8 pt-6 border-t border-white/5 text-center'>
-                <button onClick={() => { setIsLogin(!isLogin); setError(''); }} className='text-sm text-slate-400 hover:text-white transition-colors'>
-                  {isLogin ? <>Ainda não tem acesso? <span className='text-purple-400 font-bold'>Crie sua conta</span></> : <>Já possui uma conta? <span className='text-purple-400 font-bold'>Faça o login</span></>}
-                </button>
               </div>
             </div>
           </div>

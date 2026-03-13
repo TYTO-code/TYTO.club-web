@@ -63,12 +63,12 @@ export default function MissionBoard({ user, filterCategory = 'All', searchQuery
     }
   };
 
-  if (loading) return <div className="p-10 text-center animate-pulse text-cyan-500 font-mono">SCANNING FOR CONTRACTS...</div>;
+  if (loading) return <div className="p-10 text-center animate-pulse text-cyan-500 font-mono">PROCURANDO POR CONTRATOS...</div>;
 
   return (
     <div className="w-full space-y-6">
       <h2 className="text-2xl font-black text-white uppercase tracking-tighter border-b border-white/10 pb-2">
-        Available Missions
+        Missões Disponíveis
       </h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -79,14 +79,13 @@ export default function MissionBoard({ user, filterCategory = 'All', searchQuery
           return (
             <div 
               key={mission.id}
-              onClick={() => setSelectedMission(mission)} // Agora apenas abre o modal
+              onClick={() => setSelectedMission(mission)}
               className={`p-5 rounded-xl border transition-all group cursor-pointer ${
                 isUnlocked 
                 ? 'bg-white/5 border-white/10 hover:border-cyan-500/50 hover:bg-white/[0.07]' 
                 : 'bg-black/20 border-white/5 opacity-60 grayscale'
               }`}
             >
-              {/* O conteúdo do Card permanece igual, apenas o onClick mudou */}
               <div className="flex justify-between items-start mb-4">
                  <div className="p-2 bg-black/40 rounded-lg">
                    <Icon className={`w-6 h-6 ${isUnlocked ? 'text-cyan-400' : 'text-slate-600'}`} />
@@ -125,7 +124,6 @@ export default function MissionBoard({ user, filterCategory = 'All', searchQuery
               </div>
             </div>
 
-            {/* Descrição Completa */}
             <div className="space-y-4 mb-8">
               <p className="text-slate-300 leading-relaxed font-light">
                 {selectedMission.description}
@@ -133,13 +131,13 @@ export default function MissionBoard({ user, filterCategory = 'All', searchQuery
               
               <div className="flex items-center gap-6 p-4 bg-white/5 rounded-xl border border-white/5">
                 <div className="flex flex-col">
-                  <span className="text-[10px] text-slate-500 uppercase font-bold">Reward XP</span>
+                  <span className="text-[10px] text-slate-500 uppercase font-bold">Recompensa em XP</span>
                   <span className="text-yellow-500 font-black flex items-center gap-1">
                     <Star className="w-4 h-4" /> {selectedMission.rewardXp}
                   </span>
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-[10px] text-slate-500 uppercase font-bold">Reward Dracmas</span>
+                  <span className="text-[10px] text-slate-500 uppercase font-bold">Recompensa em Dracmas</span>
                   <span className="text-emerald-400 font-black flex items-center gap-1">
                     <Coins className="w-4 h-4" /> {selectedMission.rewardDracmas}
                   </span>
