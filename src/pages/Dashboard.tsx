@@ -3,6 +3,7 @@ import Navbars from '../components/navbars.tsx';
 import BottomNav from '../components/BottomNav';
 import CurrentMission from '../components/CurrentMission';
 import MissionBoard from '../components/MissionBoard';
+import { auth } from '../services/firebase';
 
 
 interface DashboardProps {

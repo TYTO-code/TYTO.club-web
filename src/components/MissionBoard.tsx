@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { Lock, Unlock, Clock, Coins, Star, ShieldAlert, Terminal, Layers, Server, X } from 'lucide-react';
 import { useMissions } from '../hooks/useMissions';
+import { acceptMission } from '../services/missionService';
+import { auth } from '../services/firebase';
+import toast from 'react-hot-toast';
 
 
 interface UserData {
@@ -96,6 +99,22 @@ export default function MissionBoard({ user }: MissionBoardProps) {
 
   const handleCloseMission = () => {
     setSelectedMission(null);
+  };
+
+  const handleAcceptContract = async () => {
+    if (!selectedMission || !auth.currentUser) return;
+
+    try {
+      await acceptMission(auth.currentUser.uid, selectedMission);
+      
+      // Feedback de sucesso
+      alert(`Contract Signed: ${selectedMission.title}! Check your dashboard.`); 
+      handleCloseMission();
+      
+      // Aqui você poderia redirecionar ou atualizar o estado local
+    } catch (error: any) {
+      alert(error.message || "Failed to accept mission.");
+    }
   };
 
   return (
@@ -219,10 +238,7 @@ export default function MissionBoard({ user }: MissionBoardProps) {
               {/* Modal Action */}
               {checkAccess(user.tier, selectedMission.minTier) ? (
                 <button 
-                  onClick={() => {
-                    console.log(`Accepted mission: ${selectedMission.id}`);
-                    handleCloseMission();
-                  }}
+                  onClick={handleAcceptContract}
                   className="w-full py-4 bg-gradient-to-r from-purple-600 to-cyan-600 hover:brightness-110 text-white font-black uppercase tracking-widest rounded-xl shadow-[0_0_20px_rgba(147,51,234,0.3)] transition-all flex items-center justify-center gap-2"
                 >
                   <Unlock className="w-5 h-5" />
