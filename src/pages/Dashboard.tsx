@@ -2,16 +2,17 @@ import React from 'react';
 import Navbars from '../components/navbars.tsx';
 import BottomNav from '../components/BottomNav';
 import CurrentMission from '../components/CurrentMission';
+import MissionBoard from '../components/MissionBoard';
+
 
 interface DashboardProps {
   userData: any;
 }
 
 export default function Dashboard({ userData }: DashboardProps) {
-  const mockMission = {
-    title: "Conexão com o Stripe",
-    timeLeft: "1.12:08",
-    rewardXp: 1000
+  const safeUser = {
+    name: userData?.name || 'Recruta',
+    tier: userData?.tier || 'Neófito'
   };
 
   return (
@@ -23,9 +24,15 @@ export default function Dashboard({ userData }: DashboardProps) {
       <main className="container mx-auto px-4 py-12 flex flex-col items-center">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-6xl">
           
-          <section className="flex justify-center md:justify-start">
-            <CurrentMission mission={mockMission} />
-          </section>
+          <main className="container mx-auto px-4 py-12 flex flex-col items-center">
+            {/* Usando o max-w-5xl para dar mais espaço ao Mission Board */}
+            <div className="w-full max-w-5xl"> 
+              
+              {/* O novo Componente de Missões renderizado aqui */}
+              <MissionBoard user={safeUser} />
+
+            </div>
+          </main>
 
           <section className="flex flex-col items-center justify-center border border-white/5 bg-white/5 rounded-xl p-6">
              <p className="text-xs uppercase tracking-[0.3em] text-cyan-500 mb-4">Progresso do Perfil</p>
