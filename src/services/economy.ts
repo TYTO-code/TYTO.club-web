@@ -1,4 +1,4 @@
-import { db } from '../firebaseConfig';
+import { db } from './firebase';
 import { doc, runTransaction } from "firebase/firestore";
 
 export const transferDrachmas = async (fromId: string, toId: string, amount: number) => {

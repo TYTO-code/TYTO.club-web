@@ -1,4 +1,7 @@
+'use client'
+
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
@@ -11,6 +14,7 @@ import { auth, db } from '../services/firebase'; // Ajuste o caminho se necessá
 import { Eye, EyeOff, ArrowLeft, Shield, Loader2, Mail, Lock, User } from 'lucide-react';
 
 export default function Login() {
+  const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -46,10 +50,10 @@ export default function Login() {
           createdAt: new Date().toISOString()
         });
       }
+      
+      navigate('/dashboard'); // Redireciona após Google Login
     } catch (err: any) {
       setError('Erro ao conectar com Google.');
-    } finally {
-      setIsGoogleLoading(false);
     }
   };
 
@@ -61,9 +65,11 @@ export default function Login() {
     try {
       if (isLogin) {
         await signInWithEmailAndPassword(auth, formData.email, formData.password);
+        navigate('/dashboard'); // Redireciona após login
       } else {
         const userCredential = await createUserWithEmailAndPassword(auth, formData.email, formData.password);
         const user = userCredential.user;
+        
         await updateProfile(user, { displayName: formData.name });
         await setDoc(doc(db, 'users', user.uid), {
           uid: user.uid,
@@ -74,11 +80,18 @@ export default function Login() {
           dracmas: 50,
           createdAt: new Date().toISOString()
         });
+        
+        navigate('/dashboard'); // Redireciona após criar conta
       }
     } catch (err: any) {
-      setError(err.message.includes('auth/user-not-found') ? 'E-mail ou senha incorretos.' : 'Erro no sistema.');
-    } finally {
-      setIsLoading(false);
+      // Melhore a mensagem de erro para o usuário
+      if (err.code === 'auth/invalid-credential') {
+        setError('E-mail ou senha incorretos.');
+      } else if (err.code === 'auth/email-already-in-use') {
+        setError('Este e-mail já está em uso.');
+      } else {
+        setError('Erro ao processar solicitação.');
+      }
     }
   };
 
@@ -93,15 +106,19 @@ export default function Login() {
 
       {/* Header */}
       <header className='relative z-10 flex items-center justify-between px-6 py-6'>
-        <button className='flex items-center gap-2 text-sm text-slate-400 hover:text-purple-400 transition-colors group'>
-          <ArrowLeft className='h-4 w-4 group-hover:-translate-x-1 transition-transform' />
-          Voltar ao Portal
-        </button>
-        <div className='flex items-center gap-2 bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20'>
-          <Shield className='h-4 w-4 text-purple-400' />
-          <span className='text-[10px] font-bold uppercase tracking-widest text-purple-300'>Acesso Encriptado</span>
-        </div>
-      </header>
+          <button 
+            onClick={() => window.location.href = 'https://tytocode.com.br'}
+            className='flex items-center gap-2 text-sm text-slate-400 hover:text-purple-400 transition-colors group'
+          >
+            <ArrowLeft className='h-4 w-4 group-hover:-translate-x-1 transition-transform' />
+            Voltar ao Portal
+          </button>
+          
+          <div className='flex items-center gap-2 bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20'>
+            <Shield className='h-4 w-4 text-purple-400' />
+            <span className='text-[10px] font-bold uppercase tracking-widest text-purple-300'>Acesso Encriptado</span>
+          </div>
+        </header>
 
       {/* Main Form */}
       <main className='relative z-10 flex-1 flex items-center justify-center px-4 py-8'>
