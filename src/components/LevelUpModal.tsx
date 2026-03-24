@@ -7,8 +7,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from './ui/dialog' // Use o caminho correto do seu componente corrigido
+} from './ui/dialog'
 import { Trophy, Star, ArrowUpRight, Share2 } from 'lucide-react'
+import { Progress } from './ui/progress';
 
 interface LevelUpModalProps {
   isOpen: boolean;

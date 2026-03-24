@@ -80,5 +80,7 @@ export const getUserTier = (currentXp: number): TierConfig => {
 
 export const getNextTier = (currentXp: number): TierConfig | null => {
   const nextTier = CLAN_TIERS.find(tier => tier.minXp > currentXp);
-  return nextTier || null; // Return null if max level
+  return nextTier || null;
 };
+
+export const hierarchyTiers = CLAN_TIERS;
