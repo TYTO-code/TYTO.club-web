@@ -137,6 +137,11 @@ const Navbars = () => {
     progressPercentage 
   } = getDynamicProgress(userXp);
 
+  // Tratamento para gerar a URL correta do GitHub do usuário logado
+  const resolvedGithubUrl = userData?.githubUrl
+    ? (userData.githubUrl.startsWith('http') ? userData.githubUrl : `https://github.com/${userData.githubUrl}`)
+    : 'https://github.com';
+
   return (
     <nav className="w-full bg-[#050b14]/80 backdrop-blur-md border-b border-cyan-900/30 px-6 py-3 flex items-center justify-between">
       
@@ -156,7 +161,7 @@ const Navbars = () => {
       <div className="hidden md:flex items-center justify-center gap-6 flex-1">
         <a href="/" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
           <Home size={16} />
-          <span>Home</span>
+          <span>Domus</span>
         </a>
         <button disabled className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
           <Users size={16} />
@@ -173,10 +178,17 @@ const Navbars = () => {
         
         <div className="h-4 w-px bg-white/10 mx-2" />
         
-        <a href="https://github.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-slate-400 hover:text-green-400 transition-colors text-xs font-bold uppercase tracking-widest">
+        {/* Link Dinâmico com a URL resolvida do operador */}
+        <a 
+          href={resolvedGithubUrl} 
+          target="_blank" 
+          rel="noopener noreferrer" 
+          className="flex items-center gap-2 text-slate-400 hover:text-green-400 transition-colors text-xs font-bold uppercase tracking-widest"
+        >
           <GitBranch size={16} />
           <span>GitHub</span>
         </a>
+        
         <a href="https://clickup.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-slate-400 hover:text-purple-400 transition-colors text-xs font-bold uppercase tracking-widest">
           <CheckSquare size={16} />
           <span>ClickUp</span>
