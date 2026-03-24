@@ -4,11 +4,13 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
-import { X } from 'lucide-react';
+import { X, GitBranch } from 'lucide-react';
 
 export default function EditProfileModal({ isOpen, onClose, userData, userId }: any) {
   const [name, setName] = useState(userData?.name || '');
   const [photoUrl, setPhotoUrl] = useState(userData?.photoUrl || '');
+  const [githubUrl, setGithubUrl] = useState(userData?.githubUrl || '');
+  const [linkedinUrl, setLinkedinUrl] = useState(userData?.linkedinUrl || '');
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -17,6 +19,8 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
     if (userData) {
       setName(userData.name || '');
       setPhotoUrl(userData.photoUrl || '');
+      setGithubUrl(userData.githubUrl || '');
+      setLinkedinUrl(userData.linkedinUrl || '');
     }
   }, [userData]);
 
@@ -29,7 +33,9 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
       const userRef = doc(db, 'users', userId);
       await updateDoc(userRef, {
         name,
-        photoUrl
+        photoUrl,
+        githubUrl: githubUrl.trim(),
+        linkedinUrl: linkedinUrl.trim()
       });
       onClose();
     } catch (error) {
@@ -49,7 +55,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
       <form 
         onClick={(e) => e.stopPropagation()} 
         onSubmit={handleUpdate} 
-        className="bg-[#0b0e17] border border-white/10 p-6 rounded-2xl w-full max-w-md shadow-2xl overflow-y-auto max-h-[90vh]"
+        className="bg-[#0b0e17] border border-white/10 p-6 rounded-2xl w-full max-w-md shadow-2xl overflow-y-auto max-h-[90vh] font-sans text-slate-200"
       >
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-white font-bold">Editar Perfil</h3>
@@ -59,25 +65,50 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
         </div>
 
         <div className="space-y-4">
+          {/* Nome */}
           <div>
-            <label className="text-[10px] uppercase text-slate-400 block mb-1">Nome de Exibição</label>
+            <label className="text-[10px] uppercase tracking-wider text-slate-400 block mb-1">Nome de Exibição</label>
             <input 
+              type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-purple-500"
+              className="w-full bg-white/5 border border-white/10 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-purple-500 transition-colors"
             />
           </div>
+
+
+          {/* GitHub Username */}
           <div>
-            <label className="text-[10px] uppercase text-slate-400 block mb-1">URL da Foto de Perfil</label>
-            <input 
-              value={photoUrl}
-              onChange={(e) => setPhotoUrl(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-purple-500"
-            />
+            <label className="text-[10px] uppercase tracking-wider text-slate-400 block mb-1">Username do GitHub</label>
+            <div className="relative flex items-center">
+              <GitBranch size={14} className="absolute left-3 text-slate-500" />
+              <input 
+                type="text"
+                placeholder="ex: seu-usuario"
+                value={githubUrl}
+                onChange={(e) => setGithubUrl(e.target.value)}
+                className="w-full bg-white/5 border border-white/10 rounded-lg pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500 transition-colors font-mono"
+              />
+            </div>
+          </div>
+
+          {/* LinkedIn Profile */}
+          <div>
+            <label className="text-[10px] uppercase tracking-wider text-slate-400 block mb-1">LinkedIn (Link ou Usuário)</label>
+            <div className="relative flex items-center">
+              <input 
+                type="text"
+                placeholder="ex: in/seu-perfil"
+                value={linkedinUrl}
+                onChange={(e) => setLinkedinUrl(e.target.value)}
+                className="w-full bg-white/5 border border-white/10 rounded-lg pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500 transition-colors font-mono"
+              />
+            </div>
           </div>
         </div>
 
         <button 
+          type="submit"
           disabled={loading || !name.trim()}
           className="mt-6 w-full py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg font-bold text-sm transition-colors"
         >

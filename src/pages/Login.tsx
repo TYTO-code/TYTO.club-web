@@ -135,7 +135,7 @@ export default function Login() {
             className='flex items-center gap-2 text-sm text-slate-400 hover:text-purple-400 transition-colors group'
           >
             <ArrowLeft className='h-4 w-4 group-hover:-translate-x-1 transition-transform' />
-            Voltar ao Portal
+            TYTO.code
           </button>
 
           <div className='w-px h-4 bg-white/10'></div>
@@ -236,7 +236,7 @@ export default function Login() {
                   disabled={isLoading} 
                   className='w-full h-12 bg-gradient-to-r from-purple-600 to-[#00e5ff] hover:brightness-110 text-white font-black uppercase tracking-widest rounded-lg shadow-[0_0_20px_rgba(147,51,234,0.3)] transition-all flex items-center justify-center disabled:opacity-50'
                 >
-                  {isLoading ? <Loader2 className='h-5 w-5 animate-spin' /> : (isLogin ? 'Entrar no Sistema' : 'Finalizar Cadastro')}
+                  {isLoading ? <Loader2 className='h-5 w-5 animate-spin' /> : (isLogin ? 'Entrar' : 'Finalizar Cadastro')}
                 </button>
               </form>
 
