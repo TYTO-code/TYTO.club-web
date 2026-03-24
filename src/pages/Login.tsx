@@ -102,9 +102,9 @@ export default function Login() {
     <div className='min-h-screen bg-[#06080f] flex flex-col relative overflow-hidden font-sans text-slate-200'>
       
       <div 
-        className='absolute inset-0 bg-cover bg-center scale-105 pointer-events-none blur-sm brightness-[0.35]' 
+        className='absolute inset-0 bg-cover bg-center scale-110 pointer-events-none blur-sm brightness-[0.4]' 
         style={{ 
-          backgroundImage: `url('https://github-production-user-asset-6210df.s3.amazonaws.com/77745454/593541664-716f8faa-057b-4793-b6c8-7e7373cf8396.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAVCODYLSA53PQK4ZA%2F20260516%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260516T150241Z&X-Amz-Expires=300&X-Amz-Signature=20ac44ed23a7aa236f57c4104a7e0e753dde21151b2daab0518711645ab4b51b&X-Amz-SignedHeaders=host&response-content-type=image%2Fpng')` 
+          backgroundImage: `url('/octum.png')` 
         }} 
       />
 
