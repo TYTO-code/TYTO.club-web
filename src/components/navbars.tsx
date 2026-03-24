@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 // Ícones adicionados: Target (Missões), Briefcase (Projetos), Github e CheckSquare (ClickUp)
-import { Coins, User, LogOut, Target, Briefcase, GitBranch, CheckSquare, Home } from 'lucide-react';
+import { Coins, User, Users, LogOut, Target, Briefcase, GitBranch, CheckSquare, Home } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { signOut } from 'firebase/auth';
 import { auth } from '../services/firebase';
@@ -137,10 +137,8 @@ const Navbars = () => {
     );
   }
 
-  // Fallback caso o Firestore demore ou falte a propriedade xp
   const userXp = userData?.xp || 0;
 
-  // Executa os cálculos matemáticos dinâmicos
   const { 
     currentRank, 
     nextRank, 
@@ -169,7 +167,11 @@ const Navbars = () => {
       <div className="hidden md:flex items-center justify-center gap-6 flex-1">
         <a href="/" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
           <Home size={16} />
-          <span>Dashboard</span>
+          <span>Home</span>
+        </a>
+        <a href="/members" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+          <Users size={16} />
+          <span>Membros</span>
         </a>
         <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
           <Target size={16} />
@@ -183,7 +185,7 @@ const Navbars = () => {
         {/* Divisor Visual */}
         <div className="h-4 w-px bg-white/10 mx-2" />
         
-        <a href="https://github.com/" target="_blank" rel="noopener noreferrer" className="...">
+        <a href="https://github.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-slate-400 hover:text-green-400 transition-colors text-xs font-bold uppercase tracking-widest">
           <GitBranch size={16} />
           <span>GitHub</span>
         </a>

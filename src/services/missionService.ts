@@ -53,7 +53,7 @@ export const acceptMission = async (mission: any, userId: string) => {
     
     return { success: true };
   } catch (error) {
-    console.error("Error accepting mission:", error);
+    console.error("Erro ao aceitar a missão:", error);
     throw error;
   }
 };
