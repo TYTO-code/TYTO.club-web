@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Coins, 
   User, 
   Users, 
   LogOut, 
@@ -128,7 +127,7 @@ const getDynamicProgress = (userXp: number) => {
 };
 
 const Navbars = () => {
-  const { userData, loading, error } = useUserData();
+  const { userData, loading } = useUserData();
   const [isModalOpen, setIsModalOpen] = useState(false);  
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -168,7 +167,6 @@ const Navbars = () => {
   return (
     <nav className="relative w-full bg-[#050b14]/80 backdrop-blur-md border-b border-cyan-900/30 px-6 py-3 flex items-center justify-between z-50">
       
-      {/* Injeção de Animação Customizada para a Luz do Menu */}
       <style dangerouslySetInnerHTML={{__html: `
         @keyframes aurora-drift {
           0%, 100% { transform: translate(-50%, -10px) scale(1); opacity: 0.4; filter: blur(24px); }
@@ -180,14 +178,12 @@ const Navbars = () => {
         }
       `}} />
 
-      {/* BRAND / LOGO */}
       <div className="flex md:hidden items-center">
         <span className="text-sm font-black tracking-widest text-cyan-500 uppercase font-sans">
           TYTO
         </span>
       </div>
 
-      {/* BARRA DE PROGRESSO DESKTOP */}
       <div className="hidden md:flex items-center gap-4 flex-1">
         <div className="w-full max-w-[200px] h-3 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/20">
           <div 
@@ -202,7 +198,6 @@ const Navbars = () => {
 
       <div className="h-4 w-px bg-white/10 mx-2 hidden md:block" />
         
-      {/* LINKS DE NAVEGAÇÃO DESKTOP */}
       <div className="hidden md:flex items-center justify-center gap-6 flex-1">
         <a href="/" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
           <Home size={16} />
@@ -238,10 +233,8 @@ const Navbars = () => {
         </a>
       </div>
 
-      {/* SEÇÃO DE PERFIL DIREITA (Desktop) + BOTÃO HAMBÚRGUER */}
       <div className="flex items-center justify-end gap-3 sm:gap-4 flex-1 md:flex-initial">
         
-        {/* Perfil Desktop */}
         <div className="hidden md:flex items-center gap-3 pl-6 border-l border-white/10">
           <div 
             className="text-right cursor-pointer hover:opacity-80 transition-opacity"
@@ -254,10 +247,18 @@ const Navbars = () => {
           </div>
           
           <div 
-            className="h-10 w-10 rounded-full bg-purple-600/20 flex items-center justify-center border border-purple-500/30 cursor-pointer hover:border-purple-400 transition-colors"
+            className="h-10 w-10 rounded-full bg-purple-600/20 flex items-center justify-center border border-purple-500/30 cursor-pointer hover:border-purple-400 transition-colors overflow-hidden"
             onClick={() => setIsModalOpen(true)}
           >
-            <User className="h-5 w-5 text-purple-400" />
+            {userData?.photoUrl ? (
+              <img 
+                src={userData.photoUrl} 
+                alt={userData?.name || 'Membro'} 
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <User className="h-5 w-5 text-purple-400" />
+            )}
           </div>
 
           <button 
@@ -268,7 +269,6 @@ const Navbars = () => {
           </button>
         </div>
 
-        {/* Botão do Menu Mobile */}
         <button 
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           className="md:hidden p-2 text-slate-400 hover:text-white transition-colors focus:outline-none"
@@ -286,23 +286,18 @@ const Navbars = () => {
         )}
       </div>
 
-      {/* MENU MOBILE EXPANDIDO MODIFICADO */}
       {isMobileMenuOpen && (
         <div className="absolute top-full left-0 w-full h-[calc(100vh-57px)] bg-[#02040a] border-b border-cyan-950 p-5 flex flex-col gap-4 md:hidden z-50 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
           
-          {/* EFEITOS DE LUZ NO TOPO DO MENU HAMBÚRGUER */}
-          {/* Foco de luz difusa em movimento orgânico (Aurora Glow) */}
           <div 
             className="absolute top-0 left-1/2 bg-gradient-to-b from-cyan-500/30 via-blue-600/5 to-transparent w-3/4 h-32 rounded-full pointer-events-none mix-blend-screen"
             style={{ animation: 'aurora-drift 5s ease-in-out infinite' }}
           />
-          {/* Linha laser de corte superior que expande/contrai */}
           <div 
             className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent pointer-events-none"
             style={{ animation: 'pulse-line 3s ease-in-out infinite' }}
           />
 
-          {/* CARD DO PERFIL DO MEMBRO + BARRA DE XP */}
           <div 
             onClick={() => {
               setIsModalOpen(true);
@@ -312,8 +307,16 @@ const Navbars = () => {
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-purple-600/20 flex items-center justify-center border border-purple-500/30 group-hover:border-purple-400 transition-colors">
-                  <User className="h-5 w-5 text-purple-400" />
+                <div className="h-10 w-10 rounded-full bg-purple-600/20 flex items-center justify-center border border-purple-500/30 group-hover:border-purple-400 transition-colors overflow-hidden">
+                  {userData?.photoUrl ? (
+                    <img 
+                      src={userData.photoUrl} 
+                      alt={userData?.name || 'Membro'} 
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <User className="h-5 w-5 text-purple-400" />
+                  )}
                 </div>
                 <div>
                   <p className="text-sm font-bold text-white group-hover:text-purple-300 transition-colors">{userData?.name || 'Operador'}</p>
@@ -327,7 +330,6 @@ const Navbars = () => {
               </span>
             </div>
 
-            {/* Barra de Progresso Mobile */}
             <div className="space-y-1.5 pt-2 border-t border-white/5">
               <div className="w-full h-2 bg-black rounded-full overflow-hidden border border-cyan-500/10">
                 <div 
@@ -344,7 +346,6 @@ const Navbars = () => {
 
           <div className="h-px bg-white/5 my-1 relative z-10" />
 
-          {/* Links de Navegação Mobile (z-10 garante que fiquem acima das luzes de fundo) */}
           <div className="flex flex-col gap-4 relative z-10">
             <a 
               href="/" 
@@ -387,7 +388,6 @@ const Navbars = () => {
               <span>ClickUp</span>
             </a>
             
-            {/* Logout Mobile */}
             <button 
               onClick={() => {
                 setIsMobileMenuOpen(false);
@@ -396,7 +396,7 @@ const Navbars = () => {
               className="flex items-center gap-3 text-red-500/70 hover:text-red-400 py-2 text-xs font-bold uppercase tracking-widest text-left mt-2 pb-8"
             >
               <LogOut size={16} />
-              <span>Sair do Clã</span>
+              <span>Sair</span>
             </button>
           </div>
         </div>

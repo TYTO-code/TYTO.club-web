@@ -121,7 +121,6 @@ export default function Login() {
         }} 
       />
 
-      {/* Background Effects (Glows e Grid por cima da imagem) */}
       <div className='absolute inset-0 pointer-events-none z-0'>
         <div className='absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-purple-600/15 rounded-full blur-[120px] animate-pulse' />
         <div className='absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-[#00e5ff]/10 rounded-full blur-[120px]' />
@@ -154,15 +153,21 @@ export default function Login() {
         </div>
       </header>
 
-      {/* Main Form */}
       <main className='relative z-10 flex-1 flex items-center justify-center px-4 py-8'>
         <div className='w-full max-w-md'>
           <div className='text-center mb-8'>
             <div className='relative mx-auto w-24 h-24 mb-4'>
               <div className='absolute inset-0 rounded-full bg-purple-600/30 blur-xl animate-pulse' />
               <div className='relative z-10 w-full h-full rounded-full border-2 border-purple-500/40 p-1 bg-slate-900'>
-                <div className='w-full h-full rounded-full bg-[#06080f] flex items-center justify-center overflow-hidden'>
-                   <span className='text-4xl'></span>
+                <div className='w-full h-full rounded-full bg-[#06080f] flex items-center justify-center overflow-hidden relative'>
+                   <img 
+                     src="/simbolo.png" 
+                     alt="TYTO" 
+                     className="w-full h-full object-cover rounded-full pointer-events-none select-none" 
+                     onContextMenu={(e) => e.preventDefault()}
+                     onDragStart={(e) => e.preventDefault()}
+                   />
+                   <div className="absolute inset-0 bg-transparent z-20 cursor-default" onContextMenu={(e) => e.preventDefault()} />
                 </div>
               </div>
             </div>
@@ -177,7 +182,6 @@ export default function Login() {
           <div className='relative group'>
             <div className='absolute -inset-0.5 rounded-2xl bg-gradient-to-b from-purple-600/50 to-[#00e5ff]/50 opacity-20 blur' />
             <div className='relative bg-[#0b0e17]/85 backdrop-blur-md rounded-2xl border border-white/10 p-8 shadow-2xl'>
-              
 
               <form onSubmit={handleSubmit} className='space-y-5'>
                 {error && <div className='p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs text-center'>{error}</div>}
@@ -234,8 +238,9 @@ export default function Login() {
                 <button 
                   type='submit' 
                   disabled={isLoading} 
-                  className='w-full h-12 bg-gradient-to-r from-purple-600 to-[#00e5ff] hover:brightness-110 text-white font-black uppercase tracking-widest rounded-lg shadow-[0_0_20px_rgba(147,51,234,0.3)] transition-all flex items-center justify-center disabled:opacity-50'
+                  className='w-full h-12 bg-gradient-to-r from-purple-600 via-[#00e5ff] to-purple-600 bg-[length:200%_auto] hover:bg-right text-white font-black uppercase tracking-widest rounded-lg shadow-[0_0_15px_rgba(147,51,234,0.4)] hover:shadow-[0_0_30px_rgba(0,229,255,0.8)] border border-purple-500/30 hover:border-[#00e5ff]/50 transition-all duration-500 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center disabled:opacity-50 relative overflow-hidden group/btn'
                 >
+                  <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-out" />
                   {isLoading ? <Loader2 className='h-5 w-5 animate-spin' /> : (isLogin ? 'Entrar' : 'Finalizar Cadastro')}
                 </button>
               </form>

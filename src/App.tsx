@@ -12,6 +12,7 @@ import HierarquiaPage from './pages/Hierarquia';
 import MissionsPage from './pages/Missions';
 import ProjectsBoard from './pages/Projects';
 import MembersPage from './pages/Members';
+import Marketplace from './pages/Marketplace';
 
 
 const App = () => {
@@ -96,6 +97,7 @@ const App = () => {
         <Route path="/missions" element={<MissionsPage user={userData} />}/>
         <Route path="/projects" element={<ProjectsBoard user={userData} />}/>
         <Route path="/members" element={<MembersPage />}/>
+        <Route path="/mercadocentral" element={<Marketplace />}/>
 
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>

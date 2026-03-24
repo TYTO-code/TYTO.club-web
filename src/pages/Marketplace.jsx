@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { db, auth } from '../firebaseConfig'; // Ajuste o caminho conforme seu projeto
+import { db, auth } from '../services/firebase'; // Ajuste o caminho conforme seu projeto
 import { collection, query, where, onSnapshot, doc, runTransaction } from 'firebase/firestore';
 import { Shield, User, Users, Coins, Tag, ShoppingCart, PlusCircle } from 'lucide-react';
 

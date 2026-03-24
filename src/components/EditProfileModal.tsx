@@ -1,10 +1,10 @@
 'use client'
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
-import { X, GitBranch } from 'lucide-react';
+import { X, GitBranch, Camera, Link2, Upload } from 'lucide-react';
 
 export default function EditProfileModal({ isOpen, onClose, userData, userId }: any) {
   const [name, setName] = useState(userData?.name || '');
@@ -13,6 +13,9 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
   const [linkedinUrl, setLinkedinUrl] = useState(userData?.linkedinUrl || '');
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [showUrlInput, setShowUrlInput] = useState(false);
+  
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Trava o scroll da página principal ao abrir o modal
   useEffect(() => {
@@ -22,7 +25,6 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
       document.body.style.overflow = 'unset';
     }
 
-    // Restaura o scroll caso o componente seja desmontado inesperadamente
     return () => {
       document.body.style.overflow = 'unset';
     };
@@ -38,6 +40,25 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
     }
   }, [userData]);
 
+  // Conversão de arquivo local para Base64 (salva direto como string no Firestore)
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      alert("A imagem deve ter no máximo 2MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === 'string') {
+        setPhotoUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!userId) return;
@@ -45,12 +66,24 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
     setLoading(true);
     try {
       const userRef = doc(db, 'users', userId);
+      
+      // Atualiza no documento principal do usuário
       await updateDoc(userRef, {
         name,
-        photoUrl,
+        photoUrl: photoUrl.trim(),
         githubUrl: githubUrl.trim(),
         linkedinUrl: linkedinUrl.trim()
       });
+
+      // Se você também duplicar esses dados na public_users, atualize aqui:
+      const publicUserRef = doc(db, 'public_users', userId);
+      await updateDoc(publicUserRef, {
+        name,
+        photoUrl: photoUrl.trim()
+      }).catch(() => {
+        // Ignora caso o documento público não exista ou use regras diferentes
+      });
+
       onClose();
     } catch (error) {
       console.error("Erro ao atualizar perfil:", error);
@@ -63,58 +96,130 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
 
   return createPortal(
     <div 
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
       onClick={onClose}
     >
       <form 
         onClick={(e) => e.stopPropagation()} 
         onSubmit={handleUpdate} 
-        className="bg-[#0b0e17] border border-white/10 p-6 rounded-2xl w-full max-w-md shadow-2xl overflow-y-auto max-h-[90vh] font-sans text-slate-200"
+        className="bg-[#0b0e17]/95 border border-white/10 p-6 rounded-2xl w-full max-w-md shadow-2xl overflow-y-auto max-h-[90vh] font-sans text-slate-200 relative group"
       >
+        {/* Glow de fundo sutil */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-48 bg-purple-600/10 rounded-full blur-3xl pointer-events-none -z-10" />
+
         <div className="flex justify-between items-center mb-6">
-          <h3 className="text-white font-bold">Editar Perfil</h3>
-          <button type="button" onClick={onClose}>
+          <h3 className="text-white font-bold tracking-tight text-lg">Editar Perfil</h3>
+          <button type="button" onClick={onClose} className="p-1 rounded-lg hover:bg-white/5 transition-colors">
             <X className="h-5 w-5 text-slate-400 hover:text-white" />
           </button>
+        </div>
+
+        {/* Gerenciamento da Foto de Perfil */}
+        <div className="flex flex-col items-center mb-6 section-avatar">
+          <div className="relative w-24 h-24 mb-3 group/avatar">
+            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-purple-600 to-[#00e5ff] opacity-40 blur animate-pulse" />
+            <div className="relative w-full h-full rounded-full border-2 border-purple-500/40 bg-slate-900 overflow-hidden flex items-center justify-center">
+              {photoUrl ? (
+                <img 
+                  src={photoUrl} 
+                  alt="Preview" 
+                  className="w-full h-full object-cover rounded-full"
+                  onError={() => setPhotoUrl('')} 
+                />
+              ) : (
+                <span className="text-2xl font-black text-slate-500 uppercase">{name?.substring(0, 2) || 'TY'}</span>
+              )}
+              
+              {/* Overlay de Edição ao passar o mouse */}
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="absolute inset-0 bg-black/60 opacity-0 group-hover/avatar:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 text-[10px] uppercase tracking-wider font-bold text-white cursor-pointer"
+              >
+                <Camera size={16} className="text-purple-400" />
+                Alterar
+              </button>
+            </div>
+          </div>
+
+          {/* Inputs oculto e alternador de método */}
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            onChange={handleFileChange} 
+            accept="image/*" 
+            className="hidden" 
+          />
+
+          <div className="flex gap-4 text-xs">
+            <button 
+              type="button" 
+              onClick={() => fileInputRef.current?.click()}
+              className="flex items-center gap-1.5 text-slate-400 hover:text-purple-400 transition-colors"
+            >
+              <Upload size={12} /> Upload arquivo
+            </button>
+            <span className="text-slate-600">|</span>
+            <button 
+              type="button" 
+              onClick={() => setShowUrlInput(!showUrlInput)}
+              className={`flex items-center gap-1.5 transition-colors ${showUrlInput ? 'text-[#00e5ff]' : 'text-slate-400 hover:text-[#00e5ff]'}`}
+            >
+              <Link2 size={12} /> Inserir URL
+            </button>
+          </div>
+
+          {showUrlInput && (
+            <div className="w-full mt-3 animate-fadeIn">
+              <input 
+                type="url"
+                placeholder="https://exemplo.com/sua-foto.png"
+                value={photoUrl.startsWith('data:image') ? '' : photoUrl}
+                onChange={(e) => setPhotoUrl(e.target.value)}
+                className="w-full bg-black/40 border border-white/5 focus:border-[#00e5ff]/50 rounded-lg p-2 text-xs text-slate-300 focus:outline-none transition-colors font-mono"
+              />
+            </div>
+          )}
         </div>
 
         <div className="space-y-4">
           {/* Nome */}
           <div>
-            <label className="text-[10px] uppercase tracking-wider text-slate-400 block mb-1">Nome de Exibição</label>
+            <label className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block mb-1 ml-0.5">Nome de Exibição</label>
             <input 
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-purple-500 transition-colors"
+              required
+              className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg p-2.5 text-sm text-white focus:outline-none transition-colors"
             />
           </div>
 
           {/* GitHub Username */}
           <div>
-            <label className="text-[10px] uppercase tracking-wider text-slate-400 block mb-1">Username do GitHub</label>
+            <label className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block mb-1 ml-0.5">Username do GitHub</label>
             <div className="relative flex items-center">
-              <GitBranch size={14} className="absolute left-3 text-slate-500" />
+              <GitBranch size={16} className="absolute left-3 text-slate-500" />
               <input 
                 type="text"
                 placeholder="ex: seu-usuario"
                 value={githubUrl}
                 onChange={(e) => setGithubUrl(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-lg pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500 transition-colors font-mono"
+                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
               />
             </div>
           </div>
 
           {/* LinkedIn Profile */}
           <div>
-            <label className="text-[10px] uppercase tracking-wider text-slate-400 block mb-1">LinkedIn (Link ou Usuário)</label>
+            <label className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block mb-1 ml-0.5">LinkedIn (Link ou Usuário)</label>
             <div className="relative flex items-center">
               <input 
                 type="text"
                 placeholder="ex: in/seu-perfil"
                 value={linkedinUrl}
                 onChange={(e) => setLinkedinUrl(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-lg pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500 transition-colors font-mono"
+                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
               />
             </div>
           </div>
@@ -123,9 +228,9 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
         <button 
           type="submit"
           disabled={loading || !name.trim()}
-          className="mt-6 w-full py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg font-bold text-sm transition-colors"
+          className="mt-6 w-full py-3 bg-gradient-to-r from-purple-600 to-[#00e5ff] hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg font-black uppercase tracking-widest text-xs shadow-[0_0_15px_rgba(147,51,234,0.3)] transition-all duration-300"
         >
-          {loading ? 'Salvando...' : 'Salvar Alterações'}
+          {loading ? 'Salvando Sincronização...' : 'Salvar Alterações'}
         </button>
       </form>
     </div>,
