@@ -31,7 +31,7 @@ const hierarchyTiers = [
         color: 'text-cyan-300',
         desc: 'A autoridade máxima.',
         longDesc: 'O Omni é a autoridade máxima. Representa um membro que não apenas domina, mas moldou o próprio ecossistema TYTO.',
-        perks: ['Voto de Minerva em decisões da comunidade', 'Acesso vitalício a todos os cursos', 'Mentoria direta com fundadores']
+        perks: ['Voto de Minerva em decisões da comunidade', 'Acesso vitalício a todos os recursos']
       },
       {
         icon: Gem,
@@ -49,7 +49,7 @@ const hierarchyTiers = [
         color: 'text-amber-400',
         desc: 'Controle completo sobre todo o sistema. Inclusive, sobre outros monarcas.',
         longDesc: 'Aquele que domina todas as stacks e lidera projetos de escala global dentro do ecossistema.',
-        perks: ['Prioridade máxima no TYTO Bot', 'Cargo de moderador global', 'Acesso a projetos Alpha']
+        perks: ['Sociedade na Holding', 'Acesso a todos os recursos da Atena', 'Cargo de moderador global']
       },
     ],
   },
