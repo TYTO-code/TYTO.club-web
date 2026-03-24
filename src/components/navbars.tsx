@@ -20,7 +20,6 @@ const Navbars = () => {
     );
   }
 
-  if (error || !userData) return null;
 
   const progressPercentage = Math.min((userData.xp / nextLevelXp) * 100, 100);
 
