@@ -137,7 +137,7 @@ export default function Login() {
         
         <div className='flex items-center gap-2 bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20'>
           <Shield className='h-4 w-4 text-purple-400' />
-          <span className='text-[10px] font-bold uppercase tracking-widest text-purple-300'>Acesso Encriptado</span>
+          <span className='text-[10px] font-bold uppercase tracking-widest text-purple-300'>Acesso Restrito</span>
         </div>
       </header>
 
