@@ -32,10 +32,6 @@ export default function MembersPage() {
         ...(doc.data() as Omit<Member, 'id'>)
       }));
       
-<<<<<<< HEAD
-      // Ordena a lista decrescente usando o XP de cada membro (b.xp - a.xp)
-=======
->>>>>>> 6bede22 (feat: sort members to up xp level)
       const sortedMembers = membersData.sort((a, b) => (b.xp || 0) - (a.xp || 0));
       
       setMembers(sortedMembers);
@@ -203,11 +199,7 @@ export default function MembersPage() {
                         <Zap className="w-3 h-3 text-cyan-400" /> XP
                       </span>
                       <span className="text-xs font-bold text-slate-200">
-<<<<<<< HEAD
-                        {member.xp.toLocaleString()} XP
-=======
                         {member.xp?.toLocaleString()} XP
->>>>>>> 6bede22 (feat: sort members to up xp level)
                       </span>
                     </div>
                   </div>

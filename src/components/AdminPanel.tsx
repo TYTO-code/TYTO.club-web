@@ -3,9 +3,8 @@
 import React, { useState } from 'react';
 import { PlusCircle, Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2 } from 'lucide-react';
 import { collection, addDoc, doc, setDoc } from 'firebase/firestore';
-import { initializeApp, deleteApp } from 'firebase/app';
-import { getAuth, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
 import { db, auth } from '../services/firebase';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
 
 export default function AdminPanel() {
   const [isOpen, setIsOpen] = useState(false);
@@ -78,7 +77,7 @@ export default function AdminPanel() {
       });
 
       alert(`Recruta ${newUser.name} ingressado!`);
-      setNewUser({ name: '', email: '', password: '' });
+      NewUser({ name: '', email: '', password: '' });
       setIsOpen(false);
     } catch (error: any) {
       console.error("Erro completo:", error);
@@ -157,6 +156,7 @@ export default function AdminPanel() {
             onChange={(e) => setNewMission({...newMission, title: e.target.value})}
             required
           />
+          
           <select 
             value={newMission.minTier}
             className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-slate-300 focus:border-red-500/50 outline-none w-full"
@@ -167,6 +167,24 @@ export default function AdminPanel() {
             <option>Escriba</option>
             <option>Lorde</option>
           </select>
+
+          <div className="sm:col-span-2 flex flex-col gap-1.5">
+            <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">Categoria do Objetivo</label>
+            <select 
+              value={newMission.category}
+              className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-slate-300 focus:border-red-500/50 outline-none w-full"
+              onChange={(e) => setNewMission({...newMission, category: e.target.value})}
+            >
+              <option value="Infra">Infraestrutura</option>
+              <option value="Backend">Backend</option>
+              <option value="IA">Inteligência Artificial (IA)</option>
+              <option value="Frontend">Frontend</option>
+              <option value="Comercial">Comercial</option>
+              <option value="Arquitetura">Arquitetura de Software</option>
+              <option value="Segurança">Cybersegurança</option>
+            </select>
+          </div>
+
           <textarea 
             placeholder="Descrição Completa dos Objetivos"
             value={newMission.description}

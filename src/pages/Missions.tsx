@@ -12,7 +12,6 @@ import {
   ShieldAlert 
 } from 'lucide-react'
 
-
 export default function MissionsPage({ user }: { user: any }) {
   if (!user || !user.uid) {
     return <div className="p-20 text-center text-cyan-500 font-mono">IDENTIFICANDO MEMBRO...</div>;
@@ -21,7 +20,8 @@ export default function MissionsPage({ user }: { user: any }) {
   const [searchTerm, setSearchTerm] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
 
-  const categories = ['All', 'Infra', 'Backend', 'AI', 'Frontend', 'Comercial', 'Arquitetura']
+  // Corrigido de 'AI' para 'IA' para sincronizar perfeitamente com os dados salvos no Firestore
+  const categories = ['All', 'Infra', 'Backend', 'IA', 'Frontend', 'Comercial', 'Arquitetura', 'Segurança']
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
@@ -81,7 +81,7 @@ export default function MissionsPage({ user }: { user: any }) {
                     : 'bg-white/5 text-slate-400 border-white/5 hover:border-white/20'
                   }`}
                 >
-                  {cat}
+                  {cat === 'All' ? 'Todos' : cat}
                 </button>
               ))}
             </div>
