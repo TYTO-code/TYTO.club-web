@@ -157,9 +157,16 @@ const Navbars = () => {
   return (
     <nav className="relative w-full bg-[#050b14]/80 backdrop-blur-md border-b border-cyan-900/30 px-6 py-3 flex items-center justify-between z-50">
       
-      {/* Barra de Progresso / XP */}
-      <div className="flex items-center gap-4 flex-1">
-        <div className="w-full max-w-[140px] sm:max-w-[200px] h-3 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/20">
+      {/* BRAND / LOGO (Visível no Mobile para a barra não ficar vazia à esquerda) */}
+      <div className="flex md:hidden items-center">
+        <span className="text-sm font-black tracking-widest text-cyan-500 uppercase font-sans">
+          TYTO
+        </span>
+      </div>
+
+      {/* BARRA DE PROGRESSO DESKTOP (Escondida no Mobile) */}
+      <div className="hidden md:flex items-center gap-4 flex-1">
+        <div className="w-full max-w-[200px] h-3 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/20">
           <div 
             className="h-full bg-gradient-to-r from-cyan-500 to-blue-600 shadow-[0_0_10px_#06b6d4] transition-all duration-500"
             style={{ width: `${progressPercentage}%` }}
@@ -172,7 +179,7 @@ const Navbars = () => {
 
       <div className="h-4 w-px bg-white/10 mx-2 hidden md:block" />
         
-      {/* Links de Navegação Desktop */}
+      {/* LINKS DE NAVEGAÇÃO DESKTOP */}
       <div className="hidden md:flex items-center justify-center gap-6 flex-1">
         <a href="/" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
           <Home size={16} />
@@ -208,12 +215,13 @@ const Navbars = () => {
         </a>
       </div>
 
-      {/* Perfil e Ações Direitas */}
-      <div className="flex items-center justify-end gap-3 sm:gap-6 flex-1">
+      {/* SEÇÃO DE PERFIL DIREITA (Apenas Desktop) + BOTÃO HAMBÚRGUER */}
+      <div className="flex items-center justify-end gap-3 sm:gap-4 flex-1 md:flex-initial">
         
-        <div className="flex items-center gap-3 pl-4 sm:pl-6 border-l border-white/10">
+        {/* Perfil e Logout Desktop */}
+        <div className="hidden md:flex items-center gap-3 pl-6 border-l border-white/10">
           <div 
-            className="text-right hidden md:block cursor-pointer hover:opacity-80 transition-opacity"
+            className="text-right cursor-pointer hover:opacity-80 transition-opacity"
             onClick={() => setIsModalOpen(true)}
           >
             <p className="text-sm font-bold text-white">{userData?.name}</p>
@@ -231,13 +239,13 @@ const Navbars = () => {
 
           <button 
             onClick={() => signOut(auth)}
-            className="p-2 text-slate-400 hover:text-red-400 transition-colors hidden sm:block"
+            className="p-2 text-slate-400 hover:text-red-400 transition-colors"
           >
             <LogOut size={16} />
           </button>
         </div>
 
-        {/* Botão do Menu Hambúrguer (Mobile) */}
+        {/* Botão de Controle do Menu Mobile */}
         <button 
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           className="md:hidden p-2 text-slate-400 hover:text-white transition-colors focus:outline-none"
@@ -255,9 +263,52 @@ const Navbars = () => {
         )}
       </div>
 
-      {/* Menu Dropdown Suspenso (Mobile) */}
+      {/* MENU MOBILE EXPANDIDO */}
       {isMobileMenuOpen && (
-        <div className="absolute top-full left-0 w-full bg-[#050b14]/95 backdrop-blur-md border-b border-cyan-900/50 p-5 flex flex-col gap-4 md:hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="absolute top-full left-0 w-full bg-[#050b14]/98 backdrop-blur-lg border-b border-cyan-900/50 p-5 flex flex-col gap-4 md:hidden bg-black overflow: hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+          
+          {/* CARD DO PERFIL DO MEMBRO + BARRA DE XP (Integrados no topo do menu) */}
+          <div 
+            onClick={() => {
+              setIsModalOpen(true);
+              setIsMobileMenuOpen(false); // Fecha o menu hambúrguer para abrir o modal limpo
+            }}
+            className="bg-white/5 border border-white/10 p-4 rounded-xl flex flex-col gap-4 cursor-pointer hover:bg-white/10 transition-colors group"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-purple-600/20 flex items-center justify-center border border-purple-500/30 group-hover:border-purple-400 transition-colors">
+                  <User className="h-5 w-5 text-purple-400" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-white group-hover:text-purple-300 transition-colors">{userData?.name || 'Operador'}</p>
+                  <p className={`text-[10px] uppercase tracking-widest font-semibold ${currentRank.color}`}>
+                    {currentRank.name}
+                  </p>
+                </div>
+              </div>
+              <span className="text-[9px] uppercase tracking-wider text-slate-500 border border-slate-700/50 px-2 py-0.5 rounded-md group-hover:text-white group-hover:border-white/20 transition-all">
+                Editar
+              </span>
+            </div>
+
+            {/* Barra de Progresso Mobile Expandida */}
+            <div className="space-y-1.5 pt-2 border-t border-white/5">
+              <div className="w-full h-2 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/10">
+                <div 
+                  className="h-full bg-gradient-to-r from-cyan-500 to-blue-600 shadow-[0_0_10px_#06b6d4] transition-all duration-500"
+                  style={{ width: `${progressPercentage}%` }}
+                />
+              </div>
+              <div className="flex justify-between text-[10px] font-mono text-cyan-400/90">
+                <span className="text-[9px] uppercase tracking-wider text-slate-500">Progresso de Rank</span>
+                <span>{userXp.toLocaleString()} / {nextRank ? nextLevelXp.toLocaleString() : 'MAX'} XP</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="h-px bg-white/5 my-1" />
+
           <a 
             href="/" 
             onClick={() => setIsMobileMenuOpen(false)}
@@ -299,16 +350,15 @@ const Navbars = () => {
             <span>ClickUp</span>
           </a>
           
-         
           <button 
             onClick={() => {
               setIsMobileMenuOpen(false);
               signOut(auth);
             }}
-            className="flex items-center gap-3 text-red-500/70 hover:text-red-400 py-2 text-xs font-bold uppercase tracking-widest text-left sm:hidden"
+            className="flex items-center gap-3 text-red-500/70 hover:text-red-400 py-2 text-xs font-bold uppercase tracking-widest text-left mt-2"
           >
             <LogOut size={16} />
-            <span>Sair do Clã</span>
+            <span>Sair</span>
           </button>
         </div>
       )}
