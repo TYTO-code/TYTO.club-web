@@ -14,6 +14,20 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
 
+  // Trava o scroll da página principal ao abrir o modal
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+
+    // Restaura o scroll caso o componente seja desmontado inesperadamente
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isOpen]);
+
   useEffect(() => {
     setMounted(true);
     if (userData) {
@@ -75,7 +89,6 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
               className="w-full bg-white/5 border border-white/10 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-purple-500 transition-colors"
             />
           </div>
-
 
           {/* GitHub Username */}
           <div>

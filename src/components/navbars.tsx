@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Coins, 
   User, 
@@ -132,6 +132,20 @@ const Navbars = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);  
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  // Efeito colateral para travar/destravar o scroll da janela principal
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+
+    // Função de limpeza (cleanup) garante restaurar o scroll caso o componente desmonte
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isMobileMenuOpen]);
+
   if (loading) {
     return (
       <nav className="w-full bg-[#050b14]/80 backdrop-blur-md border-b border-cyan-900/30 p-4 flex items-center justify-between">
@@ -157,14 +171,14 @@ const Navbars = () => {
   return (
     <nav className="relative w-full bg-[#050b14]/80 backdrop-blur-md border-b border-cyan-900/30 px-6 py-3 flex items-center justify-between z-50">
       
-      {/* BRAND / LOGO (Visível no Mobile para a barra não ficar vazia à esquerda) */}
+      {/* BRAND / LOGO */}
       <div className="flex md:hidden items-center">
         <span className="text-sm font-black tracking-widest text-cyan-500 uppercase font-sans">
           TYTO
         </span>
       </div>
 
-      {/* BARRA DE PROGRESSO DESKTOP (Escondida no Mobile) */}
+      {/* BARRA DE PROGRESSO DESKTOP */}
       <div className="hidden md:flex items-center gap-4 flex-1">
         <div className="w-full max-w-[200px] h-3 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/20">
           <div 
@@ -215,11 +229,10 @@ const Navbars = () => {
         </a>
       </div>
 
-      {/* SEÇÃO DE PERFIL DIREITA (Apenas Desktop) + BOTÃO HAMBÚRGUER */}
       <div className="flex items-center justify-end gap-3 sm:gap-4 flex-1 md:flex-initial">
         
-        {/* Perfil e Logout Desktop */}
-        <div className="hidden md:flex items-center gap-3 pl-6 border-l border-white/10">
+        {/* Perfil Desktop */}
+        <div className="hidden bg-black md:flex items-center gap-3 pl-6 border-l border-white/10">
           <div 
             className="text-right cursor-pointer hover:opacity-80 transition-opacity"
             onClick={() => setIsModalOpen(true)}
@@ -263,15 +276,15 @@ const Navbars = () => {
         )}
       </div>
 
-      {/* MENU MOBILE EXPANDIDO */}
+      {/* MENU MOBILE EXPANDIDO - Adicionado 'h-[calc(100vh-57px)] overflow-y-auto' para ocupar a tela cheia controlada */}
       {isMobileMenuOpen && (
-        <div className="absolute top-full left-0 w-full bg-[#050b14]/98 backdrop-blur-lg border-b border-cyan-900/50 p-5 flex flex-col gap-4 md:hidden bg-black overflow: hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="absolute bg-black top-full left-0 w-full h-[calc(100vh-57px)] bg-[#050b14]/98 backdrop-blur-lg border-b border-cyan-900/50 p-5 flex flex-col gap-4 md:hidden z-50 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
           
-          {/* CARD DO PERFIL DO MEMBRO + BARRA DE XP (Integrados no topo do menu) */}
+          {/* CARD DO PERFIL DO MEMBRO + BARRA DE XP */}
           <div 
             onClick={() => {
               setIsModalOpen(true);
-              setIsMobileMenuOpen(false); // Fecha o menu hambúrguer para abrir o modal limpo
+              setIsMobileMenuOpen(false);
             }}
             className="bg-white/5 border border-white/10 p-4 rounded-xl flex flex-col gap-4 cursor-pointer hover:bg-white/10 transition-colors group"
           >
@@ -292,7 +305,7 @@ const Navbars = () => {
               </span>
             </div>
 
-            {/* Barra de Progresso Mobile Expandida */}
+            {/* Barra de Progresso Mobile */}
             <div className="space-y-1.5 pt-2 border-t border-white/5">
               <div className="w-full h-2 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/10">
                 <div 
@@ -309,6 +322,7 @@ const Navbars = () => {
 
           <div className="h-px bg-white/5 my-1" />
 
+          {/* Links de Navegação Mobile */}
           <a 
             href="/" 
             onClick={() => setIsMobileMenuOpen(false)}
@@ -350,12 +364,13 @@ const Navbars = () => {
             <span>ClickUp</span>
           </a>
           
+          {/* Logout Mobile */}
           <button 
             onClick={() => {
               setIsMobileMenuOpen(false);
               signOut(auth);
             }}
-            className="flex items-center gap-3 text-red-500/70 hover:text-red-400 py-2 text-xs font-bold uppercase tracking-widest text-left mt-2"
+            className="flex items-center gap-3 text-red-500/70 hover:text-red-400 py-2 text-xs font-bold uppercase tracking-widest text-left mt-2 pb-8"
           >
             <LogOut size={16} />
             <span>Sair</span>
