@@ -8,6 +8,7 @@ interface ActiveContractsProps {
   userId: string;
 }
 
+
 export default function ActiveContracts({ userId }: ActiveContractsProps) {
   const { activeContracts, loading } = useActiveContracts(userId);
 
@@ -36,6 +37,7 @@ export default function ActiveContracts({ userId }: ActiveContractsProps) {
       </div>
     );
   }
+
 
   return (
     <div className="w-full space-y-4">

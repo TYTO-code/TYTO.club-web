@@ -43,7 +43,7 @@ export default function AdminPanel() {
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-white font-black uppercase tracking-tighter flex items-center gap-2">
           <Terminal className="w-5 h-5 text-red-500" />
-          Mission Forge (Admin Only)
+          Gerador de Missões
         </h3>
         <button onClick={() => setIsOpen(false)} className="text-slate-500 hover:text-white text-xs">CLOSE</button>
       </div>
