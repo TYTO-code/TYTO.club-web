@@ -10,8 +10,9 @@ import {
   signInWithPopup 
 } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
-import { auth, db } from '../services/firebase'; // Ajuste o caminho se necessário
-import { Eye, EyeOff, ArrowLeft, Shield, Loader2, Mail, Lock, User } from 'lucide-react';
+import { auth, db } from '../services/firebase'; 
+import { Eye, EyeOff, ArrowLeft, Shield, Loader2, Mail, Lock, User, Users } from 'lucide-react';
+
 
 export default function Login() {
   const navigate = useNavigate();
@@ -104,15 +105,25 @@ export default function Login() {
         <div className='absolute inset-0 opacity-[0.05]' style={{ backgroundImage: 'radial-gradient(#9B00FF 0.5px, transparent 0.5px)', backgroundSize: '24px 24px' }} />
       </div>
 
-      {/* Header */}
       <header className='relative z-10 flex items-center justify-between px-6 py-6'>
-          <button 
-            onClick={() => window.location.href = 'https://tytocode.com.br'}
-            className='flex items-center gap-2 text-sm text-slate-400 hover:text-purple-400 transition-colors group'
-          >
-            <ArrowLeft className='h-4 w-4 group-hover:-translate-x-1 transition-transform' />
-            Voltar ao Portal
-          </button>
+          <div className='flex items-center gap-4'>
+            <button 
+              onClick={() => window.location.href = 'https://tytocode.com.br'}
+              className='flex items-center gap-2 text-sm text-slate-400 hover:text-purple-400 transition-colors group'
+            >
+              <ArrowLeft className='h-4 w-4 group-hover:-translate-x-1 transition-transform' />
+              Voltar ao Portal
+            </button>
+
+            <div className='w-px h-4 bg-white/10'></div>
+            <button 
+              onClick={() => navigate('/hierarquia')}
+              className='flex items-center gap-2 text-sm text-slate-400 hover:text-[#00e5ff] transition-colors group'
+            >
+              <Users className='h-4 w-4 group-hover:scale-110 transition-transform' />
+              Ver Hierarquia
+            </button>
+          </div>
           
           <div className='flex items-center gap-2 bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20'>
             <Shield className='h-4 w-4 text-purple-400' />

@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import type { User } from "firebase/auth";
 import { onAuthStateChanged } from "firebase/auth"; 
 import { doc, onSnapshot } from 'firebase/firestore';
 import { auth, db } from './services/firebase';
+
+// Pages
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
-
+import HierarquiaPage from './pages/Hierarquia';
 
 const App = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -26,7 +29,7 @@ const App = () => {
           }
           setLoading(false);
         }, (error) => {
-          console.error("Erro ao buscar dados do usuário:", error);
+          console.error("Error fetching user data:", error);
           setLoading(false);
         });
       } else {
@@ -49,11 +52,22 @@ const App = () => {
     );
   }
 
-  if (!user) {
-    return <Login />;
-  }
+  return (
+      <Routes>
+        {/* --- ROTAS PÚBLICAS --- */}
+        <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
+        <Route path="/hierarquia" element={<HierarquiaPage />} />
+        
+        {/* --- ROTAS PRIVADAS --- */}
+        <Route 
+          path="/" 
+          element={user ? <Dashboard userData={userData} /> : <Navigate to="/login" />} 
+        />
 
-  return <Dashboard userData={userData} />;
+        {/* Rota de Fallback (404) */}
+        <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
+      </Routes>
+  );
 };
 
 export default App;
