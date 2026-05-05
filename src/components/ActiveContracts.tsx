@@ -1,22 +1,25 @@
-import React from 'react';
-import { Clock, CheckCircle2, AlertCircle, Zap } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Zap } from 'lucide-react'; // Removed unused 'Clock'
 import { useActiveContracts } from '../hooks/useActiveContracts';
 import { completeContract } from '../services/missionService';
-
 
 interface ActiveContractsProps {
   userId: string;
 }
 
-
 export default function ActiveContracts({ userId }: ActiveContractsProps) {
   const { activeContracts, loading } = useActiveContracts(userId);
 
-  const handleCompleteMission = async (contractId: string) => {
+  // Added type 'any' to contract and fixed 'user' reference to use 'userId' from props
+  const handleComplete = async (contract: any) => {
     try {
-      await completeContract(contractId);
+      await completeContract(
+        contract.id, 
+        userId, // Using the userId passed via props
+        contract.rewardXp || 0, // Using rewardXp to match your JSX logic
+        contract.rewardDracmas || 0
+      );
     } catch (error) {
-      alert("Error completing mission. Try again.");
+      console.error("Failed to complete contract:", error);
     }
   };
 
@@ -37,7 +40,6 @@ export default function ActiveContracts({ userId }: ActiveContractsProps) {
       </div>
     );
   }
-
 
   return (
     <div className="w-full space-y-4">
@@ -71,7 +73,9 @@ export default function ActiveContracts({ userId }: ActiveContractsProps) {
 
             <div className="flex items-center gap-3 shrink-0 mt-4 md:mt-0">
               <button 
-                onClick={() => handleCompleteMission(contract.id)}
+                // FIXED: Changed handleCompleteMission to handleComplete
+                // and passed the whole contract object
+                onClick={() => handleComplete(contract)}
                 className="group flex items-center gap-2 px-5 py-2.5 bg-cyan-500/10 hover:bg-cyan-500 hover:text-white text-cyan-400 border border-cyan-500/50 rounded-lg transition-all font-bold uppercase tracking-widest text-xs"
               >
                 <CheckCircle2 className="w-4 h-4 group-hover:scale-110 transition-transform" />
