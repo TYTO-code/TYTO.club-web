@@ -1,6 +1,8 @@
-import { CheckCircle2, AlertCircle, Zap } from 'lucide-react'; // Removed unused 'Clock'
+import { CheckCircle2, AlertCircle, Zap } from 'lucide-react';
 import { useActiveContracts } from '../hooks/useActiveContracts';
 import { completeContract } from '../services/missionService';
+import LevelUpModal from './LevelUpModal';
+
 
 interface ActiveContractsProps {
   userId: string;
@@ -9,13 +11,12 @@ interface ActiveContractsProps {
 export default function ActiveContracts({ userId }: ActiveContractsProps) {
   const { activeContracts, loading } = useActiveContracts(userId);
 
-  // Added type 'any' to contract and fixed 'user' reference to use 'userId' from props
   const handleComplete = async (contract: any) => {
     try {
       await completeContract(
         contract.id, 
-        userId, // Using the userId passed via props
-        contract.rewardXp || 0, // Using rewardXp to match your JSX logic
+        userId,
+        contract.rewardXp || 0, 
         contract.rewardDracmas || 0
       );
     } catch (error) {
@@ -73,8 +74,6 @@ export default function ActiveContracts({ userId }: ActiveContractsProps) {
 
             <div className="flex items-center gap-3 shrink-0 mt-4 md:mt-0">
               <button 
-                // FIXED: Changed handleCompleteMission to handleComplete
-                // and passed the whole contract object
                 onClick={() => handleComplete(contract)}
                 className="group flex items-center gap-2 px-5 py-2.5 bg-cyan-500/10 hover:bg-cyan-500 hover:text-white text-cyan-400 border border-cyan-500/50 rounded-lg transition-all font-bold uppercase tracking-widest text-xs"
               >

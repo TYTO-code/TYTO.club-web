@@ -1,55 +1,65 @@
-import { doc, updateDoc, increment, getDoc } from 'firebase/firestore';
+import { doc, updateDoc, increment, getDoc, collection, addDoc, serverTimestamp, runTransaction } from 'firebase/firestore';
 import { db } from './firebase';
 import { getUserTier } from '../constants/tiers';
 
 
-export const awardMissionRewards = async (userId: string, earnedXp: number, earnedDracmas: number) => {
+export const acceptMission = async (mission: any, userId: string) => {
   try {
-    const userRef = doc(db, 'users', userId);
-    const userSnap = await getDoc(userRef);
-    if (!userSnap.exists()) throw new Error("User not found");
+    const userMissionsRef = collection(db, 'user_missions');
     
-    const currentData = userSnap.data();
-    const newTotalXp = (currentData.xp || 0) + earnedXp;
-    const newTierConfig = getUserTier(newTotalXp);
-
-    await updateDoc(userRef, {
-      xp: increment(earnedXp),
-      dracmas: increment(earnedDracmas),
-      tier: newTierConfig.label,
-      level: newTierConfig.level 
+    await addDoc(userMissionsRef, {
+      userId,
+      missionId: mission.id,
+      title: mission.title,
+      rewardXp: mission.rewardXp,
+      rewardDracmas: mission.rewardDracmas,
+      status: 'active',
+      acceptedAt: serverTimestamp(),
     });
-
-    return { 
-      success: true, 
-      leveledUp: currentData.tier !== newTierConfig.label,
-      newTier: newTierConfig.label 
-    };
+    
+    return { success: true };
   } catch (error) {
-    console.error("Error rewarding user:", error);
+    console.error("Error accepting mission:", error);
     throw error;
   }
 };
 
 export const completeContract = async (userMissionId: string, userId: string, xp: number, dracmas: number) => {
   try {
-    // 1. Marcar o contrato como concluído
-    const userMissionRef = doc(db, 'user_missions', userMissionId);
-    await updateDoc(userMissionRef, {
-      status: 'completed',
-      completedAt: new Date()
+    const result = await runTransaction(db, async (transaction) => {
+      const userRef = doc(db, 'users', userId);
+      const userMissionRef = doc(db, 'user_missions', userMissionId);
+      
+      const userSnap = await transaction.get(userRef);
+      if (!userSnap.exists()) throw new Error("User not found");
+
+      const currentData = userSnap.data();
+      const newTotalXp = (currentData.xp || 0) + xp;
+      const newTierConfig = getUserTier(newTotalXp);
+      
+      const leveledUp = currentData.tier !== newTierConfig.label;
+
+      // 1. Atualiza o status da missão do usuário
+      transaction.update(userMissionRef, {
+        status: 'completed',
+        completedAt: serverTimestamp()
+      });
+
+      // 2. Atualiza o perfil do usuário (XP, Dracmas e Patente)
+      transaction.update(userRef, {
+        xp: increment(xp),
+        dracmas: increment(dracmas),
+        tier: newTierConfig.label,
+        level: newTierConfig.level,
+        updatedAt: serverTimestamp()
+      });
+
+      return { leveledUp, newTier: newTierConfig.label };
     });
 
-    // 2. Chamar a função de recompensas automaticamente
-    const rewardResult = await awardMissionRewards(userId, xp, dracmas);
-
-    return { 
-      success: true, 
-      leveledUp: rewardResult.leveledUp,
-      newTier: rewardResult.newTier 
-    };
+    return { success: true, ...result };
   } catch (error) {
-    console.error("Error completing contract:", error);
+    console.error("Error in completion transaction:", error);
     throw error;
   }
 };
