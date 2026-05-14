@@ -13,6 +13,8 @@ export default function Dashboard({ userData }: DashboardProps) {
   const isAdmin = userData?.admin === true;
 
   const safeUser = {
+    id: userData?.uid || userData?.id, 
+    uid: userData?.uid || userData?.id,  
     name: userData?.name || 'Recruta',
     tier: userData?.tier || 'Neófito'
   };

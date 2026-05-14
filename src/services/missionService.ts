@@ -14,6 +14,18 @@ import { getUserTier } from '../constants/tiers';
 
 export const acceptMission = async (mission: any, userId: string) => {
   try {
+    // 1. Validação de segurança (Guard Clause)
+    if (!mission || !mission.id) {
+      console.error("🚫 Erro: O objeto da missão ou o mission.id está indefinido!", mission);
+      throw new Error("Dados da missão inválidos.");
+    }
+    if (!userId) {
+      console.error("🚫 Erro: O userId está indefinido! Usuário pode não estar logado.");
+      throw new Error("Usuário não autenticado.");
+    }
+
+    console.log("⚡ Tentando aceitar missão:", { missionId: mission.id, userId });
+
     const userMissionsRef = collection(db, 'user_missions');
     
     const duplicateQuery = query(
@@ -45,7 +57,6 @@ export const acceptMission = async (mission: any, userId: string) => {
     throw error;
   }
 };
-
 export const completeContract = async (userMissionId: string, userId: string, xp: number, dracmas: number) => {
   try {
     const result = await runTransaction(db, async (transaction) => {

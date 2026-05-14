@@ -45,8 +45,16 @@ export default function MissionBoard({ user, filterCategory = 'All', searchQuery
   }, []);
 
   const handleAcceptMission = async (mission: any) => {
+    const userId = user?.uid || user?.id;
+
+    if (!userId) {
+      console.error("Erro: O objeto 'user' não possui uid nem id.", user);
+      alert("Erro interno: Identificador do usuário não encontrado.");
+      return;
+    }
+
     try {
-      await acceptMission(mission, user.uid);
+      await acceptMission(mission, userId);
       alert("Contrato aceito! Vá para 'Missões Ativas'.");
       setSelectedMission(null);
     } catch (error: any) {
@@ -91,11 +99,9 @@ export default function MissionBoard({ user, filterCategory = 'All', searchQuery
         })}
       </div>
 
-      {/* --- MODAL DE DETALHES DA MISSÃO --- */}
       {selectedMission && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
           <div className="relative w-full max-w-lg bg-[#0a0a0a] border border-white/10 rounded-2xl p-8 shadow-2xl">
-            {/* Botão Fechar */}
             <button 
               onClick={() => setSelectedMission(null)}
               className="absolute top-4 right-4 text-slate-500 hover:text-white transition-colors"
@@ -103,7 +109,6 @@ export default function MissionBoard({ user, filterCategory = 'All', searchQuery
               <X className="w-6 h-6" />
             </button>
 
-            {/* Cabeçalho do Modal */}
             <div className="flex items-center gap-4 mb-6">
               <div className="p-3 bg-cyan-500/10 rounded-xl">
                 {React.createElement(categoryIcons[selectedMission.category] || Terminal, {
