@@ -9,7 +9,7 @@ import {
   Award,
   ChevronRight
 } from 'lucide-react'
-import { hierarchyTiers } from '../constants/tiers' // Certifique-se de exportar seu array de tiers
+import { CLAN_TIERS } from '../constants/tiers'
 
 interface UserProfileProps {
   user: {
