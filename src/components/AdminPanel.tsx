@@ -65,58 +65,27 @@ export default function AdminPanel() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    if (newUser.password.length < 6) {
-      alert("A senha do recruta deve ter pelo menos 6 caracteres.");
-      setIsSubmitting(false);
-      return;
-    }
-
-    // Instância secundária para não deslogar o Administrador atual
-    let secondaryApp;
     try {
-      // Extrai as credenciais diretamente da sua instância principal já existente
-      const firebaseConfig = auth.app.options;
-      
-      // Inicializa um app temporário em background
-      secondaryApp = initializeApp(firebaseConfig, "SecondaryAuthInstance");
-      const secondaryAuth = getAuth(secondaryApp);
-
-      // 1. Cria a credencial de autenticação no Firebase Auth
-      const userCredential = await createUserWithEmailAndPassword(
-        secondaryAuth, 
-        newUser.email, 
-        newUser.password
-      );
+      const userCredential = await createUserWithEmailAndPassword(auth, newUser.email, newUser.password);
       const user = userCredential.user;
 
-      // 2. Faz o deslogue imediato da instância temporária
-      await signOut(secondaryAuth);
-
-      // 3. Cria o documento base de RPG do usuário na coleção 'users' usando o banco principal
       await setDoc(doc(db, 'users', user.uid), {
         uid: user.uid,
         name: newUser.name,
         email: newUser.email,
         xp: 0,
         tier: 'Neófito',
-        dracmas: 50, // Saldo inicial regulamentado
+        dracmas: 50,
         createdAt: new Date().toISOString()
       });
 
       alert(`Recruta ${newUser.name} ingressado no clã com sucesso!`);
-      
-      // Limpa formulário
       setNewUser({ name: '', email: '', password: '' });
       setIsOpen(false);
-
     } catch (error: any) {
       console.error("Erro ao registrar membro:", error);
       alert(`Falha no recrutamento: ${error.message}`);
     } finally {
-      // Deleta a instância secundária para limpar a memória do navegador
-      if (secondaryApp) {
-        await deleteApp(secondaryApp);
-      }
       setIsSubmitting(false);
     }
   };
