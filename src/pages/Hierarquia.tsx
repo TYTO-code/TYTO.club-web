@@ -1,8 +1,8 @@
 'use client'
 
 import React, { useState } from 'react'
-import Footer from "../../components/Footer";
-import { Badge } from '../../components/ui/badge'
+import Footer from "../components/Footer";
+import { Badge } from '../components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import {
   Dialog,
@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '../../components/ui/dialog'
+} from '../components/ui/dialog'
 import {
   Crown, Gem, Infinity, Scroll, Swords, Shield, Medal, Tent,
   Gavel, Sword, Hammer, Wrench, Backpack, PenTool, Star, Zap, Info, CheckCircle2

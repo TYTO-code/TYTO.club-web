@@ -1,7 +1,6 @@
 'use client'
 
 import React from 'react'
-import { Progress } from './ui/progress'
 import { 
   ShieldCheck, 
   Coins, 
@@ -9,7 +8,8 @@ import {
   Award,
   ChevronRight
 } from 'lucide-react'
-import { CLAN_TIERS } from '../constants/tiers'
+import { Progress } from './ui/progress';
+import { CLAN_TIERS } from '../constants/tiers';
 
 interface UserProfileProps {
   user: {
@@ -23,10 +23,9 @@ interface UserProfileProps {
 
 export default function UserProfile({ user }: UserProfileProps) {
   // Lógica para encontrar o tier atual e o próximo
-  const currentTierIndex = hierarchyTiers.findIndex(t => t.label === user.tier)
-  const currentTier = hierarchyTiers[currentTierIndex]
-  const nextTier = hierarchyTiers[currentTierIndex + 1]
-
+  const currentTierIndex = CLAN_TIERS.findIndex(t => t.label === user.tier);
+  const currentTier = CLAN_TIERS[currentTierIndex];
+  const nextTier = CLAN_TIERS[currentTierIndex + 1];
   // Cálculo de progresso para a barra
   const calculateProgress = () => {
     if (!nextTier) return 100;

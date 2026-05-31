@@ -64,9 +64,8 @@ const App = () => {
           path="/" 
           element={user ? <Dashboard userData={userData} /> : <Navigate to="/login" />}
         />
-        <Route path="/missions" element={<MissionsPage user={userData} />} />
+        <Route path="/missions" element={<MissionsPage user={userData} />}/>
 
-        {/* Rota de Fallback (404) */}
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>
   );

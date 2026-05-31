@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
-import MissionBoard from '@/components/MissionBoard'
+import MissionBoard from '../components/MissionBoard'
 import { 
   Search, 
   Filter, 
