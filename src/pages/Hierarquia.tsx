@@ -13,7 +13,7 @@ import {
 } from '../components/ui/dialog'
 import {
   Crown, Gem, Infinity, Scroll, Swords, Shield, Medal, Tent,
-  Gavel, Sword, Hammer, Wrench, Backpack, PenTool, Star, Zap, Info, CheckCircle2
+  Gavel, Sword, Hammer, Wrench, Backpack, PenTool, Star, Zap, Info, CheckCircle2, X
 } from 'lucide-react'
 
 const hierarchyTiers = [
@@ -31,7 +31,7 @@ const hierarchyTiers = [
         color: 'text-cyan-300',
         desc: 'A autoridade máxima.',
         longDesc: 'O Omni é a autoridade máxima. Representa um membro que não apenas domina, mas moldou o próprio ecossistema TYTO.',
-        perks: ['Voto de Minerva em decisões da comunidade', 'Acesso vitalício a todos os cursos', 'Mentoria direta com fundadores']
+        perks: ['Voto de Minerva em decisões da comunidade', 'Acesso vitalício a todos os recursos']
       },
       {
         icon: Gem,
@@ -49,7 +49,7 @@ const hierarchyTiers = [
         color: 'text-amber-400',
         desc: 'Controle completo sobre todo o sistema. Inclusive, sobre outros monarcas.',
         longDesc: 'Aquele que domina todas as stacks e lidera projetos de escala global dentro do ecossistema.',
-        perks: ['Prioridade máxima no TYTO Bot', 'Cargo de moderador global', 'Acesso a projetos Alpha']
+        perks: ['Sociedade na Holding', 'Acesso a todos os recursos da Atena', 'Cargo de moderador global']
       },
     ],
   },
@@ -153,7 +153,7 @@ export default function HierarquiaPage() {
             Nossa <span className="text-primary">Hierarquia</span>
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-slate-300">
-            Conquiste cargos com seu XP. Ganhe recompensas e vantagens para atingir seus objtivos dentro da comunidade.
+            Conquiste cargos com seu XP. Ganhe recompensas e vantagens para atingir seus objetivos dentro da comunidade.
             <span className="block mt-2 text-sm text-slate-400 italic">Clique em um cargo para ver detalhes.</span>
           </p>
         </div>
@@ -209,8 +209,19 @@ export default function HierarquiaPage() {
         </div>
       </section>
 
-      <Dialog open={!!selectedRank} onOpenChange={() => setSelectedRank(null)}>
-        <DialogContent className="bg-slate-950 border-white/20 text-white max-w-md shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)]">
+      {/* --- DIALOG AJUSTADO COM BOTÃO DE FECHAMENTO --- */}
+      <Dialog open={!!selectedRank} onOpenChange={(open) => { if (!open) setSelectedRank(null) }}>
+        <DialogContent className="bg-slate-950 border-white/20 text-white max-w-md shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] relative">
+          
+          {/* Botão de X nativo/estilizado no topo direito */}
+          <button 
+            onClick={() => setSelectedRank(null)}
+            className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none text-slate-400 hover:text-white"
+          >
+            <X className="h-4 w-4" />
+            <span className="sr-only">Fechar</span>
+          </button>
+
           {selectedRank && (
             <>
               <DialogHeader className="flex flex-col items-center">
@@ -220,6 +231,12 @@ export default function HierarquiaPage() {
                 <DialogTitle className={`text-4xl font-black tracking-tighter ${selectedRank.color}`}>
                   {selectedRank.name}
                 </DialogTitle>
+                
+                {/* Correção de Acessibilidade Necessária para o Dialog do Radix */}
+                <DialogDescription className="text-slate-400 text-xs text-center mt-1">
+                  Detalhes e privilégios da patente corporativa/clã.
+                </DialogDescription>
+
                 <div className="flex items-center gap-2 mt-2 bg-white/5 px-4 py-1 rounded-full border border-white/10">
                   <Zap className="h-4 w-4 text-yellow-400" />
                   <span className="text-sm font-mono font-bold text-slate-200">{selectedRank.xp} XP Necessário</span>
@@ -228,8 +245,8 @@ export default function HierarquiaPage() {
 
               <div className="mt-8 space-y-8">
                 <div className="relative">
-                  <div className="absolute -left-4 top-0 h-full w-1 bg-primary rounded-full opacity-50" />
-                  <h5 className="text-xs font-black uppercase tracking-[0.2em] text-primary mb-3">O Legado</h5>
+                  <div className="absolute -left-4 top-0 h-full w-1 bg-purple-500 rounded-full opacity-50" />
+                  <h5 className="text-xs font-black uppercase tracking-[0.2em] text-purple-400 mb-3">O Legado</h5>
                   <p className="text-slate-200 leading-relaxed font-medium">
                     {selectedRank.longDesc}
                   </p>
@@ -250,7 +267,14 @@ export default function HierarquiaPage() {
                 </div>
               </div>
 
-              <div className="mt-6 pt-6 border-t border-white/5">
+              {/* Botão de Fechamento de Ação Direta no rodapé */}
+              <div className="mt-6 pt-6 border-t border-white/5 flex flex-col gap-4">
+                <button
+                  onClick={() => setSelectedRank(null)}
+                  className="w-full h-11 bg-white/5 hover:bg-white/10 text-slate-200 hover:text-white font-bold text-sm rounded-xl border border-white/10 transition-colors"
+                >
+                  Fechar Registro
+                </button>
                 <p className="text-[10px] text-center text-slate-500 uppercase font-bold tracking-widest">
                   Código de Honra TYTO.code
                 </p>
