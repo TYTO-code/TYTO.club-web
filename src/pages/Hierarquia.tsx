@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import Footer from "../components/Footer";
 import { Badge } from '../components/ui/badge';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import {
   Dialog,
@@ -13,7 +14,7 @@ import {
 } from '../components/ui/dialog'
 import {
   Crown, Gem, Infinity, Scroll, Swords, Shield, Medal, Tent,
-  Gavel, Sword, Hammer, Wrench, Backpack, PenTool, Star, Zap, Info, CheckCircle2, X
+  Gavel, Sword, Hammer, Wrench, Backpack, PenTool, Star, Zap, User, Info, CheckCircle2, X
 } from 'lucide-react'
 
 const hierarchyTiers = [
@@ -31,16 +32,16 @@ const hierarchyTiers = [
         color: 'text-cyan-300',
         desc: 'A autoridade máxima.',
         longDesc: 'O Omni é a autoridade máxima. Representa um membro que não apenas domina, mas moldou o próprio ecossistema TYTO.',
-        perks: ['Voto de Minerva em decisões da comunidade', 'Acesso vitalício a todos os recursos']
+        perks: ['Voto de Minerva em decisões da comunidade', 'Acesso vitalício a todos os recursos', 'PC Gamer de até R$20.000']
       },
       {
         icon: Gem,
-        name: 'Enco',
+        name: 'Renovek',
         xp: '53.687.091.200',
         color: 'text-violet-300',
         desc: 'Ápice da estabilidade financeira da TYTO. Ponto mais alto em remuneração.',
         longDesc: 'Membros que alcançaram um nível de contribuição e conhecimento que beira o impossível. São os guardiões do clube.',
-        perks: ['Criação de sub-comunidades oficiais', 'Badge de perfil animada exclusiva', 'Convite para eventos presenciais VIP']
+        perks: ['500.000 Dracmas', 'Criação de sub-comunidades oficiais', 'Badge de perfil animada exclusiva', 'Convite para eventos presenciais VIP', ' Viagens pagas em até R$5.000 por semestre']
       },
       {
         icon: Crown,
@@ -67,7 +68,7 @@ const hierarchyTiers = [
         color: 'text-yellow-400',
         desc: 'Líder supremo de grandes divisões.',
         longDesc: 'Garante a ordem e o progresso das guildas. Um pilar de liderança e estratégia.',
-        perks: ['Poder de banimento de bots/spam', 'Canal de voz exclusivo', 'Personalização de cores no chat']
+        perks: ['Poder de banimento de membros/bots/spam', 'Canal de voz exclusivo', 'Personalização de todos os itens']
       },
       {
         icon: Scroll,
@@ -75,8 +76,8 @@ const hierarchyTiers = [
         xp: '838.860.800',
         color: 'text-orange-400',
         desc: 'Ditador das regras e autoridades da TYTO.',
-        longDesc: 'Responsável por revisar as normas da comunidade e garantir que o conhecimento seja transmitido corretamente.',
-        perks: ['Revisão de conteúdo oficial', 'Multiplicador de XP 1.5x']
+        longDesc: 'Responsável por revisar as normas da comunidade e garantir que a ordem e o conhecimento seja transmitido corretamente.',
+        perks: ['Decisão na criação e manutenção de normas e diretrizes', 'Possibilidade de multiplicador permanente de XP 1.5x (Comprado com Dracmas)']
       },
       {
         icon: Swords,
@@ -84,8 +85,8 @@ const hierarchyTiers = [
         xp: '209.715.200',
         color: 'text-red-400',
         desc: 'Líder de grandes equipes e voz mais importante em tomada de decisões.',
-        longDesc: 'Lidera os maiores desafios de programação e hackathons internos.',
-        perks: ['Liderança de times em competições', 'Capa de perfil exclusiva']
+        longDesc: 'Lidera os maiores desafios de programação, justas e torneios internos.',
+        perks: ['Notebook de até R$6.000', 'Escolher liderar qualquer time em competições', 'Capa de perfil exclusiva']
       },
     ],
   },
@@ -96,9 +97,9 @@ const hierarchyTiers = [
     borderColor: 'border-indigo-500/30',
     bgGradient: 'from-indigo-950/20 to-blue-900/10',
     ranks: [
-      { icon: Gavel, name: 'Barão', xp: '52.428.800', color: 'text-indigo-300', desc: 'Mais equipes, mais confiança, mais recursos. Você dita as regras.', longDesc: 'Reconhecido por sua consistência e apoio aos novos membros.', perks: ['Acesso ao fórum de Nobres', 'Cupom mensal na loja TYTO'] },
-      { icon: Medal, name: 'Dom', xp: '13.107.200', color: 'text-blue-400', desc: 'O padrão de ouro do clube.', longDesc: 'Membros que provaram seu valor em múltiplos projetos complexos.', perks: ['Beta tester de ferramentas', 'Ícone de estrela de elite'] },
-      { icon: Tent, name: 'Comandante', xp: '3.276.800', color: 'text-teal-400', desc: 'Líder de esquadrão tático.', longDesc: 'Gerencia pequenos grupos em sprints e desafios de código.', perks: ['Pode criar salas de estudo públicas'] },
+      { icon: Gavel, name: 'Barão', xp: '52.428.800', color: 'text-indigo-300', desc: 'Mais equipes, mais confiança, mais recursos. Você dita as regras.', longDesc: 'Reconhecido por sua consistência e apoio aos novos membros.', perks: ['Drone de até R$3000', 'Acesso ao fórum de Nobres', 'Cupom mensal na loja TYTO'] },
+      { icon: Medal, name: 'Dom', xp: '13.107.200', color: 'text-blue-400', desc: 'O padrão de ouro do clube.', longDesc: 'Membros que provaram seu valor em múltiplos projetos complexos.', perks: ['Beta tester de ferramentas', 'R$1000 em financiamento de projeto pessoal'] },
+      { icon: Tent, name: 'Comandante', xp: '3.276.800', color: 'text-teal-400', desc: 'Líder de esquadrão tático.', longDesc: 'Gerencia pequenos grupos em sprints e desafios de código.', perks: ['Pode criar salas de estudo públicas e particulares', 'Acesso ao laboratório TYTO'] },
     ],
   },
   {
@@ -109,8 +110,8 @@ const hierarchyTiers = [
     bgGradient: 'from-emerald-950/20 to-green-900/10',
     ranks: [
       { icon: Swords, name: 'Centurião', xp: '819.200', color: 'text-emerald-300', desc: 'Líder de equipe.', longDesc: 'Membro ativo que ajuda na organização e suporte.', perks: ['Suporte prioritário'] },
-      { icon: Shield, name: 'Oficial', xp: '204.800', color: 'text-green-400', desc: 'Executor experiente.', longDesc: 'Domina as ferramentas básicas e auxilia nos Coding Dojos.', perks: ['Cargo destacado no Discord'] },
-      { icon: Star, name: 'Desafiante', xp: '51.200', color: 'text-lime-400', desc: 'Início da fase financeira na TYTO.', longDesc: 'Membro que superou os níveis básicos e começou a se destacar.', perks: ['Participação em sorteios'] },
+      { icon: Shield, name: 'Oficial', xp: '204.800', color: 'text-green-400', desc: 'Executor experiente.', longDesc: 'Domina as ferramentas básicas e auxilia nos Coding Justas.', perks: ['Prioridade de escolha para projetos'] },
+      { icon: Star, name: 'Desafiante Legionário', xp: '51.200', color: 'text-lime-400', desc: 'Início da fase financeira na TYTO.', longDesc: 'Membro que superou os níveis básicos e começou a se destacar.', perks: ['Participação em sorteios'] },
     ],
   },
   {
@@ -139,10 +140,23 @@ const hierarchyTiers = [
 ]
 
 export default function HierarquiaPage() {
-  const [selectedRank, setSelectedRank] = useState<any>(null)
+  const [selectedRank, setSelectedRank] = useState<any>(null);
+  const navigate = useNavigate();
 
   return (
     <main className="min-h-screen bg-[#020617] text-slate-50">
+      <header className='relative z-10 flex items-center justify-between px-6 py-6'>
+        <div className='flex items-center gap-4'>
+          <div className='w-px h-4 bg-white/10'></div>
+          <button 
+            onClick={() => navigate('/login')}
+            className='flex items-center gap-2 text-sm text-slate-400 hover:text-[#00e5ff] transition-colors group'
+          >
+            <User className='h-4 w-4 group-hover:scale-110 transition-transform' />
+            Ir para Login
+          </button>
+        </div>
+      </header>
 
       <section className="relative overflow-hidden pt-32 pb-16 lg:pt-40">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
