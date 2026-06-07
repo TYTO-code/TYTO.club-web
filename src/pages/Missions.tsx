@@ -37,7 +37,7 @@ export default function MissionsPage({ user }: { user: any }) {
               Mural de <span className="text-cyan-500">Desafios</span>
             </h1>
             <p className="text-slate-400 mt-2 max-w-md italic">
-              "O conhecimento é a única moeda que não desvaloriza no clã."
+              "O conhecimento é a única moeda que não desvaloriza-se."
             </p>
           </div>
 

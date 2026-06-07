@@ -37,7 +37,8 @@ export default function Dashboard({ userData }: DashboardProps) {
             </section>
 
             <section className="flex flex-col items-center justify-center border border-white/5 bg-white/5 rounded-xl p-6">
-              <p className="text-xs uppercase tracking-[0.3em] text-cyan-500 mb-4 font-bold">Progresso do Perfil</p>
+              <p className="text-xs uppercase tracking-[0.6em] text-cyan-500 mb-4 font-bold">Progresso do Perfil</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-cyan-500 mb-4 font-bold">Disponível em breve</p>
               <div className="text-4xl font-black text-white italic">NÍVEL {userData?.level || 1}</div>
             </section>
 
@@ -46,7 +47,7 @@ export default function Dashboard({ userData }: DashboardProps) {
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-yellow-500/10 border border-yellow-500/50 flex items-center justify-center text-yellow-500 italic font-black">!</div>
-                  <span className="text-xs font-medium">Primeiro Projeto (+500xp)</span>
+                  <span className="text-xs font-medium">Aqui ficarão suas conquistas</span>
                 </div>
               </div>
             </section>
