@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Coins, User, LogOut } from 'lucide-react';
+// Ícones adicionados: Target (Missões), Briefcase (Projetos), Github e CheckSquare (ClickUp)
+import { Coins, User, LogOut, Target, Briefcase, GitBranch, CheckSquare, Home } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { signOut } from 'firebase/auth';
 import { auth } from '../services/firebase';
@@ -150,9 +151,9 @@ const Navbars = () => {
   return (
     <nav className="w-full bg-[#050b14]/80 backdrop-blur-md border-b border-cyan-900/30 px-6 py-3 flex items-center justify-between">
       
-      {/* XP Progress Bar Dinâmica */}
-      <div className="flex items-center gap-4 w-1/3">
-        <div className="flex-1 h-3 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/20">
+      {/* XP Progress Bar Dinâmica (Esquerda) */}
+      <div className="flex items-center gap-4 flex-1">
+        <div className="w-full max-w-[200px] h-3 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/20">
           <div 
             className="h-full bg-gradient-to-r from-cyan-500 to-blue-600 shadow-[0_0_10px_#06b6d4] transition-all duration-500"
             style={{ width: `${progressPercentage}%` }}
@@ -162,20 +163,39 @@ const Navbars = () => {
           {userXp.toLocaleString()} / {nextRank ? nextLevelXp.toLocaleString() : 'MAX'} XP
         </span>
       </div>
-
-      {/* User Info & Stats */}
-      <div className="flex items-center gap-8">
+      <div className="h-4 w-px bg-white/10 mx-2" />
         
-        {/* Dracmas Counter */}
-        <div className="flex items-center gap-2">
-          <span className="text-yellow-500 font-bold text-lg font-mono">
-            {(userData?.dracmas || 0).toLocaleString()}
-          </span>
-          <div className="w-8 h-8 rounded-full bg-yellow-600/10 border border-yellow-500/30 flex items-center justify-center">
-            <Coins size={16} className="text-yellow-500" />
-          </div>
-        </div>
+      {/* Botões de Navegação (Centro) */}
+      <div className="hidden md:flex items-center justify-center gap-6 flex-1">
+        <a href="/" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+          <Home size={16} />
+          <span>Dashboard</span>
+        </a>
+        <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+          <Target size={16} />
+          <span>Missões</span>
+        </a>
+        <a href="/projects" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+          <Briefcase size={16} />
+          <span>Projetos</span>
+        </a>
+        
+        {/* Divisor Visual */}
+        <div className="h-4 w-px bg-white/10 mx-2" />
+        
+        <a href="https://github.com/" target="_blank" rel="noopener noreferrer" className="...">
+          <GitBranch size={16} />
+          <span>GitHub</span>
+        </a>
+        <a href="https://clickup.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-slate-400 hover:text-purple-400 transition-colors text-xs font-bold uppercase tracking-widest">
+          <CheckSquare size={16} />
+          <span>ClickUp</span>
+        </a>
+      </div>
 
+      {/* User Info & Stats (Direita) */}
+      <div className="flex items-center justify-end gap-8 flex-1">
+        
         {/* User Profile Summary */}
         <div className="flex items-center gap-3 pl-6 border-l border-white/10">
           <div 

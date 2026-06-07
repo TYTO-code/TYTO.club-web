@@ -24,7 +24,7 @@ export const acceptMission = async (mission: any, userId: string) => {
       throw new Error("Usuário não autenticado.");
     }
 
-    console.log("⚡ Tentando aceitar missão:", { missionId: mission.id, userId });
+    console.log("Tentando aceitar missão:", { missionId: mission.id, userId });
 
     const userMissionsRef = collection(db, 'user_missions');
     

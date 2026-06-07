@@ -61,7 +61,7 @@ export default function DonateModal({
         setSelectedUser("");
         setSearch("");
         } catch(error){
-            alert("Erro ao realizar doação.");
+            alert("Por agora, as estarão desativada, mas obrigado por testar :)");
             console.error(error);
         }
     };
