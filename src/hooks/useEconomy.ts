@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-
+import { doc, onSnapshot } from "firebase/firestore";
+import { db } from "../services/firebase";
 
 export const useEconomy = (userId: string) => {
   const [balance, setBalance] = useState<number>(0);

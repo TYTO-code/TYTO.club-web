@@ -4,6 +4,7 @@ import BottomNav from '../components/BottomNav';
 import MissionBoard from '../components/MissionBoard';
 import AdminPanel from '../components/AdminPanel';
 import ActiveContracts from '../components/ActiveContracts'; 
+import EconomyPanel from "../components/EconomyPanel";
 
 interface DashboardProps {
   userData: any;
@@ -32,6 +33,11 @@ export default function Dashboard({ userData }: DashboardProps) {
             
             <section className="flex flex-col gap-4">
                <ActiveContracts userId={userData?.uid} />
+               <EconomyPanel
+                  dracmas={userData?.dracmas ?? 0}
+                  lastMonthlyFee={userData?.lastMonthlyFee}
+                  userId={userData?.uid}
+               />
             </section>
 
             <section className="flex flex-col items-center justify-center border border-white/5 bg-white/5 rounded-xl p-6">

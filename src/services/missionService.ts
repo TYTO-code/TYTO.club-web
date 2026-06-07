@@ -6,7 +6,9 @@ import { getUserTier } from '../constants/tiers';
 export const awardMissionRewards = async (userId: string, earnedXp: number, earnedDracmas: number) => {
   try {
     const userRef = doc(db, 'users', userId);
+    const publicUserRef = doc(db, 'public_users', userId);
     const userSnap = await getDoc(userRef);
+    
     if (!userSnap.exists()) throw new Error("User not found");
     
     const currentData = userSnap.data();
@@ -19,7 +21,11 @@ export const awardMissionRewards = async (userId: string, earnedXp: number, earn
       tier: newTierConfig.label,
       level: newTierConfig.level 
     });
-
+    await updateDoc(publicUserRef, {
+      dracmas: increment(earnedDracmas),
+      tier: newTierConfig.label,
+    });
+    
     return { 
       success: true, 
       leveledUp: currentData.tier !== newTierConfig.label,

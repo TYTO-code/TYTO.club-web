@@ -50,6 +50,12 @@ export default function Login() {
           dracmas: 50,
           createdAt: new Date().toISOString()
         });
+        await setDoc(doc(db, 'public_users', user.uid), {
+          uid: user.uid,
+          name: user.displayName || 'Membro TYTO',
+          tier: 'Neófito',
+          dracmas: 50,
+        });
       }
       
       navigate('/dashboard'); // Redireciona após Google Login
@@ -80,6 +86,13 @@ export default function Login() {
           tier: 'Neófito',
           dracmas: 50,
           createdAt: new Date().toISOString()
+        });
+
+        await setDoc(doc(db, 'public_users', user.uid), {
+          uid: user.uid,
+          name: formData.name,
+          tier: 'Neófito',
+          dracmas: 50,
         });
         
         navigate('/dashboard'); // Redireciona após criar conta
