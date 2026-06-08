@@ -6,10 +6,11 @@ import { doc, onSnapshot, updateDoc} from 'firebase/firestore';
 import { auth, db } from './services/firebase';
 import { applyMonthlyFee } from "./services/economyService";
 
-// Pages
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import HierarquiaPage from './pages/Hierarquia';
+import MissionsPage from './pages/Missions';
+
 
 const App = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -88,10 +89,10 @@ const App = () => {
         {/* --- ROTAS PRIVADAS --- */}
         <Route 
           path="/" 
-          element={user ? <Dashboard userData={userData} /> : <Navigate to="/login" />} 
+          element={user ? <Dashboard userData={userData} /> : <Navigate to="/login" />}
         />
+        <Route path="/missions" element={<MissionsPage user={userData} />}/>
 
-        {/* Rota de Fallback (404) */}
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>
   );
