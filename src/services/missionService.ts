@@ -14,6 +14,32 @@ import { getUserTier } from '../constants/tiers';
 
 export const acceptMission = async (mission: any, userId: string) => {
   try {
+    const userRef = doc(db, 'users', userId);
+    const publicUserRef = doc(db, 'public_users', userId);
+    const userSnap = await getDoc(userRef);
+    
+    if (!userSnap.exists()) throw new Error("User not found");
+    
+    const currentData = userSnap.data();
+    const newTotalXp = (currentData.xp || 0) + earnedXp;
+    const newTierConfig = getUserTier(newTotalXp);
+
+    await updateDoc(userRef, {
+      xp: increment(earnedXp),
+      dracmas: increment(earnedDracmas),
+      tier: newTierConfig.label,
+      level: newTierConfig.level 
+    });
+    await updateDoc(publicUserRef, {
+      dracmas: increment(earnedDracmas),
+      tier: newTierConfig.label,
+    });
+    
+    return { 
+      success: true, 
+      leveledUp: currentData.tier !== newTierConfig.label,
+      newTier: newTierConfig.label 
+    };
     // 1. Validação de segurança (Guard Clause)
     if (!mission || !mission.id) {
       console.error("🚫 Erro: O objeto da missão ou o mission.id está indefinido!", mission);
