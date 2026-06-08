@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, doc } from 'firebase/firestore';
 import { db } from '../services/firebase';
-import { Lock, Star, Coins, Terminal, Server, BrainCircuit, Layout } from 'lucide-react';
+import { Lock, Star, Coins, Terminal, Server, BrainCircuit, Layout, X } from 'lucide-react';
 import { checkAccess } from '../utils/tierValidation';
 import { acceptMission } from '../services/missionService';
-import { X } from 'lucide-react';
-
+import { useUserData } from '../hooks/useUserData';
 
 interface MissionBoardProps {
   user: any;
@@ -17,6 +16,9 @@ export default function MissionBoard({ user, filterCategory = 'All', searchQuery
   const [missions, setMissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedMission, setSelectedMission] = useState<any | null>(null);
+
+  const { userData } = useUserData();
+  const userId = user?.uid || user?.id || userData?.uid;
 
   const categoryIcons: Record<string, any> = {
     'Infrastructure': Terminal,
@@ -34,65 +36,73 @@ export default function MissionBoard({ user, filterCategory = 'All', searchQuery
 
   useEffect(() => {
     const q = query(collection(db, 'missions'), orderBy('rewardXp', 'asc'));
-    
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       setMissions(data);
       setLoading(false);
     });
-
     return () => unsubscribe();
   }, []);
 
   const handleAcceptMission = async (mission: any) => {
-    const userId = user?.uid || user?.id;
-
-    if (!userId) {
-      console.error("Erro: O objeto 'user' não possui uid nem id.", user);
-      alert("Erro interno: Identificador do usuário não encontrado.");
-      return;
-    }
-
+    if (!userId) return alert("Erro interno: Identificador do usuário não encontrado.");
     try {
       await acceptMission(mission, userId);
-      alert("Contrato aceito! Vá para 'Missões Ativas'.");
+      alert("Contrato aceito! Vá para 'Missões Ativas' para tentar concluí-lo primeiro.");
       setSelectedMission(null);
     } catch (error: any) {
-      console.error(error);
       alert(error.message || "Erro ao aceitar contrato.");
     }
   };
 
   if (loading) return <div className="p-10 text-center animate-pulse text-cyan-500 font-mono">PROCURANDO POR CONTRATOS...</div>;
 
+  const currentUserTier = userData?.tier || user?.tier || 'Neófito';
+
   return (
     <div className="w-full space-y-6">
       <h2 className="text-2xl font-black text-white uppercase tracking-tighter border-b border-white/10 pb-2">
-        Missões Disponíveis
+        Mural de Recompensas
       </h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filteredMissions.map((mission) => {
-          const isUnlocked = checkAccess(user.tier, mission.minTier);
+          const isUnlocked = checkAccess(currentUserTier, mission.minTier);
           const Icon = categoryIcons[mission.category] || Terminal;
+          
+          const isGloballyCompleted = !!mission.completedBy;
 
           return (
             <div 
               key={mission.id}
               onClick={() => setSelectedMission(mission)}
-              className={`p-5 rounded-xl border transition-all group cursor-pointer ${
-                isUnlocked 
-                ? 'bg-white/5 border-white/10 hover:border-cyan-500/50 hover:bg-white/[0.07]' 
-                : 'bg-black/20 border-white/5 opacity-60 grayscale'
+              className={`p-5 rounded-xl border transition-all group cursor-pointer relative overflow-hidden ${
+                isGloballyCompleted 
+                ? 'bg-yellow-500/5 border-yellow-500/20 opacity-80' 
+                : isUnlocked 
+                  ? 'bg-white/5 border-white/10 hover:border-cyan-500/50 hover:bg-white/[0.07]' 
+                  : 'bg-black/20 border-white/5 opacity-60 grayscale'
               }`}
             >
+              {isGloballyCompleted && (
+                <div className="absolute top-0 right-0 bg-yellow-500/20 text-yellow-500 text-[9px] font-black px-3 py-1 rounded-bl-xl uppercase tracking-widest">
+                  Reivindicada
+                </div>
+              )}
+
               <div className="flex justify-between items-start mb-4">
-                 <div className="p-2 bg-black/40 rounded-lg">
-                   <Icon className={`w-6 h-6 ${isUnlocked ? 'text-cyan-400' : 'text-slate-600'}`} />
+                 <div className={`p-2 rounded-lg ${isGloballyCompleted ? 'bg-yellow-500/10' : 'bg-black/40'}`}>
+                   <Icon className={`w-6 h-6 ${isGloballyCompleted ? 'text-yellow-500' : isUnlocked ? 'text-cyan-400' : 'text-slate-600'}`} />
                  </div>
               </div>
               <h3 className="text-lg font-bold text-white mb-1">{mission.title}</h3>
               <p className="text-xs text-slate-400 line-clamp-2">{mission.description}</p>
+              
+              {isGloballyCompleted && (
+                 <p className="mt-3 text-xs text-yellow-500/80 font-mono">
+                   🏆 Concluída por <span className="font-bold">{mission.completedBy.name}</span>
+                 </p>
+              )}
             </div>
           );
         })}
@@ -109,13 +119,13 @@ export default function MissionBoard({ user, filterCategory = 'All', searchQuery
             </button>
 
             <div className="flex items-center gap-4 mb-6">
-              <div className="p-3 bg-cyan-500/10 rounded-xl">
+              <div className={`p-3 rounded-xl ${selectedMission.completedBy ? 'bg-yellow-500/10' : 'bg-cyan-500/10'}`}>
                 {React.createElement(categoryIcons[selectedMission.category] || Terminal, {
-                  className: "w-8 h-8 text-cyan-400"
+                  className: `w-8 h-8 ${selectedMission.completedBy ? 'text-yellow-500' : 'text-cyan-400'}`
                 })}
               </div>
               <div>
-                <span className="text-[10px] font-black text-cyan-500 uppercase tracking-widest">
+                <span className={`text-[10px] font-black uppercase tracking-widest ${selectedMission.completedBy ? 'text-yellow-500' : 'text-cyan-500'}`}>
                   {selectedMission.category}
                 </span>
                 <h2 className="text-2xl font-bold text-white leading-tight">
@@ -145,8 +155,12 @@ export default function MissionBoard({ user, filterCategory = 'All', searchQuery
               </div>
             </div>
 
-            {/* Ação: Botão Aceitar */}
-            {checkAccess(user.tier, selectedMission.minTier) ? (
+            {selectedMission.completedBy ? (
+              <div className="w-full py-4 bg-yellow-500/10 text-yellow-500 font-bold text-center rounded-xl border border-solid border-yellow-500/20 flex flex-col items-center justify-center">
+                <span className="uppercase text-[10px] tracking-widest mb-1 opacity-80">Recompensa Resgatada por</span>
+                <span className="text-lg">{selectedMission.completedBy.name}</span>
+              </div>
+            ) : checkAccess(currentUserTier, selectedMission.minTier) ? (
               <button
                 onClick={() => handleAcceptMission(selectedMission)}
                 className="w-full py-4 bg-cyan-600 hover:bg-cyan-500 text-white font-black uppercase tracking-widest rounded-xl transition-all transform hover:scale-[1.02] active:scale-95 shadow-[0_0_20px_rgba(8,145,178,0.3)]"

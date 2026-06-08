@@ -53,7 +53,7 @@ export default function EconomyPanel({
         <Coins className="text-yellow-500 w-5 h-5" />
 
         <h3 className="text-sm font-bold text-yellow-500/80 uppercase tracking-widest">
-          Economia
+          Dracmas
         </h3>
       </div>
 
