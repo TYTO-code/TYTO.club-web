@@ -2,13 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import type { User } from "firebase/auth";
 import { onAuthStateChanged } from "firebase/auth"; 
-import { doc, onSnapshot } from 'firebase/firestore';
+import { doc, onSnapshot, updateDoc} from 'firebase/firestore';
 import { auth, db } from './services/firebase';
+import { applyMonthlyFee } from "./services/economyService";
 
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import HierarquiaPage from './pages/Hierarquia';
 import MissionsPage from './pages/Missions';
+import ProjectsBoard from './pages/Projects';
 
 
 const App = () => {
@@ -24,9 +26,35 @@ const App = () => {
       
       if (currentUser) {
         const userDocRef = doc(db, "users", currentUser.uid);
-        unsubscribeData = onSnapshot(userDocRef, (docSnap) => {
+        unsubscribeData = onSnapshot(userDocRef, async (docSnap) => {
           if (docSnap.exists()) {
-            setUserData(docSnap.data());
+            const data = docSnap.data();
+            
+            const now = new Date();
+
+            const currentMonth = `${now.getFullYear()}-${String(now.getMonth() +1).padStart(2, "0")}`;
+
+            if (!data.lastMonthlyFee){
+              await updateDoc(userDocRef,{
+                lastMonthlyFee: currentMonth
+              });
+              return;
+            }
+
+            const shouldCharge = now.getDate() >= 8 && data.lastMonthlyFee !== currentMonth;
+
+            if (shouldCharge) {
+              try {
+                await applyMonthlyFee(currentUser.uid);
+              } catch (error){
+                console.error(
+                  "Error applying monthly fee:",
+                  error
+                );
+              }
+            }
+
+            setUserData(data);
           }
           setLoading(false);
         }, (error) => {
@@ -65,6 +93,7 @@ const App = () => {
           element={user ? <Dashboard userData={userData} /> : <Navigate to="/login" />}
         />
         <Route path="/missions" element={<MissionsPage user={userData} />}/>
+        <Route path="/projects" element={<ProjectsBoard user={userData} />}/>
 
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>

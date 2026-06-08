@@ -16,6 +16,7 @@ dist-ssr/
 # Firebase
 .firebase/
 firebase-debug.log*
+serviceAccountKey.json
 
 # Editor folders
 .vscode/*
