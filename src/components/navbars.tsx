@@ -1,5 +1,17 @@
 import React, { useState } from 'react';
-import { Coins, User, Users, LogOut, Target, Briefcase, GitBranch, CheckSquare, Home } from 'lucide-react';
+import { 
+  Coins, 
+  User, 
+  Users, 
+  LogOut, 
+  Target, 
+  Briefcase, 
+  GitBranch, 
+  CheckSquare, 
+  Home,
+  Menu,
+  X 
+} from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { signOut } from 'firebase/auth';
 import { auth } from '../services/firebase';
@@ -118,6 +130,7 @@ const getDynamicProgress = (userXp: number) => {
 const Navbars = () => {
   const { userData, loading, error } = useUserData();
   const [isModalOpen, setIsModalOpen] = useState(false);  
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   if (loading) {
     return (
@@ -137,16 +150,16 @@ const Navbars = () => {
     progressPercentage 
   } = getDynamicProgress(userXp);
 
-  // Tratamento para gerar a URL correta do GitHub do usuário logado
   const resolvedGithubUrl = userData?.githubUrl
     ? (userData.githubUrl.startsWith('http') ? userData.githubUrl : `https://github.com/${userData.githubUrl}`)
     : 'https://github.com';
 
   return (
-    <nav className="w-full bg-[#050b14]/80 backdrop-blur-md border-b border-cyan-900/30 px-6 py-3 flex items-center justify-between">
+    <nav className="relative w-full bg-[#050b14]/80 backdrop-blur-md border-b border-cyan-900/30 px-6 py-3 flex items-center justify-between z-50">
       
+      {/* Barra de Progresso / XP */}
       <div className="flex items-center gap-4 flex-1">
-        <div className="w-full max-w-[200px] h-3 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/20">
+        <div className="w-full max-w-[140px] sm:max-w-[200px] h-3 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/20">
           <div 
             className="h-full bg-gradient-to-r from-cyan-500 to-blue-600 shadow-[0_0_10px_#06b6d4] transition-all duration-500"
             style={{ width: `${progressPercentage}%` }}
@@ -156,8 +169,10 @@ const Navbars = () => {
           {userXp.toLocaleString()} / {nextRank ? nextLevelXp.toLocaleString() : 'MAX'} XP
         </span>
       </div>
-      <div className="h-4 w-px bg-white/10 mx-2" />
+
+      <div className="h-4 w-px bg-white/10 mx-2 hidden md:block" />
         
+      {/* Links de Navegação Desktop */}
       <div className="hidden md:flex items-center justify-center gap-6 flex-1">
         <a href="/" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
           <Home size={16} />
@@ -178,7 +193,6 @@ const Navbars = () => {
         
         <div className="h-4 w-px bg-white/10 mx-2" />
         
-        {/* Link Dinâmico com a URL resolvida do operador */}
         <a 
           href={resolvedGithubUrl} 
           target="_blank" 
@@ -188,16 +202,16 @@ const Navbars = () => {
           <GitBranch size={16} />
           <span>GitHub</span>
         </a>
-        
         <a href="https://clickup.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-slate-400 hover:text-purple-400 transition-colors text-xs font-bold uppercase tracking-widest">
           <CheckSquare size={16} />
           <span>ClickUp</span>
         </a>
       </div>
 
-      <div className="flex items-center justify-end gap-8 flex-1">
+      {/* Perfil e Ações Direitas */}
+      <div className="flex items-center justify-end gap-3 sm:gap-6 flex-1">
         
-        <div className="flex items-center gap-3 pl-6 border-l border-white/10">
+        <div className="flex items-center gap-3 pl-4 sm:pl-6 border-l border-white/10">
           <div 
             className="text-right hidden md:block cursor-pointer hover:opacity-80 transition-opacity"
             onClick={() => setIsModalOpen(true)}
@@ -217,11 +231,19 @@ const Navbars = () => {
 
           <button 
             onClick={() => signOut(auth)}
-            className="p-2 text-slate-400 hover:text-red-400 transition-colors"
+            className="p-2 text-slate-400 hover:text-red-400 transition-colors hidden sm:block"
           >
             <LogOut size={16} />
           </button>
         </div>
+
+        {/* Botão do Menu Hambúrguer (Mobile) */}
+        <button 
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          className="md:hidden p-2 text-slate-400 hover:text-white transition-colors focus:outline-none"
+        >
+          {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
         
         {isModalOpen && (
           <EditProfileModal 
@@ -232,6 +254,64 @@ const Navbars = () => {
           />
         )}
       </div>
+
+      {/* Menu Dropdown Suspenso (Mobile) */}
+      {isMobileMenuOpen && (
+        <div className="absolute top-full left-0 w-full bg-[#050b14]/95 backdrop-blur-md border-b border-cyan-900/50 p-5 flex flex-col gap-4 md:hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+          <a 
+            href="/" 
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+          >
+            <Home size={16} />
+            <span>Domus</span>
+          </a>
+          <button disabled className="flex items-center gap-3 text-slate-600 py-2 border-b border-white/5 text-xs font-bold uppercase tracking-widest cursor-not-allowed text-left">
+            <Users size={16} />
+            <span>Membros</span>
+          </button>
+          <button disabled className="flex items-center gap-3 text-slate-600 py-2 border-b border-white/5 text-xs font-bold uppercase tracking-widest cursor-not-allowed text-left">
+            <Target size={16} />
+            <span>Missões</span>
+          </button>
+          <button disabled className="flex items-center gap-3 text-slate-600 py-2 border-b border-white/5 text-xs font-bold uppercase tracking-widest cursor-not-allowed text-left">
+            <Briefcase size={16} />
+            <span>Projetos</span>
+          </button>
+          <a 
+            href={resolvedGithubUrl} 
+            target="_blank" 
+            rel="noopener noreferrer"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="flex items-center gap-3 text-slate-300 hover:text-green-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+          >
+            <GitBranch size={16} />
+            <span>GitHub</span>
+          </a>
+          <a 
+            href="https://clickup.com/" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="flex items-center gap-3 text-slate-300 hover:text-purple-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+          >
+            <CheckSquare size={16} />
+            <span>ClickUp</span>
+          </a>
+          
+         
+          <button 
+            onClick={() => {
+              setIsMobileMenuOpen(false);
+              signOut(auth);
+            }}
+            className="flex items-center gap-3 text-red-500/70 hover:text-red-400 py-2 text-xs font-bold uppercase tracking-widest text-left sm:hidden"
+          >
+            <LogOut size={16} />
+            <span>Sair do Clã</span>
+          </button>
+        </div>
+      )}
     </nav>
   );
 };
