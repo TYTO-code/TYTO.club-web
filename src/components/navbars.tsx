@@ -132,15 +132,12 @@ const Navbars = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);  
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Efeito colateral para travar/destravar o scroll da janela principal
   useEffect(() => {
     if (isMobileMenuOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = 'unset';
     }
-
-    // Função de limpeza (cleanup) garante restaurar o scroll caso o componente desmonte
     return () => {
       document.body.style.overflow = 'unset';
     };
@@ -171,6 +168,18 @@ const Navbars = () => {
   return (
     <nav className="relative w-full bg-[#050b14]/80 backdrop-blur-md border-b border-cyan-900/30 px-6 py-3 flex items-center justify-between z-50">
       
+      {/* Injeção de Animação Customizada para a Luz do Menu */}
+      <style dangerouslySetInnerHTML={{__html: `
+        @keyframes aurora-drift {
+          0%, 100% { transform: translate(-50%, -10px) scale(1); opacity: 0.4; filter: blur(24px); }
+          50% { transform: translate(-48%, 5px) scale(1.1); opacity: 0.7; filter: blur(32px); }
+        }
+        @keyframes pulse-line {
+          0%, 100% { opacity: 0.3; width: 40%; }
+          50% { opacity: 0.8; width: 75%; }
+        }
+      `}} />
+
       {/* BRAND / LOGO */}
       <div className="flex md:hidden items-center">
         <span className="text-sm font-black tracking-widest text-cyan-500 uppercase font-sans">
@@ -229,10 +238,11 @@ const Navbars = () => {
         </a>
       </div>
 
+      {/* SEÇÃO DE PERFIL DIREITA (Desktop) + BOTÃO HAMBÚRGUER */}
       <div className="flex items-center justify-end gap-3 sm:gap-4 flex-1 md:flex-initial">
         
         {/* Perfil Desktop */}
-        <div className="hidden bg-black md:flex items-center gap-3 pl-6 border-l border-white/10">
+        <div className="hidden md:flex items-center gap-3 pl-6 border-l border-white/10">
           <div 
             className="text-right cursor-pointer hover:opacity-80 transition-opacity"
             onClick={() => setIsModalOpen(true)}
@@ -258,7 +268,7 @@ const Navbars = () => {
           </button>
         </div>
 
-        {/* Botão de Controle do Menu Mobile */}
+        {/* Botão do Menu Mobile */}
         <button 
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           className="md:hidden p-2 text-slate-400 hover:text-white transition-colors focus:outline-none"
@@ -276,17 +286,29 @@ const Navbars = () => {
         )}
       </div>
 
-      {/* MENU MOBILE EXPANDIDO - Adicionado 'h-[calc(100vh-57px)] overflow-y-auto' para ocupar a tela cheia controlada */}
+      {/* MENU MOBILE EXPANDIDO MODIFICADO */}
       {isMobileMenuOpen && (
-        <div className="absolute bg-black top-full left-0 w-full h-[calc(100vh-57px)] bg-[#050b14]/98 backdrop-blur-lg border-b border-cyan-900/50 p-5 flex flex-col gap-4 md:hidden z-50 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="absolute top-full left-0 w-full h-[calc(100vh-57px)] bg-[#02040a] border-b border-cyan-950 p-5 flex flex-col gap-4 md:hidden z-50 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
           
+          {/* EFEITOS DE LUZ NO TOPO DO MENU HAMBÚRGUER */}
+          {/* Foco de luz difusa em movimento orgânico (Aurora Glow) */}
+          <div 
+            className="absolute top-0 left-1/2 bg-gradient-to-b from-cyan-500/30 via-blue-600/5 to-transparent w-3/4 h-32 rounded-full pointer-events-none mix-blend-screen"
+            style={{ animation: 'aurora-drift 5s ease-in-out infinite' }}
+          />
+          {/* Linha laser de corte superior que expande/contrai */}
+          <div 
+            className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent pointer-events-none"
+            style={{ animation: 'pulse-line 3s ease-in-out infinite' }}
+          />
+
           {/* CARD DO PERFIL DO MEMBRO + BARRA DE XP */}
           <div 
             onClick={() => {
               setIsModalOpen(true);
               setIsMobileMenuOpen(false);
             }}
-            className="bg-white/5 border border-white/10 p-4 rounded-xl flex flex-col gap-4 cursor-pointer hover:bg-white/10 transition-colors group"
+            className="bg-white/[0.02] border border-white/5 backdrop-blur-md p-4 rounded-xl flex flex-col gap-4 cursor-pointer hover:bg-white/5 transition-colors group relative z-10"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -307,7 +329,7 @@ const Navbars = () => {
 
             {/* Barra de Progresso Mobile */}
             <div className="space-y-1.5 pt-2 border-t border-white/5">
-              <div className="w-full h-2 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/10">
+              <div className="w-full h-2 bg-black rounded-full overflow-hidden border border-cyan-500/10">
                 <div 
                   className="h-full bg-gradient-to-r from-cyan-500 to-blue-600 shadow-[0_0_10px_#06b6d4] transition-all duration-500"
                   style={{ width: `${progressPercentage}%` }}
@@ -320,61 +342,63 @@ const Navbars = () => {
             </div>
           </div>
 
-          <div className="h-px bg-white/5 my-1" />
+          <div className="h-px bg-white/5 my-1 relative z-10" />
 
-          {/* Links de Navegação Mobile */}
-          <a 
-            href="/" 
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
-          >
-            <Home size={16} />
-            <span>Domus</span>
-          </a>
-          <button disabled className="flex items-center gap-3 text-slate-600 py-2 border-b border-white/5 text-xs font-bold uppercase tracking-widest cursor-not-allowed text-left">
-            <Users size={16} />
-            <span>Membros</span>
-          </button>
-          <button disabled className="flex items-center gap-3 text-slate-600 py-2 border-b border-white/5 text-xs font-bold uppercase tracking-widest cursor-not-allowed text-left">
-            <Target size={16} />
-            <span>Missões</span>
-          </button>
-          <button disabled className="flex items-center gap-3 text-slate-600 py-2 border-b border-white/5 text-xs font-bold uppercase tracking-widest cursor-not-allowed text-left">
-            <Briefcase size={16} />
-            <span>Projetos</span>
-          </button>
-          <a 
-            href={resolvedGithubUrl} 
-            target="_blank" 
-            rel="noopener noreferrer"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="flex items-center gap-3 text-slate-300 hover:text-green-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
-          >
-            <GitBranch size={16} />
-            <span>GitHub</span>
-          </a>
-          <a 
-            href="https://clickup.com/" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="flex items-center gap-3 text-slate-300 hover:text-purple-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
-          >
-            <CheckSquare size={16} />
-            <span>ClickUp</span>
-          </a>
-          
-          {/* Logout Mobile */}
-          <button 
-            onClick={() => {
-              setIsMobileMenuOpen(false);
-              signOut(auth);
-            }}
-            className="flex items-center gap-3 text-red-500/70 hover:text-red-400 py-2 text-xs font-bold uppercase tracking-widest text-left mt-2 pb-8"
-          >
-            <LogOut size={16} />
-            <span>Sair</span>
-          </button>
+          {/* Links de Navegação Mobile (z-10 garante que fiquem acima das luzes de fundo) */}
+          <div className="flex flex-col gap-4 relative z-10">
+            <a 
+              href="/" 
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+            >
+              <Home size={16} />
+              <span>Domus</span>
+            </a>
+            <button disabled className="flex items-center gap-3 text-slate-600 py-2 border-b border-white/5 text-xs font-bold uppercase tracking-widest cursor-not-allowed text-left">
+              <Users size={16} />
+              <span>Membros</span>
+            </button>
+            <button disabled className="flex items-center gap-3 text-slate-600 py-2 border-b border-white/5 text-xs font-bold uppercase tracking-widest cursor-not-allowed text-left">
+              <Target size={16} />
+              <span>Missões</span>
+            </button>
+            <button disabled className="flex items-center gap-3 text-slate-600 py-2 border-b border-white/5 text-xs font-bold uppercase tracking-widest cursor-not-allowed text-left">
+              <Briefcase size={16} />
+              <span>Projetos</span>
+            </button>
+            <a 
+              href={resolvedGithubUrl} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-green-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+            >
+              <GitBranch size={16} />
+              <span>GitHub</span>
+            </a>
+            <a 
+              href="https://clickup.com/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-purple-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+            >
+              <CheckSquare size={16} />
+              <span>ClickUp</span>
+            </a>
+            
+            {/* Logout Mobile */}
+            <button 
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                signOut(auth);
+              }}
+              className="flex items-center gap-3 text-red-500/70 hover:text-red-400 py-2 text-xs font-bold uppercase tracking-widest text-left mt-2 pb-8"
+            >
+              <LogOut size={16} />
+              <span>Sair do Clã</span>
+            </button>
+          </div>
         </div>
       )}
     </nav>
