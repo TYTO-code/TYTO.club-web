@@ -12,7 +12,6 @@ export default function AdminPanel() {
   const [activeTab, setActiveTab] = useState<'missions' | 'users'>('missions');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Estado para Missões
   const [newMission, setNewMission] = useState({
     title: '',
     description: '',
@@ -22,7 +21,6 @@ export default function AdminPanel() {
     category: 'Backend'
   });
 
-  // Estado para Novos Usuários
   const [newUser, setNewUser] = useState({
     name: '',
     email: '',
@@ -42,7 +40,7 @@ export default function AdminPanel() {
 
     try {
       await addDoc(collection(db, 'missions'), missionData);
-      alert("Missão forjada com sucesso!");
+      alert("Missão criada com sucesso!");
       
       setNewMission({
         title: '',
@@ -66,12 +64,9 @@ export default function AdminPanel() {
     setIsSubmitting(true);
 
     try {
-      // 1. Cria o usuário. O Firebase Auth vai tentar logar esse usuário.
       const userCredential = await createUserWithEmailAndPassword(auth, newUser.email, newUser.password);
       const user = userCredential.user;
 
-      // 2. Tenta escrever no Firestore. 
-      // SE suas regras de segurança estão certas (isAdmin), isso vai funcionar.
       await setDoc(doc(db, 'users', user.uid), {
         uid: user.uid,
         name: newUser.name,
@@ -82,11 +77,6 @@ export default function AdminPanel() {
         createdAt: new Date().toISOString()
       });
 
-      // 3. Importante: Se você não quer que o Admin saia da conta, 
-      // aqui você precisaria de um Cloud Function. Mas como estamos no cliente:
-      // Se o Admin foi deslogado, você precisará fazer o re-login dele ou 
-      // redirecionar.
-      
       alert(`Recruta ${newUser.name} ingressado!`);
       setNewUser({ name: '', email: '', password: '' });
       setIsOpen(false);
@@ -102,7 +92,7 @@ export default function AdminPanel() {
     return (
       <button 
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 px-4 py-2 bg-red-500/10 border border-red-500/50 text-red-500 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all"
+        className="flex items-center gap-2 px-4 py-2 bg-red-500/10 border border-red-500/50 text-red-500 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all w-full sm:w-auto justify-center"
       >
         <ShieldCheck className="w-4 h-4" />
         Painel do Conselheiro
@@ -111,21 +101,20 @@ export default function AdminPanel() {
   }
 
   return (
-    <div className="w-full p-6 bg-slate-900/90 border border-red-500/30 rounded-xl mb-8 font-sans text-slate-200">
+    <div className="w-full p-4 sm:p-6 bg-slate-900/90 border border-red-500/30 rounded-xl mb-8 font-sans text-slate-200">
       
-      {/* Cabeçalho e Seleção de Abas */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-white/5">
-        <div className="flex items-center gap-6">
-          <h3 className="text-white font-black uppercase tracking-tighter flex items-center gap-2 text-sm sm:text-base">
+      <div className="flex flex-col gap-4 mb-6 pb-4 border-b border-white/5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6 w-full sm:w-auto">
+          <h3 className="text-white font-black uppercase tracking-tighter flex items-center gap-2 text-sm sm:text-base whitespace-nowrap">
             <Terminal className="w-5 h-5 text-red-500" />
             Terminal de Comando
           </h3>
           
-          {/* Navegação entre Abas */}
-          <div className="flex gap-2 bg-black/40 p-1 rounded-lg border border-white/5">
+          <div className="flex gap-1 bg-black/40 p-1 rounded-lg border border-white/5 w-full sm:w-auto justify-start">
             <button
+              type="button"
               onClick={() => setActiveTab('missions')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
                 activeTab === 'missions' 
                   ? 'bg-red-500/20 text-red-400 border border-red-500/30' 
                   : 'text-slate-400 hover:text-slate-200'
@@ -135,8 +124,9 @@ export default function AdminPanel() {
               Missões
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab('users')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
                 activeTab === 'users' 
                   ? 'bg-red-500/20 text-red-400 border border-red-500/30' 
                   : 'text-slate-400 hover:text-slate-200'
@@ -148,25 +138,28 @@ export default function AdminPanel() {
           </div>
         </div>
         
-        <button onClick={() => setIsOpen(false)} className="text-slate-500 hover:text-white text-xs self-end sm:self-auto font-mono">
-          [CLOSE_TERMINAL]
+        <button 
+          type="button"
+          onClick={() => setIsOpen(false)} 
+          className="text-slate-500 hover:text-white text-xs font-mono self-end sm:self-auto"
+        >
+          Fechar
         </button>
       </div>
 
-      {/* CONTEÚDO DA ABA: GERADOR DE MISSÕES */}
       {activeTab === 'missions' && (
-        <form onSubmit={handleCreateMission} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form onSubmit={handleCreateMission} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <input 
             type="text"
             placeholder="Título da Missão"
             value={newMission.title}
-            className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-white focus:border-red-500/50 outline-none"
+            className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-white focus:border-red-500/50 outline-none w-full"
             onChange={(e) => setNewMission({...newMission, title: e.target.value})}
             required
           />
           <select 
             value={newMission.minTier}
-            className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-slate-300 focus:border-red-500/50 outline-none"
+            className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-slate-300 focus:border-red-500/50 outline-none w-full"
             onChange={(e) => setNewMission({...newMission, minTier: e.target.value})}
           >
             <option>Neófito</option>
@@ -177,7 +170,7 @@ export default function AdminPanel() {
           <textarea 
             placeholder="Descrição Completa dos Objetivos"
             value={newMission.description}
-            className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm md:col-span-2 min-h-[100px] text-white focus:border-red-500/50 outline-none"
+            className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm sm:col-span-2 min-h-[100px] text-white focus:border-red-500/50 outline-none w-full"
             onChange={(e) => setNewMission({...newMission, description: e.target.value})}
             required
           />
@@ -185,32 +178,31 @@ export default function AdminPanel() {
             type="number" 
             placeholder="Recompensa em XP"
             value={newMission.rewardXp || ''}
-            className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-white focus:border-red-500/50 outline-none"
+            className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-white focus:border-red-500/50 outline-none w-full"
             onChange={(e) => setNewMission({...newMission, rewardXp: Number(e.target.value)})}
           />
           <input 
             type="number" 
             placeholder="Recompensa em Dracmas"
             value={newMission.rewardDracmas || ''}
-            className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-white focus:border-red-500/50 outline-none"
+            className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-white focus:border-red-500/50 outline-none w-full"
             onChange={(e) => setNewMission({...newMission, rewardDracmas: Number(e.target.value)})}
           />
           <button 
             type="submit" 
             disabled={isSubmitting}
-            className="md:col-span-2 bg-red-600 hover:bg-red-500 disabled:opacity-50 p-3 rounded-lg font-bold uppercase tracking-widest text-white transition-colors flex items-center justify-center gap-2"
+            className="sm:col-span-2 bg-red-600 hover:bg-red-500 disabled:opacity-50 p-3 rounded-lg font-bold uppercase tracking-widest text-white transition-colors flex items-center justify-center gap-2 w-full"
           >
             {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Publicar Missão para o Clã"}
           </button>
         </form>
       )}
 
-      {/* CONTEÚDO DA ABA: RECRUTAMENTO DE USUÁRIOS */}
       {activeTab === 'users' && (
-        <form onSubmit={handleCreateUser} className="space-y-4 max-w-2xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form onSubmit={handleCreateUser} className="space-y-4 max-w-2xl mx-auto w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 w-full">
               <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">Codinome / Nome Completo</label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
@@ -225,7 +217,7 @@ export default function AdminPanel() {
               </div>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 w-full">
               <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">E-mail de Acesso</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
@@ -242,7 +234,7 @@ export default function AdminPanel() {
 
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 w-full">
             <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">Senha Provisória (Mínimo 6 dígitos)</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />

@@ -52,7 +52,7 @@ const operationalProjects: Project[] = [
   }
 ];
 
-export default function ProjectsPage({ userData }: ProjectsPageProps) {
+export default function ProjectsPage({ user }: { user: any }) {
   const [projects] = useState<Project[]>(operationalProjects);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
