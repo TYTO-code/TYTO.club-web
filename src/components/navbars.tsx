@@ -203,9 +203,11 @@ const Navbars = () => {
           <Home size={16} />
           <span>Domus</span>
         </a>
-        <button disabled className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-          <Users size={16} />
-          <span>Membros</span>
+        <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
+          <a href="/members" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+            <Users size={16} />
+            <span>Membros</span>
+          </a>
         </button>
         <button disabled className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
           <Target size={16} />
@@ -355,10 +357,14 @@ const Navbars = () => {
               <Home size={16} />
               <span>Domus</span>
             </a>
-            <button disabled className="flex items-center gap-3 text-slate-600 py-2 border-b border-white/5 text-xs font-bold uppercase tracking-widest cursor-not-allowed text-left">
+            <a 
+              href="/" 
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+            >
               <Users size={16} />
               <span>Membros</span>
-            </button>
+            </a>
             <button disabled className="flex items-center gap-3 text-slate-600 py-2 border-b border-white/5 text-xs font-bold uppercase tracking-widest cursor-not-allowed text-left">
               <Target size={16} />
               <span>Missões</span>
