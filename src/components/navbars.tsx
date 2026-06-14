@@ -209,9 +209,11 @@ const Navbars = () => {
             <span>Membros</span>
           </a>
         </button>
-        <button disabled className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-          <Target size={16} />
-          <span>Missões</span>
+        <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
+          <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+            <Target size={16} />
+            <span>Missões</span>
+          </a>
         </button>
         <button disabled className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
           <Briefcase size={16} />
@@ -358,17 +360,21 @@ const Navbars = () => {
               <span>Domus</span>
             </a>
             <a 
-              href="/" 
+              href="/members" 
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
             >
               <Users size={16} />
               <span>Membros</span>
             </a>
-            <button disabled className="flex items-center gap-3 text-slate-600 py-2 border-b border-white/5 text-xs font-bold uppercase tracking-widest cursor-not-allowed text-left">
+            <a 
+              href="/missions" 
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+            >
               <Target size={16} />
               <span>Missões</span>
-            </button>
+            </a>
             <button disabled className="flex items-center gap-3 text-slate-600 py-2 border-b border-white/5 text-xs font-bold uppercase tracking-widest cursor-not-allowed text-left">
               <Briefcase size={16} />
               <span>Projetos</span>

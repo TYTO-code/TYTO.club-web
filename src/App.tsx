@@ -94,10 +94,10 @@ const App = () => {
           path="/" 
           element={user ? <Dashboard userData={userData} /> : <Navigate to="/login" />}
         />
-        <Route path="/missions" element={<MissionsPage user={userData} />}/>
-        <Route path="/projects" element={<ProjectsBoard user={userData} />}/>
-        <Route path="/members" element={<MembersPage />}/>
-        <Route path="/mercadocentral" element={<Marketplace />}/>
+        <Route path="/missions" element={ <MissionsPage user={userData} />}/>
+        <Route path="/projects" element={ <ProjectsBoard user={userData} />}/>
+        <Route path="/members" element={ <MembersPage /> }/>
+        <Route path="/marketplace" element={<Marketplace />}/>
 
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>

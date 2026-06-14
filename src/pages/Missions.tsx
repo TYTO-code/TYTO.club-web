@@ -21,7 +21,7 @@ export default function MissionsPage({ user }: { user: any }) {
   const [searchTerm, setSearchTerm] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
 
-  const categories = ['All', 'Infrastructure', 'Backend', 'AI', 'Frontend']
+  const categories = ['All', 'Infra', 'Backend', 'AI', 'Frontend', 'Comercial', 'Arquitetura']
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
@@ -30,12 +30,11 @@ export default function MissionsPage({ user }: { user: any }) {
         
         <div className="mx-auto max-w-7xl">
           
-          {/* Header Section */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
               <div className="flex items-center gap-2 text-cyan-500 font-black uppercase tracking-[0.3em] text-xs mb-2">
                 <Zap size={14} fill="currentColor" />
-                Available Contracts
+                Contratos disponíveis
               </div>
               <h1 className="text-5xl font-black tracking-tighter uppercase">
                 Mural de <span className="text-cyan-500">Desafios</span>
@@ -47,12 +46,9 @@ export default function MissionsPage({ user }: { user: any }) {
 
             <div className="flex gap-4">
               <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col items-center min-w-[100px]">
-                <span className="text-2xl font-black text-white">
-                  {user?.level || 0}
-                </span>
-
+                <span className="text-[10px] font-black uppercase text-slate-500">Cargo Especial</span>
                 <span className="text-sm font-black text-cyan-400 uppercase">
-                  {user?.tier || 'Iniciante'}
+                  {user?.role || 'Iniciante'}
                 </span>
               </div>
               <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col items-center min-w-[100px]">
@@ -97,7 +93,6 @@ export default function MissionsPage({ user }: { user: any }) {
             </div>
             <p className="text-xs text-amber-200/80 leading-relaxed">
               <strong className="text-amber-400 uppercase">Atenção:</strong> Algumas missões de alto nível exigem patentes superiores. 
-              Mantenha seu XP em dia para desbloquear contratos de Infrastructure e AI.
             </p>
           </div>
 

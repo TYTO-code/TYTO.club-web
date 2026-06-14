@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import Navbars from '../components/navbars.tsx';
-import { Users, User, Search, Shield, Cpu, Code2, Award, Zap, Briefcase, Loader2 } from 'lucide-react';
+import { Users, User, Search, Shield, Zap, Briefcase, Loader2, Code2, GitBranch, Network } from 'lucide-react';
 import { db } from '../services/firebase';
 import { collection, onSnapshot } from 'firebase/firestore';
-import { useUserData } from '../hooks/useUserData';
 
 interface Member {
   id: string;
@@ -15,13 +14,14 @@ interface Member {
   activeProject?: string;
   techStack: string[];
   photoUrl?: string;
+  githubUrl?: string;
+  linkedinUrl?: string;
 }
 
 export default function MembersPage() {
   const [members, setMembers] = useState<Member[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
-  const { userData, loading: userLoading } = useUserData();
 
   useEffect(() => {
     const membersCollectionRef = collection(db, 'users');
@@ -32,7 +32,10 @@ export default function MembersPage() {
         ...(doc.data() as Omit<Member, 'id'>)
       }));
       
+<<<<<<< HEAD
       // Ordena a lista decrescente usando o XP de cada membro (b.xp - a.xp)
+=======
+>>>>>>> 6bede22 (feat: sort members to up xp level)
       const sortedMembers = membersData.sort((a, b) => (b.xp || 0) - (a.xp || 0));
       
       setMembers(sortedMembers);
@@ -58,6 +61,16 @@ export default function MembersPage() {
     }
   };
 
+  const getGithubHref = (urlOrUsername: string) => {
+    if (!urlOrUsername) return '#';
+    return urlOrUsername.startsWith('http') ? urlOrUsername : `https://github.com/${urlOrUsername}`;
+  };
+
+  const getLinkedinHref = (urlOrUsername: string) => {
+    if (!urlOrUsername) return '#';
+    return urlOrUsername.startsWith('http') ? urlOrUsername : `https://linkedin.com/${urlOrUsername.startsWith('in/') ? '' : 'in/'}${urlOrUsername}`;
+  };
+
   const filteredMembers = members.filter(member => 
     (member.name?.toLowerCase() || '').includes(searchQuery.toLowerCase()) ||
     (member.role?.toLowerCase() || '').includes(searchQuery.toLowerCase()) ||
@@ -66,6 +79,16 @@ export default function MembersPage() {
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30 relative">
+      <style>{`
+        @keyframes fast-glow {
+          0%, 100% { transform: scale(1); opacity: 0.25; filter: blur(4px); }
+          50% { transform: scale(1.15); opacity: 0.6; filter: blur(7px); }
+        }
+        .animate-fast-glow {
+          animation: fast-glow 5s ease-in-out infinite;
+        }
+      `}</style>
+
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20"></div>
 
       <Navbars />
@@ -128,9 +151,38 @@ export default function MembersPage() {
                         )}
                       </div>
                       <div>
-                        <h3 className="text-lg font-bold text-white group-hover:text-cyan-400 transition-colors leading-tight">
-                          {member.name}
-                        </h3>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-lg font-bold text-white group-hover:text-cyan-400 transition-colors leading-tight">
+                            {member.name}
+                          </h3>
+                          
+                          {/* Módulo de Redes Sociais com Brilho Pulsante */}
+                          <div className="flex items-center gap-2 ml-1">
+                            {member.githubUrl && (
+                              <a 
+                                href={getGithubHref(member.githubUrl)} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="relative p-1.5 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-emerald-400 hover:text-emerald-300 hover:border-emerald-400/40 transition-all flex items-center justify-center overflow-visible"
+                              >
+                                <div className="absolute inset-0 rounded-lg bg-emerald-500/30 animate-fast-glow pointer-events-none" />
+                                <GitBranch size={13} className="relative z-10" />
+                              </a>
+                            )}
+                            {member.linkedinUrl && (
+                              <a 
+                                href={getLinkedinHref(member.linkedinUrl)}  
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="relative p-1.5 rounded-lg bg-cyan-500/5 border border-cyan-500/20 text-cyan-400 hover:text-cyan-300 hover:border-cyan-500/40 transition-all flex items-center justify-center overflow-visible"
+                              >
+                                <div className="absolute inset-0 rounded-lg bg-cyan-500/30 animate-fast-glow pointer-events-none" />
+                                <Network size={13} className="relative z-10" />
+                              </a>
+                            )}
+                          </div>
+
+                        </div>
                         <p className="text-xs font-mono text-cyan-500/80 mt-0.5">{member.role}</p>
                       </div>
                     </div>
@@ -151,7 +203,11 @@ export default function MembersPage() {
                         <Zap className="w-3 h-3 text-cyan-400" /> XP
                       </span>
                       <span className="text-xs font-bold text-slate-200">
+<<<<<<< HEAD
                         {member.xp.toLocaleString()} XP
+=======
+                        {member.xp?.toLocaleString()} XP
+>>>>>>> 6bede22 (feat: sort members to up xp level)
                       </span>
                     </div>
                   </div>

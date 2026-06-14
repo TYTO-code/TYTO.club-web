@@ -5,16 +5,14 @@ import { Shield, User, Users, Coins, Tag, ShoppingCart, PlusCircle } from 'lucid
 
 export default function Marketplace() {
   const [listings, setListings] = useState([]);
-  const [userBalance, setUserBalance] = useState(2500); // Exemplo de saldo inicial em Dracmas
-  const [scopeFilter, setScopeFilter] = useState('ALL'); // ALL, PERSONAL, TEAM
-  const [typeFilter, setTypeFilter] = useState('ALL');   // ALL, OFFICIAL, CUSTOM
+  const [userBalance, setUserBalance] = useState(2500);
+  const [scopeFilter, setScopeFilter] = useState('ALL');
+  const [typeFilter, setTypeFilter] = useState('ALL');   
   const [loading, setLoading] = useState(true);
 
-  // Buscar anúncios do Firestore em tempo real
   useEffect(() => {
     const listingsRef = collection(db, 'marketplaceListings');
     
-    // Filtros dinâmicos baseados no estado da página
     let constraints = [where('status', '==', 'ACTIVE')];
     
     const q = query(listingsRef, ...constraints);
