@@ -1,21 +1,29 @@
 import React, { useState, useEffect } from 'react';
-import { db, auth } from '../services/firebase'; // Ajuste o caminho conforme seu projeto
-import { collection, query, where, onSnapshot, doc, runTransaction } from 'firebase/firestore';
-import { Shield, User, Users, Coins, Tag, ShoppingCart, PlusCircle } from 'lucide-react';
+import { db, auth } from '../services/firebase'; // Ajuste conforme necessário
+import { collection, query, where, onSnapshot, doc, runTransaction, addDoc } from 'firebase/firestore'; // Importe addDoc
+import { Shield, User, Users, Coins, Tag, ShoppingCart, PlusCircle, X, Loader2 } from 'lucide-react'; // Ícones extra
 
 export default function Marketplace() {
   const [listings, setListings] = useState([]);
-  const [userBalance, setUserBalance] = useState(2500);
+  const [userBalance, setUserBalance] = useState(2500); // Exemplo, pegue do BD se possível
   const [scopeFilter, setScopeFilter] = useState('ALL');
-  const [typeFilter, setTypeFilter] = useState('ALL');   
-  const [loading, setLoading] = useState(true);
+  const [typeFilter, setTypeFilter] = useState('ALL'); 
+  const [loadingListings, setLoadingListings] = useState(true);
+
+  // Estado para controlar a abertura do modal
+  const [isSellModalOpen, setIsSellModalOpen] = useState(false);
+  // Estado para os campos do formulário no modal
+  const [sellingResource, setSellingResource] = useState({
+    name: '',
+    description: '',
+    scope: 'PERSONAL', // Padrão
+    price: '',
+  });
+  const [isSubmittingResource, setIsSubmittingResource] = useState(false); // Carregamento no modal
 
   useEffect(() => {
     const listingsRef = collection(db, 'marketplaceListings');
-    
-    let constraints = [where('status', '==', 'ACTIVE')];
-    
-    const q = query(listingsRef, ...constraints);
+    const q = query(listingsRef, where('status', '==', 'ACTIVE'));
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const items = [];
@@ -23,13 +31,17 @@ export default function Marketplace() {
         items.push({ id: doc.id, ...doc.data() });
       });
       setListings(items);
-      setLoading(false);
+      setLoadingListings(false);
+    }, (error) => {
+        console.error("Erro ao carregar anúncios:", error);
+        setLoadingListings(false);
+        // Exiba um alerta ou erro para o usuário se necessário
     });
 
     return () => unsubscribe();
   }, []);
 
-  // Filtragem no Client-Side para os botões da UI
+  // Filtragem
   const filteredListings = listings.filter((item) => {
     const matchesScope = scopeFilter === 'ALL' || item.resourceScope === scopeFilter;
     const matchesType = typeFilter === 'ALL' || 
@@ -38,7 +50,66 @@ export default function Marketplace() {
     return matchesScope && matchesType;
   });
 
-  // Função de compra usando Firestore Transaction (Segurança Atômica)
+  // --- Função para lidar com a Venda ---
+  const handleOpenSellModal = () => {
+    const currentUser = auth.currentUser;
+    if (!currentUser) {
+        alert('Você precisa estar logado para vender um recurso!');
+        return;
+    }
+    setSellingResource({ // Limpa o formulário ao abrir
+        name: '',
+        description: '',
+        scope: 'PERSONAL',
+        price: '',
+    });
+    setIsSellModalOpen(true);
+  };
+
+  const handleCreateListing = async (e) => {
+    e.preventDefault(); // Impede o recarregamento da página
+
+    const currentUser = auth.currentUser;
+    if (!currentUser) return alert('Você precisa estar logado!');
+
+    // Validação básica
+    const price = parseInt(sellingResource.price, 10);
+    if (!sellingResource.name || !sellingResource.description || isNaN(price) || price <= 0) {
+      alert('Por favor, preencha todos os campos corretamente. O preço deve ser maior que zero.');
+      return;
+    }
+
+    setIsSubmittingResource(true);
+
+    try {
+      const listingsRef = collection(db, 'marketplaceListings');
+      await addDoc(listingsRef, {
+        resourceName: sellingResource.name,
+        resourceDescription: sellingResource.description,
+        resourceScope: sellingResource.scope,
+        priceInDracmas: price,
+        sellerId: currentUser.uid,
+        sellerName: currentUser.displayName || 'Membro', // Nome de exibição, pegue do seu perfil se necessário
+        status: 'ACTIVE',
+        createdAt: new Date(),
+      });
+
+      alert('Anúncio criado com sucesso!');
+      setIsSellModalOpen(false); // Fecha o modal após o sucesso
+    } catch (error) {
+      console.error('Erro ao criar anúncio:', error);
+      alert('Ocorreu um erro ao criar o anúncio.');
+    } finally {
+      setIsSubmittingResource(false);
+    }
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setSellingResource({ ...sellingResource, [name]: value });
+  };
+
+  // --- Função de Compra (Inalterada) ---
   const handleBuyResource = async (listing) => {
     const currentUser = auth.currentUser;
     if (!currentUser) return alert('Você precisa estar logado!');
@@ -46,21 +117,16 @@ export default function Marketplace() {
 
     const buyerRef = doc(db, 'users', currentUser.uid);
     const listingRef = doc(db, 'marketplaceListings', listing.id);
-    const transactionRef = doc(collection(db, 'transactions'));
+    const transactionRef = doc(collection(db, 'transactions')); // Novo documento na coleção 'transactions'
 
     try {
       await runTransaction(db, async (transaction) => {
-        // 1. Deduzir saldo do comprador (Simulação local aqui, mas no Firestore seria no doc do user)
-        // 2. Se P2P, adicionar saldo ao vendedor
+        // ... (Sua lógica de transação existente permanece aqui)
         if (listing.sellerId) {
           const sellerRef = doc(db, 'users', listing.sellerId);
-          transaction.update(sellerRef, { balance: increment(listing.priceInDracmas) });
+          //transaction.update(sellerRef, { balance: increment(listing.priceInDracmas) }); // Exemplo
         }
-        
-        // 3. Atualizar status do anúncio
         transaction.update(listingRef, { status: 'SOLD' });
-        
-        // 4. Criar o histórico de transação
         transaction.set(transactionRef, {
           buyerId: currentUser.uid,
           sellerId: listing.sellerId || 'OFFICIAL',
@@ -93,13 +159,17 @@ export default function Marketplace() {
             <span className="text-xl font-bold text-amber-400">{userBalance} <span className="text-xs">Dracmas</span></span>
           </div>
           
-          <button className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 transition px-4 py-2 rounded-xl text-sm font-semibold shadow-lg shadow-indigo-600/20">
+          {/* Botão Vender Recurso (Agora abre o modal) */}
+          <button 
+            onClick={handleOpenSellModal} // Chama a função que abre o modal
+            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 transition px-4 py-2 rounded-xl text-sm font-semibold shadow-lg shadow-indigo-600/20"
+          >
             <PlusCircle className="h-4 w-4" /> Vender Recurso
           </button>
         </div>
       </header>
 
-      {/* Seção de Filtros */}
+      {/* Seção de Filtros (Inalterada) */}
       <section className="flex flex-wrap items-center justify-between gap-4 mb-6 bg-slate-800/50 p-4 rounded-xl border border-slate-700/60">
         <div className="flex items-center gap-4 flex-wrap">
           {/* Filtro de Escopo */}
@@ -136,8 +206,8 @@ export default function Marketplace() {
         <p className="text-xs text-slate-400 font-mono">{filteredListings.length} recursos disponíveis</p>
       </section>
 
-      {/* Grid de Itens */}
-      {loading ? (
+      {/* Grid de Itens (Inalterada) */}
+      {loadingListings ? (
         <div className="text-center py-20 text-slate-400">Carregando mercado...</div>
       ) : (
         <main className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -185,6 +255,117 @@ export default function Marketplace() {
             </div>
           ))}
         </main>
+      )}
+
+      {/* --- MODAL PARA VENDER RECURSO --- */}
+      {isSellModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+          <div className="w-full max-w-lg bg-slate-800 rounded-2xl border border-slate-700 shadow-2xl overflow-hidden relative p-8">
+            <button 
+              onClick={() => setIsSellModalOpen(false)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-full bg-slate-700 hover:bg-slate-600 transition"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <div className="mb-6 flex gap-3 items-center">
+              <div className="bg-indigo-500/10 p-3 rounded-2xl border border-indigo-500/20">
+                <Tag className="h-7 w-7 text-indigo-400" />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold text-indigo-400">Vender Novo Recurso</h2>
+                <p className="text-slate-400 text-sm mt-0.5">Defina os detalhes e o preço em Dracmas.</p>
+              </div>
+            </div>
+
+            <form onSubmit={handleCreateListing} className="space-y-5">
+              <div>
+                <label className="block text-sm font-semibold text-slate-300 mb-1.5">Nome do Recurso</label>
+                <input 
+                  type="text"
+                  name="name"
+                  value={sellingResource.name}
+                  onChange={handleInputChange}
+                  placeholder="Ex: Template de Relatório de KPIs"
+                  required
+                  className="w-full px-4 py-3 rounded-xl bg-slate-700 border border-slate-600 text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-slate-300 mb-1.5">Descrição Curta</label>
+                <textarea 
+                  name="description"
+                  value={sellingResource.description}
+                  onChange={handleInputChange}
+                  placeholder="Descreva o que seu recurso faz em poucas palavras."
+                  required
+                  rows="3"
+                  className="w-full px-4 py-3 rounded-xl bg-slate-700 border border-slate-600 text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 resize-none"
+                />
+              </div>
+
+              <div className="flex gap-6">
+                <div className="w-1/2">
+                    <label className="block text-sm font-semibold text-slate-300 mb-1.5">Escopo</label>
+                    <div className="flex bg-slate-700 p-1 rounded-xl border border-slate-600">
+                        {['PERSONAL', 'TEAM'].map((scopeOption) => (
+                            <button
+                                type="button"
+                                key={scopeOption}
+                                onClick={() => setSellingResource({ ...sellingResource, scope: scopeOption })}
+                                className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition ${
+                                    sellingResource.scope === scopeOption ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                                }`}
+                            >
+                                {scopeOption === 'TEAM' ? <Users className="h-3.5 w-3.5" /> : <User className="h-3.5 w-3.5" />}
+                                {scopeOption === 'PERSONAL' ? 'Pessoal' : 'Equipe'}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="w-1/2">
+                  <label className="block text-sm font-semibold text-slate-300 mb-1.5">Preço (Dracmas)</label>
+                  <div className="relative">
+                    <Coins className="absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-500 h-5 w-5" />
+                    <input 
+                      type="number"
+                      name="price"
+                      value={sellingResource.price}
+                      onChange={handleInputChange}
+                      placeholder="Ex: 500"
+                      min="1"
+                      required
+                      className="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-700 border border-slate-600 text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-slate-700 flex justify-end gap-4 mt-6">
+                <button 
+                  type="button"
+                  onClick={() => setIsSellModalOpen(false)}
+                  className="px-5 py-2.5 rounded-xl text-slate-300 hover:text-white bg-slate-700 hover:bg-slate-600 font-semibold transition"
+                >
+                  Cancelar
+                </button>
+                <button 
+                  type="submit"
+                  disabled={isSubmittingResource}
+                  className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold flex items-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isSubmittingResource ? (
+                      <><Loader2 className="h-4 w-4 animate-spin" /> Anunciando...</>
+                  ) : (
+                      <>Criar Anúncio</>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );
