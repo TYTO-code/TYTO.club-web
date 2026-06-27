@@ -215,9 +215,11 @@ const Navbars = () => {
             <span>Missões</span>
           </a>
         </button>
-        <button disabled className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-          <Briefcase size={16} />
-          <span>Projetos</span>
+        <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
+           <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+            <Briefcase size={16} />
+            <span>Mercado</span>
+          </a>
         </button>
         
         <div className="h-4 w-px bg-white/10 mx-2" />
