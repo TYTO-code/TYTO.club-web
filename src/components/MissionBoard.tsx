@@ -8,11 +8,21 @@ import { useUserData } from '../hooks/useUserData';
 
 interface MissionBoardProps {
   user: any;
-  filterCategory?: string;
-  searchQuery?: string;
+  filterCategory: string;
+  searchQuery: string;
+  missionScope: 'all' | 'public' | 'team'; 
+  selectedTeam: string;                    
+  userTeams: string[];                     
 }
 
-export default function MissionBoard({ user, filterCategory = 'All', searchQuery = '' }: MissionBoardProps) {
+export default function MissionBoard({ 
+  user, 
+  filterCategory, 
+  searchQuery,
+  missionScope,    // <-- ADICIONADO
+  selectedTeam,    // <-- ADICIONADO
+  userTeams        // <-- ADICIONADO
+}: MissionBoardProps) {
   const [missions, setMissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedMission, setSelectedMission] = useState<any | null>(null);
