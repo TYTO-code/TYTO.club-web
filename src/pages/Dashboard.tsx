@@ -9,6 +9,7 @@ import { AchievementsList } from "../components/AchievementsList";
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { CheckCircle2, Trophy, Loader2, BookmarkCheck } from 'lucide-react';
+import AchievementsPanel from "../components/AchievementsPanel";
 
 interface DashboardProps {
   userData: any;
@@ -100,7 +101,8 @@ export default function Dashboard({ userData }: DashboardProps) {
               <ActiveContracts userId={userData?.uid} />
             </section>
 
-            <AchievementsList />
+
+            <AchievementsPanel unlockedAchievements={userData?.unlockedAchievements} />
             
           </div>
 
