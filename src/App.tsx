@@ -13,6 +13,7 @@ import MissionsPage from './pages/Missions';
 import ProjectsBoard from './pages/Projects';
 import MembersPage from './pages/Members';
 import Marketplace from './pages/Marketplace';
+import LeaderDashboard from './pages/LeaderDashboard';
 
 
 const App = () => {
@@ -94,10 +95,11 @@ const App = () => {
           path="/" 
           element={user ? <Dashboard userData={userData} /> : <Navigate to="/login" />}
         />
-        <Route path="/missions" element={<MissionsPage user={userData} />}/>
-        <Route path="/projects" element={<ProjectsBoard user={userData} />}/>
-        <Route path="/members" element={<MembersPage />}/>
-        <Route path="/mercadocentral" element={<Marketplace />}/>
+        <Route path="/missions" element={ <MissionsPage user={userData} />}/>
+        <Route path="/projects" element={ <ProjectsBoard user={userData} />}/>
+        <Route path="/members" element={ <MembersPage /> }/>
+        <Route path="/leader" element={ <LeaderDashboard /> }/>
+        <Route path="/marketplace" element={<Marketplace />}/>
 
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>

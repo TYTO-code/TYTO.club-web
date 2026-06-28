@@ -65,7 +65,7 @@ export default function EconomyPanel({
           </p>
 
           <p className="text-3xl font-black text-yellow-500">
-            {dracmas} Ð
+            {dracmas.toLocaleString()} Ð
           </p>
         </div>
 
