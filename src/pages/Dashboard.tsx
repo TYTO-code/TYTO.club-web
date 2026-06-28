@@ -5,6 +5,7 @@ import MissionBoard from '../components/MissionBoard';
 import AdminPanel from '../components/AdminPanel';
 import ActiveContracts from '../components/ActiveContracts'; 
 import EconomyPanel from "../components/EconomyPanel";
+import AchievementsPanel from "../components/AchievementsPanel";
 
 interface DashboardProps {
   userData: any;
@@ -45,15 +46,7 @@ export default function Dashboard({ userData }: DashboardProps) {
               <ActiveContracts userId={userData?.uid} />
             </section>
 
-            <section className="bg-slate-900/40 p-6 rounded-xl border border-white/5">
-              <h3 className="text-sm font-bold text-yellow-500/80 uppercase mb-4 tracking-widest">Conquistas</h3>
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-yellow-500/10 border border-yellow-500/50 flex items-center justify-center text-yellow-500 italic font-black">!</div>
-                  <span className="text-xs font-medium">Aqui ficarão suas conquistas</span>
-                </div>
-              </div>
-            </section>
+            <AchievementsPanel unlockedAchievements={userData?.unlockedAchievements} />
             
           </div>
 
