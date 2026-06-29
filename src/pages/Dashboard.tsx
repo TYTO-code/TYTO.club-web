@@ -1,14 +1,13 @@
 'use client'
 
 import React, { useEffect, useState } from 'react';
+import { CheckCircle2, Loader2, BookmarkCheck, ShieldAlert } from 'lucide-react';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../services/firebase';
 import Navbars from '../components/navbars.tsx';
 import AdminPanel from '../components/AdminPanel';
 import ActiveContracts from '../components/ActiveContracts'; 
 import EconomyPanel from "../components/EconomyPanel";
-import { AchievementsList } from "../components/AchievementsList";
-import { doc, getDoc } from 'firebase/firestore';
-import { db } from '../services/firebase';
-import { CheckCircle2, Trophy, Loader2, BookmarkCheck } from 'lucide-react';
 
 interface DashboardProps {
   userData: any;
@@ -83,8 +82,18 @@ export default function Dashboard({ userData }: DashboardProps) {
 
       <main className="container mx-auto px-4 py-12 flex flex-col items-center">
         <div className="w-full max-w-6xl space-y-8">
-          
-          {isAdmin && <AdminPanel />}
+          <nav className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+            <div className="text-sm text-slate-400 font-mono flex items-center">
+              {isAdmin && <AdminPanel />}
+            </div>
+            <a href="/leader" className="flex items-center gap-2 text-cyan-300 bg-cyan-500/10 border border-cyan-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-cyan-500/15">
+              <ShieldAlert size={16} />
+              <span>Leader</span>
+            </a>
+            <div className="text-sm text-slate-400 font-mono">
+              Bem-vindo(a), <span className="font-bold text-slate-100">{userData?.displayName || userData?.name || 'Usuário'}</span>!
+            </div>
+          </nav>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
             
@@ -100,7 +109,15 @@ export default function Dashboard({ userData }: DashboardProps) {
               <ActiveContracts userId={userData?.uid} />
             </section>
 
-            <AchievementsList />
+            <section className="bg-slate-900/40 p-6 rounded-xl border border-white/5">
+              <h3 className="text-sm font-bold text-yellow-500/80 uppercase mb-4 tracking-widest">Conquistas</h3>
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-yellow-500/10 border border-yellow-500/50 flex items-center justify-center text-yellow-500 italic font-black">!</div>
+                  <span className="text-xs font-medium">Aqui ficarão suas conquistas</span>
+                </div>
+              </div>
+            </section>
             
           </div>
 
