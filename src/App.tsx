@@ -10,6 +10,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import HierarquiaPage from './pages/Hierarquia';
 import MissionsPage from './pages/Missions';
+import ProjectsBoard from './pages/Projects';
 
 
 const App = () => {
@@ -92,6 +93,7 @@ const App = () => {
           element={user ? <Dashboard userData={userData} /> : <Navigate to="/login" />}
         />
         <Route path="/missions" element={<MissionsPage user={userData} />}/>
+        <Route path="/projects" element={<ProjectsBoard user={userData} />}/>
 
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>
