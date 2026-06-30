@@ -38,14 +38,20 @@ export interface ProjectStats {
   status: 'Active' | 'Development' | 'Research' | 'On Hold';
   financials: ProjectFinancials;
   productMetrics: ProjectProductMetrics;
-  deliveryHealth: number; // 0-100 score
+  
+  // Telemetry & Health Metrics
+  healthScore: number;           // 0-100 health score
+  deliveryHealth: number;        // 0-100 delivery score
+  devsCount: number;             // Number of developers
+  criticalBugsOpen: number;      // Count of critical bugs
+  
   teamSize: number;
-  startDate: string; // ISO date
-  estimatedCompletion?: string; // ISO date
+  startDate: string;             // ISO date
+  estimatedCompletion?: string;  // ISO date
   description: string;
   
   // ClickUp integration for Demand Tracker
-  clickupListId?: string; // ClickUp List ID for dynamic task fetching
+  clickupListId?: string;        // ClickUp List ID for dynamic task fetching
   
   // Members mapping: Firestore access control
   members?: {
