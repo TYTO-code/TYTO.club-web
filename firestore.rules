@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if user is a global admin
+    function isGlobalAdmin() {
+      return request.auth != null && 
+             exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    
+    // Helper function to check if user is a leader or partner in the project
+    function isProjectMember(projectId) {
+      let projectDoc = get(/databases/$(database)/documents/projects/$(projectId));
+      return projectDoc != null &&
+             (projectDoc.data.members[request.auth.uid] == 'leader' ||
+              projectDoc.data.members[request.auth.uid] == 'partner');
+    }
+    
+    // Helper function to check if user is a project leader
+    function isProjectLeader(projectId) {
+      let projectDoc = get(/databases/$(database)/documents/projects/$(projectId));
+      return projectDoc != null &&
+             projectDoc.data.members[request.auth.uid] == 'leader';
+    }
+    
+    // Default deny all
+    match /{document=**} {
+      allow read, write: false;
+    }
+    
+    // --- PROJECTS COLLECTION ---
+    // Only global admins or project members (leader/partner) can read projects
+    match /projects/{projectId} {
+      allow read: if isGlobalAdmin() || isProjectMember(projectId);
+      
+      // Only leaders or global admins can write/update
+      allow write: if (isGlobalAdmin() || isProjectLeader(projectId)) &&
+                       validateProjectData(resource.data);
+      
+      allow delete: if isGlobalAdmin();
+    }
+    
+    // Validate project data structure
+    function validateProjectData(data) {
+      return data.title is string &&
+             data.projectType in ['Startup', 'Enterprise', 'Internal Tool', 'Research'] &&
+             data.leader is string &&
+             data.status in ['Active', 'Development', 'Research', 'On Hold'] &&
+             data.description is string &&
+             (data.clickupListId == null || data.clickupListId is string) &&
+             (data.members == null || data.members is map);
+    }
+    
+    // --- USERS COLLECTION ---
+    // Users can read their own data, admins can read all
+    match /users/{userId} {
+      allow read: if request.auth != null && 
+                     (request.auth.uid == userId || isGlobalAdmin());
+      allow write: if request.auth != null && request.auth.uid == userId;
+      allow delete: if isGlobalAdmin();
+    }
+    
+    // --- MISSIONS COLLECTION ---
+    // Read access for authenticated users, write for project leaders/admins
+    match /missions/{missionId} {
+      allow read: if request.auth != null;
+      allow write: if isGlobalAdmin();
+    }
+    
+    // --- ADMINS COLLECTION (Access Control) ---
+    // Only admins can read/write, used for role verification
+    match /admins/{adminId} {
+      allow read: if request.auth != null && request.auth.uid == adminId;
+      allow write: if isGlobalAdmin();
+    }
+    
+    // --- TRANSACTIONS / AUDIT LOG ---
+    match /transactions/{transactionId} {
+      allow read: if request.auth != null;
+      allow write: if isGlobalAdmin();
+    }
+  }
+}

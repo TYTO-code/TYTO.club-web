@@ -77,7 +77,7 @@ export default function AdminPanel() {
       });
 
       alert(`Recruta ${newUser.name} ingressado!`);
-      NewUser({ name: '', email: '', password: '' });
+      setNewUser({ name: '', email: '', password: '' });
       setIsOpen(false);
     } catch (error: any) {
       console.error("Erro completo:", error);

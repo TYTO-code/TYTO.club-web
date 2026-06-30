@@ -126,6 +126,7 @@ export default function MembersPage() {
                 />
               </div>
             </div>
+          </div>
 
           {loading ? (
             <div className="w-full py-24 flex flex-col items-center justify-center text-cyan-400 font-mono gap-3">

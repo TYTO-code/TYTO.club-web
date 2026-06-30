@@ -29,6 +29,36 @@ export interface ProjectProductMetrics {
   churnRate: number;
 }
 
+// 3. Consolidated Project Stats (for operational dashboards)
+export interface ProjectStats {
+  id: string;
+  title: string;
+  projectType: ProjectType;
+  leader: string;
+  status: 'Active' | 'Development' | 'Research' | 'On Hold';
+  financials: ProjectFinancials;
+  productMetrics: ProjectProductMetrics;
+  deliveryHealth: number; // 0-100 score
+  teamSize: number;
+  startDate: string; // ISO date
+  estimatedCompletion?: string; // ISO date
+  description: string;
+  
+  // ClickUp integration for Demand Tracker
+  clickupListId?: string; // ClickUp List ID for dynamic task fetching
+  
+  // Members mapping: Firestore access control
+  members?: {
+    [uid: string]: 'leader' | 'partner' | 'contributor';
+  };
+  
+  // Operational metadata
+  tags?: string[];
+  techStack?: string[];
+  slackChannel?: string;
+  gitRepoUrl?: string;
+}
+
 // 3. Centralized descriptions of Project Types
 export const PROJECT_TYPES: Record<ProjectType, ProjectTypeDetail> = {
   Startup: {

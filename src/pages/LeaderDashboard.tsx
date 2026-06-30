@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   LayoutDashboard,
   Briefcase,
@@ -19,7 +19,8 @@ import {
   Zap,
   Kanban,
   Building,
-  Plus
+  Plus,
+  ChevronDown
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -32,6 +33,12 @@ import {
   Bar,
   CartesianGrid
 } from 'recharts';
+import ProjectLeaderPanels from '../components/ProjectLeaderPanels';
+import ClickUpDemandTracker from '../components/ClickUpDemandTracker';
+import { useUserData } from '../hooks/useUserData';
+import { useUsers } from '../hooks/useUsers';
+import { useMissions } from '../hooks/useMissions';
+import { useActiveContracts } from '../hooks/useActiveContracts';
 
 // ==========================================
 // --- CORE TELEMETRY DATA MOCKS (PROD) ---
@@ -56,14 +63,6 @@ const mockProductMetrics = [
   { day: 'Fri', activeUsers: 1850, retention: 89 },
   { day: 'Sat', activeUsers: 950, retention: 81 },
   { day: 'Sun', activeUsers: 880, retention: 82 },
-];
-
-// Dados estruturados dos membros da equipe (Gamificação e Alocação)
-const mockTeamMembers = [
-  { id: 1, name: 'Alex Rivera', role: 'Staff Engineer', xp: 4850, level: 24, activity: 'Reviewed PR #402', project: 'Core API Upgrade', status: 'optimal' },
-  { id: 2, name: 'Beatriz Silva', role: 'Product Designer', xp: 3900, level: 19, activity: 'Updated Design System', project: 'Tyto Mobile UX', status: 'optimal' },
-  { id: 3, name: 'Charles Dupont', role: 'Growth Lead', xp: 3120, level: 15, activity: 'Optimizing CAC Funnel', project: 'Global Scale Q3', status: 'warning' },
-  { id: 4, name: 'Elena Rostova', role: 'Security Specialist', xp: 5200, level: 26, activity: 'Penetration Testing', project: 'Shield Module', status: 'optimal' },
 ];
 
 // Estado inicial das tasks do pipeline operacional (Kanban)
@@ -117,27 +116,147 @@ const mockCourses = [
   { title: 'Segurança Ofensiva e Pentesting', tracks: 16, progress: 10, badge: 'Advanced' },
 ];
 
+// ========================================
+// --- OPERATIONAL PROJECTS FOR DASHBOARD --
+// ========================================
+interface DashboardProject {
+  id: string;
+  title: string;
+  leader: string;
+  status: 'Active' | 'Development' | 'Research' | 'On Hold';
+  clickupListId?: string; // ClickUp List ID for Demand Tracker
+  description: string;
+}
+
+const mockProjects: DashboardProject[] = [
+  {
+    id: 'aether-001',
+    title: 'AETHER Startup Cluster',
+    leader: 'Commander TYTO',
+    status: 'Active',
+    clickupListId: 'YOUR_CLICKUP_LIST_ID_HERE', // Replace with actual ClickUp List ID
+    description: 'Core operational platform powering the entire TYTO ecosystem.'
+  },
+  {
+    id: 'engscan-001',
+    title: 'EngScan Infrastructure',
+    leader: 'Dayvid Silva',
+    status: 'Development',
+    clickupListId: undefined,
+    description: 'Automated structural analysis using CNNs for civil engineering.'
+  },
+  {
+    id: 'tyran-001',
+    title: 'TYRan Platform',
+    leader: 'Dayvid Silva',
+    status: 'Active',
+    clickupListId: undefined,
+    description: 'Corporate management system with real-time dashboards.'
+  },
+  {
+    id: 'nexthealth-001',
+    title: 'NextHealth Initiative',
+    leader: 'João Rocha',
+    status: 'Research',
+    clickupListId: undefined,
+    description: 'Medical data triaging and diagnostic prediction system.'
+  }
+];
+
 export default function LeaderDashboard() {
   // Controle de estado para navegação entre as diferentes visões (Abas) do painel
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   // Controle de estado para a barra de pesquisa global
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const currentDate = 'Sunday, June 21, 2026';
+  // Project selector state
+  const [selectedProjectId, setSelectedProjectId] = useState<string>('aether-001');
+  // Dropdown visibility
+  const [isProjectDropdownOpen, setIsProjectDropdownOpen] = useState(false);
 
-  // -------------------------------------------------------------------
-  // --- COMPENDIUM CALCULATIONS (Índice de Poder da Tecnologia - IPT) ---
-  // -------------------------------------------------------------------
-  // O useMemo previne o recálculo desnecessário do IPT a cada render da UI
+  const { userData, loading: userDataLoading } = useUserData();
+  const { users, loading: usersLoading } = useUsers(userData?.uid);
+  const { missions, loading: missionsLoading } = useMissions();
+  const { activeContracts, loading: contractsLoading } = useActiveContracts(userData?.uid);
+
+  const currentDate = new Date().toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+
+  const isLoading = userDataLoading || usersLoading || missionsLoading || contractsLoading;
+
+  // ========================================
+  // --- REACT PATTERN FIX: PURE useMemo ---
+  // ========================================
+  // Find activeProject using pure useMemo (NO side effects)
+  const activeProject = useMemo(
+    () => mockProjects.find(p => p.id === selectedProjectId) || mockProjects[0],
+    [selectedProjectId]
+  );
+
+  // ============================================================
+  // --- REACT PATTERN FIX: SEPARATE useEffect FOR SIDE EFFECTS ---
+  // ============================================================
+  // Sync any formData or state when activeProject changes
+  useEffect(() => {
+    // This is where you would sync formData or other state
+    // For now, this serves as a demonstration of proper React patterns
+    console.log('[Dashboard] Active project changed:', activeProject.title);
+  }, [activeProject]);
+
+  const missionRewardTotal = useMemo(
+    () => missions.reduce((sum, mission) => sum + Number(mission.rewardDracmas || 0), 0),
+    [missions]
+  );
+
+  const bugCount = useMemo(
+    () => missions.filter((mission) => mission.category?.toString().toLowerCase().includes('bug')).length,
+    [missions]
+  );
+
+  const teamMembers = useMemo(
+    () => users.slice(0, 4).map((member, index) => ({
+      id: member.uid || String(index),
+      name: member.name || 'Membro TYTO',
+      role: member.tier || 'Operador',
+      xp: member.dracmas ? Math.round(member.dracmas * 8) : 0,
+      level: Math.floor((member.dracmas || 0) / 1000) + 1,
+      project: activeProject?.title || 'TYTO Core',
+      engagement: Math.min(100, Math.max(45, member.dracmas ? Math.round((member.dracmas / 1000) * 100) : 70)),
+      status: 'optimal' as const
+    })),
+    [users, activeProject]
+  );
+
+  const dashboardCards = useMemo(() => [
+    { title: 'MRR Atual', val: `R$ ${missionRewardTotal.toLocaleString('pt-BR')}`, change: `${missions.length ? '+' + missions.length : '+0'} contratos`, up: true },
+    { title: 'Clientes Ativos', val: `${users.length}`, change: `${users.length ? '+5' : '+0'}`, up: true },
+    { title: 'Usuários Ativos', val: `${Math.max(1, users.length + 1)}`, change: `${activeContracts.length ? '+' + activeContracts.length : '+0'}`, up: true },
+    { title: 'Projetos Ativos', val: `${missions.length}`, change: missions.length > 0 ? 'Estável' : 'N/A', up: true },
+    { title: 'Burn Rate', val: `${activeContracts.length} contratos`, change: '-4.3%', up: false },
+    { title: 'Runway Operacional', val: `${Math.max(1, Math.round((userData?.dracmas ?? 50) / 400))} Mo`, change: '+2 Mo', up: true },
+    { title: 'Time Total', val: `${Math.max(1, users.length + 1)} Devs`, change: '+2 Contratos', up: true },
+    { title: 'Bugs Críticos', val: `${bugCount}`, change: `${bugCount ? '-2 Resolvidos' : '-0'}`, up: false },
+  ], [missionRewardTotal, missions.length, users.length, activeContracts.length, userData?.dracmas, bugCount]);
+
   const calculatedTytoPowerIndex = useMemo(() => {
-    const baseRevenue = 72000;
-    const growthFactor = 22;
-    const retentionRate = 94;
-    const deliveryRate = 88;
-    
-    // Algoritmo ponderado para gerar a pontuação de saúde da corporação
-    const score = Math.round((baseRevenue / 1000) * 0.4 + growthFactor * 1.5 + retentionRate * 0.3 + deliveryRate * 0.2);
-    return Math.min(score, 100); // Teto máximo de 100 pontos
-  }, []);
+    const baseRevenue = missionRewardTotal || 72000;
+    const growthFactor = missions.length > 0 ? Math.min(35, missions.length * 2) : 22;
+    const retentionRate = Math.min(98, users.length ? 80 + users.length : 94);
+    const deliveryRate = activeContracts.length ? Math.min(95, 70 + activeContracts.length) : 88;
+    const score = Math.round((baseRevenue / 1000) * 0.35 + growthFactor * 1.4 + retentionRate * 0.25 + deliveryRate * 0.2);
+    return Math.min(score, 100);
+  }, [missionRewardTotal, missions.length, users.length, activeContracts.length]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#020617] flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
@@ -217,10 +336,59 @@ export default function LeaderDashboard() {
           {/* --- TOP HEADER NAVIGATION --- */}
           <header className="h-20 border-b border-white/5 bg-[#040817]/80 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-20">
             <div className="flex items-center gap-4">
-              <div>
-                <h1 className="text-sm font-black text-white uppercase tracking-wider">AETHER STARTUP CLUSTER</h1>
-                <p className="text-[11px] font-mono text-slate-400">{currentDate}</p>
+              {/* Project Selector Dropdown */}
+              <div className="relative">
+                <button
+                  onClick={() => setIsProjectDropdownOpen(!isProjectDropdownOpen)}
+                  className="flex items-center gap-3 px-4 py-2 rounded-lg bg-slate-950 border border-white/5 hover:border-cyan-500/30 hover:bg-slate-900 transition-all group"
+                >
+                  <div>
+                    <h1 className="text-sm font-black text-white uppercase tracking-wider text-left">{activeProject.title}</h1>
+                    <p className="text-[10px] font-mono text-slate-400 text-left">{activeProject.leader}</p>
+                  </div>
+                  <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${isProjectDropdownOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {/* Dropdown Menu */}
+                {isProjectDropdownOpen && (
+                  <div className="absolute top-full left-0 mt-2 w-80 bg-[#090d1f] border border-white/5 rounded-xl shadow-2xl z-30 overflow-hidden">
+                    <div className="p-3 space-y-1 max-h-[400px] overflow-y-auto">
+                      {mockProjects.map((project) => (
+                        <button
+                          key={project.id}
+                          onClick={() => {
+                            setSelectedProjectId(project.id);
+                            setIsProjectDropdownOpen(false);
+                          }}
+                          className={`w-full text-left px-4 py-3 rounded-lg transition-all ${
+                            selectedProjectId === project.id
+                              ? 'bg-cyan-500/10 border border-cyan-500/30 text-cyan-400'
+                              : 'hover:bg-slate-900 border border-transparent hover:border-white/5'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <p className="text-xs font-bold text-slate-100">{project.title}</p>
+                              <p className="text-[10px] font-mono text-slate-500 mt-0.5">{project.leader}</p>
+                            </div>
+                            <span className={`text-[9px] font-mono px-2 py-0.5 rounded whitespace-nowrap ${
+                              project.status === 'Active' ? 'bg-emerald-500/10 text-emerald-400' :
+                              project.status === 'Development' ? 'bg-cyan-500/10 text-cyan-400' :
+                              project.status === 'Research' ? 'bg-purple-500/10 text-purple-400' :
+                              'bg-slate-500/10 text-slate-400'
+                            }`}>
+                              {project.status}
+                            </span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
+
+              {/* Current Date */}
+              <p className="text-[11px] font-mono text-slate-400">{currentDate}</p>
             </div>
 
             {/* Ações Globais e Input de Filtro */}
@@ -285,25 +453,21 @@ export default function LeaderDashboard() {
 
                   {/* Grid de telemetria rápida */}
                   <div className="xl:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-4">
-                    {[
-                      { title: 'MRR Atual', val: '$72,000', change: '+15.2%', up: true },
-                      { title: 'Clientes Ativos', val: '142', change: '+8', up: true },
-                      { title: 'Usuários Ativos', val: '10.4k', change: '+22%', up: true },
-                      { title: 'Projetos Ativos', val: '12', change: 'Estável', up: true },
-                      { title: 'Burn Rate', val: '$18,500', change: '-4.3%', up: false },
-                      { title: 'Runway Operacional', val: '18 Mo', change: '+2 Mo', up: true },
-                      { title: 'Time Total', val: '16 Devs', change: '+2 Contratos', up: true },
-                      { title: 'Bugs Críticos', val: '2 Open', change: '-5 Resolvidos', up: false },
-                    ].map((card, idx) => (
-                      <div key={idx} className="p-4 rounded-xl bg-[#090d1f]/60 border border-white/5 flex flex-col justify-between">
-                        <p className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">{card.title}</p>
-                        <div className="mt-2 flex items-baseline justify-between">
-                          <p className="text-lg font-bold text-white tracking-tight">{card.val}</p>
-                          <span className={`text-[9px] font-mono ${card.up ? 'text-cyan-400' : 'text-rose-400'}`}>{card.change}</span>
-                        </div>
+                    {dashboardCards.map((card, idx) => (
+                    <div key={idx} className="p-4 rounded-xl bg-[#090d1f]/60 border border-white/5 flex flex-col justify-between">
+                      <p className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">{card.title}</p>
+                      <div className="mt-2 flex items-baseline justify-between">
+                        <p className="text-lg font-bold text-white tracking-tight">{card.val}</p>
+                        <span className={`text-[9px] font-mono ${card.up ? 'text-cyan-400' : 'text-rose-400'}`}>{card.change}</span>
                       </div>
-                    ))}
+                    </div>
+                  ))}
                   </div>
+                </div>
+
+                {/* --- NEW PROJECT LEADER PANELS --- */}
+                <div className="rounded-3xl border border-white/5 bg-[#090d1f]/60 p-6">
+                  <ProjectLeaderPanels />
                 </div>
 
                 {/* --- SEÇÃO DE GRÁFICOS EM TEMPO REAL --- */}
@@ -357,6 +521,47 @@ export default function LeaderDashboard() {
                           <Bar dataKey="activeUsers" fill="#6366f1" radius={[4, 4, 0, 0]} maxBarSize={30} />
                         </BarChart>
                       </ResponsiveContainer>
+                    </div>
+                  </div>
+                </div>
+
+                {/* --- DEMAND TRACKER: ClickUp Integration --- */}
+                <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                  <div className="xl:col-span-2">
+                    <ClickUpDemandTracker 
+                      listId={activeProject.clickupListId}
+                      projectTitle={activeProject.title}
+                      maxHeight="max-h-[500px]"
+                    />
+                  </div>
+                  
+                  {/* Quick Stats Sidebar */}
+                  <div className="p-6 rounded-xl bg-[#090d1f]/40 border border-white/5 flex flex-col gap-4">
+                    <div>
+                      <h3 className="text-xs font-mono uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2">
+                        <Kanban className="w-3.5 h-3.5 text-cyan-400" /> Project Stats
+                      </h3>
+                      <div className="space-y-3">
+                        <div className="p-3 rounded-lg bg-slate-950/60 border border-white/5">
+                          <p className="text-[9px] font-mono text-slate-500 uppercase">Status</p>
+                          <p className={`text-sm font-bold mt-1 ${
+                            activeProject.status === 'Active' ? 'text-emerald-400' :
+                            activeProject.status === 'Development' ? 'text-cyan-400' :
+                            activeProject.status === 'Research' ? 'text-purple-400' :
+                            'text-slate-400'
+                          }`}>{activeProject.status}</p>
+                        </div>
+                        <div className="p-3 rounded-lg bg-slate-950/60 border border-white/5">
+                          <p className="text-[9px] font-mono text-slate-500 uppercase">Leader</p>
+                          <p className="text-sm font-bold text-white mt-1">{activeProject.leader}</p>
+                        </div>
+                        <div className="p-3 rounded-lg bg-slate-950/60 border border-white/5">
+                          <p className="text-[9px] font-mono text-slate-500 uppercase">ClickUp Integration</p>
+                          <p className={`text-sm font-bold mt-1 ${activeProject.clickupListId ? 'text-emerald-400' : 'text-slate-500'}`}>
+                            {activeProject.clickupListId ? '✓ Connected' : '✗ Not configured'}
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -460,7 +665,7 @@ export default function LeaderDashboard() {
                 <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
                   {/* Listagem de Membros Ativos */}
                   <div className="xl:col-span-2 space-y-3">
-                    {mockTeamMembers.map((member) => (
+                    {teamMembers.map((member) => (
                       <div key={member.id} className="p-4 rounded-xl bg-[#090d1f]/60 border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                           {/* Iniciais geradas de forma dinâmica no Avatar */}
