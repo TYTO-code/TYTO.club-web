@@ -166,9 +166,8 @@ export default function CreateProjectModal({ isOpen, onClose, onSuccess }: Modal
         leader: connectedMembers.find((m) => m.role === 'leader')?.name || connectedMembers[0].name,
         status: 'Development',
         description,
-        clickupListId: clickupListId || undefined,
         members: membersObject,
-        
+
         // Telemetry metrics - initialized with defaults
         healthScore: 100,
         deliveryHealth: 100,
@@ -198,6 +197,10 @@ export default function CreateProjectModal({ isOpen, onClose, onSuccess }: Modal
         startDate: new Date().toISOString(),
         teamSize: connectedMembers.length
       };
+
+      if (clickupListId.trim()) {
+        projectData.clickupListId = clickupListId.trim();
+      }
 
       // Write to Firestore
       const projectRef = doc(db, 'project_stats', slug);

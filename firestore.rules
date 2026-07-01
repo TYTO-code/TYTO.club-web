@@ -35,11 +35,18 @@ service cloud.firestore {
       
       // Only leaders or global admins can write/update
       allow write: if (isGlobalAdmin() || isProjectLeader(projectId)) &&
-                       validateProjectData(resource.data);
+                       validateProjectData(request.resource.data);
       
       allow delete: if isGlobalAdmin();
     }
-    
+
+    match /project_stats/{projectId} {
+      allow read: if isGlobalAdmin() || isProjectMemberStats(projectId);
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.leader && validateProjectData(request.resource.data);
+      allow update: if isGlobalAdmin() || isProjectLeaderStats(projectId) && validateProjectData(request.resource.data);
+      allow delete: if isGlobalAdmin();
+    }
+
     // Validate project data structure
     function validateProjectData(data) {
       return data.title is string &&
@@ -50,14 +57,18 @@ service cloud.firestore {
              (data.clickupListId == null || data.clickupListId is string) &&
              (data.members == null || data.members is map);
     }
-    
-    // --- USERS COLLECTION ---
-    // Users can read their own data, admins can read all
-    match /users/{userId} {
-      allow read: if request.auth != null && 
-                     (request.auth.uid == userId || isGlobalAdmin());
-      allow write: if request.auth != null && request.auth.uid == userId;
-      allow delete: if isGlobalAdmin();
+
+    function isProjectMemberStats(projectId) {
+      let projectDoc = get(/databases/$(database)/documents/project_stats/$(projectId));
+      return projectDoc != null &&
+             (projectDoc.data.members[request.auth.uid] == 'leader' ||
+              projectDoc.data.members[request.auth.uid] == 'partner');
+    }
+
+    function isProjectLeaderStats(projectId) {
+      let projectDoc = get(/databases/$(database)/documents/project_stats/$(projectId));
+      return projectDoc != null &&
+             projectDoc.data.members[request.auth.uid] == 'leader';
     }
     
     // --- MISSIONS COLLECTION ---

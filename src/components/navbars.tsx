@@ -378,10 +378,14 @@ const Navbars = () => {
               <Target size={16} />
               <span>Missões</span>
             </a>
-            <button disabled className="flex items-center gap-3 text-slate-600 py-2 border-b border-white/5 text-xs font-bold uppercase tracking-widest cursor-not-allowed text-left">
+            <a 
+              href="/projects" 
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+            >
               <Briefcase size={16} />
               <span>Projetos</span>
-            </button>
+            </a>
             <a 
               href={resolvedGithubUrl} 
               target="_blank" 

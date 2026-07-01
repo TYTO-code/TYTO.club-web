@@ -1,16 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbars from '../components/navbars.tsx';
 import { Folder, User, Tag, X, Layers, Code2, Activity, ShieldAlert } from 'lucide-react';
+import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { db } from '../services/firebase';
+import type { ProjectStats } from '../config/projectCodex';
 
-
-interface Project {
-  id: string;
-  title: string;
-  leader: string;
-  niche: string;
-  shortDescription: string;
-  fullDescription: string;
-  status: 'Pesquisa' | 'Em Desenvolvimento' | 'Ativo';
+interface Project extends ProjectStats {
   techStack: string[];
 }
 
@@ -18,54 +13,64 @@ interface ProjectsPageProps {
   userData: any;
 }
 
-// Dados mockados altamente alinhados aos projetos reais do laboratório
-const operationalProjects: Project[] = [
-  {
-    id: '1',
-    title: 'EngScan',
-    leader: 'Dayvid Silva',
-    niche: 'Construção Civil',
-    shortDescription: 'Plataforma SaaS para automação de laudos técnicos e análise de imagens estruturais.',
-    fullDescription: 'O EngScan utiliza Redes Neurais Convolucionais (CNNs) para escanear e diagnosticar anomalias em infraestruturas. O objetivo é automatizar a geração de laudos técnicos para engenheiros civis, garantindo alta precisão e velocidade na entrega do diagnóstico.',
-    status: 'Em Desenvolvimento',
-    techStack: ['Python', 'Next.js', 'TensorFlow', 'Figma']
-  },
-  {
-    id: '2',
-    title: 'TYRan',
-    leader: 'Dayvid Silva',
-    niche: 'Gestão Corporativa',
-    shortDescription: 'Sistema de gestão de colaboradores com dashboard dinâmico em tempo real.',
-    fullDescription: 'Uma solução completa para acompanhamento e gestão de equipes do clube. O sistema oferece métricas precisas, controle de acessos e painéis de controle em tempo real para otimizar o fluxo de trabalho e a distribuição de tarefas.',
-    status: 'Ativo',
-    techStack: ['React', 'Node.js', 'Firebase']
-  },
-  {
-    id: '3',
-    title: 'NextHelth',
-    leader: 'João Rocha',
-    niche: 'Saúde',
-    shortDescription: 'Inovação tecnológica voltada para triagem de dados médicos e bem-estar.',
-    fullDescription: 'Pesquisa e desenvolvimento de ferramentas de software para auxiliar profissionais da saúde no acompanhamento de pacientes, estruturação de dados médicos e previsão de diagnósticos baseados em histórico clínico.',
-    status: 'Pesquisa',
-    techStack: ['Java', 'PostgreSQL', 'Figma']
-  }
-];
-
 export default function ProjectsPage({ user }: { user: any }) {
-  const [projects] = useState<Project[]>(operationalProjects);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const projectsQuery = query(collection(db, 'project_stats'), orderBy('title'));
+    const unsubscribe = onSnapshot(
+      projectsQuery,
+      (snapshot) => {
+        const docs = snapshot.docs.map((doc) => {
+          const data = doc.data() as ProjectStats;
+          return {
+            ...data,
+            id: doc.id,
+            techStack: data.techStack || []
+          };
+        });
+        setProjects(docs);
+        setLoading(false);
+      },
+      (snapshotError) => {
+        console.error('Error fetching projects:', snapshotError);
+        setError('Falha ao carregar projetos');
+        setLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, []);
 
   const getStatusStyle = (status: string) => {
     switch (status) {
-      case 'Ativo': 
-        return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.1)]';
-      case 'Em Desenvolvimento': 
+      case 'Active':
+      case 'Development':
         return 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20 shadow-[0_0_15px_rgba(6,180,212,0.1)]';
-      case 'Pesquisa': 
+      case 'Research':
         return 'text-purple-400 bg-purple-500/10 border-purple-500/20 shadow-[0_0_15px_rgba(168,85,247,0.1)]';
+      case 'On Hold':
+        return 'text-amber-400 bg-amber-500/10 border-amber-500/20 shadow-[0_0_15px_rgba(245,158,11,0.1)]';
       default: 
         return 'text-slate-400 bg-slate-500/10 border-slate-500/20';
+    }
+  };
+
+  const translateStatus = (status: string) => {
+    switch (status) {
+      case 'Active':
+        return 'Ativo';
+      case 'Development':
+        return 'Em Desenvolvimento';
+      case 'Research':
+        return 'Pesquisa';
+      case 'On Hold':
+        return 'Em Espera';
+      default:
+        return status;
     }
   };
 
@@ -110,19 +115,19 @@ export default function ProjectsPage({ user }: { user: any }) {
                     {project.title}
                   </h3>
                   <span className={`text-[9px] font-mono uppercase font-black tracking-widest px-2.5 py-1 rounded-md border shrink-0 ${getStatusStyle(project.status)}`}>
-                    {project.status}
+                    {translateStatus(project.status)}
                   </span>
                 </div>
 
                 <p className="text-xs text-slate-400 line-clamp-3 mb-6 flex-grow leading-relaxed">
-                  {project.shortDescription}
+                  {project.description || 'Sem descrição disponível.'}
                 </p>
 
                 <div className="space-y-2.5 pt-4 border-t border-white/5 mt-auto font-mono text-[11px]">
                   <div className="flex items-center gap-2 text-slate-300">
                     <Tag className="w-3.5 h-3.5 text-purple-400" />
-                    <span className="text-slate-500 uppercase font-bold">Nicho:</span> 
-                    <span className="text-slate-200">{project.niche}</span>
+                    <span className="text-slate-500 uppercase font-bold">Tipo:</span> 
+                    <span className="text-slate-200">{project.projectType}</span>
                   </div>
                   <div className="flex items-center gap-2 text-slate-300">
                     <User className="w-3.5 h-3.5 text-cyan-400" />
@@ -164,7 +169,7 @@ export default function ProjectsPage({ user }: { user: any }) {
                     {selectedProject.status}
                   </span>
                   <span className="text-xs font-mono text-slate-400 flex items-center gap-1.5">
-                    <Tag className="w-3.5 h-3.5 text-purple-400" /> {selectedProject.niche}
+                    <Tag className="w-3.5 h-3.5 text-purple-400" /> {selectedProject.projectType}
                   </span>
                 </div>
               </div>
@@ -179,7 +184,7 @@ export default function ProjectsPage({ user }: { user: any }) {
                   Especificação Técnica e Escopo
                 </h4>
                 <p className="text-slate-300 leading-relaxed font-light text-sm bg-slate-900/40 p-4 rounded-xl border border-white/5">
-                  {selectedProject.fullDescription}
+                  {selectedProject.description || 'Sem descrição disponível para este projeto.'}
                 </p>
               </div>
               
