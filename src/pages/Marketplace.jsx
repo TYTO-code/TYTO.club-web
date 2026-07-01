@@ -118,7 +118,10 @@ export default function Marketplace() {
       });
     } catch (error) {
       console.error('Erro ao criar pedido:', error);
-      alert('Não foi possível criar o pedido. Tente novamente.');
+      const message = error?.code === 'permission-denied'
+        ? 'Não foi possível criar o pedido porque o Firestore negou a escrita. Verifique as regras e autenticação do usuário.'
+        : 'Não foi possível criar o pedido. Tente novamente.';
+      alert(message);
     } finally {
       setIsSubmittingRequest(false);
     }

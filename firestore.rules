@@ -23,6 +23,28 @@ service cloud.firestore {
              projectDoc.data.members[request.auth.uid] == 'leader';
     }
     
+    // --- MARKETPLACE / ECONOMY ---
+    match /marketplaceListings/{listingId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update: if request.auth != null;
+      allow delete: if false;
+    }
+
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow update: if request.auth != null;
+      allow delete: if false;
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update: if request.auth != null;
+      allow delete: if false;
+    }
+
     // Default deny all
     match /{document=**} {
       allow read, write: false;

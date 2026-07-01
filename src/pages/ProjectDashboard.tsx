@@ -33,6 +33,7 @@ import {
   Bar,
   CartesianGrid
 } from 'recharts';
+import { doc, updateDoc, arrayUnion, serverTimestamp } from 'firebase/firestore';
 import ProjectLeaderPanels from '../components/ProjectLeaderPanels';
 import ClickUpDemandTracker from '../components/ClickUpDemandTracker';
 import { useUserData } from '../hooks/useUserData';
@@ -42,6 +43,7 @@ import { useActiveContracts } from '../hooks/useActiveContracts';
 import { useProjectStats } from '../hooks/useProjectStats';
 import { useProjectTeamMembers } from '../hooks/useProjectTeamMembers';
 import type { ProjectStats } from '../config/projectCodex';
+import { db } from '../services/firebase';
 
 export interface ProjectStatsWithId extends ProjectStats {
   id: string;
@@ -49,11 +51,29 @@ export interface ProjectStatsWithId extends ProjectStats {
 
 type DashboardProject = ProjectStatsWithId;
 
+interface ProjectClient {
+  name: string;
+  description: string;
+  size: string;
+  segment: string;
+  budget: number;
+  status: string;
+  createdAt?: unknown;
+}
+
 export default function ProjectDashboard() {
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
   const [isProjectDropdownOpen, setIsProjectDropdownOpen] = useState(false);
+  const [clientForm, setClientForm] = useState({
+    name: '',
+    description: '',
+    size: 'SMB',
+    segment: '',
+    budget: '',
+  });
+  const [isSavingClient, setIsSavingClient] = useState(false);
 
   // --- HOOKS DE CONEXÃO REAL COM O FIREBASE ---
   const { userData, loading: userDataLoading } = useUserData();
@@ -183,6 +203,74 @@ export default function ProjectDashboard() {
       status: 'optimal' as const
     }));
   }, [projectTeamMembers, projectTeamLoading, users, activeProject]);
+
+  const isProjectLeader = useMemo(() => {
+    if (!activeProject || !userData) return false;
+
+    const memberRole = activeProject.members?.[userData.uid];
+    const leaderName = activeProject.leader;
+
+    return memberRole === 'leader' || leaderName === userData.name || leaderName === userData.displayName || leaderName === userData.uid;
+  }, [activeProject, userData]);
+
+  const clients = useMemo(() => {
+    return (activeProject?.clients || []) as ProjectClient[];
+  }, [activeProject]);
+
+  const handleClientFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setClientForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleCreateClient = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!activeProject) return;
+    if (!isProjectLeader) {
+      alert('Apenas o líder do projeto pode cadastrar clientes.');
+      return;
+    }
+
+    const name = clientForm.name.trim();
+    const description = clientForm.description.trim();
+    const budget = Number(clientForm.budget);
+
+    if (!name || !description || !Number.isFinite(budget) || budget <= 0) {
+      alert('Preencha o nome, descrição e um orçamento válido.');
+      return;
+    }
+
+    setIsSavingClient(true);
+
+    try {
+      const projectRef = doc(db, 'project_stats', activeProject.id);
+      await updateDoc(projectRef, {
+        clients: arrayUnion({
+          name,
+          description,
+          size: clientForm.size,
+          segment: clientForm.segment.trim() || 'Não informado',
+          budget,
+          status: 'Prospect',
+          createdAt: serverTimestamp(),
+        }),
+      });
+
+      setClientForm({
+        name: '',
+        description: '',
+        size: 'SMB',
+        segment: '',
+        budget: '',
+      });
+      alert('Cliente cadastrado com sucesso.');
+    } catch (error) {
+      console.error('Erro ao cadastrar cliente:', error);
+      alert('Não foi possível salvar o cliente. Tente novamente.');
+    } finally {
+      setIsSavingClient(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -659,7 +747,142 @@ export default function ProjectDashboard() {
               </div>
             )}
 
-            {/* --- ABA 4: STRATEGIC MISSION MATRIX (DADOS HOOK REAL) --- */}
+            {/* --- ABA 4: CLIENTES & NEGÓCIOS --- */}
+            {activeTab === 'business' && (
+              <div className="space-y-6">
+                <div className="flex flex-col gap-2">
+                  <h2 className="text-lg font-black text-white uppercase tracking-wider">Clientes & Negócios</h2>
+                  <p className="text-xs font-mono text-slate-400">Cadastre clientes do projeto com nome, descrição, porte, segmento e orçamento estimado.</p>
+                </div>
+
+                {!isProjectLeader ? (
+                  <div className="p-6 rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-200 text-sm font-mono">
+                    Apenas o líder do projeto pode cadastrar clientes e acompanhar este painel.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_0.9fr] gap-6">
+                    <form onSubmit={handleCreateClient} className="p-6 rounded-xl bg-[#090d1f]/60 border border-white/5 space-y-4">
+                      <div className="flex items-center gap-2 text-sm font-bold text-white uppercase tracking-wider">
+                        <Plus className="w-4 h-4 text-cyan-400" /> Novo cliente
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="text-[10px] font-mono uppercase text-slate-400 block mb-2">Nome / Empresa</label>
+                          <input
+                            name="name"
+                            value={clientForm.name}
+                            onChange={handleClientFormChange}
+                            placeholder="Ex.: Nova Saúde"
+                            className="w-full rounded-lg bg-slate-950 border border-white/5 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
+                            required
+                          />
+                        </div>
+
+                        <div>
+                          <label className="text-[10px] font-mono uppercase text-slate-400 block mb-2">Porte</label>
+                          <select
+                            name="size"
+                            value={clientForm.size}
+                            onChange={handleClientFormChange}
+                            className="w-full rounded-lg bg-slate-950 border border-white/5 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
+                          >
+                            <option value="SMB">SMB</option>
+                            <option value="Médio">Médio</option>
+                            <option value="Grande">Grande</option>
+                            <option value="Enterprise">Enterprise</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-[10px] font-mono uppercase text-slate-400 block mb-2">Descrição</label>
+                        <textarea
+                          name="description"
+                          value={clientForm.description}
+                          onChange={handleClientFormChange}
+                          placeholder="Descreva o cliente, a dor que ele tem e o contexto do projeto."
+                          rows={4}
+                          className="w-full rounded-lg bg-slate-950 border border-white/5 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
+                          required
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="text-[10px] font-mono uppercase text-slate-400 block mb-2">Segmento</label>
+                          <input
+                            name="segment"
+                            value={clientForm.segment}
+                            onChange={handleClientFormChange}
+                            placeholder="Ex.: Saúde"
+                            className="w-full rounded-lg bg-slate-950 border border-white/5 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="text-[10px] font-mono uppercase text-slate-400 block mb-2">Orçamento estimado</label>
+                          <input
+                            name="budget"
+                            type="number"
+                            min="1"
+                            value={clientForm.budget}
+                            onChange={handleClientFormChange}
+                            placeholder="Ex.: 15000"
+                            className="w-full rounded-lg bg-slate-950 border border-white/5 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={isSavingClient}
+                        className="inline-flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cyan-500 disabled:opacity-60"
+                      >
+                        {isSavingClient ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                        Salvar cliente
+                      </button>
+                    </form>
+
+                    <div className="p-6 rounded-xl bg-[#090d1f]/60 border border-white/5">
+                      <div className="flex items-center gap-2 text-sm font-bold text-white uppercase tracking-wider mb-4">
+                        <Briefcase className="w-4 h-4 text-indigo-400" /> Clientes cadastrados
+                      </div>
+
+                      {clients.length === 0 ? (
+                        <div className="rounded-lg border border-dashed border-white/5 p-6 text-center text-xs font-mono text-slate-600 uppercase">
+                          Nenhum cliente cadastrado ainda.
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          {clients.map((client, index) => (
+                            <div key={`${client.name}-${index}`} className="rounded-lg border border-white/5 bg-slate-950/70 p-4">
+                              <div className="flex items-start justify-between gap-3">
+                                <div>
+                                  <h3 className="text-sm font-semibold text-slate-100">{client.name}</h3>
+                                  <p className="text-xs text-slate-400 mt-1">{client.description}</p>
+                                </div>
+                                <span className="rounded-full bg-cyan-500/10 px-2 py-1 text-[10px] font-mono text-cyan-400">
+                                  {client.status || 'Prospect'}
+                                </span>
+                              </div>
+                              <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-mono text-slate-500">
+                                <span className="rounded bg-white/5 px-2 py-1">Porte: {client.size}</span>
+                                <span className="rounded bg-white/5 px-2 py-1">Segmento: {client.segment}</span>
+                                <span className="rounded bg-white/5 px-2 py-1">Orçamento: R$ {Number(client.budget || 0).toLocaleString('pt-BR')}</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* --- ABA 5: STRATEGIC MISSION MATRIX (DADOS HOOK REAL) --- */}
             {activeTab === 'missions' && (
               <div className="space-y-6">
                 <div>
