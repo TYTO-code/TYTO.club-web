@@ -44,4 +44,5 @@ export const achievementsList: AchievementDefinition[] = [
   },
 ];
 
-const conditionMet = achievement.checkCondition(newValue);
+// Example use elsewhere:
+// const conditionMet = achievement.checkCondition(userData);

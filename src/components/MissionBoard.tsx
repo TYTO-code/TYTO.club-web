@@ -11,17 +11,17 @@ interface MissionBoardProps {
   filterCategory: string;
   searchQuery: string;
   missionScope: 'all' | 'public' | 'team'; 
-  selectedTeam: string;                    
-  userTeams: string[];                     
+  selectedProject: string;                    
+  userProjects: { id: string; title?: string }[];                     
 }
 
 export default function MissionBoard({ 
   user, 
   filterCategory, 
   searchQuery,
-  missionScope,    // <-- ADICIONADO
-  selectedTeam,    // <-- ADICIONADO
-  userTeams        // <-- ADICIONADO
+  missionScope,
+  selectedProject,
+  userProjects
 }: MissionBoardProps) {
   const [missions, setMissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,11 +37,22 @@ export default function MissionBoard({
     'Frontend': Layout
   };
 
+  const userProjectIds = userProjects?.map((project) => project.id) || [];
   const filteredMissions = missions.filter(m => {
     const matchesCategory = filterCategory === 'All' || m.category === filterCategory;
     const titleMatch = m.title?.toLowerCase().includes(searchQuery.toLowerCase());
     const descMatch = m.description?.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && (titleMatch || descMatch);
+
+    const missionProjectId = m.projectId || m.teamId || null;
+    const isPublicMission = m.isPublic !== false; // missões existentes sem isPublic são públicas por padrão
+    const visibleToUser = missionScope === 'public'
+      ? isPublicMission
+      : missionScope === 'team'
+        ? missionProjectId && missionProjectId === selectedProject
+        : // all
+          isPublicMission || (missionProjectId && userProjectIds.includes(missionProjectId));
+
+    return matchesCategory && (titleMatch || descMatch) && visibleToUser;
   });
 
   useEffect(() => {

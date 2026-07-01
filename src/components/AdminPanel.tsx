@@ -1,15 +1,17 @@
 'use client'
 
 import React, { useState } from 'react';
-import { PlusCircle, Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2 } from 'lucide-react';
+import { PlusCircle, Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus } from 'lucide-react';
 import { collection, addDoc, doc, setDoc } from 'firebase/firestore';
 import { db, auth } from '../services/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
+import CreateProjectModal from './CreateProjectModal';
 
 export default function AdminPanel() {
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'missions' | 'users'>('missions');
+  const [activeTab, setActiveTab] = useState<'missions' | 'users' | 'projects'>('missions');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isCreateProjectModalOpen, setIsCreateProjectModalOpen] = useState(false);
 
   const [newMission, setNewMission] = useState({
     title: '',
@@ -77,7 +79,7 @@ export default function AdminPanel() {
       });
 
       alert(`Recruta ${newUser.name} ingressado!`);
-      NewUser({ name: '', email: '', password: '' });
+      setNewUser({ name: '', email: '', password: '' });
       setIsOpen(false);
     } catch (error: any) {
       console.error("Erro completo:", error);
@@ -133,6 +135,18 @@ export default function AdminPanel() {
             >
               <UserPlus className="w-3.5 h-3.5" />
               Recrutar
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('projects')}
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+                activeTab === 'projects' 
+                  ? 'bg-red-500/20 text-red-400 border border-red-500/30' 
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <FolderPlus className="w-3.5 h-3.5" />
+              Projetos
             </button>
           </div>
         </div>
@@ -276,6 +290,39 @@ export default function AdminPanel() {
           </button>
         </form>
       )}
+
+      {activeTab === 'projects' && (
+        <div className="flex flex-col gap-4">
+          <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+            <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+              <FolderPlus className="w-4 h-4 text-red-400" />
+              Criar Novo Projeto
+            </h4>
+            <p className="text-xs text-slate-400 mb-4">
+              Registre um novo projeto, atribua membros da equipe e inicialize métricas de telemetria automaticamente.
+            </p>
+            <button
+              type="button"
+              onClick={() => setIsCreateProjectModalOpen(true)}
+              className="w-full bg-red-600 hover:bg-red-500 p-3 rounded-lg font-bold uppercase tracking-widest text-white transition-colors flex items-center justify-center gap-2"
+            >
+              <FolderPlus className="w-4 h-4" />
+              Abrir Criador de Projetos
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Create Project Modal */}
+      <CreateProjectModal
+        isOpen={isCreateProjectModalOpen}
+        onClose={() => setIsCreateProjectModalOpen(false)}
+        onSuccess={(projectId) => {
+          console.log('✓ Projeto criado:', projectId);
+          setIsCreateProjectModalOpen(false);
+          alert(`✓ Projeto "${projectId}" criado com sucesso!`);
+        }}
+      />
 
     </div>
   );

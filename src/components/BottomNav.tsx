@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 const BottomNav = () => {
   const menuItems = [
-    { label: 'Projetos', color: 'border-emerald-500 text-emerald-400', link: '/projetos', external: false },
+    { label: 'Projetos', color: 'border-emerald-500 text-emerald-400', link: '/projects', external: false },
     { label: 'Github', color: 'border-slate-500 text-slate-300', link: 'https://github.com', external: true },
     { label: 'ClickUp', color: 'border-pink-500 text-pink-400', link: 'https://clickup.com', external: true },
     { label: 'Missões', color: 'border-blue-500 text-blue-400', link: '/missions', external: false },

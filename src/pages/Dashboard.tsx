@@ -82,13 +82,14 @@ export default function Dashboard({ userData }: DashboardProps) {
 
       <main className="container mx-auto px-4 py-12 flex flex-col items-center">
         <div className="w-full max-w-6xl space-y-8">
-          <nav className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
-            <div className="text-sm text-slate-400 font-mono flex items-center">
+          <div className="text-sm text-slate-400 font-mono flex items-center">
               {isAdmin && <AdminPanel />}
             </div>
-            <a href="/leader" className="flex items-center gap-2 text-cyan-300 bg-cyan-500/10 border border-cyan-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-cyan-500/15">
+          <nav className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+            
+            <a href="/project-dashboard" className="flex items-center gap-2 text-cyan-300 bg-cyan-500/10 border border-cyan-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-cyan-500/15">
               <ShieldAlert size={16} />
-              <span>Leader</span>
+              <span>Dashboard de Projetos</span>
             </a>
             <div className="text-sm text-slate-400 font-mono">
               Bem-vindo(a), <span className="font-bold text-slate-100">{userData?.displayName || userData?.name || 'Usuário'}</span>!

@@ -60,9 +60,10 @@ export default function DonateModal({
         setAmount(0);
         setSelectedUser("");
         setSearch("");
-        } catch(error){
-            alert("Por agora, as estarão desativada, mas obrigado por testar :)");
-            console.error(error);
+        } catch(error: any){
+            const message = error?.message || "Erro ao transferir Dracmas.";
+            alert(message);
+            console.error("Donate Dracmas error:", error);
         }
     };
 

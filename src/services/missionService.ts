@@ -59,6 +59,50 @@ export const acceptMission = async (mission: any, userId: string) => {
   }
 };
 
+export const createMissionWithRewardPool = async (missionData: any, leaderId: string, rewardDracmas: number) => {
+  if (!leaderId) {
+    throw new Error('Líder não autenticado.');
+  }
+
+  if (!rewardDracmas || rewardDracmas <= 0) {
+    throw new Error('Defina um valor de recompensa em Dracmas maior que zero para o pool.');
+  }
+
+  const leaderRef = doc(db, 'users', leaderId);
+  const missionsRef = collection(db, 'missions');
+  const newMissionRef = doc(missionsRef);
+
+  return await runTransaction(db, async (transaction) => {
+    const leaderSnap = await transaction.get(leaderRef);
+    if (!leaderSnap.exists()) {
+      throw new Error('Dados do líder não encontrados.');
+    }
+
+    const leaderData = leaderSnap.data();
+    const currentBalance = Number(leaderData?.dracmas || 0);
+
+    if (currentBalance < rewardDracmas) {
+      throw new Error('Saldo insuficiente para financiar o pool de recompensa.');
+    }
+
+    transaction.update(leaderRef, {
+      dracmas: increment(-rewardDracmas),
+      updatedAt: serverTimestamp()
+    });
+
+    transaction.set(newMissionRef, {
+      ...missionData,
+      rewardDracmas,
+      rewardPool: rewardDracmas,
+      donatedBy: leaderId,
+      status: 'open',
+      createdAt: missionData.createdAt || serverTimestamp()
+    });
+
+    return { success: true, missionId: newMissionRef.id };
+  });
+};
+
 export const completeContract = async (userMissionId: string, userId: string, xp: number, dracmas: number) => {
   try {
     const userMissionRef = doc(db, 'user_missions', userMissionId);

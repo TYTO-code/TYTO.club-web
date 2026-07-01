@@ -20,20 +20,21 @@ interface Member {
 
 export default function MembersPage() {
   const [members, setMembers] = useState<Member[]>([]);
+  const [memberProjects, setMemberProjects] = useState<Record<string, string[]>>({});
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const membersCollectionRef = collection(db, 'users');
+    const projectsCollectionRef = collection(db, 'project_stats');
 
-    const unsubscribe = onSnapshot(membersCollectionRef, (snapshot) => {
+    const unsubscribeMembers = onSnapshot(membersCollectionRef, (snapshot) => {
       const membersData: Member[] = snapshot.docs.map((doc) => ({
         id: doc.id,
         ...(doc.data() as Omit<Member, 'id'>)
       }));
       
       const sortedMembers = membersData.sort((a, b) => (b.xp || 0) - (a.xp || 0));
-      
       setMembers(sortedMembers);
       setLoading(false);
     }, (error) => {
@@ -41,7 +42,31 @@ export default function MembersPage() {
       setLoading(false);
     });
 
-    return () => unsubscribe();
+    const unsubscribeProjects = onSnapshot(projectsCollectionRef, (snapshot) => {
+      const nextAssignments: Record<string, string[]> = {};
+
+      snapshot.docs.forEach((doc) => {
+        const data = doc.data() as any;
+        const title = data.title || doc.id;
+        const projectMembers = data.members || {};
+
+        Object.keys(projectMembers).forEach((uid) => {
+          if (!nextAssignments[uid]) nextAssignments[uid] = [];
+          if (!nextAssignments[uid].includes(title)) {
+            nextAssignments[uid].push(title);
+          }
+        });
+      });
+
+      setMemberProjects(nextAssignments);
+    }, (error) => {
+      console.error('Error loading project assignments:', error);
+    });
+
+    return () => {
+      unsubscribeMembers();
+      unsubscribeProjects();
+    };
   }, []);
 
   const getStatusColor = (status: string) => {
@@ -107,13 +132,20 @@ export default function MembersPage() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-3 md:items-end">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/5 pb-6">
               <a
                 href="/specialroles"
                 className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
               >
                 <Shield className="w-4 h-4 text-violet-300" />
                 Ver Cargos Especiais
+              </a>
+              <a
+                href="/projects"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
+              >
+                <Briefcase className="w-4 h-4 text-violet-300" />
+                Projetos
               </a>
               <div className="relative w-full md:w-72">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
@@ -126,6 +158,7 @@ export default function MembersPage() {
                 />
               </div>
             </div>
+          </div>
 
           {loading ? (
             <div className="w-full py-24 flex flex-col items-center justify-center text-cyan-400 font-mono gap-3">
@@ -213,11 +246,22 @@ export default function MembersPage() {
                   </div>
 
                   <div className="space-y-4 mt-auto">
-                    {member.activeProject && (
-                      <div className="flex items-center gap-2 text-xs font-mono">
-                        <Briefcase className="w-3.5 h-3.5 text-purple-400" />
-                        <span className="text-slate-500">Alocado em:</span>
-                        <span className="text-slate-200">{member.activeProject}</span>
+                    {(memberProjects[member.id] || member.activeProject) && (
+                      <div className="grid gap-2 text-xs font-mono">
+                        <div className="flex items-center gap-2">
+                          <Briefcase className="w-3.5 h-3.5 text-purple-400" />
+                          <span className="text-slate-500">Projetos:</span>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {(memberProjects[member.id] || (member.activeProject ? [member.activeProject] : [])).map((projectName, idx) => (
+                            <span
+                              key={`${member.id}-project-${idx}`}
+                              className="text-[9px] font-mono text-slate-200 bg-slate-800/60 px-2 py-1 rounded border border-white/10"
+                            >
+                              {projectName}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     )}
 

@@ -14,7 +14,7 @@ import ProjectsBoard from './pages/Projects';
 import MembersPage from './pages/Members';
 import Marketplace from './pages/Marketplace';
 import SpecialRoles from './pages/SpecialRoles';
-import LeaderDashboard from './pages/LeaderDashboard';
+import ProjectDashboard from './pages/ProjectDashboard';
 
 
 const App = () => {
@@ -100,7 +100,7 @@ const App = () => {
         <Route path="/projects" element={ <ProjectsBoard user={userData} />}/>
         <Route path="/members" element={ <MembersPage /> }/>
         <Route path="/specialroles" element={<SpecialRoles />} />
-        <Route path="/leader" element={ <LeaderDashboard /> }/>
+        <Route path="/project-dashboard" element={ <ProjectDashboard /> }/>
         <Route path="/marketplace" element={<Marketplace />}/>
 
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />

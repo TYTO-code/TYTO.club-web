@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, NextRequest } from 'next/server';
 
 interface ClickUpAssignee {
   username: string;
@@ -29,25 +29,54 @@ interface ClickUpTaskCard {
 
 const CLICKUP_BASE = 'https://api.clickup.com/api/v2';
 
-export async function GET() {
-  const listId = process.env.CLICKUP_LIST_ID;
+/**
+ * Secure ClickUp Proxy Route Handler
+ * - Accepts listId as query parameter: ?listId=<listId>
+ * - Securely injects API token from environment (hidden from client)
+ * - Validates and sanitizes input
+ * - Returns clean JSON array of tasks
+ */
+export async function GET(request: NextRequest) {
   const token = process.env.CLICKUP_API_TOKEN;
 
-  if (!token || !listId) {
+  // Security: Validate token exists
+  if (!token) {
     return NextResponse.json(
-      { error: 'Missing ClickUp configuration', details: 'Set CLICKUP_API_TOKEN and CLICKUP_LIST_ID in environment.' },
+      { error: 'Server configuration error: Missing CLICKUP_API_TOKEN' },
       { status: 500 }
     );
   }
 
-  const endpoint = `${CLICKUP_BASE}/list/${encodeURIComponent(listId)}/task`;
+  // Extract listId from query parameters
+  const listId = request.nextUrl.searchParams.get('listId')?.trim();
+
+  // Validate listId is provided and properly formatted
+  if (!listId) {
+    return NextResponse.json(
+      { error: 'Missing required parameter', details: 'Please provide listId as query parameter: ?listId=<listId>' },
+      { status: 400 }
+    );
+  }
+
+  // Sanitize listId (alphanumeric and common separators only)
+  if (!/^[a-zA-Z0-9_-]+$/.test(listId)) {
+    return NextResponse.json(
+      { error: 'Invalid listId format', details: 'listId must contain only alphanumeric characters, underscores, and hyphens' },
+      { status: 400 }
+    );
+  }
+
+  const endpoint = `${CLICKUP_BASE}/list/${encodeURIComponent(listId)}/task?archived=false&page=0&order_by=due_date`;
 
   try {
     const response = await fetch(endpoint, {
+      method: 'GET',
       headers: {
-        Authorization: token,
+        'Authorization': token,
         'Content-Type': 'application/json',
       },
+      // Don't cache to ensure fresh data on each request
+      cache: 'no-store',
     });
 
     if (!response.ok) {
@@ -64,6 +93,7 @@ export async function GET() {
 
     const data = await response.json();
 
+    // Transform ClickUp response to clean, typed format
     const tasks: ClickUpTaskCard[] = Array.isArray(data.tasks)
       ? data.tasks.map((task: any) => ({
           id: String(task.id),
@@ -78,6 +108,35 @@ export async function GET() {
             id: String(task.priority?.id ?? 'none'),
             priority: String(task.priority?.priority ?? 'Normal'),
             color: String(task.priority?.color ?? '#facc15'),
+          },
+          assignees: Array.isArray(task.assignees)
+            ? task.assignees.map((assignee: any) => ({
+                username: assignee.username || assignee.email || 'Unknown',
+                profile_picture: assignee.profile_picture || null,
+              }))
+            : [],
+          url: String(task.url || ''),
+        }))
+      : [];
+
+    // Return clean JSON with proper cache headers
+    return NextResponse.json(
+      { tasks, timestamp: new Date().toISOString() },
+      {
+        headers: {
+          'Cache-Control': 'no-store, max-age=0',
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+  } catch (error) {
+    console.error('[ClickUp API Error]', error);
+    return NextResponse.json(
+      { error: 'Unable to fetch ClickUp tasks', details: String(error) },
+      { status: 500 }
+    );
+  }
+}
           },
           assignees: Array.isArray(task.assignees)
             ? task.assignees.map((assignee: any) => ({
