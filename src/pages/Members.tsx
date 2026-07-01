@@ -132,7 +132,7 @@ export default function MembersPage() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-3 md:items-end">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/5 pb-6">
               <a
                 href="/specialroles"
                 className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
@@ -144,7 +144,7 @@ export default function MembersPage() {
                 href="/projects"
                 className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
               >
-                <Shield className="w-4 h-4 text-violet-300" />
+                <Briefcase className="w-4 h-4 text-violet-300" />
                 Projetos
               </a>
               <div className="relative w-full md:w-72">

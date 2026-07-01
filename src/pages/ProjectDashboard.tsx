@@ -128,77 +128,6 @@ const mockCourses = [
 // ========================================
 type DashboardProject = ProjectStatsWithId;
 
-const mockProjects: DashboardProject[] = [
-  {
-    id: 'aether-001',
-    title: 'AETHER Startup Cluster',
-    projectType: 'Startup',
-    leader: 'Commander TYTO',
-    status: 'Active',
-    description: 'Core operational platform powering the entire TYTO ecosystem.',
-    clickupListId: 'YOUR_CLICKUP_LIST_ID_HERE',
-    financials: { mrr: 45000, arr: 540000, growth: 12, burnRate: 21000, runwayMonths: 9 },
-    productMetrics: { dau: 3200, mau: 10600, retentionRate: 84, churnRate: 6 },
-    healthScore: 92,
-    deliveryHealth: 87,
-    devsCount: 14,
-    criticalBugsOpen: 2,
-    teamSize: 18,
-    startDate: '2024-01-08',
-    estimatedCompletion: '2025-01-15'
-  },
-  {
-    id: 'engscan-001',
-    title: 'EngScan Infrastructure',
-    projectType: 'Enterprise',
-    leader: 'Dayvid Silva',
-    status: 'Development',
-    description: 'Automated structural analysis using CNNs for civil engineering.',
-    financials: { mrr: 28000, arr: 336000, growth: 8, burnRate: 18000, runwayMonths: 6 },
-    productMetrics: { dau: 1900, mau: 7600, retentionRate: 78, churnRate: 11 },
-    healthScore: 78,
-    deliveryHealth: 74,
-    devsCount: 10,
-    criticalBugsOpen: 4,
-    teamSize: 12,
-    startDate: '2024-03-02',
-    estimatedCompletion: '2024-12-21'
-  },
-  {
-    id: 'tyran-001',
-    title: 'TYRan Platform',
-    projectType: 'Internal Tool',
-    leader: 'Dayvid Silva',
-    status: 'Active',
-    description: 'Corporate management system with real-time dashboards.',
-    financials: { mrr: 36000, arr: 432000, growth: 10, burnRate: 23000, runwayMonths: 7 },
-    productMetrics: { dau: 2400, mau: 9800, retentionRate: 86, churnRate: 7 },
-    healthScore: 88,
-    deliveryHealth: 81,
-    devsCount: 13,
-    criticalBugsOpen: 1,
-    teamSize: 15,
-    startDate: '2023-11-10',
-    estimatedCompletion: '2025-02-01'
-  },
-  {
-    id: 'nexthealth-001',
-    title: 'NextHealth Initiative',
-    projectType: 'Research',
-    leader: 'João Rocha',
-    status: 'Research',
-    description: 'Medical data triaging and diagnostic prediction system.',
-    financials: { mrr: 15000, arr: 180000, growth: 5, burnRate: 12500, runwayMonths: 4 },
-    productMetrics: { dau: 1200, mau: 5000, retentionRate: 72, churnRate: 14 },
-    healthScore: 74,
-    deliveryHealth: 69,
-    devsCount: 8,
-    criticalBugsOpen: 6,
-    teamSize: 10,
-    startDate: '2024-05-01',
-    estimatedCompletion: '2025-05-30'
-  }
-];
 
 export default function ProjectDashboard() {
   // Controle de estado para navegação entre as diferentes visões (Abas) do painel
@@ -213,7 +142,7 @@ export default function ProjectDashboard() {
   const { userData, loading: userDataLoading } = useUserData();
   const { users, loading: usersLoading } = useUsers(userData?.uid);
   const { projects, loading: projectsLoading } = useProjectStats();
-  const availableProjects = projects.length > 0 ? projects : mockProjects;
+  const availableProjects = projects;
   const { teamMembers: projectTeamMembers, loading: projectTeamLoading, error: projectTeamError } = useProjectTeamMembers(selectedProjectId);
   const { missions, loading: missionsLoading } = useMissions();
   const { activeContracts, loading: contractsLoading } = useActiveContracts(userData?.uid);
@@ -239,6 +168,7 @@ export default function ProjectDashboard() {
   // ========================================
   // Find activeProject using pure useMemo (NO side effects)
   const activeProject = useMemo(() => {
+    if (availableProjects.length === 0) return null;
     return availableProjects.find((p) => p.id === selectedProjectId) || availableProjects[0];
   }, [selectedProjectId, availableProjects]);
 
@@ -247,8 +177,7 @@ export default function ProjectDashboard() {
   // ============================================================
   // Sync any formData or state when activeProject changes
   useEffect(() => {
-    // This is where you would sync formData or other state
-    // For now, this serves as a demonstration of proper React patterns
+    if (!activeProject) return;
     console.log('[Dashboard] Active project changed:', activeProject.title);
   }, [activeProject]);
 
@@ -280,18 +209,18 @@ export default function ProjectDashboard() {
   }, [projectTeamMembers, projectTeamLoading, users, activeProject]);
 
   const dashboardCards = useMemo(() => {
-    const financials = activeProject.financials || { mrr: 0, arr: 0, growth: 0, burnRate: 0, runwayMonths: 0 };
-    const productMetrics = activeProject.productMetrics || { dau: 0, mau: 0, retentionRate: 0, churnRate: 0 };
+    const financials = activeProject?.financials || { mrr: 0, arr: 0, growth: 0, burnRate: 0, runwayMonths: 0 };
+    const productMetrics = activeProject?.productMetrics || { dau: 0, mau: 0, retentionRate: 0, churnRate: 0 };
 
     return [
       { title: 'MRR Atual', val: `R$ ${financials.mrr.toLocaleString('pt-BR')}`, change: financials.growth ? `+${financials.growth}%` : '—', up: financials.growth >= 0 },
       { title: 'ARR', val: `R$ ${financials.arr.toLocaleString('pt-BR')}`, change: 'Anual', up: true },
-      { title: 'Saúde', val: `${activeProject.healthScore ?? 0}/100`, change: 'Performance', up: (activeProject.healthScore ?? 0) >= 70 },
+      { title: 'Saúde', val: `${activeProject?.healthScore ?? 0}/100`, change: 'Performance', up: (activeProject?.healthScore ?? 0) >= 70 },
       { title: 'DAU', val: `${productMetrics.dau}`, change: `Retenção ${productMetrics.retentionRate ?? 0}%`, up: (productMetrics.retentionRate ?? 0) >= 70 },
-      { title: 'Equipe', val: `${activeProject.teamSize ?? users.length}`, change: `${activeProject.devsCount ?? 0} devs`, up: true },
-      { title: 'Delivery', val: `${activeProject.deliveryHealth ?? 0}/100`, change: 'Entrega', up: (activeProject.deliveryHealth ?? 0) >= 70 },
+      { title: 'Equipe', val: `${activeProject?.teamSize ?? users.length}`, change: `${activeProject?.devsCount ?? 0} devs`, up: true },
+      { title: 'Delivery', val: `${activeProject?.deliveryHealth ?? 0}/100`, change: 'Entrega', up: (activeProject?.deliveryHealth ?? 0) >= 70 },
       { title: 'Burn Rate', val: `R$ ${financials.burnRate.toLocaleString('pt-BR')}`, change: `${financials.runwayMonths ?? 0} meses`, up: financials.burnRate <= 30000 },
-      { title: 'Bugs Críticos', val: `${activeProject.criticalBugsOpen ?? 0}`, change: 'Ativos', up: (activeProject.criticalBugsOpen ?? 0) === 0 }
+      { title: 'Bugs Críticos', val: `${activeProject?.criticalBugsOpen ?? 0}`, change: 'Ativos', up: (activeProject?.criticalBugsOpen ?? 0) === 0 }
     ];
   }, [activeProject, users.length]);
 
@@ -306,8 +235,22 @@ export default function ProjectDashboard() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#020617] flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-cyan-400 font-black uppercase tracking-[0.35em]">CARREGANDO PROJETOS...</p>
+          <p className="mt-4 text-slate-400">Buscando dados reais do painel de projetos.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!activeProject) {
+    return (
+      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-slate-200 font-black uppercase tracking-[0.35em]">NENHUM PROJETO ENCONTRADO</p>
+          <p className="mt-4 text-slate-400">Verifique se existem documentos em project_stats no Firestore.</p>
+        </div>
       </div>
     );
   }

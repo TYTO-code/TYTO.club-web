@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Navbars from '../components/navbars.tsx';
-import { Folder, User, Tag, X, Layers, Code2, Activity, ShieldAlert } from 'lucide-react';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { Folder, User, Tag, X, Layers, Code2, Activity, ShieldAlert, Pencil, Save, ArrowLeft } from 'lucide-react';
+import { collection, onSnapshot, query, orderBy, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import type { ProjectStats } from '../config/projectCodex';
 
@@ -18,6 +18,12 @@ export default function ProjectsPage({ user }: { user: any }) {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [editMode, setEditMode] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editClickupListId, setEditClickupListId] = useState('');
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const projectsQuery = query(collection(db, 'project_stats'), orderBy('title'));
@@ -45,6 +51,14 @@ export default function ProjectsPage({ user }: { user: any }) {
     return () => unsubscribe();
   }, []);
 
+  useEffect(() => {
+    if (!selectedProject) return;
+    setEditTitle(selectedProject.title);
+    setEditDescription(selectedProject.description || '');
+    setEditClickupListId(selectedProject.clickupListId || '');
+    setSaveError(null);
+  }, [selectedProject]);
+
   const getStatusStyle = (status: string) => {
     switch (status) {
       case 'Active':
@@ -71,6 +85,42 @@ export default function ProjectsPage({ user }: { user: any }) {
         return 'Em Espera';
       default:
         return status;
+    }
+  };
+
+  const isProjectLeader = useMemo(() => {
+    if (!selectedProject || !user?.uid) return false;
+    return selectedProject.members?.[user.uid] === 'leader';
+  }, [selectedProject, user]);
+
+  const canEditProject = isProjectLeader;
+
+  const handleSaveProject = async () => {
+    if (!selectedProject) return;
+    setSaveError(null);
+    setSaving(true);
+
+    try {
+      const projectRef = doc(db, 'project_stats', selectedProject.id);
+      await updateDoc(projectRef, {
+        title: editTitle.trim() || selectedProject.title,
+        description: editDescription.trim() || selectedProject.description || '',
+        clickupListId: editClickupListId.trim() || '',
+        updatedAt: new Date().toISOString()
+      });
+
+      setSelectedProject({
+        ...selectedProject,
+        title: editTitle.trim() || selectedProject.title,
+        description: editDescription.trim() || selectedProject.description || '',
+        clickupListId: editClickupListId.trim() || ''
+      });
+      setEditMode(false);
+    } catch (err) {
+      console.error('[Projects] Error saving project:', err);
+      setSaveError(err instanceof Error ? err.message : 'Falha ao salvar alterações');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -156,23 +206,71 @@ export default function ProjectsPage({ user }: { user: any }) {
             </button>
 
             {/* Cabeçalho do Modal */}
-            <div className="flex items-center gap-4 mb-8">
-              <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 shadow-[0_0_15px_rgba(6,180,212,0.1)]">
-                <Layers className="w-7 h-7 text-cyan-400" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-black text-white uppercase tracking-tight mb-1.5">
-                  {selectedProject.title}
-                </h2>
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className={`text-[9px] font-mono uppercase font-black tracking-widest px-2 py-0.5 rounded-md border ${getStatusStyle(selectedProject.status)}`}>
-                    {selectedProject.status}
-                  </span>
-                  <span className="text-xs font-mono text-slate-400 flex items-center gap-1.5">
-                    <Tag className="w-3.5 h-3.5 text-purple-400" /> {selectedProject.projectType}
-                  </span>
+            <div className="flex flex-col gap-4 mb-8 md:flex-row md:items-start md:justify-between">
+              <div className="flex items-center gap-4">
+                <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 shadow-[0_0_15px_rgba(6,180,212,0.1)]">
+                  <Layers className="w-7 h-7 text-cyan-400" />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-black text-white uppercase tracking-tight mb-1.5">
+                    {canEditProject && editMode ? (
+                      <input
+                        className="w-full rounded-2xl border border-white/10 bg-slate-900/80 px-4 py-3 text-2xl font-black text-white outline-none focus:border-cyan-500"
+                        value={editTitle}
+                        onChange={(e) => setEditTitle(e.target.value)}
+                      />
+                    ) : (
+                      selectedProject.title
+                    )}
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className={`text-[9px] font-mono uppercase font-black tracking-widest px-2 py-0.5 rounded-md border ${getStatusStyle(selectedProject.status)}`}>
+                      {selectedProject.status}
+                    </span>
+                    <span className="text-xs font-mono text-slate-400 flex items-center gap-1.5">
+                      <Tag className="w-3.5 h-3.5 text-purple-400" /> {selectedProject.projectType}
+                    </span>
+                  </div>
                 </div>
               </div>
+
+              {canEditProject && (
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  {editMode ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleSaveProject}
+                        disabled={saving}
+                        className="inline-flex items-center gap-2 rounded-2xl bg-emerald-500 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition hover:bg-emerald-400 disabled:opacity-40"
+                      >
+                        <Save className="w-4 h-4" /> Salvar alterações
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditMode(false);
+                          setEditTitle(selectedProject.title);
+                          setEditDescription(selectedProject.description || '');
+                          setEditClickupListId(selectedProject.clickupListId || '');
+                          setSaveError(null);
+                        }}
+                        className="inline-flex items-center gap-2 rounded-2xl bg-white/5 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-100 transition hover:bg-white/10"
+                      >
+                        <ArrowLeft className="w-4 h-4" /> Cancelar
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setEditMode(true)}
+                      className="inline-flex items-center gap-2 rounded-2xl bg-cyan-500 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition hover:bg-cyan-400"
+                    >
+                      <Pencil className="w-4 h-4" /> Editar projeto
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Corpo do Modal */}
@@ -183,9 +281,36 @@ export default function ProjectsPage({ user }: { user: any }) {
                   <Activity className="w-3.5 h-3.5" />
                   Especificação Técnica e Escopo
                 </h4>
-                <p className="text-slate-300 leading-relaxed font-light text-sm bg-slate-900/40 p-4 rounded-xl border border-white/5">
-                  {selectedProject.description || 'Sem descrição disponível para este projeto.'}
-                </p>
+                {canEditProject && editMode ? (
+                  <textarea
+                    value={editDescription}
+                    onChange={(e) => setEditDescription(e.target.value)}
+                    rows={6}
+                    className="w-full resize-none rounded-2xl border border-white/10 bg-slate-900/80 p-4 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
+                  />
+                ) : (
+                  <p className="text-slate-300 leading-relaxed font-light text-sm bg-slate-900/40 p-4 rounded-xl border border-white/5">
+                    {selectedProject.description || 'Sem descrição disponível para este projeto.'}
+                  </p>
+                )}
+
+                {canEditProject && editMode && (
+                  <div className="mt-5 rounded-2xl border border-white/10 bg-slate-900/80 p-4">
+                    <label className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-2 inline-block">
+                      ClickUp List ID
+                    </label>
+                    <input
+                      value={editClickupListId}
+                      onChange={(e) => setEditClickupListId(e.target.value)}
+                      placeholder="Ex: 12345abcde"
+                      className="mt-2 w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
+                    />
+                    <p className="mt-3 text-xs text-slate-500">
+                      Atualize o ClickUp ID para que o rastreador de demandas conecte à lista correta.
+                    </p>
+                    {saveError && <p className="mt-3 text-sm text-rose-300">{saveError}</p>}
+                  </div>
+                )}
               </div>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

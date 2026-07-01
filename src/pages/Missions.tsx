@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import MissionBoard from '../components/MissionBoard'
 import Navbars from '../components/navbars.tsx';
 import { 
@@ -13,6 +13,7 @@ import {
   Lock,      // Ícone para missões privadas/equipe
   Users      // Ícone para equipes
 } from 'lucide-react'
+import { useProjectStats } from '../hooks/useProjectStats'
 
 // Simulando um modal simples de criação (você pode extrair para um componente separado depois)
 import CreateMissionModal from '../components/CreateMissionModal' 
@@ -22,25 +23,42 @@ export default function MissionsPage({ user }: { user: any }) {
     return <div className="p-20 text-center text-cyan-500 font-mono">IDENTIFICANDO MEMBRO...</div>;
   }
 
-  // 1. Verificação de Liderança (Adapte com base na sua role do banco de dados)
-  const isLeader = user?.role?.toLowerCase() === 'líder' || user?.role?.toLowerCase() === 'leader' || user?.isLeader === true;
+  // 1. Verificação de Liderança e projetos do usuário
+  const { projects } = useProjectStats();
+
+  const userId = user?.uid || user?.id;
+  const userProjectOptions = useMemo(() => {
+    if (!userId) return [];
+    return projects.filter((project) => project.members?.[userId]);
+  }, [projects, userId]);
+
+  const leaderProjectOptions = useMemo(() => {
+    if (!userId) return [];
+    return projects.filter((project) => project.members?.[userId] === 'leader');
+  }, [projects, userId]);
+
+  const isLeader = leaderProjectOptions.length > 0 || user?.role?.toLowerCase() === 'líder' || user?.role?.toLowerCase() === 'leader' || user?.isLeader === true;
 
   // Estados de Filtro
   const [searchTerm, setSearchTerm] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
   
-  // 'all' = vê tudo permitido, 'public' = apenas públicas, 'team' = apenas da equipe selecionada
+  // 'all' = vê tudo permitido, 'public' = apenas públicas, 'team' = apenas do projeto selecionado
   const [missionScope, setMissionScope] = useState<'all' | 'public' | 'team'>('all')
-  const [selectedTeam, setSelectedTeam] = useState<string>('all')
+  const [selectedProject, setSelectedProject] = useState<string>('all')
   
   // Estado para controlar o modal de criação
   const [isModalOpen, setIsModalOpen] = useState(false)
 
   const categories = ['All', 'Infra', 'Backend', 'IA', 'Frontend', 'Comercial', 'Arquitetura', 'Segurança']
   
-  // Mock das equipes do usuário (caso não venha no objeto user, garanta que seu Auth/Context traga isso)
-  // Exemplo: user.teams = ['Alpha Squad', 'Dev Team Delta']
-  const userTeams = user?.teams || []; 
+  const projectOptions = userProjectOptions;
+
+  useEffect(() => {
+    if (missionScope === 'team' && selectedProject === 'all' && projectOptions.length > 0) {
+      setSelectedProject(projectOptions[0].id);
+    }
+  }, [missionScope, selectedProject, projectOptions]);
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
@@ -90,13 +108,13 @@ export default function MissionsPage({ user }: { user: any }) {
             </div>
           </div>
 
-          {/* NOVOS FILTROS: Separação de Missões Públicas / Equipes */}
+          {/* NOVOS FILTROS: Separação de Missões Públicas / Projetos */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
             
             {/* Filtro por Escopo (Pública vs Privada) */}
             <div className="bg-white/5 border border-white/10 p-2 rounded-xl flex gap-2">
               <button
-                onClick={() => { setMissionScope('all'); setSelectedTeam('all'); }}
+                onClick={() => { setMissionScope('all'); setSelectedProject('all'); }}
                 className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold uppercase transition-all flex items-center justify-center gap-2 ${
                   missionScope === 'all' ? 'bg-white/10 text-cyan-400 border border-cyan-500/30' : 'text-slate-400 hover:text-slate-200'
                 }`}
@@ -104,7 +122,7 @@ export default function MissionsPage({ user }: { user: any }) {
                 <LayoutGrid size={14} /> Todas
               </button>
               <button
-                onClick={() => { setMissionScope('public'); setSelectedTeam('all'); }}
+                onClick={() => { setMissionScope('public'); setSelectedProject('all'); }}
                 className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold uppercase transition-all flex items-center justify-center gap-2 ${
                   missionScope === 'public' ? 'bg-white/10 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200'
                 }`}
@@ -114,42 +132,42 @@ export default function MissionsPage({ user }: { user: any }) {
               <button
                 onClick={() => {
                   setMissionScope('team');
-                  if (userTeams.length > 0 && selectedTeam === 'all') {
-                    setSelectedTeam(userTeams[0]); // Seleciona a primeira equipe por padrão
+                  if (projectOptions.length > 0 && selectedProject === 'all') {
+                    setSelectedProject(projectOptions[0].id); // Seleciona o primeiro projeto por padrão
                   }
                 }}
                 className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold uppercase transition-all flex items-center justify-center gap-2 ${
                   missionScope === 'team' ? 'bg-white/10 text-amber-400 border border-amber-500/30' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <Lock size={14} /> Equipe
+                <Lock size={14} /> Projeto
               </button>
             </div>
 
-            {/* Filtro Seletivo das Equipes que o membro participa */}
+            {/* Filtro Seletivo dos Projetos que o membro participa */}
             <div className="md:col-span-2 flex items-center gap-3 bg-white/5 border border-white/10 p-2 rounded-xl">
               <span className="text-xs font-bold uppercase text-slate-500 px-2 flex items-center gap-1 whitespace-nowrap">
-                <Users size={14} /> Suas Equipes:
+                <Users size={14} /> Seus Projetos:
               </span>
               
-              {userTeams.length === 0 ? (
-                <span className="text-xs text-slate-500 italic px-2">Você não está em nenhuma equipe.</span>
+              {projectOptions.length === 0 ? (
+                <span className="text-xs text-slate-500 italic px-2">Você não está em nenhum projeto.</span>
               ) : (
                 <div className="flex gap-2 overflow-x-auto w-full scrollbar-hide">
-                  {userTeams.map((team: string) => (
+                  {projectOptions.map((project) => (
                     <button
-                      key={team}
+                      key={project.id}
                       disabled={missionScope !== 'team'}
-                      onClick={() => setSelectedTeam(team)}
+                      onClick={() => setSelectedProject(project.id)}
                       className={`px-4 py-2 rounded-lg text-xs font-bold uppercase transition-all border whitespace-nowrap ${
                         missionScope !== 'team' 
                           ? 'opacity-40 cursor-not-allowed border-transparent text-slate-600'
-                          : selectedTeam === team
+                          : selectedProject === project.id
                             ? 'bg-amber-500/20 text-amber-400 border-amber-500/40 shadow-[0_0_15px_rgba(245,158,11,0.15)]'
                             : 'bg-transparent text-slate-400 border-white/5 hover:border-white/10'
                       }`}
                     >
-                      {team}
+                      {project.title}
                     </button>
                   ))}
                 </div>
@@ -205,8 +223,8 @@ export default function MissionsPage({ user }: { user: any }) {
                 filterCategory={activeCategory} 
                 searchQuery={searchTerm}
                 missionScope={missionScope}
-                selectedTeam={selectedTeam}
-                userTeams={userTeams}
+                selectedProject={selectedProject}
+                userProjects={userProjectOptions}
              />
           </div>
 
@@ -218,7 +236,7 @@ export default function MissionsPage({ user }: { user: any }) {
         <CreateMissionModal 
           isOpen={isModalOpen} 
           onClose={() => setIsModalOpen(false)} 
-          leaderTeams={userTeams} 
+          leaderProjects={leaderProjectOptions}
           user={user}
         />
       )}

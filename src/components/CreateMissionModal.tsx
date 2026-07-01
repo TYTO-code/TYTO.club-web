@@ -3,38 +3,61 @@
 import React, { useState } from 'react'
 import { X, Globe, Lock } from 'lucide-react'
 
+import { db } from '../services/firebase'
+import { createMissionWithRewardPool } from '../services/missionService'
+
 interface CreateMissionModalProps {
   isOpen: boolean
   onClose: () => void
-  leaderTeams: string[]
+  leaderProjects: { id: string; title: string }[]
   user: any
 }
 
-export default function CreateMissionModal({ isOpen, onClose, leaderTeams }: CreateMissionModalProps) {
+export default function CreateMissionModal({ isOpen, onClose, leaderProjects, user }: CreateMissionModalProps) {
   if (!isOpen) return null
 
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState('Infra')
   const [isPublic, setIsPublic] = useState(true)
-  const [selectedTeam, setSelectedTeam] = useState(leaderTeams[0] || '')
+  const [selectedProject, setSelectedProject] = useState<string>(leaderProjects[0]?.id || '')
+  const [rewardDracmas, setRewardDracmas] = useState<number>(50)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  React.useEffect(() => {
+    if (leaderProjects.length > 0) {
+      setSelectedProject(leaderProjects[0].id)
+    }
+  }, [leaderProjects])
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     const missionData = {
       title,
       category,
       isPublic,
-      teamId: isPublic ? null : selectedTeam,
-      createdAt: new Date(),
+      projectId: isPublic ? null : selectedProject,
+      createdBy: user?.uid || user?.id || null,
+      createdAt: new Date().toISOString(),
+      minTier: 'Neófito',
+      description: title,
+      rewardXp: 50,
+      rewardPool: rewardDracmas,
+      status: 'open'
     }
 
-    console.log('Enviando para o Firestore:', missionData)
-    // Aqui entrará a sua lógica de addDoc(collection(db, "missions"), missionData)
-    
-    // Reset e fechar
-    setTitle('')
-    onClose()
+    try {
+      await createMissionWithRewardPool(missionData, user?.uid || user?.id, rewardDracmas)
+      alert('Missão criada com sucesso! Dracmas foram doados para o pool.')
+      setTitle('')
+      setCategory('Infra')
+      setIsPublic(true)
+      setSelectedProject(leaderProjects[0]?.id || '')
+      setRewardDracmas(50)
+      onClose()
+    } catch (error: any) {
+      console.error('Erro criando missão privada:', error)
+      alert(error?.message || 'Falha ao criar missão.')
+    }
   }
 
   return (
@@ -78,6 +101,18 @@ export default function CreateMissionModal({ isOpen, onClose, leaderTeams }: Cre
             </select>
           </div>
 
+          <div>
+            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">Valor do Pool de Recompensa (Dracmas)</label>
+            <input
+              type="number"
+              min={1}
+              value={rewardDracmas}
+              onChange={(e) => setRewardDracmas(Number(e.target.value))}
+              className="w-full bg-slate-800 border border-white/10 rounded-xl py-3 px-4 text-sm text-slate-100 focus:outline-none focus:border-cyan-500/50 transition-all"
+            />
+            <p className="text-xs text-slate-500 mt-2">O líder do projeto doa esse valor para financiar o contrato.</p>
+          </div>
+
           {/* Visibilidade da Missão */}
           <div>
             <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">Nível de Visibilidade</label>
@@ -110,19 +145,19 @@ export default function CreateMissionModal({ isOpen, onClose, leaderTeams }: Cre
           {/* Seletor de Equipe (Apenas se for privada) */}
           {!isPublic && (
             <div className="animate-in fade-in slide-in-from-top-2 duration-200">
-              <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">Selecione o Esquadrão Destinatário</label>
-              {leaderTeams.length === 0 ? (
+              <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">Selecione o Projeto Destinatário</label>
+              {leaderProjects.length === 0 ? (
                 <p className="text-xs text-rose-400 bg-rose-500/10 p-3 rounded-xl border border-rose-500/20">
-                  Você precisa liderar alguma equipe para criar missões privadas.
+                  Você precisa liderar algum projeto para criar missões privadas.
                 </p>
               ) : (
                 <select 
-                  value={selectedTeam}
-                  onChange={(e) => setSelectedTeam(e.target.value)}
+                  value={selectedProject}
+                  onChange={(e) => setSelectedProject(e.target.value)}
                   className="w-full bg-slate-800 border border-white/10 rounded-xl py-3 px-4 text-sm text-slate-100 focus:outline-none focus:border-cyan-500/50 transition-all"
                 >
-                  {leaderTeams.map(team => (
-                    <option key={team} value={team}>{team}</option>
+                  {leaderProjects.map((project) => (
+                    <option key={project.id} value={project.id}>{project.title || project.id}</option>
                   ))}
                 </select>
               )}
@@ -140,7 +175,7 @@ export default function CreateMissionModal({ isOpen, onClose, leaderTeams }: Cre
             </button>
             <button
               type="submit"
-              disabled={!isPublic && leaderTeams.length === 0}
+              disabled={!isPublic && leaderProjects.length === 0}
               className="flex-1 py-3 bg-cyan-500 hover:bg-cyan-400 disabled:opacity-30 disabled:cursor-not-allowed text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-[0_0_15px_rgba(6,182,212,0.3)] transition-all"
             >
               Publicar Contrato

@@ -1,5 +1,4 @@
 import { auth } from "./firebase";
-import { API_URL } from "./api";
 
 async function getAuthHeaders() {
   const user = auth.currentUser;
@@ -16,9 +15,11 @@ async function getAuthHeaders() {
   };
 }
 
+const ECONOMY_API = "/api/economy";
+
 export const purchaseItem = async (userId: string, itemId: string, price: number) => {
   const response = await fetch(
-    `${API_URL}/api/economy/transfer`,
+    `${ECONOMY_API}/purchase`,
     {
       method: "POST",
       headers: await getAuthHeaders(),
@@ -41,7 +42,7 @@ export const purchaseItem = async (userId: string, itemId: string, price: number
 
 export const applyMonthlyFee = async (userId: string,) => {
   const response = await fetch(
-    `${API_URL}/api/economy/transfer`,
+    `${ECONOMY_API}/monthly-fee`,
     {
       method: "POST",
       headers: await getAuthHeaders(),
@@ -60,7 +61,7 @@ export const applyMonthlyFee = async (userId: string,) => {
 
 export const transferDracmas = async (toUserId: string, amount: number) => {
   const response = await fetch(
-    `${API_URL}/api/economy/transfer`,
+    `${ECONOMY_API}/transfer`,
     {
       method: "POST",
       headers: await getAuthHeaders(),
