@@ -1,25 +1,78 @@
-import React from 'react';
+'use client'
+
+import React, { useEffect, useState } from 'react';
+import { CheckCircle2, Loader2, BookmarkCheck, ShieldAlert } from 'lucide-react';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../services/firebase';
 import Navbars from '../components/navbars.tsx';
-import BottomNav from '../components/BottomNav';
-import MissionBoard from '../components/MissionBoard';
 import AdminPanel from '../components/AdminPanel';
 import ActiveContracts from '../components/ActiveContracts'; 
 import EconomyPanel from "../components/EconomyPanel";
-import AchievementsPanel from "../components/AchievementsPanel";
 
 interface DashboardProps {
   userData: any;
 }
 
+interface MissionDetails {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  rewardXp: number;
+  rewardDracmas: number;
+}
+
 export default function Dashboard({ userData }: DashboardProps) {
   const isAdmin = userData?.admin === true;
+  const userId = userData?.uid || userData?.id;
 
-  const safeUser = {
-    id: userData?.uid || userData?.id, 
-    uid: userData?.uid || userData?.id,  
-    name: userData?.name || 'Recruta',
-    tier: userData?.tier || 'Neófito'
-  };
+  const [completedMissions, setCompletedMissions] = useState<MissionDetails[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Efeito corrigido para garantir que o índice 0 e todos os outros sejam varridos sem perdas
+  useEffect(() => {
+    async function fetchCompletedMissions() {
+      // Converte para array garantido, tratando caso venha como estrutura de objeto indexado
+      const rawMissions = userData?.completedMissions;
+      const missionIds = rawMissions ? Object.values(rawMissions).filter(Boolean) as string[] : [];
+
+      if (missionIds.length === 0) {
+        setCompletedMissions([]);
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        
+        // Executa a busca baseada no ID mapeando do início ao fim do array
+        const promises = missionIds.map(async (id) => {
+          if (!id || typeof id !== 'string') return null;
+          
+          const missionRef = doc(db, 'missions', id.trim());
+          const missionSnap = await getDoc(missionRef);
+          
+          if (missionSnap.exists()) {
+            return { id: missionSnap.id, ...missionSnap.data() } as MissionDetails;
+          }
+          return null;
+        });
+
+        const results = await Promise.all(promises);
+        
+        // Remove apenas os nulos (missões deletadas no banco), mantendo a ordem e o item 0 intacto
+        const validMissions = results.filter((m): m is MissionDetails => m !== null);
+        
+        setCompletedMissions(validMissions);
+      } catch (error) {
+        console.error("Erro crítico ao resgatar o índice de missões:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchCompletedMissions();
+  }, [userData?.completedMissions]);
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
@@ -29,8 +82,19 @@ export default function Dashboard({ userData }: DashboardProps) {
 
       <main className="container mx-auto px-4 py-12 flex flex-col items-center">
         <div className="w-full max-w-6xl space-y-8">
-          
-          {isAdmin && <AdminPanel />}
+          <div className="text-sm text-slate-400 font-mono flex items-center">
+              {isAdmin && <AdminPanel />}
+            </div>
+          <nav className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+            
+            <a href="/project-dashboard" className="flex items-center gap-2 text-cyan-300 bg-cyan-500/10 border border-cyan-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-cyan-500/15">
+              <ShieldAlert size={16} />
+              <span>Dashboard de Projetos</span>
+            </a>
+            <div className="text-sm text-slate-400 font-mono">
+              Bem-vindo(a), <span className="font-bold text-slate-100">{userData?.displayName || userData?.name || 'Usuário'}</span>!
+            </div>
+          </nav>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
             
@@ -46,17 +110,76 @@ export default function Dashboard({ userData }: DashboardProps) {
               <ActiveContracts userId={userData?.uid} />
             </section>
 
-            <AchievementsPanel unlockedAchievements={userData?.unlockedAchievements} />
+            <section className="bg-slate-900/40 p-6 rounded-xl border border-white/5">
+              <h3 className="text-sm font-bold text-yellow-500/80 uppercase mb-4 tracking-widest">Conquistas</h3>
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-yellow-500/10 border border-yellow-500/50 flex items-center justify-center text-yellow-500 italic font-black">!</div>
+                  <span className="text-xs font-medium">Aqui ficarão suas conquistas</span>
+                </div>
+              </div>
+            </section>
             
           </div>
 
           <div className="w-full pt-8 border-t border-white/5">
-            <MissionBoard user={safeUser} />
+            <div className="flex items-center gap-2 mb-6">
+              <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+              <h2 className="text-xl font-black uppercase tracking-tight text-white">
+                Contratos Finalizados
+              </h2>
+              <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono px-2 py-0.5 rounded-md">
+                {completedMissions.length}
+              </span>
+            </div>
+
+            {loading ? (
+              <div className="py-12 flex items-center justify-center text-slate-500 font-mono gap-2 text-xs uppercase tracking-widest">
+                <Loader2 className="w-4 h-4 animate-spin text-cyan-500" /> Consultando arquivos do clã...
+              </div>
+            ) : completedMissions.length === 0 ? (
+              <div className="p-12 rounded-xl bg-slate-900/20 border border-white/5 border-dashed text-center text-slate-500 font-mono text-xs uppercase tracking-wider">
+                Nenhum contrato assinado foi finalizado ainda por este membro.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {completedMissions.map((mission) => (
+                  <div 
+                    key={mission.id}
+                    className="p-5 rounded-xl bg-slate-900/50 border border-emerald-500/10 hover:border-emerald-500/30 flex flex-col justify-between gap-4 relative overflow-hidden group transition-all"
+                  >
+                    {/* Brilho sutil no hover */}
+                    <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-500/[0.02] group-hover:bg-emerald-500/[0.05] rounded-full blur-xl pointer-events-none transition-all" />
+                    
+                    <div>
+                      <div className="flex justify-between items-center gap-2 mb-2">
+                        <span className="text-[9px] font-mono uppercase bg-slate-950 text-slate-400 px-2 py-0.5 rounded border border-white/5 tracking-wider">
+                          {mission.category || 'Geral'}
+                        </span>
+                        <span className="text-[10px] font-mono text-emerald-400 font-bold flex items-center gap-1 bg-emerald-500/5 px-2 py-0.5 rounded-md border border-emerald-500/10">
+                          <BookmarkCheck className="w-3 h-3" /> Arquivado
+                        </span>
+                      </div>
+                      <h4 className="text-sm font-bold text-slate-100 group-hover:text-emerald-400 transition-colors line-clamp-1">
+                        {mission.title}
+                      </h4>
+                      <p className="text-xs text-slate-400 line-clamp-2 mt-1 italic font-light">
+                        {mission.description}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-3 border-t border-white/5 text-[11px] font-mono">
+                      <span className="text-amber-500/90 font-semibold">🪙 {mission.rewardDracmas || 0} Dracmas</span>
+                      <span className="text-emerald-400 font-black">+{mission.rewardXp || 0} XP</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
         </div>
       </main>
-
     </div>
   );
 }

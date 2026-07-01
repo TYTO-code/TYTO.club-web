@@ -1,16 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Navbars from '../components/navbars.tsx';
-import { Folder, User, Tag, X, Layers, Code2, Activity, ShieldAlert } from 'lucide-react';
+import { Folder, User, Tag, X, Layers, Code2, Activity, ShieldAlert, Pencil, Save, ArrowLeft } from 'lucide-react';
+import { collection, onSnapshot, query, orderBy, doc, updateDoc } from 'firebase/firestore';
+import { db } from '../services/firebase';
+import type { ProjectStats } from '../config/projectCodex';
 
-
-interface Project {
-  id: string;
-  title: string;
-  leader: string;
-  niche: string;
-  shortDescription: string;
-  fullDescription: string;
-  status: 'Pesquisa' | 'Em Desenvolvimento' | 'Ativo';
+interface Project extends ProjectStats {
   techStack: string[];
 }
 
@@ -18,54 +13,114 @@ interface ProjectsPageProps {
   userData: any;
 }
 
-// Dados mockados altamente alinhados aos projetos reais do laboratório
-const operationalProjects: Project[] = [
-  {
-    id: '1',
-    title: 'EngScan',
-    leader: 'Dayvid Silva',
-    niche: 'Construção Civil',
-    shortDescription: 'Plataforma SaaS para automação de laudos técnicos e análise de imagens estruturais.',
-    fullDescription: 'O EngScan utiliza Redes Neurais Convolucionais (CNNs) para escanear e diagnosticar anomalias em infraestruturas. O objetivo é automatizar a geração de laudos técnicos para engenheiros civis, garantindo alta precisão e velocidade na entrega do diagnóstico.',
-    status: 'Em Desenvolvimento',
-    techStack: ['Python', 'Next.js', 'TensorFlow', 'Figma']
-  },
-  {
-    id: '2',
-    title: 'TYRan',
-    leader: 'Dayvid Silva',
-    niche: 'Gestão Corporativa',
-    shortDescription: 'Sistema de gestão de colaboradores com dashboard dinâmico em tempo real.',
-    fullDescription: 'Uma solução completa para acompanhamento e gestão de equipes do clube. O sistema oferece métricas precisas, controle de acessos e painéis de controle em tempo real para otimizar o fluxo de trabalho e a distribuição de tarefas.',
-    status: 'Ativo',
-    techStack: ['React', 'Node.js', 'Firebase']
-  },
-  {
-    id: '3',
-    title: 'NextHelth',
-    leader: 'João Rocha',
-    niche: 'Saúde',
-    shortDescription: 'Inovação tecnológica voltada para triagem de dados médicos e bem-estar.',
-    fullDescription: 'Pesquisa e desenvolvimento de ferramentas de software para auxiliar profissionais da saúde no acompanhamento de pacientes, estruturação de dados médicos e previsão de diagnósticos baseados em histórico clínico.',
-    status: 'Pesquisa',
-    techStack: ['Java', 'PostgreSQL', 'Figma']
-  }
-];
-
-export default function ProjectsPage({ userData }: ProjectsPageProps) {
-  const [projects] = useState<Project[]>(operationalProjects);
+export default function ProjectsPage({ user }: { user: any }) {
+  const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [editMode, setEditMode] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editClickupListId, setEditClickupListId] = useState('');
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const projectsQuery = query(collection(db, 'project_stats'), orderBy('title'));
+    const unsubscribe = onSnapshot(
+      projectsQuery,
+      (snapshot) => {
+        const docs = snapshot.docs.map((doc) => {
+          const data = doc.data() as ProjectStats;
+          return {
+            ...data,
+            id: doc.id,
+            techStack: data.techStack || []
+          };
+        });
+        setProjects(docs);
+        setLoading(false);
+      },
+      (snapshotError) => {
+        console.error('Error fetching projects:', snapshotError);
+        setError('Falha ao carregar projetos');
+        setLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!selectedProject) return;
+    setEditTitle(selectedProject.title);
+    setEditDescription(selectedProject.description || '');
+    setEditClickupListId(selectedProject.clickupListId || '');
+    setSaveError(null);
+  }, [selectedProject]);
 
   const getStatusStyle = (status: string) => {
     switch (status) {
-      case 'Ativo': 
-        return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.1)]';
-      case 'Em Desenvolvimento': 
+      case 'Active':
+      case 'Development':
         return 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20 shadow-[0_0_15px_rgba(6,180,212,0.1)]';
-      case 'Pesquisa': 
+      case 'Research':
         return 'text-purple-400 bg-purple-500/10 border-purple-500/20 shadow-[0_0_15px_rgba(168,85,247,0.1)]';
+      case 'On Hold':
+        return 'text-amber-400 bg-amber-500/10 border-amber-500/20 shadow-[0_0_15px_rgba(245,158,11,0.1)]';
       default: 
         return 'text-slate-400 bg-slate-500/10 border-slate-500/20';
+    }
+  };
+
+  const translateStatus = (status: string) => {
+    switch (status) {
+      case 'Active':
+        return 'Ativo';
+      case 'Development':
+        return 'Em Desenvolvimento';
+      case 'Research':
+        return 'Pesquisa';
+      case 'On Hold':
+        return 'Em Espera';
+      default:
+        return status;
+    }
+  };
+
+  const isProjectLeader = useMemo(() => {
+    if (!selectedProject || !user?.uid) return false;
+    return selectedProject.members?.[user.uid] === 'leader';
+  }, [selectedProject, user]);
+
+  const canEditProject = isProjectLeader;
+
+  const handleSaveProject = async () => {
+    if (!selectedProject) return;
+    setSaveError(null);
+    setSaving(true);
+
+    try {
+      const projectRef = doc(db, 'project_stats', selectedProject.id);
+      await updateDoc(projectRef, {
+        title: editTitle.trim() || selectedProject.title,
+        description: editDescription.trim() || selectedProject.description || '',
+        clickupListId: editClickupListId.trim() || '',
+        updatedAt: new Date().toISOString()
+      });
+
+      setSelectedProject({
+        ...selectedProject,
+        title: editTitle.trim() || selectedProject.title,
+        description: editDescription.trim() || selectedProject.description || '',
+        clickupListId: editClickupListId.trim() || ''
+      });
+      setEditMode(false);
+    } catch (err) {
+      console.error('[Projects] Error saving project:', err);
+      setSaveError(err instanceof Error ? err.message : 'Falha ao salvar alterações');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -110,19 +165,19 @@ export default function ProjectsPage({ userData }: ProjectsPageProps) {
                     {project.title}
                   </h3>
                   <span className={`text-[9px] font-mono uppercase font-black tracking-widest px-2.5 py-1 rounded-md border shrink-0 ${getStatusStyle(project.status)}`}>
-                    {project.status}
+                    {translateStatus(project.status)}
                   </span>
                 </div>
 
                 <p className="text-xs text-slate-400 line-clamp-3 mb-6 flex-grow leading-relaxed">
-                  {project.shortDescription}
+                  {project.description || 'Sem descrição disponível.'}
                 </p>
 
                 <div className="space-y-2.5 pt-4 border-t border-white/5 mt-auto font-mono text-[11px]">
                   <div className="flex items-center gap-2 text-slate-300">
                     <Tag className="w-3.5 h-3.5 text-purple-400" />
-                    <span className="text-slate-500 uppercase font-bold">Nicho:</span> 
-                    <span className="text-slate-200">{project.niche}</span>
+                    <span className="text-slate-500 uppercase font-bold">Tipo:</span> 
+                    <span className="text-slate-200">{project.projectType}</span>
                   </div>
                   <div className="flex items-center gap-2 text-slate-300">
                     <User className="w-3.5 h-3.5 text-cyan-400" />
@@ -151,23 +206,71 @@ export default function ProjectsPage({ userData }: ProjectsPageProps) {
             </button>
 
             {/* Cabeçalho do Modal */}
-            <div className="flex items-center gap-4 mb-8">
-              <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 shadow-[0_0_15px_rgba(6,180,212,0.1)]">
-                <Layers className="w-7 h-7 text-cyan-400" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-black text-white uppercase tracking-tight mb-1.5">
-                  {selectedProject.title}
-                </h2>
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className={`text-[9px] font-mono uppercase font-black tracking-widest px-2 py-0.5 rounded-md border ${getStatusStyle(selectedProject.status)}`}>
-                    {selectedProject.status}
-                  </span>
-                  <span className="text-xs font-mono text-slate-400 flex items-center gap-1.5">
-                    <Tag className="w-3.5 h-3.5 text-purple-400" /> {selectedProject.niche}
-                  </span>
+            <div className="flex flex-col gap-4 mb-8 md:flex-row md:items-start md:justify-between">
+              <div className="flex items-center gap-4">
+                <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 shadow-[0_0_15px_rgba(6,180,212,0.1)]">
+                  <Layers className="w-7 h-7 text-cyan-400" />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-black text-white uppercase tracking-tight mb-1.5">
+                    {canEditProject && editMode ? (
+                      <input
+                        className="w-full rounded-2xl border border-white/10 bg-slate-900/80 px-4 py-3 text-2xl font-black text-white outline-none focus:border-cyan-500"
+                        value={editTitle}
+                        onChange={(e) => setEditTitle(e.target.value)}
+                      />
+                    ) : (
+                      selectedProject.title
+                    )}
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className={`text-[9px] font-mono uppercase font-black tracking-widest px-2 py-0.5 rounded-md border ${getStatusStyle(selectedProject.status)}`}>
+                      {selectedProject.status}
+                    </span>
+                    <span className="text-xs font-mono text-slate-400 flex items-center gap-1.5">
+                      <Tag className="w-3.5 h-3.5 text-purple-400" /> {selectedProject.projectType}
+                    </span>
+                  </div>
                 </div>
               </div>
+
+              {canEditProject && (
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  {editMode ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleSaveProject}
+                        disabled={saving}
+                        className="inline-flex items-center gap-2 rounded-2xl bg-emerald-500 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition hover:bg-emerald-400 disabled:opacity-40"
+                      >
+                        <Save className="w-4 h-4" /> Salvar alterações
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditMode(false);
+                          setEditTitle(selectedProject.title);
+                          setEditDescription(selectedProject.description || '');
+                          setEditClickupListId(selectedProject.clickupListId || '');
+                          setSaveError(null);
+                        }}
+                        className="inline-flex items-center gap-2 rounded-2xl bg-white/5 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-100 transition hover:bg-white/10"
+                      >
+                        <ArrowLeft className="w-4 h-4" /> Cancelar
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setEditMode(true)}
+                      className="inline-flex items-center gap-2 rounded-2xl bg-cyan-500 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition hover:bg-cyan-400"
+                    >
+                      <Pencil className="w-4 h-4" /> Editar projeto
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Corpo do Modal */}
@@ -178,9 +281,36 @@ export default function ProjectsPage({ userData }: ProjectsPageProps) {
                   <Activity className="w-3.5 h-3.5" />
                   Especificação Técnica e Escopo
                 </h4>
-                <p className="text-slate-300 leading-relaxed font-light text-sm bg-slate-900/40 p-4 rounded-xl border border-white/5">
-                  {selectedProject.fullDescription}
-                </p>
+                {canEditProject && editMode ? (
+                  <textarea
+                    value={editDescription}
+                    onChange={(e) => setEditDescription(e.target.value)}
+                    rows={6}
+                    className="w-full resize-none rounded-2xl border border-white/10 bg-slate-900/80 p-4 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
+                  />
+                ) : (
+                  <p className="text-slate-300 leading-relaxed font-light text-sm bg-slate-900/40 p-4 rounded-xl border border-white/5">
+                    {selectedProject.description || 'Sem descrição disponível para este projeto.'}
+                  </p>
+                )}
+
+                {canEditProject && editMode && (
+                  <div className="mt-5 rounded-2xl border border-white/10 bg-slate-900/80 p-4">
+                    <label className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-2 inline-block">
+                      ClickUp List ID
+                    </label>
+                    <input
+                      value={editClickupListId}
+                      onChange={(e) => setEditClickupListId(e.target.value)}
+                      placeholder="Ex: 12345abcde"
+                      className="mt-2 w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
+                    />
+                    <p className="mt-3 text-xs text-slate-500">
+                      Atualize o ClickUp ID para que o rastreador de demandas conecte à lista correta.
+                    </p>
+                    {saveError && <p className="mt-3 text-sm text-rose-300">{saveError}</p>}
+                  </div>
+                )}
               </div>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

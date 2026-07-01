@@ -1,12 +1,21 @@
-import React, { useState } from 'react';
-// Ícones adicionados: Target (Missões), Briefcase (Projetos), Github e CheckSquare (ClickUp)
-import { Coins, User, LogOut, Target, Briefcase, GitBranch, CheckSquare, Home } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { 
+  User, 
+  Users, 
+  LogOut, 
+  Target, 
+  Briefcase, 
+  GitBranch, 
+  CheckSquare, 
+  Home,
+  Menu,
+  X 
+} from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { signOut } from 'firebase/auth';
 import { auth } from '../services/firebase';
 import EditProfileModal from './EditProfileModal';
 
-// 1. Definição das interfaces para tipagem explícita
 interface Rank {
   name: string;
   xp: string | number;
@@ -20,7 +29,6 @@ interface Tier {
   ranks: Rank[];
 }
 
-// Seu array de hierarquias fornecido
 const hierarchyTiers: Tier[] = [
   {
     title: 'Nível Divino',
@@ -71,25 +79,20 @@ const hierarchyTiers: Tier[] = [
   }
 ];
 
-// 2. Helper para limpar os pontos da string de XP e retornar um número
 const parseXpValue = (xp: string | number): number => {
   if (typeof xp === 'number') return xp;
   return parseInt(xp.replace(/\./g, ''), 10);
 };
 
-// 3. Função matemática de cálculo de progresso dinâmico por segmento
 const getDynamicProgress = (userXp: number) => {
-  // Achata todos os ranks em uma única lista linear
   const flatRanks = hierarchyTiers
     .flatMap((tier) => tier.ranks)
     .map((rank) => ({
       ...rank,
       numericXp: parseXpValue(rank.xp)
     }))
-    // Ordena do menor XP para o maior para mapear corretamente o progresso
     .sort((a, b) => a.numericXp - b.numericXp);
 
-  // Descobre qual o rank atual baseado no XP do usuário
   let currentRankIndex = 0;
   for (let i = 0; i < flatRanks.length; i++) {
     if (userXp >= flatRanks[i].numericXp) {
@@ -109,7 +112,6 @@ const getDynamicProgress = (userXp: number) => {
     nextLevelXp = nextRank.numericXp;
     const currentLevelFloor = currentRank.numericXp;
     
-    // Calcula o progresso baseado estritamente na janela/segmento entre os dois níveis
     const totalXpInSegment = nextLevelXp - currentLevelFloor;
     const userXpInSegment = userXp - currentLevelFloor;
 
@@ -125,8 +127,20 @@ const getDynamicProgress = (userXp: number) => {
 };
 
 const Navbars = () => {
-  const { userData, loading, error } = useUserData();
+  const { userData, loading } = useUserData();
   const [isModalOpen, setIsModalOpen] = useState(false);  
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isMobileMenuOpen]);
 
   if (loading) {
     return (
@@ -137,10 +151,8 @@ const Navbars = () => {
     );
   }
 
-  // Fallback caso o Firestore demore ou falte a propriedade xp
   const userXp = userData?.xp || 0;
 
-  // Executa os cálculos matemáticos dinâmicos
   const { 
     currentRank, 
     nextRank, 
@@ -148,11 +160,31 @@ const Navbars = () => {
     progressPercentage 
   } = getDynamicProgress(userXp);
 
+  const resolvedGithubUrl = userData?.githubUrl
+    ? (userData.githubUrl.startsWith('http') ? userData.githubUrl : `https://github.com/${userData.githubUrl}`)
+    : 'https://github.com';
+
   return (
-    <nav className="w-full bg-[#050b14]/80 backdrop-blur-md border-b border-cyan-900/30 px-6 py-3 flex items-center justify-between">
+    <nav className="relative w-full bg-[#050b14]/80 backdrop-blur-md border-b border-cyan-900/30 px-6 py-3 flex items-center justify-between z-50">
       
-      {/* XP Progress Bar Dinâmica (Esquerda) */}
-      <div className="flex items-center gap-4 flex-1">
+      <style dangerouslySetInnerHTML={{__html: `
+        @keyframes aurora-drift {
+          0%, 100% { transform: translate(-50%, -10px) scale(1); opacity: 0.4; filter: blur(24px); }
+          50% { transform: translate(-48%, 5px) scale(1.1); opacity: 0.7; filter: blur(32px); }
+        }
+        @keyframes pulse-line {
+          0%, 100% { opacity: 0.3; width: 40%; }
+          50% { opacity: 0.8; width: 75%; }
+        }
+      `}} />
+
+      <div className="flex md:hidden items-center">
+        <span className="text-sm font-black tracking-widest text-cyan-500 uppercase font-sans">
+          TYTO
+        </span>
+      </div>
+
+      <div className="hidden md:flex items-center gap-4 flex-1">
         <div className="w-full max-w-[200px] h-3 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/20">
           <div 
             className="h-full bg-gradient-to-r from-cyan-500 to-blue-600 shadow-[0_0_10px_#06b6d4] transition-all duration-500"
@@ -163,27 +195,42 @@ const Navbars = () => {
           {userXp.toLocaleString()} / {nextRank ? nextLevelXp.toLocaleString() : 'MAX'} XP
         </span>
       </div>
-      <div className="h-4 w-px bg-white/10 mx-2" />
+
+      <div className="h-4 w-px bg-white/10 mx-2 hidden md:block" />
         
-      {/* Botões de Navegação (Centro) */}
       <div className="hidden md:flex items-center justify-center gap-6 flex-1">
         <a href="/" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
           <Home size={16} />
-          <span>Dashboard</span>
+          <span>Domus</span>
         </a>
-        <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
-          <Target size={16} />
-          <span>Missões</span>
-        </a>
-        <a href="/projects" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
-          <Briefcase size={16} />
-          <span>Projetos</span>
-        </a>
+        <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
+          <a href="/members" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+            <Users size={16} />
+            <span>Membros</span>
+          </a>
+        </button>
+        <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
+          <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+            <Target size={16} />
+            <span>Missões</span>
+          </a>
+        </button>
         
-        {/* Divisor Visual */}
+        <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
+           <a href="/marketplace" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+            <Briefcase size={16} />
+            <span>Mercado</span>
+          </a>
+        </button>
+        
         <div className="h-4 w-px bg-white/10 mx-2" />
         
-        <a href="https://github.com/" target="_blank" rel="noopener noreferrer" className="...">
+        <a 
+          href={resolvedGithubUrl} 
+          target="_blank" 
+          rel="noopener noreferrer" 
+          className="flex items-center gap-2 text-slate-400 hover:text-green-400 transition-colors text-xs font-bold uppercase tracking-widest"
+        >
           <GitBranch size={16} />
           <span>GitHub</span>
         </a>
@@ -193,27 +240,32 @@ const Navbars = () => {
         </a>
       </div>
 
-      {/* User Info & Stats (Direita) */}
-      <div className="flex items-center justify-end gap-8 flex-1">
+      <div className="flex items-center justify-end gap-3 sm:gap-4 flex-1 md:flex-initial">
         
-        {/* User Profile Summary */}
-        <div className="flex items-center gap-3 pl-6 border-l border-white/10">
+        <div className="hidden md:flex items-center gap-3 pl-6 border-l border-white/10">
           <div 
-            className="text-right hidden md:block cursor-pointer hover:opacity-80 transition-opacity"
+            className="text-right cursor-pointer hover:opacity-80 transition-opacity"
             onClick={() => setIsModalOpen(true)}
           >
             <p className="text-sm font-bold text-white">{userData?.name}</p>
-            {/* Exibe dinamicamente o nome do Rank atual do usuário calculado */}
             <p className={`text-[10px] uppercase tracking-widest font-semibold ${currentRank.color}`}>
               {currentRank.name}
             </p>
           </div>
           
           <div 
-            className="h-10 w-10 rounded-full bg-purple-600/20 flex items-center justify-center border border-purple-500/30 cursor-pointer hover:border-purple-400 transition-colors"
+            className="h-10 w-10 rounded-full bg-purple-600/20 flex items-center justify-center border border-purple-500/30 cursor-pointer hover:border-purple-400 transition-colors overflow-hidden"
             onClick={() => setIsModalOpen(true)}
           >
-            <User className="h-5 w-5 text-purple-400" />
+            {userData?.photoUrl ? (
+              <img 
+                src={userData.photoUrl} 
+                alt={userData?.name || 'Membro'} 
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <User className="h-5 w-5 text-purple-400" />
+            )}
           </div>
 
           <button 
@@ -223,6 +275,13 @@ const Navbars = () => {
             <LogOut size={16} />
           </button>
         </div>
+
+        <button 
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          className="md:hidden p-2 text-slate-400 hover:text-white transition-colors focus:outline-none"
+        >
+          {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
         
         {isModalOpen && (
           <EditProfileModal 
@@ -233,6 +292,134 @@ const Navbars = () => {
           />
         )}
       </div>
+
+      {isMobileMenuOpen && (
+        <div className="absolute top-full left-0 w-full h-[calc(100vh-57px)] bg-[#02040a] border-b border-cyan-950 p-5 flex flex-col gap-4 md:hidden z-50 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
+          
+          <div 
+            className="absolute top-0 left-1/2 bg-gradient-to-b from-cyan-500/30 via-blue-600/5 to-transparent w-3/4 h-32 rounded-full pointer-events-none mix-blend-screen"
+            style={{ animation: 'aurora-drift 5s ease-in-out infinite' }}
+          />
+          <div 
+            className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent pointer-events-none"
+            style={{ animation: 'pulse-line 3s ease-in-out infinite' }}
+          />
+
+          <div 
+            onClick={() => {
+              setIsModalOpen(true);
+              setIsMobileMenuOpen(false);
+            }}
+            className="bg-white/[0.02] border border-white/5 backdrop-blur-md p-4 rounded-xl flex flex-col gap-4 cursor-pointer hover:bg-white/5 transition-colors group relative z-10"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-purple-600/20 flex items-center justify-center border border-purple-500/30 group-hover:border-purple-400 transition-colors overflow-hidden">
+                  {userData?.photoUrl ? (
+                    <img 
+                      src={userData.photoUrl} 
+                      alt={userData?.name || 'Membro'} 
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <User className="h-5 w-5 text-purple-400" />
+                  )}
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-white group-hover:text-purple-300 transition-colors">{userData?.name || 'Operador'}</p>
+                  <p className={`text-[10px] uppercase tracking-widest font-semibold ${currentRank.color}`}>
+                    {currentRank.name}
+                  </p>
+                </div>
+              </div>
+              <span className="text-[9px] uppercase tracking-wider text-slate-500 border border-slate-700/50 px-2 py-0.5 rounded-md group-hover:text-white group-hover:border-white/20 transition-all">
+                Editar
+              </span>
+            </div>
+
+            <div className="space-y-1.5 pt-2 border-t border-white/5">
+              <div className="w-full h-2 bg-black rounded-full overflow-hidden border border-cyan-500/10">
+                <div 
+                  className="h-full bg-gradient-to-r from-cyan-500 to-blue-600 shadow-[0_0_10px_#06b6d4] transition-all duration-500"
+                  style={{ width: `${progressPercentage}%` }}
+                />
+              </div>
+              <div className="flex justify-between text-[10px] font-mono text-cyan-400/90">
+                <span className="text-[9px] uppercase tracking-wider text-slate-500">Progresso de Rank</span>
+                <span>{userXp.toLocaleString()} / {nextRank ? nextLevelXp.toLocaleString() : 'MAX'} XP</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="h-px bg-white/5 my-1 relative z-10" />
+
+          <div className="flex flex-col gap-4 relative z-10">
+            <a 
+              href="/" 
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+            >
+              <Home size={16} />
+              <span>Domus</span>
+            </a>
+            <a 
+              href="/members" 
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+            >
+              <Users size={16} />
+              <span>Membros</span>
+            </a>
+            <a 
+              href="/missions" 
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+            >
+              <Target size={16} />
+              <span>Missões</span>
+            </a>
+            <a 
+              href="/projects" 
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+            >
+              <Briefcase size={16} />
+              <span>Projetos</span>
+            </a>
+            <a 
+              href={resolvedGithubUrl} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-green-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+            >
+              <GitBranch size={16} />
+              <span>GitHub</span>
+            </a>
+            <a 
+              href="https://clickup.com/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-purple-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+            >
+              <CheckSquare size={16} />
+              <span>ClickUp</span>
+            </a>
+            
+            <button 
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                signOut(auth);
+              }}
+              className="flex items-center gap-3 text-red-500/70 hover:text-red-400 py-2 text-xs font-bold uppercase tracking-widest text-left mt-2 pb-8"
+            >
+              <LogOut size={16} />
+              <span>Sair</span>
+            </button>
+          </div>
+        </div>
+      )}
     </nav>
   );
 };
