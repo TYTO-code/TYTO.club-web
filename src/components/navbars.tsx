@@ -379,7 +379,7 @@ const Navbars = () => {
               <span>Missões</span>
             </a>
             <a 
-              href="/projects" 
+              href="/marketplace" 
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
             >
