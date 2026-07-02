@@ -51,7 +51,7 @@ export interface ProjectStats {
   description: string;
   
   // ClickUp integration for Demand Tracker
-  clickupListId?: string;        // ClickUp List ID for dynamic task fetching
+  clickupWorkspaceId?: string;        // ClickUp Workspace ID (team_id) for fetching all tasks
   
   // Members mapping: Firestore access control
   members?: {

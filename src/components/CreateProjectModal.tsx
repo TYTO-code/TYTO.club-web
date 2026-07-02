@@ -51,7 +51,7 @@ export default function CreateProjectModal({ isOpen, onClose, onSuccess }: Modal
   // Form state
   const [projectName, setProjectName] = useState('');
   const [projectType, setProjectType] = useState<'Startup' | 'Enterprise' | 'Internal Tool' | 'Research'>('Startup');
-  const [clickupListId, setClickupListId] = useState('');
+  const [clickupWorkspaceId, setClickupWorkspaceId] = useState('');
   const [description, setDescription] = useState('');
 
   // Team member management
@@ -198,8 +198,8 @@ export default function CreateProjectModal({ isOpen, onClose, onSuccess }: Modal
         teamSize: connectedMembers.length
       };
 
-      if (clickupListId.trim()) {
-        projectData.clickupListId = clickupListId.trim();
+      if (clickupWorkspaceId.trim()) {
+        projectData.clickupWorkspaceId = clickupWorkspaceId.trim();
       }
 
       // Write to Firestore
@@ -209,7 +209,7 @@ export default function CreateProjectModal({ isOpen, onClose, onSuccess }: Modal
       // Reset form
       setProjectName('');
       setProjectType('Startup');
-      setClickupListId('');
+      setClickupWorkspaceId('');
       setDescription('');
       setConnectedMembers([]);
       setSelectedMemberId('');
@@ -320,15 +320,15 @@ export default function CreateProjectModal({ isOpen, onClose, onSuccess }: Modal
               </div>
             </div>
 
-            {/* ClickUp List ID */}
+            {/* ClickUp Workspace ID */}
             <div>
               <label className="block text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-2">
-                ClickUp List ID <span className="text-slate-600">(Optional)</span>
+                ClickUp Workspace ID <span className="text-slate-600">(Optional)</span>
               </label>
               <input
                 type="text"
-                value={clickupListId}
-                onChange={(e) => setClickupListId(e.target.value)}
+                value={clickupWorkspaceId}
+                onChange={(e) => setClickupWorkspaceId(e.target.value)}
                 disabled={submitting}
                 placeholder="e.g., abc123xyz..."
                 className="w-full px-4 py-2.5 bg-slate-950 border border-white/10 rounded-lg text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition-all disabled:opacity-50 font-mono text-sm"

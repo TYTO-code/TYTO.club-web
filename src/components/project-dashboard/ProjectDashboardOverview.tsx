@@ -137,7 +137,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2">
           <ClickUpDemandTracker
-            listId={activeProject.clickupListId}
+            workspaceId={activeProject.clickupWorkspaceId}
             projectTitle={activeProject.title}
             maxHeight="max-h-[500px]"
           />
@@ -164,8 +164,8 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
               </div>
               <div className="p-3 rounded-lg bg-slate-950/60 border border-white/5">
                 <p className="text-[9px] font-mono text-slate-500 uppercase">ClickUp Integration</p>
-                <p className={`text-sm font-bold mt-1 ${activeProject.clickupListId ? 'text-emerald-400' : 'text-slate-500'}`}>
-                  {activeProject.clickupListId ? '✓ Connected' : '✗ Not configured'}
+                <p className={`text-sm font-bold mt-1 ${activeProject.clickupWorkspaceId ? 'text-emerald-400' : 'text-slate-500'}`}>
+                  {activeProject.clickupWorkspaceId ? '✓ Connected' : '✗ Not configured'}
                 </p>
               </div>
             </div>

@@ -21,7 +21,7 @@ export default function ProjectsPage({ user }: { user: any }) {
   const [editMode, setEditMode] = useState(false);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
-  const [editClickupListId, setEditClickupListId] = useState('');
+  const [editClickupWorkspaceId, setEditClickupWorkspaceId] = useState('');
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -55,7 +55,7 @@ export default function ProjectsPage({ user }: { user: any }) {
     if (!selectedProject) return;
     setEditTitle(selectedProject.title);
     setEditDescription(selectedProject.description || '');
-    setEditClickupListId(selectedProject.clickupListId || '');
+    setEditClickupWorkspaceId(selectedProject.clickupWorkspaceId || '');
     setSaveError(null);
   }, [selectedProject]);
 
@@ -105,7 +105,7 @@ export default function ProjectsPage({ user }: { user: any }) {
       await updateDoc(projectRef, {
         title: editTitle.trim() || selectedProject.title,
         description: editDescription.trim() || selectedProject.description || '',
-        clickupListId: editClickupListId.trim() || '',
+        clickupWorkspaceId: editClickupWorkspaceId.trim() || '',
         updatedAt: new Date().toISOString()
       });
 
@@ -113,7 +113,7 @@ export default function ProjectsPage({ user }: { user: any }) {
         ...selectedProject,
         title: editTitle.trim() || selectedProject.title,
         description: editDescription.trim() || selectedProject.description || '',
-        clickupListId: editClickupListId.trim() || ''
+        clickupWorkspaceId: editClickupWorkspaceId.trim() || ''
       });
       setEditMode(false);
     } catch (err) {
@@ -252,7 +252,7 @@ export default function ProjectsPage({ user }: { user: any }) {
                           setEditMode(false);
                           setEditTitle(selectedProject.title);
                           setEditDescription(selectedProject.description || '');
-                          setEditClickupListId(selectedProject.clickupListId || '');
+                          setEditClickupWorkspaceId(selectedProject.clickupWorkspaceId || '');
                           setSaveError(null);
                         }}
                         className="inline-flex items-center gap-2 rounded-2xl bg-white/5 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-100 transition hover:bg-white/10"
@@ -297,16 +297,16 @@ export default function ProjectsPage({ user }: { user: any }) {
                 {canEditProject && editMode && (
                   <div className="mt-5 rounded-2xl border border-white/10 bg-slate-900/80 p-4">
                     <label className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-2 inline-block">
-                      ClickUp List ID
+                      ClickUp Workspace ID
                     </label>
                     <input
-                      value={editClickupListId}
-                      onChange={(e) => setEditClickupListId(e.target.value)}
+                      value={editClickupWorkspaceId}
+                      onChange={(e) => setEditClickupWorkspaceId(e.target.value)}
                       placeholder="Ex: 12345abcde"
                       className="mt-2 w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
                     />
                     <p className="mt-3 text-xs text-slate-500">
-                      Atualize o ClickUp ID para que o rastreador de demandas conecte à lista correta.
+                      Atualize o ClickUp Workspace ID (team_id) para que o rastreador de demandas conecte ao Workspace inteiro.
                     </p>
                     {saveError && <p className="mt-3 text-sm text-rose-300">{saveError}</p>}
                   </div>

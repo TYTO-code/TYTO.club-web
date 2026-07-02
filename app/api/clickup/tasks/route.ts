@@ -31,7 +31,8 @@ const CLICKUP_BASE = 'https://api.clickup.com/api/v2';
 
 /**
  * Secure ClickUp Proxy Route Handler
- * - Accepts listId as query parameter: ?listId=<listId>
+ * - Accepts workspaceId (team_id) as query parameter: ?workspaceId=<workspaceId>
+ * - Fetches ALL tasks from the entire ClickUp Workspace
  * - Securely injects API token from environment (hidden from client)
  * - Validates and sanitizes input
  * - Returns clean JSON array of tasks
@@ -47,26 +48,26 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // Extract listId from query parameters
-  const listId = request.nextUrl.searchParams.get('listId')?.trim();
+  // Extract workspaceId from query parameters
+  const workspaceId = request.nextUrl.searchParams.get('workspaceId')?.trim();
 
-  // Validate listId is provided and properly formatted
-  if (!listId) {
+  // Validate workspaceId is provided and properly formatted
+  if (!workspaceId) {
     return NextResponse.json(
-      { error: 'Missing required parameter', details: 'Please provide listId as query parameter: ?listId=<listId>' },
+      { error: 'Missing required parameter', details: 'Please provide workspaceId as query parameter: ?workspaceId=<workspaceId>' },
       { status: 400 }
     );
   }
 
-  // Sanitize listId (alphanumeric and common separators only)
-  if (!/^[a-zA-Z0-9_-]+$/.test(listId)) {
+  // Sanitize workspaceId (alphanumeric and common separators only)
+  if (!/^[a-zA-Z0-9_-]+$/.test(workspaceId)) {
     return NextResponse.json(
-      { error: 'Invalid listId format', details: 'listId must contain only alphanumeric characters, underscores, and hyphens' },
+      { error: 'Invalid workspaceId format', details: 'workspaceId must contain only alphanumeric characters, underscores, and hyphens' },
       { status: 400 }
     );
   }
 
-  const endpoint = `${CLICKUP_BASE}/list/${encodeURIComponent(listId)}/task?archived=false&page=0&order_by=due_date`;
+  const endpoint = `${CLICKUP_BASE}/team/${encodeURIComponent(workspaceId)}/task?archived=false&page=0&order_by=due_date`;
 
   try {
     const response = await fetch(endpoint, {
