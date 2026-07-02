@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { db, auth } from '../services/firebase';
 import {
   collection,
@@ -12,13 +12,43 @@ import {
   increment,
   serverTimestamp,
 } from 'firebase/firestore';
-import { Shield, User, Users, Coins, Sparkles, ShoppingCart, PlusCircle, X, Loader2, BadgeCheck } from 'lucide-react';
+import { Shield, User, Users, Coins, Sparkles, ShoppingCart, PlusCircle, X, Loader2, BadgeCheck, Search } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import { useUserData } from '../hooks/useUserData';
+
+const STATUS_LABELS = {
+  OPEN: 'Aguardando vendedor',
+  IN_NEGOTIATION: 'Em negociação',
+  PENDING_PAYMENT: 'Aguardando pagamento',
+  COMPLETED: 'Concluído',
+  CANCELLED: 'Cancelado',
+};
+
+const SCOPE_LABELS = {
+  ALL: 'Todos',
+  PERSONAL: 'Pessoal',
+  TEAM: 'Equipe',
+};
+
+const CATEGORY_OPTIONS = ['Infraestrutura', 'Suporte', 'Ferramenta', 'Outro'];
+
+const formatDate = (timestamp) => {
+  if (!timestamp) return '—';
+  const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+  return date.toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
 
 export default function Marketplace() {
   const [listings, setListings] = useState([]);
   const [scopeFilter, setScopeFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [searchKeyword, setSearchKeyword] = useState('');
   const [loadingListings, setLoadingListings] = useState(true);
   const [processingId, setProcessingId] = useState(null);
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
@@ -26,6 +56,7 @@ export default function Marketplace() {
     name: '',
     description: '',
     scope: 'PERSONAL',
+    category: 'Infraestrutura',
     price: '',
   });
   const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
@@ -58,7 +89,46 @@ export default function Marketplace() {
     return () => unsubscribe();
   }, []);
 
-  const filteredListings = listings.filter((item) => scopeFilter === 'ALL' || item.resourceScope === scopeFilter);
+  const normalizedSearch = searchKeyword.trim().toLowerCase();
+
+  const filteredListings = useMemo(
+    () => listings.filter((item) => {
+      const byScope = scopeFilter === 'ALL' || item.resourceScope === scopeFilter;
+      const byStatus = statusFilter === 'ALL' || item.status === statusFilter;
+      const bySearch =
+        !normalizedSearch ||
+        item.resourceName?.toLowerCase().includes(normalizedSearch) ||
+        item.resourceDescription?.toLowerCase().includes(normalizedSearch) ||
+        item.requesterName?.toLowerCase().includes(normalizedSearch) ||
+        item.resourceCategory?.toLowerCase().includes(normalizedSearch);
+
+      return byScope && byStatus && bySearch;
+    }),
+    [listings, scopeFilter, statusFilter, normalizedSearch]
+  );
+
+  const summary = useMemo(() => {
+    const counts = {
+      total: listings.length,
+      open: 0,
+      negotiation: 0,
+      pending: 0,
+      completed: 0,
+      cancelled: 0,
+      mine: 0,
+    };
+
+    listings.forEach((item) => {
+      if (item.status === 'OPEN') counts.open += 1;
+      if (item.status === 'IN_NEGOTIATION') counts.negotiation += 1;
+      if (item.status === 'PENDING_PAYMENT') counts.pending += 1;
+      if (item.status === 'COMPLETED') counts.completed += 1;
+      if (item.status === 'CANCELLED') counts.cancelled += 1;
+      if (currentUser && item.requesterId === currentUser.uid) counts.mine += 1;
+    });
+
+    return counts;
+  }, [listings, currentUser]);
 
   const handleOpenRequestModal = () => {
     if (!currentUser) {
@@ -86,9 +156,10 @@ export default function Marketplace() {
     const price = Number(requestForm.price);
     const resourceName = requestForm.name.trim();
     const resourceDescription = requestForm.description.trim();
+    const resourceCategory = requestForm.category.trim();
 
-    if (!resourceName || !resourceDescription || !Number.isFinite(price) || price <= 0) {
-      alert('Preencha o recurso, a descrição e um valor válido em Dracmas.');
+    if (!resourceName || !resourceDescription || !resourceCategory || !Number.isFinite(price) || price <= 0) {
+      alert('Preencha o recurso, a descrição, a categoria e um valor válido em Dracmas.');
       return;
     }
 
@@ -114,6 +185,7 @@ export default function Marketplace() {
         name: '',
         description: '',
         scope: 'PERSONAL',
+        category: 'Infraestrutura',
         price: '',
       });
     } catch (error) {
@@ -158,6 +230,40 @@ export default function Marketplace() {
     } catch (error) {
       console.error('Erro ao aceitar pedido:', error);
       alert('Não foi possível aceitar o pedido.');
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
+  const handleCancelRequest = async (listing) => {
+    if (!currentUser) {
+      alert('Você precisa estar logado para cancelar um pedido.');
+      return;
+    }
+
+    if (currentUser.uid !== listing.requesterId) {
+      alert('Apenas o membro que criou o pedido pode cancelá-lo.');
+      return;
+    }
+
+    if (!['OPEN', 'IN_NEGOTIATION', 'PENDING_PAYMENT'].includes(listing.status)) {
+      alert('Este pedido não pode ser cancelado no momento.');
+      return;
+    }
+
+    setProcessingId(listing.id);
+
+    try {
+      const listingRef = doc(db, 'marketplaceListings', listing.id);
+      await updateDoc(listingRef, {
+        status: 'CANCELLED',
+        cancelledAt: serverTimestamp(),
+      });
+
+      alert('Pedido cancelado com sucesso.');
+    } catch (error) {
+      console.error('Erro ao cancelar pedido:', error);
+      alert('Não foi possível cancelar o pedido.');
     } finally {
       setProcessingId(null);
     }
@@ -264,22 +370,77 @@ export default function Marketplace() {
         </div>
       </header>
 
-      <section className="flex flex-wrap items-center justify-between gap-4 mb-6 bg-slate-800/50 p-4 rounded-xl border border-slate-700/60">
-        <div className="flex bg-slate-900 p-1 rounded-lg border border-slate-700">
-          {['ALL', 'PERSONAL', 'TEAM'].map((scope) => (
-            <button
-              key={scope}
-              onClick={() => setScopeFilter(scope)}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${
-                scopeFilter === scope ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              {scope === 'ALL' ? 'Todos' : scope === 'PERSONAL' ? 'Pessoal' : 'Equipe'}
-            </button>
-          ))}
+      <section className="grid gap-4 mb-6 md:grid-cols-3">
+        <article className="rounded-3xl border border-slate-700/70 bg-slate-800/70 p-5">
+          <p className="text-sm uppercase tracking-[0.24em] text-slate-500">Pedidos ativos</p>
+          <p className="mt-4 text-4xl font-bold text-slate-100">{listings.filter((item) => item.status !== 'CANCELLED').length}</p>
+          <p className="mt-2 text-sm text-slate-400">Inclui pedidos abertos, em negociação e aguardando pagamento.</p>
+        </article>
+
+        <article className="rounded-3xl border border-slate-700/70 bg-slate-800/70 p-5">
+          <p className="text-sm uppercase tracking-[0.24em] text-slate-500">Pedidos aguardando</p>
+          <p className="mt-4 text-4xl font-bold text-slate-100">{summary.open}</p>
+          <p className="mt-2 text-sm text-slate-400">Pedidos disponíveis para vendedores do clube.</p>
+        </article>
+
+        <article className="rounded-3xl border border-slate-700/70 bg-slate-800/70 p-5">
+          <p className="text-sm uppercase tracking-[0.24em] text-slate-500">Meus pedidos</p>
+          <p className="mt-4 text-4xl font-bold text-slate-100">{summary.mine}</p>
+          <p className="mt-2 text-sm text-slate-400">Pedidos criados por você no marketplace.</p>
+        </article>
+      </section>
+
+      <section className="flex flex-col gap-4 mb-6 md:flex-row md:items-center md:justify-between bg-slate-800/50 p-4 rounded-xl border border-slate-700/60">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex bg-slate-900 p-1 rounded-lg border border-slate-700">
+            {Object.keys(SCOPE_LABELS).map((scope) => (
+              <button
+                key={scope}
+                onClick={() => setScopeFilter(scope)}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${
+                  scopeFilter === scope ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {SCOPE_LABELS[scope]}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex bg-slate-900 p-1 rounded-lg border border-slate-700 overflow-x-auto">
+            {['ALL', 'OPEN', 'IN_NEGOTIATION', 'PENDING_PAYMENT', 'COMPLETED', 'CANCELLED'].map((status) => (
+              <button
+                key={status}
+                onClick={() => setStatusFilter(status)}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition whitespace-nowrap ${
+                  statusFilter === status ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {status === 'ALL'
+                  ? 'Todos'
+                  : status === 'OPEN'
+                  ? 'Abertos'
+                  : status === 'IN_NEGOTIATION'
+                  ? 'Negociação'
+                  : status === 'PENDING_PAYMENT'
+                  ? 'Pagamento'
+                  : status === 'COMPLETED'
+                  ? 'Concluídos'
+                  : 'Cancelados'}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <p className="text-xs text-slate-400 font-mono">{filteredListings.length} pedidos abertos</p>
+        <div className="relative max-w-sm w-full">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 h-4 w-4" />
+          <input
+            type="search"
+            value={searchKeyword}
+            onChange={(e) => setSearchKeyword(e.target.value)}
+            placeholder="Buscar pedido, recurso ou membro"
+            className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 placeholder:text-slate-500 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+          />
+        </div>
       </section>
 
       {loadingListings ? (
@@ -295,7 +456,8 @@ export default function Marketplace() {
             const isRequester = currentUser?.uid === item.requesterId;
             const isSeller = currentUser?.uid === item.sellerId;
             const canAccept = currentUser && !isRequester && item.status === 'OPEN';
-            const canPay = currentUser && isRequester && (item.status === 'PENDING_PAYMENT' || item.status === 'IN_NEGOTIATION');
+            const canPay = currentUser && isRequester && ['PENDING_PAYMENT', 'IN_NEGOTIATION'].includes(item.status);
+            const canCancel = currentUser && isRequester && ['OPEN', 'PENDING_PAYMENT', 'IN_NEGOTIATION'].includes(item.status);
 
             return (
               <div
@@ -312,60 +474,117 @@ export default function Marketplace() {
                         ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
                         : item.status === 'PENDING_PAYMENT'
                         ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                        : item.status === 'IN_NEGOTIATION'
+                        ? 'bg-violet-500/10 text-violet-300 border border-violet-500/20'
+                        : item.status === 'CANCELLED'
+                        ? 'bg-red-500/10 text-red-300 border border-red-500/20'
                         : 'bg-slate-700 text-slate-300'
                     }`}>
-                      {item.status === 'OPEN' ? 'Aguardando vendedor' : item.status === 'PENDING_PAYMENT' ? 'Aguardando pagamento' : item.status === 'IN_NEGOTIATION' ? 'Em negociação' : 'Concluído'}
+                      {STATUS_LABELS[item.status] || 'Em espera'}
                     </span>
                   </div>
 
                   <h3 className="text-lg font-bold text-slate-100 mb-1">{item.resourceName}</h3>
                   <p className="text-slate-400 text-sm mb-4">{item.resourceDescription}</p>
 
-                  <div className="flex items-center justify-between text-sm text-slate-300 bg-slate-900/70 rounded-xl px-3 py-2">
-                    <span className="flex items-center gap-2">
-                      <User className="h-4 w-4 text-indigo-400" /> {item.requesterName || 'Membro'}
-                    </span>
-                    <span className="flex items-center gap-2">
-                      <Coins className="h-4 w-4 text-amber-400" /> {item.priceInDracmas} Dracmas
-                    </span>
+                  <div className="grid gap-3 sm:grid-cols-2 text-sm text-slate-300 bg-slate-900/70 rounded-xl px-3 py-3">
+                    <div className="flex items-center gap-2">
+                      <User className="h-4 w-4 text-indigo-400" />
+                      <div>
+                        <p className="text-slate-400 text-xs">Solicitante</p>
+                        <p>{item.requesterName || 'Membro'}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <Coins className="h-4 w-4 text-amber-400" />
+                      <div>
+                        <p className="text-slate-400 text-xs">Valor</p>
+                        <p>{item.priceInDracmas} Dracmas</p>
+                      </div>
+                    </div>
                   </div>
 
-                  {item.sellerName ? (
-                    <div className="mt-3 flex items-center gap-2 text-sm text-emerald-300">
-                      <BadgeCheck className="h-4 w-4" /> Encaminhado para {item.sellerName}
+                  <div className="grid gap-3 sm:grid-cols-2 mt-3 text-sm text-slate-300 bg-slate-900/70 rounded-xl px-3 py-3">
+                    <div className="flex items-center gap-2">
+                      <Shield className="h-4 w-4 text-cyan-400" />
+                      <div>
+                        <p className="text-slate-400 text-xs">Escopo</p>
+                        <p>{item.resourceScope === 'TEAM' ? 'Equipe' : 'Pessoal'}</p>
+                      </div>
                     </div>
-                  ) : (
-                    <div className="mt-3 text-sm text-slate-400">Esse pedido pode ser atendido por qualquer vendedor do clube.</div>
-                  )}
+
+                    <div className="flex items-center gap-2">
+                      <Users className="h-4 w-4 text-fuchsia-400" />
+                      <div>
+                        <p className="text-slate-400 text-xs">Categoria</p>
+                        <p>{item.resourceCategory || 'Geral'}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2 text-xs text-slate-400">
+                    <div className="rounded-xl bg-slate-900/70 p-3">
+                      <p className="font-semibold text-slate-300">Criado em</p>
+                      <p>{formatDate(item.createdAt)}</p>
+                    </div>
+                    <div className="rounded-xl bg-slate-900/70 p-3">
+                      <p className="font-semibold text-slate-300">Vendedor</p>
+                      <p>{item.sellerName || 'Ainda não definido'}</p>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="border-t border-slate-700/60 pt-4 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-1 text-slate-400 text-xs">
-                    {item.resourceScope === 'TEAM' ? <Users className="h-3.5 w-3.5" /> : <Shield className="h-3.5 w-3.5" />}
-                    {item.resourceScope === 'TEAM' ? 'Equipe' : 'Pessoal'}
+                <div className="border-t border-slate-700/60 pt-4 flex flex-col gap-3">
+                  <div className="flex flex-wrap gap-2 text-xs text-slate-400">
+                    <span className="px-2 py-1 rounded-full bg-slate-700 text-slate-200">{item.resourceScope === 'TEAM' ? 'Pedido de equipe' : 'Pedido pessoal'}</span>
+                    <span className="px-2 py-1 rounded-full bg-slate-700 text-slate-200">{STATUS_LABELS[item.status] || 'Em espera'}</span>
                   </div>
 
-                  {canAccept ? (
-                    <button
-                      onClick={() => handleAcceptRequest(item)}
-                      disabled={processingId === item.id}
-                      className="flex items-center gap-1.5 bg-slate-700 hover:bg-emerald-600 transition text-slate-100 px-3 py-2 rounded-xl text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {processingId === item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShoppingCart className="h-3.5 w-3.5" />}
-                      Atender pedido
-                    </button>
-                  ) : canPay ? (
-                    <button
-                      onClick={() => handlePayForRequest(item)}
-                      disabled={processingId === item.id}
-                      className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 transition text-white px-3 py-2 rounded-xl text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {processingId === item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Coins className="h-3.5 w-3.5" />}
-                      Pagar e confirmar
-                    </button>
-                  ) : (
-                    <span className="text-xs text-slate-500">{isSeller ? 'Você está atendendo este pedido.' : isRequester ? 'Aguardando confirmação do vendedor.' : 'Pedido em análise'}</span>
-                  )}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="text-xs text-slate-500">
+                      {isSeller
+                        ? 'Você está atendendo este pedido.'
+                        : isRequester
+                        ? item.status === 'COMPLETED'
+                          ? 'Pedido concluído.'
+                          : 'Você iniciou este pedido.'
+                        : 'Este pedido está aberto para o clube.'}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {canAccept ? (
+                        <button
+                          onClick={() => handleAcceptRequest(item)}
+                          disabled={processingId === item.id}
+                          className="flex items-center gap-1.5 bg-slate-700 hover:bg-emerald-600 transition text-slate-100 px-3 py-2 rounded-xl text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {processingId === item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShoppingCart className="h-3.5 w-3.5" />}
+                          Atender pedido
+                        </button>
+                      ) : canPay ? (
+                        <button
+                          onClick={() => handlePayForRequest(item)}
+                          disabled={processingId === item.id}
+                          className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 transition text-white px-3 py-2 rounded-xl text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {processingId === item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Coins className="h-3.5 w-3.5" />}
+                          Pagar e confirmar
+                        </button>
+                      ) : null}
+
+                      {canCancel && (
+                        <button
+                          onClick={() => handleCancelRequest(item)}
+                          disabled={processingId === item.id}
+                          className="flex items-center gap-1.5 bg-red-600 hover:bg-red-500 transition text-white px-3 py-2 rounded-xl text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {processingId === item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
+                          Cancelar pedido
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             );
@@ -438,6 +657,20 @@ export default function Marketplace() {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                <div className="w-full md:w-1/2">
+                  <label className="block text-sm font-semibold text-slate-300 mb-1.5">Categoria</label>
+                  <select
+                    name="category"
+                    value={requestForm.category}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 rounded-xl bg-slate-700 border border-slate-600 text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                  >
+                    {CATEGORY_OPTIONS.map((option) => (
+                      <option key={option} value={option}>{option}</option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="w-full md:w-1/2">
