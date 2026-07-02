@@ -3,6 +3,8 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { doc, updateDoc, arrayUnion, serverTimestamp } from 'firebase/firestore';
+import { useNotifications } from '../hooks/useNotifications';
+import NotificationsPanel from '../components/NotificationsPanel';
 import { useUserData } from '../hooks/useUserData';
 import { useUsers } from '../hooks/useUsers';
 import { useMissions } from '../hooks/useMissions';
@@ -46,6 +48,7 @@ export default function ProjectDashboard() {
     budget: '',
   });
   const [isSavingClient, setIsSavingClient] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
 
   // --- HOOKS DE CONEXÃO REAL COM O FIREBASE ---
   const { userData, loading: userDataLoading } = useUserData();
@@ -55,6 +58,7 @@ export default function ProjectDashboard() {
   const { teamMembers: projectTeamMembers, loading: projectTeamLoading } = useProjectTeamMembers(selectedProjectId);
   const { missions, loading: missionsLoading } = useMissions();
   const { activeContracts, loading: contractsLoading } = useActiveContracts(userData?.uid);
+  const { notifications, loading: notificationsLoading, markAllAsRead, clearNotification, removeNotification } = useNotifications(userData?.uid);
 
   useEffect(() => {
     if (availableProjects.length === 0) return;
@@ -70,7 +74,7 @@ export default function ProjectDashboard() {
     day: 'numeric'
   });
 
-  const isLoading = userDataLoading || usersLoading || projectsLoading || projectTeamLoading || missionsLoading || contractsLoading;
+  const isLoading = userDataLoading || usersLoading || projectsLoading || projectTeamLoading || missionsLoading || contractsLoading || notificationsLoading;
 
   // Filtro puro do projeto ativo
   const activeProject = useMemo(() => {
@@ -293,6 +297,12 @@ export default function ProjectDashboard() {
             selectedProjectId={selectedProjectId}
             setSelectedProjectId={setSelectedProjectId}
             calculatedTytoPowerIndex={calculatedTytoPowerIndex}
+            notifications={notifications}
+            isNotificationsOpen={isNotificationsOpen}
+            onToggleNotifications={() => setIsNotificationsOpen((prev) => !prev)}
+            onMarkAllAsRead={markAllAsRead}
+            onClearNotification={clearNotification}
+            onRemoveNotification={removeNotification}
           />
 
           <main className="flex-1 p-6 space-y-6 max-w-[1600px] w-full mx-auto">

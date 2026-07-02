@@ -1,5 +1,7 @@
 import React from 'react';
-import { Search, Bell, Flame, ChevronDown } from 'lucide-react';
+import { Search, Flame, ChevronDown } from 'lucide-react';
+import NotificationsPanel from '../NotificationsPanel';
+import type { AppNotification } from '../../hooks/useNotifications';
 
 interface ProjectDashboardHeaderProps {
   activeProject: {
@@ -21,6 +23,12 @@ interface ProjectDashboardHeaderProps {
   selectedProjectId: string;
   setSelectedProjectId: (value: string) => void;
   calculatedTytoPowerIndex: number;
+  notifications: AppNotification[];
+  isNotificationsOpen: boolean;
+  onToggleNotifications: () => void;
+  onMarkAllAsRead: () => Promise<void>;
+  onClearNotification: (notificationId: string) => Promise<void>;
+  onRemoveNotification: (notificationId: string) => Promise<void>;
 }
 
 export default function ProjectDashboardHeader({
@@ -34,6 +42,12 @@ export default function ProjectDashboardHeader({
   selectedProjectId,
   setSelectedProjectId,
   calculatedTytoPowerIndex,
+  notifications,
+  isNotificationsOpen,
+  onToggleNotifications,
+  onMarkAllAsRead,
+  onClearNotification,
+  onRemoveNotification,
 }: ProjectDashboardHeaderProps) {
   return (
     <header className="h-20 border-b border-white/5 bg-[#040817]/80 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-20">
@@ -102,10 +116,15 @@ export default function ProjectDashboardHeader({
           />
         </div>
 
-        <div className="relative p-2 rounded-lg bg-slate-950 border border-white/5 hover:border-white/10 cursor-pointer">
-          <Bell className="w-4 h-4 text-slate-400" />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span>
-        </div>
+        <NotificationsPanel
+          notifications={notifications}
+          isOpen={isNotificationsOpen}
+          onToggle={onToggleNotifications}
+          onMarkAllAsRead={onMarkAllAsRead}
+          onClearNotification={onClearNotification}
+          onRemoveNotification={onRemoveNotification}
+          unreadCount={notifications.length}
+        />
 
         <div className="px-3 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 font-mono text-xs flex items-center gap-2">
           <Flame className="w-3.5 h-3.5 animate-pulse" /> IPT: {calculatedTytoPowerIndex}
