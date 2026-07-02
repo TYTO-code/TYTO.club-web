@@ -89,19 +89,16 @@ const App = () => {
       <Routes>
         {/* --- ROTAS PÚBLICAS --- */}
         <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
-        <Route path="/hierarquia" element={<HierarquiaPage />} />
-        
+        <Route path="/hierarquia" element={user ? <HierarquiaPage /> : <Navigate to="/login" />} />
+
         {/* --- ROTAS PRIVADAS --- */}
-        <Route 
-          path="/" 
-          element={user ? <Dashboard userData={userData} /> : <Navigate to="/login" />}
-        />
-        <Route path="/missions" element={ <MissionsPage user={userData} />}/>
-        <Route path="/projects" element={ <ProjectsBoard user={userData} />}/>
-        <Route path="/members" element={ <MembersPage /> }/>
-        <Route path="/specialroles" element={<SpecialRoles />} />
-        <Route path="/project-dashboard" element={ <ProjectDashboard /> }/>
-        <Route path="/marketplace" element={<Marketplace />}/>
+        <Route path="/" element={user ? <Dashboard userData={userData} /> : <Navigate to="/login" />} />
+        <Route path="/missions" element={user ? <MissionsPage user={userData} /> : <Navigate to="/login" />} />
+        <Route path="/projects" element={user ? <ProjectsBoard user={userData} /> : <Navigate to="/login" />} />
+        <Route path="/members" element={user ? <MembersPage /> : <Navigate to="/login" />} />
+        <Route path="/specialroles" element={user ? <SpecialRoles /> : <Navigate to="/login" />} />
+        <Route path="/project-dashboard" element={user ? <ProjectDashboard /> : <Navigate to="/login" />} />
+        <Route path="/marketplace" element={user ? <Marketplace /> : <Navigate to="/login" />} />
 
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>
