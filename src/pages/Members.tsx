@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Navbars from '../components/navbars.tsx';
 import { Users, User, Search, Shield, Zap, Briefcase, Loader2, Code2, GitBranch, Network } from 'lucide-react';
 import { db } from '../services/firebase';
@@ -22,6 +22,8 @@ export default function MembersPage() {
   const [members, setMembers] = useState<Member[]>([]);
   const [memberProjects, setMemberProjects] = useState<Record<string, string[]>>({});
   const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [tierFilter, setTierFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -46,9 +48,9 @@ export default function MembersPage() {
       const nextAssignments: Record<string, string[]> = {};
 
       snapshot.docs.forEach((doc) => {
-        const data = doc.data() as any;
-        const title = data.title || doc.id;
-        const projectMembers = data.members || {};
+        const data = doc.data() as { title?: string; members?: Record<string, unknown> };
+        const title = typeof data.title === 'string' ? data.title : doc.id;
+        const projectMembers = typeof data.members === 'object' && data.members !== null ? data.members : {};
 
         Object.keys(projectMembers).forEach((uid) => {
           if (!nextAssignments[uid]) nextAssignments[uid] = [];
@@ -92,11 +94,29 @@ export default function MembersPage() {
     return urlOrUsername.startsWith('http') ? urlOrUsername : `https://linkedin.com/${urlOrUsername.startsWith('in/') ? '' : 'in/'}${urlOrUsername}`;
   };
 
-  const filteredMembers = members.filter(member => 
-    (member.name?.toLowerCase() || '').includes(searchQuery.toLowerCase()) ||
-    (member.role?.toLowerCase() || '').includes(searchQuery.toLowerCase()) ||
-    member.techStack?.some(tech => tech.toLowerCase().includes(searchQuery.toLowerCase()))
-  );
+  const statusOptions = useMemo(() => ['ALL', ...Array.from(new Set(members.map((member) => member.status))).sort()], [members]);
+  const tierOptions = useMemo(() => ['ALL', ...Array.from(new Set(members.map((member) => member.tier))).sort()], [members]);
+  const totalXp = useMemo(() => members.reduce((acc, member) => acc + (member.xp || 0), 0), [members]);
+  const activeProjectCount = useMemo(() => {
+    const projectNames = new Set<string>();
+    Object.values(memberProjects).flat().forEach((project) => projectNames.add(project));
+    return projectNames.size;
+  }, [memberProjects]);
+  const availableCount = useMemo(() => members.filter((member) => member.status === 'Available').length, [members]);
+
+  const filteredMembers = useMemo(() => members.filter((member) => {
+    const query = searchQuery.toLowerCase().trim();
+    const matchesSearch =
+      !query ||
+      member.name?.toLowerCase().includes(query) ||
+      member.role?.toLowerCase().includes(query) ||
+      member.techStack?.some((tech) => tech.toLowerCase().includes(query));
+
+    const matchesStatus = statusFilter === 'ALL' || member.status === statusFilter;
+    const matchesTier = tierFilter === 'ALL' || member.tier === tierFilter;
+
+    return matchesSearch && matchesStatus && matchesTier;
+  }), [members, searchQuery, statusFilter, tierFilter]);
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30 relative">
@@ -117,48 +137,112 @@ export default function MembersPage() {
       <main className="container mx-auto px-4 py-12 flex flex-col items-center relative z-10">
         <div className="w-full max-w-6xl space-y-8">
           
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/5 pb-6">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-              <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl shadow-[0_0_15px_rgba(6,180,212,0.1)]">
-                <Users className="w-8 h-8 text-cyan-400" />
+          <section className="rounded-3xl border border-white/5 bg-slate-950/40 p-6 shadow-2xl backdrop-blur-xl">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex items-center gap-4">
+                <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl shadow-[0_0_15px_rgba(6,180,212,0.1)]">
+                  <Users className="w-8 h-8 text-cyan-400" />
+                </div>
+                <div>
+                  <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tighter">
+                    Membros da TYTO
+                  </h2>
+                  <p className="text-xs text-slate-400 font-mono uppercase tracking-widest mt-1">
+                    Os garotos de programa que fazem acontecer
+                  </p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tighter">
-                  Membros da TYTO
-                </h2>
-                <p className="text-xs text-slate-400 font-mono uppercase tracking-widest mt-1">
-                  Os garotos de programa que fazem acontecer
-                </p>
+
+              <div className="flex flex-wrap gap-3 justify-start lg:justify-end">
+                <a
+                  href="/specialroles"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
+                >
+                  <Shield className="w-4 h-4 text-violet-300" />
+                  Ver Cargos Especiais
+                </a>
+                <a
+                  href="/projects"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
+                >
+                  <Briefcase className="w-4 h-4 text-violet-300" />
+                  Projetos
+                </a>
               </div>
             </div>
 
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/5 pb-6">
-              <a
-                href="/specialroles"
-                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
-              >
-                <Shield className="w-4 h-4 text-violet-300" />
-                Ver Cargos Especiais
-              </a>
-              <a
-                href="/projects"
-                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
-              >
-                <Briefcase className="w-4 h-4 text-violet-300" />
-                Projetos
-              </a>
-              <div className="relative w-full md:w-72">
+            <div className="grid gap-4 mt-6 xl:grid-cols-4">
+              <div className="rounded-3xl border border-white/5 bg-slate-900/60 p-5">
+                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">Membros</p>
+                <p className="text-3xl font-black text-white mt-4">{members.length}</p>
+                <p className="text-sm text-slate-400 mt-2">Total cadastrado no TYTO.</p>
+              </div>
+              <div className="rounded-3xl border border-white/5 bg-slate-900/60 p-5">
+                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">Disponíveis</p>
+                <p className="text-3xl font-black text-white mt-4">{availableCount}</p>
+                <p className="text-sm text-slate-400 mt-2">Prontos para novas missões.</p>
+              </div>
+              <div className="rounded-3xl border border-white/5 bg-slate-900/60 p-5">
+                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">Projetos ativos</p>
+                <p className="text-3xl font-black text-white mt-4">{activeProjectCount}</p>
+                <p className="text-sm text-slate-400 mt-2">Projetos onde membros estão envolvidos.</p>
+              </div>
+              <div className="rounded-3xl border border-white/5 bg-slate-900/60 p-5">
+                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">XP total</p>
+                <p className="text-3xl font-black text-white mt-4">{totalXp.toLocaleString()}</p>
+                <p className="text-sm text-slate-400 mt-2">Acúmulo de XP da comunidade.</p>
+              </div>
+            </div>
+          </section>
+
+          <section className="rounded-3xl border border-white/5 bg-slate-950/40 p-6 shadow-2xl backdrop-blur-xl">
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px] items-end">
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="statusFilter" className="text-xs uppercase tracking-[0.3em] text-slate-500">Filtro de status</label>
+                  <select
+                    id="statusFilter"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    className="w-full rounded-2xl border border-slate-700/80 bg-slate-900/70 px-4 py-3 text-sm text-white outline-none transition focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/40"
+                  >
+                    {statusOptions.map((status) => (
+                      <option key={status} value={status} className="bg-slate-900 text-white">
+                        {status === 'ALL' ? 'Todos' : status}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="tierFilter" className="text-xs uppercase tracking-[0.3em] text-slate-500">Filtro de tier</label>
+                  <select
+                    id="tierFilter"
+                    value={tierFilter}
+                    onChange={(e) => setTierFilter(e.target.value)}
+                    className="w-full rounded-2xl border border-slate-700/80 bg-slate-900/70 px-4 py-3 text-sm text-white outline-none transition focus:border-violet-500/50 focus:ring-1 focus:ring-violet-500/40"
+                  >
+                    {tierOptions.map((tier) => (
+                      <option key={tier} value={tier} className="bg-slate-900 text-white">
+                        {tier === 'ALL' ? 'Todos' : tier}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="relative w-full lg:w-full">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                <input 
-                  type="text" 
-                  placeholder="Buscar por nome, stack ou role..." 
+                <input
+                  type="text"
+                  placeholder="Buscar por nome, stack ou role..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-slate-900/50 border border-white/10 rounded-lg pl-10 pr-4 py-2 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all font-mono"
+                  className="w-full bg-slate-900/50 border border-white/10 rounded-lg pl-10 pr-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all font-mono"
                 />
               </div>
             </div>
-          </div>
+          </section>
 
           {loading ? (
             <div className="w-full py-24 flex flex-col items-center justify-center text-cyan-400 font-mono gap-3">
@@ -250,7 +334,7 @@ export default function MembersPage() {
                       <div className="grid gap-2 text-xs font-mono">
                         <div className="flex items-center gap-2">
                           <Briefcase className="w-3.5 h-3.5 text-purple-400" />
-                          <span className="text-slate-500">Projetos:</span>
+                          <span className="text-slate-500">Projetos</span>
                         </div>
                         <div className="flex flex-wrap gap-2">
                           {(memberProjects[member.id] || (member.activeProject ? [member.activeProject] : [])).map((projectName, idx) => (
@@ -264,6 +348,17 @@ export default function MembersPage() {
                         </div>
                       </div>
                     )}
+
+                    <div className="grid gap-3 sm:grid-cols-2 text-sm text-slate-300 bg-slate-900/70 rounded-xl px-3 py-3 mt-4">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-[0.28em] text-slate-500">Projetos</p>
+                        <p className="mt-1 text-sm text-white">{(memberProjects[member.id] || []).length || (member.activeProject ? 1 : 0)}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase tracking-[0.28em] text-slate-500">Techs</p>
+                        <p className="mt-1 text-sm text-white">{member.techStack?.length || 0}</p>
+                      </div>
+                    </div>
 
                     {member.techStack && member.techStack.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/5">
