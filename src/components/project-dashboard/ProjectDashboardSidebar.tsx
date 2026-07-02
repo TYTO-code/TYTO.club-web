@@ -23,7 +23,7 @@ const sidebarItems = [
   { id: 'team', label: 'Equipe', icon: Users },
   { id: 'business', label: 'Clientes & Negócios', icon: Briefcase },
   { id: 'missions', label: 'Missões', icon: Award },
-  { id: 'academy', label: 'Academia TYTO', icon: GraduationCap },
+  //{ id: 'academy', label: 'Academia TYTO', icon: GraduationCap },
   { id: 'polis', label: 'Pólis', icon: Globe },
   { id: 'intelligence', label: 'Inteligência', icon: Target },
   { id: 'council', label: 'Conselho', icon: Building },

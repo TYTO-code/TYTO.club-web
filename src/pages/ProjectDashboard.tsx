@@ -104,19 +104,30 @@ export default function ProjectDashboard() {
 
   // 5. Agrupamento Inteligente do Hook Real de Missões (`useMissions`)
   const groupedMissions = useMemo(() => {
-    const activeMissions = missions || [];
-    if (activeMissions.length === 0) return [];
+    const allMissions = missions || [];
+    if (allMissions.length === 0) return [];
+
+    // Filtrar missões do projeto ativo
+    const projectMissions = allMissions.filter(m => {
+      // Incluir missões públicas
+      if (m.isPublic) return true;
+      // Incluir missões privadas do projeto ativo
+      if (m.projectId === activeProject?.id) return true;
+      return false;
+    });
+
+    if (projectMissions.length === 0) return [];
 
     // Tenta classificar com base em propriedades de tempo vindas do banco
-    const daily = activeMissions.filter(m => m.cadence === 'daily' || m.type === 'diaria' || m.timeframe === 'daily');
-    const weekly = activeMissions.filter(m => m.cadence === 'weekly' || m.type === 'semanal' || m.timeframe === 'weekly');
-    const monthly = activeMissions.filter(m => m.cadence === 'monthly' || m.type === 'mensal' || m.timeframe === 'monthly');
+    const daily = projectMissions.filter(m => m.cadence === 'daily' || m.type === 'diaria' || m.timeframe === 'daily');
+    const weekly = projectMissions.filter(m => m.cadence === 'weekly' || m.type === 'semanal' || m.timeframe === 'weekly');
+    const monthly = projectMissions.filter(m => m.cadence === 'monthly' || m.type === 'mensal' || m.timeframe === 'monthly');
 
     // Se as missões não contiverem classificação de tempo, exibe-as de forma unificada
     if (daily.length === 0 && weekly.length === 0 && monthly.length === 0) {
       return [{
         title: 'Missões da Operação',
-        tasks: activeMissions.map(m => ({ text: m.title || 'Missão Sem Título', xp: m.rewardDracmas || 0, done: !!m.done }))
+        tasks: projectMissions.map(m => ({ text: m.title || 'Missão Sem Título', xp: m.rewardDracmas || 0, done: !!m.done }))
       }];
     }
 
@@ -125,11 +136,19 @@ export default function ProjectDashboard() {
       { title: 'Missões Semanais', tasks: weekly.map(m => ({ text: m.title || 'Missão Sem Título', xp: m.rewardDracmas || 0, done: !!m.done })) },
       { title: 'Missões Mensais', tasks: monthly.map(m => ({ text: m.title || 'Missão Sem Título', xp: m.rewardDracmas || 0, done: !!m.done })) }
     ];
-  }, [missions]);
+  }, [missions, activeProject?.id]);
 
   const missionRewardTotal = useMemo(
-    () => (missions || []).reduce((sum, mission) => sum + Number(mission.rewardDracmas || 0), 0),
-    [missions]
+    () => {
+      if (!activeProject) return 0;
+      const projectMissions = (missions || []).filter(m => {
+        if (m.isPublic) return true;
+        if (m.projectId === activeProject.id) return true;
+        return false;
+      });
+      return projectMissions.reduce((sum, mission) => sum + Number(mission.rewardDracmas || 0), 0);
+    },
+    [missions, activeProject?.id]
   );
 
   const dashboardCards = useMemo(() => {
