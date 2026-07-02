@@ -63,6 +63,14 @@ export interface ProjectStats {
   techStack?: string[];
   slackChannel?: string;
   gitRepoUrl?: string;
+
+  // Dashboard / telemetry extensions
+  financialsHistory?: Array<Record<string, unknown>>;
+  productMetricsHistory?: Array<Record<string, unknown>>;
+  kanbanTasks?: Array<Record<string, unknown>>;
+  alerts?: Array<Record<string, unknown>>;
+  courses?: Array<Record<string, unknown>>;
+  clients?: Array<Record<string, unknown>>;
 }
 
 // 3. Centralized descriptions of Project Types
