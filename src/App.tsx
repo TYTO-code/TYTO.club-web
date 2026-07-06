@@ -89,7 +89,7 @@ const App = () => {
       <Routes>
         {/* --- ROTAS PÚBLICAS --- */}
         <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
-        <Route path="/hierarquia" element={user ? <HierarquiaPage /> : <Navigate to="/login" />} />
+        <Route path="/hierarquia" element={<HierarquiaPage />} />
 
         {/* --- ROTAS PRIVADAS --- */}
         <Route path="/" element={user ? <Dashboard userData={userData} /> : <Navigate to="/login" />} />

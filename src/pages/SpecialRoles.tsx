@@ -1,10 +1,9 @@
 import React from 'react';
 import { specialRolesData } from '../types/specialRoles';
 
-
 export default function SpecialRoles() {
   return (
-    <div className="w-full min-h-screen py-12 px-4 max-w-6xl mx-auto space-y-16">
+    <div className="w-full h-full min-h-screen py-12 px-4 max-w-6xl mx-auto space-y-16 bg-slate-950 text-slate-100">
       
       {/* Header da Página */}
       <header className="text-center max-w-3xl mx-auto space-y-4">
@@ -15,7 +14,7 @@ export default function SpecialRoles() {
           Ordens e Cargos Especiais
         </h1>
         <p className="text-base md:text-lg text-slate-400">
-          Bem-vindo à área de elite do clube. Conheça as posições de maior prestígio, onde dedicação, conhecimento e liderança são forjados.
+          Bem-vindo à área de elite do clube. Conheça as 8 posições de maior prestígio, onde dedicação, conhecimento e liderança são forjados.
         </p>
       </header>
 
@@ -71,33 +70,39 @@ export default function SpecialRoles() {
         ))}
       </section>
 
-      {/* Matriz Comparativa */}
-      <section className="hidden md:block bg-slate-900/20 border border-slate-800 rounded-2xl overflow-hidden p-6">
-        <h3 className="text-xl font-bold mb-4 text-slate-200">Matriz de Alinhamento</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm border-collapse">
+      {/* Matriz Comparativa Dinâmica */}
+      <section className="bg-slate-900/20 border border-slate-800 rounded-2xl overflow-hidden p-6">
+        <h3 className="text-xl font-bold mb-4 text-slate-200">Matriz de Alinhamento Comparativa</h3>
+        <div className="overflow-x-auto scrollbar-thin scrollbar-thumb-slate-800">
+          <table className="w-full text-left text-sm border-collapse min-w-[1000px]">
             <thead>
               <tr className="border-b border-slate-800 text-slate-400 font-mono text-xs uppercase">
-                <th className="py-3 px-4">Característica</th>
-                <th className="py-3 px-4 text-amber-400">🔱 Dux Vecturium</th>
-                <th className="py-3 px-4 text-red-400">⚔️ Guarda Pretoriana</th>
+                <th className="py-3 px-4 bg-slate-950/40 sticky left-0 z-10">Característica</th>
+                {specialRolesData.map((cargo) => (
+                  <th key={cargo.id} className="py-3 px-4 font-bold">
+                    {cargo.badge} {cargo.title.split(' ')[0]} {/* Pega o primeiro nome para não esticar a tabela */}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/40 text-slate-300">
               <tr>
-                <td className="py-4 px-4 font-semibold text-slate-400">Foco Principal</td>
-                <td className="py-4 px-4">Mentoria, Ensino e Comunidade</td>
-                <td className="py-4 px-4">Alta Performance e Cybersegurança</td>
+                <td className="py-4 px-4 font-semibold text-slate-400 bg-slate-950/40 sticky left-0 z-10">Foco Principal</td>
+                {specialRolesData.map((cargo) => (
+                  <td key={cargo.id} className="py-4 px-4 text-xs">{cargo.focus}</td>
+                ))}
               </tr>
               <tr>
-                <td className="py-4 px-4 font-semibold text-slate-400">Perfil</td>
-                <td className="py-4 px-4">Didático, Paciente e Experiente</td>
-                <td className="py-4 px-4">Técnico, Analítico e Competitivo</td>
+                <td className="py-4 px-4 font-semibold text-slate-400 bg-slate-950/40 sticky left-0 z-10">Perfil</td>
+                {specialRolesData.map((cargo) => (
+                  <td key={cargo.id} className="py-4 px-4 text-xs">{cargo.profile}</td>
+                ))}
               </tr>
               <tr>
-                <td className="py-4 px-4 font-semibold text-slate-400">Atividade Core</td>
-                <td className="py-4 px-4">Ajudar membros e criar trilhas</td>
-                <td className="py-4 px-4">Resolver desafios complexos e CTFs</td>
+                <td className="py-4 px-4 font-semibold text-slate-400 bg-slate-950/40 sticky left-0 z-10">Atividade Core</td>
+                {specialRolesData.map((cargo) => (
+                  <td key={cargo.id} className="py-4 px-4 text-xs">{cargo.coreActivity}</td>
+                ))}
               </tr>
             </tbody>
           </table>
