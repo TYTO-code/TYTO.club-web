@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Navbars from '../components/navbars.tsx';
-import { Users, User, Search, Shield, Zap, Briefcase, Loader2, Code2, GitBranch, Network } from 'lucide-react';
+import { Users, User, Search, Shield, Zap, Briefcase, Loader2, Code2, GitBranch, Network, Globe } from 'lucide-react'; // Importado o Globe
 import { db } from '../services/firebase';
 import { collection, onSnapshot } from 'firebase/firestore';
 
@@ -16,6 +16,7 @@ interface Member {
   photoUrl?: string;
   githubUrl?: string;
   linkedinUrl?: string;
+  websiteUrl?: string; // Adicionado o campo opcional do site pessoal
 }
 
 export default function MembersPage() {
@@ -94,7 +95,16 @@ export default function MembersPage() {
     return urlOrUsername.startsWith('http') ? urlOrUsername : `https://linkedin.com/${urlOrUsername.startsWith('in/') ? '' : 'in/'}${urlOrUsername}`;
   };
 
-  const statusOptions = useMemo(() => ['ALL', ...Array.from(new Set(members.map((member) => member.status))).sort()], [members]);
+  // Garante que o link externo funcione mesmo que o usuário não digite o protocolo http/https
+  const getWebsiteHref = (url: string) => {
+    if (!url) return '#';
+    return url.startsWith('http') ? url : `https://${url}`;
+  };
+
+  const statusOptions = useMemo(() => [
+    'ALL', 
+    ...Array.from(new Set(members.map((member) => member.status).filter(Boolean))).sort()
+  ], [members]);
   const tierOptions = useMemo(() => ['ALL', ...Array.from(new Set(members.map((member) => member.tier))).sort()], [members]);
   const totalXp = useMemo(() => members.reduce((acc, member) => acc + (member.xp || 0), 0), [members]);
   const activeProjectCount = useMemo(() => {
@@ -279,6 +289,20 @@ export default function MembersPage() {
                           
                           {/* Módulo de Redes Sociais com Brilho Pulsante */}
                           <div className="flex items-center gap-2 ml-1">
+                            {/* NOVO: Botão do Site Pessoal */}
+                            {member.websiteUrl && (
+                              <a 
+                                href={getWebsiteHref(member.websiteUrl)} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="relative p-1.5 rounded-lg bg-violet-500/5 border border-violet-500/20 text-violet-400 hover:text-violet-300 hover:border-violet-400/40 transition-all flex items-center justify-center overflow-visible"
+                                title="Website Pessoal"
+                              >
+                                <div className="absolute inset-0 rounded-lg bg-violet-500/30 animate-fast-glow pointer-events-none" />
+                                <Globe size={13} className="relative z-10" />
+                              </a>
+                            )}
+
                             {member.githubUrl && (
                               <a 
                                 href={getGithubHref(member.githubUrl)} 
