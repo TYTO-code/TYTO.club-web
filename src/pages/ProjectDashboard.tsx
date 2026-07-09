@@ -279,8 +279,8 @@ export default function ProjectDashboard() {
     return (
       <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex items-center justify-center">
         <div className="text-center">
-          <p className="text-cyan-400 font-black uppercase tracking-[0.35em]">SINCROZANDO TERMINAL REAL...</p>
-          <p className="mt-4 text-slate-400">Buscando telemetria viva dos microsserviços.</p>
+          <p className="text-cyan-400 font-black uppercase tracking-[0.35em]">SINCROZANDO...</p>
+          <p className="mt-4 text-slate-400">Buscando microsserviços.</p>
         </div>
       </div>
     );
