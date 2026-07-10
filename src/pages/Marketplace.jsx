@@ -15,6 +15,7 @@ import {
 import { Shield, User, Users, Coins, Sparkles, ShoppingCart, PlusCircle, X, Loader2, BadgeCheck, Search } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import { useUserData } from '../hooks/useUserData';
+import { useTranslation } from '../hooks/useTranslation';
 
 const STATUS_LABELS = {
   OPEN: 'Aguardando vendedor',
@@ -45,6 +46,7 @@ const formatDate = (timestamp) => {
 };
 
 export default function Marketplace() {
+  const { t } = useTranslation();
   const [listings, setListings] = useState([]);
   const [scopeFilter, setScopeFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -62,6 +64,24 @@ export default function Marketplace() {
   const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
 
   const { userData, loading: loadingUserData } = useUserData();
+  const statusLabels = {
+    OPEN: t.marketplace.waitingSeller,
+    IN_NEGOTIATION: t.marketplace.inNegotiation,
+    PENDING_PAYMENT: t.marketplace.pendingPayment,
+    COMPLETED: t.marketplace.completed,
+    CANCELLED: t.marketplace.cancelled,
+  };
+  const scopeLabels = {
+    ALL: t.marketplace.all,
+    PERSONAL: t.marketplace.personal,
+    TEAM: t.marketplace.team,
+  };
+  const categoryOptions = [
+    t.marketplace.infrastructure,
+    t.marketplace.support,
+    t.marketplace.tool,
+    t.marketplace.other,
+  ];
   const userBalance = userData?.dracmas ?? 0;
   const currentUser = auth.currentUser;
 
@@ -132,7 +152,7 @@ export default function Marketplace() {
 
   const handleOpenRequestModal = () => {
     if (!currentUser) {
-      alert('Você precisa estar logado para pedir um recurso especial.');
+      alert(t.marketplace.needLogin);
       return;
     }
 
@@ -149,7 +169,7 @@ export default function Marketplace() {
     e.preventDefault();
 
     if (!currentUser) {
-      alert('Você precisa estar logado!');
+      alert(t.marketplace.needLoginAct);
       return;
     }
 
@@ -159,7 +179,7 @@ export default function Marketplace() {
     const resourceCategory = requestForm.category.trim();
 
     if (!resourceName || !resourceDescription || !resourceCategory || !Number.isFinite(price) || price <= 0) {
-      alert('Preencha o recurso, a descrição, a categoria e um valor válido em Dracmas.');
+      alert(t.marketplace.invalidRequest);
       return;
     }
 
@@ -179,7 +199,7 @@ export default function Marketplace() {
         createdAt: serverTimestamp(),
       });
 
-      alert('Seu pedido foi criado e já está disponível para vendedores do clube.');
+      alert(t.marketplace.createSuccess);
       setIsRequestModalOpen(false);
       setRequestForm({
         name: '',
@@ -191,8 +211,8 @@ export default function Marketplace() {
     } catch (error) {
       console.error('Erro ao criar pedido:', error);
       const message = error?.code === 'permission-denied'
-        ? 'Não foi possível criar o pedido porque o Firestore negou a escrita. Verifique as regras e autenticação do usuário.'
-        : 'Não foi possível criar o pedido. Tente novamente.';
+        ? t.marketplace.createPermissionDenied
+        : t.marketplace.createFailure;
       alert(message);
     } finally {
       setIsSubmittingRequest(false);
@@ -206,12 +226,12 @@ export default function Marketplace() {
 
   const handleAcceptRequest = async (listing) => {
     if (!currentUser) {
-      alert('Você precisa estar logado para atender um pedido.');
+      alert(t.marketplace.needLoginAccept);
       return;
     }
 
     if (currentUser.uid === listing.requesterId) {
-      alert('Você não pode atender seu próprio pedido.');
+      alert(t.marketplace.cannotAcceptOwn);
       return;
     }
 
@@ -222,14 +242,14 @@ export default function Marketplace() {
       await updateDoc(listingRef, {
         status: 'PENDING_PAYMENT',
         sellerId: currentUser.uid,
-        sellerName: currentUser.displayName || userData?.name || 'Vendedor',
+        sellerName: currentUser.displayName || userData?.name || t.marketplace.memberPlaceholder,
         acceptedAt: serverTimestamp(),
       });
 
-      alert('Pedido encaminhado para você. O membro agora pode concluir o pagamento.');
+      alert(t.marketplace.acceptRequestSuccess);
     } catch (error) {
       console.error('Erro ao aceitar pedido:', error);
-      alert('Não foi possível aceitar o pedido.');
+      alert(t.marketplace.acceptRequestFailure);
     } finally {
       setProcessingId(null);
     }
@@ -237,17 +257,17 @@ export default function Marketplace() {
 
   const handleCancelRequest = async (listing) => {
     if (!currentUser) {
-      alert('Você precisa estar logado para cancelar um pedido.');
+      alert(t.marketplace.cancelRequestNeedLogin);
       return;
     }
 
     if (currentUser.uid !== listing.requesterId) {
-      alert('Apenas o membro que criou o pedido pode cancelá-lo.');
+      alert(t.marketplace.cancelRequestUnauthorized);
       return;
     }
 
     if (!['OPEN', 'IN_NEGOTIATION', 'PENDING_PAYMENT'].includes(listing.status)) {
-      alert('Este pedido não pode ser cancelado no momento.');
+      alert(t.marketplace.cancelRequestBlocked);
       return;
     }
 
@@ -260,10 +280,10 @@ export default function Marketplace() {
         cancelledAt: serverTimestamp(),
       });
 
-      alert('Pedido cancelado com sucesso.');
+      alert(t.marketplace.cancelRequestSuccess);
     } catch (error) {
       console.error('Erro ao cancelar pedido:', error);
-      alert('Não foi possível cancelar o pedido.');
+      alert(t.marketplace.cancelRequestFailure);
     } finally {
       setProcessingId(null);
     }
@@ -271,22 +291,22 @@ export default function Marketplace() {
 
   const handlePayForRequest = async (listing) => {
     if (!currentUser) {
-      alert('Você precisa estar logado.');
+      alert(t.marketplace.needToLogin);
       return;
     }
 
     if (loadingUserData) {
-      alert('Aguarde enquanto carregamos seu saldo.');
+      alert(t.marketplace.awaitingPayment);
       return;
     }
 
     if (currentUser.uid !== listing.requesterId) {
-      alert('Apenas o membro que fez o pedido pode concluir o pagamento.');
+      alert(t.marketplace.onlyRequesterCanPay);
       return;
     }
 
     if (userBalance < listing.priceInDracmas) {
-      alert('Dracmas insuficientes para concluir o pedido.');
+      alert(t.marketplace.insufficientDracmas);
       return;
     }
 
@@ -329,13 +349,13 @@ export default function Marketplace() {
         });
       });
 
-      alert('Pagamento confirmado. O recurso foi reservado para você.');
+      alert(t.marketplace.confirmPayment);
     } catch (error) {
       console.error('Erro ao confirmar pagamento:', error);
       if (error.message === 'Saldo insuficiente') {
-        alert('Dracmas insuficientes para concluir o pedido.');
+        alert(t.marketplace.insufficientDracmas);
       } else {
-        alert('Não foi possível concluir o pagamento agora.');
+        alert(t.marketplace.paymentFailure);
       }
     } finally {
       setProcessingId(null);

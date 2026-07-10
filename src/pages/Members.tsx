@@ -3,6 +3,7 @@ import Navbars from '../components/navbars.tsx';
 import { Users, User, Search, Shield, Zap, Briefcase, Loader2, Code2, GitBranch, Network, Globe } from 'lucide-react'; // Importado o Globe
 import { db } from '../services/firebase';
 import { collection, onSnapshot } from 'firebase/firestore';
+import { useTranslation } from '../hooks/useTranslation';
 
 interface Member {
   id: string;
@@ -20,6 +21,7 @@ interface Member {
 }
 
 export default function MembersPage() {
+  const { t, locale } = useTranslation();
   const [members, setMembers] = useState<Member[]>([]);
   const [memberProjects, setMemberProjects] = useState<Record<string, string[]>>({});
   const [searchQuery, setSearchQuery] = useState('');
@@ -155,10 +157,10 @@ export default function MembersPage() {
                 </div>
                 <div>
                   <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tighter">
-                    Membros da TYTO
+                    {t.members.title}
                   </h2>
                   <p className="text-xs text-slate-400 font-mono uppercase tracking-widest mt-1">
-                    Os garotos de programa que fazem acontecer
+                    {t.members.subtitle}
                   </p>
                 </div>
               </div>
@@ -169,38 +171,38 @@ export default function MembersPage() {
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
                 >
                   <Shield className="w-4 h-4 text-violet-300" />
-                  Ver Cargos Especiais
+                  {t.members.specialRoles}
                 </a>
                 <a
                   href="/projects"
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
                 >
                   <Briefcase className="w-4 h-4 text-violet-300" />
-                  Projetos
+                  {t.members.projects}
                 </a>
               </div>
             </div>
 
             <div className="grid gap-4 mt-6 xl:grid-cols-4">
               <div className="rounded-3xl border border-white/5 bg-slate-900/60 p-5">
-                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">Membros</p>
+                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.membersCount}</p>
                 <p className="text-3xl font-black text-white mt-4">{members.length}</p>
-                <p className="text-sm text-slate-400 mt-2">Total cadastrado no TYTO.</p>
+                <p className="text-sm text-slate-400 mt-2">{t.members.totalRegistered}</p>
               </div>
               <div className="rounded-3xl border border-white/5 bg-slate-900/60 p-5">
-                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">Disponíveis</p>
+                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.availableCount}</p>
                 <p className="text-3xl font-black text-white mt-4">{availableCount}</p>
-                <p className="text-sm text-slate-400 mt-2">Prontos para novas missões.</p>
+                <p className="text-sm text-slate-400 mt-2">{t.members.readyForMission}</p>
               </div>
               <div className="rounded-3xl border border-white/5 bg-slate-900/60 p-5">
-                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">Projetos ativos</p>
+                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.activeProjects}</p>
                 <p className="text-3xl font-black text-white mt-4">{activeProjectCount}</p>
-                <p className="text-sm text-slate-400 mt-2">Projetos onde membros estão envolvidos.</p>
+                <p className="text-sm text-slate-400 mt-2">{t.members.involvedProjects}</p>
               </div>
               <div className="rounded-3xl border border-white/5 bg-slate-900/60 p-5">
-                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">XP total</p>
+                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.totalXp}</p>
                 <p className="text-3xl font-black text-white mt-4">{totalXp.toLocaleString()}</p>
-                <p className="text-sm text-slate-400 mt-2">Acúmulo de XP da comunidade.</p>
+                <p className="text-sm text-slate-400 mt-2">{t.members.communityXp}</p>
               </div>
             </div>
           </section>
@@ -209,7 +211,7 @@ export default function MembersPage() {
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px] items-end">
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="statusFilter" className="text-xs uppercase tracking-[0.3em] text-slate-500">Filtro de status</label>
+                  <label htmlFor="statusFilter" className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.filterStatus}</label>
                   <select
                     id="statusFilter"
                     value={statusFilter}
@@ -225,7 +227,7 @@ export default function MembersPage() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="tierFilter" className="text-xs uppercase tracking-[0.3em] text-slate-500">Filtro de tier</label>
+                  <label htmlFor="tierFilter" className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.filterTier}</label>
                   <select
                     id="tierFilter"
                     value={tierFilter}
@@ -245,7 +247,7 @@ export default function MembersPage() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <input
                   type="text"
-                  placeholder="Buscar por nome, stack ou role..."
+                  placeholder={t.members.searchPlaceholder}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full bg-slate-900/50 border border-white/10 rounded-lg pl-10 pr-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all font-mono"
@@ -257,7 +259,7 @@ export default function MembersPage() {
           {loading ? (
             <div className="w-full py-24 flex flex-col items-center justify-center text-cyan-400 font-mono gap-3">
               <Loader2 className="w-8 h-8 animate-spin" />
-              <p className="text-sm uppercase tracking-widest">Acessando banco de dados...</p>
+              <p className="text-sm uppercase tracking-widest">{t.members.loadingMembers}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 w-full">
@@ -296,7 +298,7 @@ export default function MembersPage() {
                                 target="_blank" 
                                 rel="noopener noreferrer"
                                 className="relative p-1.5 rounded-lg bg-violet-500/5 border border-violet-500/20 text-violet-400 hover:text-violet-300 hover:border-violet-400/40 transition-all flex items-center justify-center overflow-visible"
-                                title="Website Pessoal"
+                                title={locale === 'en' ? 'Personal Website' : 'Website Pessoal'}
                               >
                                 <div className="absolute inset-0 rounded-lg bg-violet-500/30 animate-fast-glow pointer-events-none" />
                                 <Globe size={13} className="relative z-10" />

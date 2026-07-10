@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useMemo } from 'react';
-import { useUserData } from './useUserData'; // Ajuste o caminho se necessário
+import { useUserData } from './useUserData';
 import { translations, TranslationType } from '../config/locales';
 
 interface LanguageContextProps {
@@ -9,17 +9,29 @@ interface LanguageContextProps {
   locale: 'pt' | 'en';
 }
 
-// 💡 A LINHA QUE ESTAVA FALTANDO ESTÁ AQUI:
 const LanguageContext = createContext<LanguageContextProps | undefined>(undefined);
+
+const resolveLocale = (userLocale?: string | null): 'pt' | 'en' => {
+  const explicit = userLocale?.toLowerCase();
+  if (explicit?.startsWith('pt')) return 'pt';
+
+  if (typeof navigator !== 'undefined') {
+    const browserLocale = navigator.language?.toLowerCase();
+    if (browserLocale?.startsWith('pt')) return 'pt';
+  }
+
+  return 'en';
+};
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const { userData } = useUserData();
 
   const value = useMemo(() => {
-    const locale: 'pt' | 'en' = userData?.locale === 'pt' ? 'pt' : 'en';
+    const locale = resolveLocale(userData?.locale);
+
     return {
       t: translations[locale],
-      locale
+      locale,
     };
   }, [userData?.locale]);
 
@@ -31,12 +43,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useTranslation() {
-  // Aqui ele consome o Contexto criado lá em cima
   const context = useContext(LanguageContext);
-  
+
   if (!context) {
-    return { t: translations.en, locale: 'en' as const };
+    return {
+      t: translations.en,
+      locale: 'en' as const,
+    };
   }
-  
+
   return context;
 }

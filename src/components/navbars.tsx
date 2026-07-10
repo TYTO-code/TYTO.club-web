@@ -12,6 +12,7 @@ import {
   X 
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
+import { useTranslation } from '../hooks/useTranslation';
 import { signOut } from 'firebase/auth';
 import { auth } from '../services/firebase';
 import EditProfileModal from './EditProfileModal';
@@ -128,6 +129,7 @@ const getDynamicProgress = (userXp: number) => {
 
 const Navbars = () => {
   const { userData, loading } = useUserData();
+  const { t } = useTranslation();
   const [isModalOpen, setIsModalOpen] = useState(false);  
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -201,25 +203,25 @@ const Navbars = () => {
       <div className="hidden md:flex items-center justify-center gap-6 flex-1">
         <a href="/" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
           <Home size={16} />
-          <span>Domus</span>
+          <span>{t.nav.domus}</span>
         </a>
         <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
           <a href="/members" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
             <Users size={16} />
-            <span>Membros</span>
+            <span>{t.nav.members}</span>
           </a>
         </button>
         <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
           <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
             <Target size={16} />
-            <span>Missões</span>
+            <span>{t.nav.missions}</span>
           </a>
         </button>
         
         <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
            <a href="/marketplace" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
             <Briefcase size={16} />
-            <span>Mercado</span>
+            <span>{t.nav.marketplace}</span>
           </a>
         </button>
         
@@ -345,7 +347,7 @@ const Navbars = () => {
                 />
               </div>
               <div className="flex justify-between text-[10px] font-mono text-cyan-400/90">
-                <span className="text-[9px] uppercase tracking-wider text-slate-500">Progresso de Rank</span>
+                <span className="text-[9px] uppercase tracking-wider text-slate-500">{t.nav.rankProgress}</span>
                 <span>{userXp.toLocaleString()} / {nextRank ? nextLevelXp.toLocaleString() : 'MAX'} XP</span>
               </div>
             </div>
@@ -360,7 +362,7 @@ const Navbars = () => {
               className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
             >
               <Home size={16} />
-              <span>Domus</span>
+              <span>{t.nav.domus}</span>
             </a>
             <a 
               href="/members" 
@@ -368,7 +370,7 @@ const Navbars = () => {
               className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
             >
               <Users size={16} />
-              <span>Membros</span>
+              <span>{t.nav.members}</span>
             </a>
             <a 
               href="/missions" 
@@ -376,7 +378,7 @@ const Navbars = () => {
               className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
             >
               <Target size={16} />
-              <span>Missões</span>
+              <span>{t.nav.missions}</span>
             </a>
             <a 
               href="/marketplace" 
@@ -384,7 +386,7 @@ const Navbars = () => {
               className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
             >
               <Briefcase size={16} />
-              <span>Projetos</span>
+              <span>{t.nav.projects}</span>
             </a>
             <a 
               href={resolvedGithubUrl} 
@@ -394,7 +396,7 @@ const Navbars = () => {
               className="flex items-center gap-3 text-slate-300 hover:text-green-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
             >
               <GitBranch size={16} />
-              <span>GitHub</span>
+              <span>{t.nav.github}</span>
             </a>
             <a 
               href="https://clickup.com/" 
@@ -404,7 +406,7 @@ const Navbars = () => {
               className="flex items-center gap-3 text-slate-300 hover:text-purple-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
             >
               <CheckSquare size={16} />
-              <span>ClickUp</span>
+              <span>{t.nav.clickup}</span>
             </a>
             
             <button 
@@ -415,7 +417,7 @@ const Navbars = () => {
               className="flex items-center gap-3 text-red-500/70 hover:text-red-400 py-2 text-xs font-bold uppercase tracking-widest text-left mt-2 pb-8"
             >
               <LogOut size={16} />
-              <span>Sair</span>
+              <span>{t.nav.logout}</span>
             </button>
           </div>
         </div>

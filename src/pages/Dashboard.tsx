@@ -8,6 +8,7 @@ import Navbars from '../components/navbars.tsx';
 import AdminPanel from '../components/AdminPanel';
 import ActiveContracts from '../components/ActiveContracts'; 
 import EconomyPanel from "../components/EconomyPanel";
+import { useTranslation } from '../hooks/useTranslation';
 
 interface DashboardProps {
   userData: any;
@@ -23,6 +24,7 @@ interface MissionDetails {
 }
 
 export default function Dashboard({ userData }: DashboardProps) {
+  const { t } = useTranslation();
   const isAdmin = userData?.admin === true;
   const userId = userData?.uid || userData?.id;
 
@@ -89,10 +91,10 @@ export default function Dashboard({ userData }: DashboardProps) {
             
             <a href="/project-dashboard" className="flex items-center gap-2 text-cyan-300 bg-cyan-500/10 border border-cyan-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-cyan-500/15">
               <ShieldAlert size={16} />
-              <span>Dashboard de Projetos</span>
+              <span>{t.dashboard.projectDashboard}</span>
             </a>
             <div className="text-sm text-slate-400 font-mono">
-              Bem-vindo(a), <span className="font-bold text-slate-100">{userData?.displayName || userData?.name || 'Usuário'}</span>!
+              {t.dashboard.welcome}, <span className="font-bold text-slate-100">{userData?.displayName || userData?.name || t.common.user}</span>!
             </div>
           </nav>
 
@@ -111,11 +113,11 @@ export default function Dashboard({ userData }: DashboardProps) {
             </section>
 
             <section className="bg-slate-900/40 p-6 rounded-xl border border-white/5">
-              <h3 className="text-sm font-bold text-yellow-500/80 uppercase mb-4 tracking-widest">Conquistas</h3>
+              <h3 className="text-sm font-bold text-yellow-500/80 uppercase mb-4 tracking-widest">{t.dashboard.achievements}</h3>
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-yellow-500/10 border border-yellow-500/50 flex items-center justify-center text-yellow-500 italic font-black">!</div>
-                  <span className="text-xs font-medium">Aqui ficarão suas conquistas</span>
+                  <span className="text-xs font-medium">{t.dashboard.achievementsPlaceholder}</span>
                 </div>
               </div>
             </section>
@@ -126,7 +128,7 @@ export default function Dashboard({ userData }: DashboardProps) {
             <div className="flex items-center gap-2 mb-6">
               <CheckCircle2 className="w-5 h-5 text-emerald-400" />
               <h2 className="text-xl font-black uppercase tracking-tight text-white">
-                Contratos Finalizados
+                {t.dashboard.completedContracts}
               </h2>
               <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono px-2 py-0.5 rounded-md">
                 {completedMissions.length}
@@ -135,11 +137,11 @@ export default function Dashboard({ userData }: DashboardProps) {
 
             {loading ? (
               <div className="py-12 flex items-center justify-center text-slate-500 font-mono gap-2 text-xs uppercase tracking-widest">
-                <Loader2 className="w-4 h-4 animate-spin text-cyan-500" /> Consultando arquivos do clã...
+                <Loader2 className="w-4 h-4 animate-spin text-cyan-500" /> {t.dashboard.loadingContracts}
               </div>
             ) : completedMissions.length === 0 ? (
               <div className="p-12 rounded-xl bg-slate-900/20 border border-white/5 border-dashed text-center text-slate-500 font-mono text-xs uppercase tracking-wider">
-                Nenhum contrato assinado foi finalizado ainda por este membro.
+                {t.dashboard.noCompletedContracts}
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -157,7 +159,7 @@ export default function Dashboard({ userData }: DashboardProps) {
                           {mission.category || 'Geral'}
                         </span>
                         <span className="text-[10px] font-mono text-emerald-400 font-bold flex items-center gap-1 bg-emerald-500/5 px-2 py-0.5 rounded-md border border-emerald-500/10">
-                          <BookmarkCheck className="w-3 h-3" /> Arquivado
+                          <BookmarkCheck className="w-3 h-3" /> {t.dashboard.archived}
                         </span>
                       </div>
                       <h4 className="text-sm font-bold text-slate-100 group-hover:text-emerald-400 transition-colors line-clamp-1">

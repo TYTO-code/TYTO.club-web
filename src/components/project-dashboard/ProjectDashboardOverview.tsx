@@ -1,5 +1,6 @@
 import React from 'react';
 import { TrendingUp, DollarSign, Users, Kanban } from 'lucide-react';
+import { useTranslation } from '../../hooks/useTranslation';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -31,6 +32,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
     productMetricsHistory,
     alerts = [],
   } = props;
+  const { t } = useTranslation();
 
   return (
     <>
@@ -39,7 +41,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/[0.02] rounded-full blur-3xl pointer-events-none"></div>
           <div>
             <div className="flex justify-between items-center mb-4">
-              <span className="text-xs font-mono text-slate-400 uppercase tracking-widest">Saúde Geral Operacional</span>
+              <span className="text-xs font-mono text-slate-400 uppercase tracking-widest">{t.projectDashboard.health} Geral Operacional</span>
               <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 flex items-center gap-1">
                 <TrendingUp className="w-3 h-3" /> +4.2%
               </span>
@@ -81,13 +83,13 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           <div className="flex justify-between items-center mb-6">
             <div className="flex items-center gap-2">
               <DollarSign className="w-4 h-4 text-cyan-400" />
-              <h3 className="text-xs font-mono uppercase tracking-widest text-white">Trajetória Financeira & Escala</h3>
+              <h3 className="text-xs font-mono uppercase tracking-widest text-white">{t.projectDashboard.mrr} & Escala</h3>
             </div>
-            <span className="text-[10px] font-mono text-slate-500">Métricas consolidadas de MRR</span>
+            <span className="text-[10px] font-mono text-slate-500">{t.projectDashboard.mrr} consolidado</span>
           </div>
           <div className="h-64">
             {financialHistory.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs font-mono text-slate-600 border border-dashed border-white/5 rounded-xl">SEM HISTÓRICO FINANCEIRO REGISTRADO</div>
+              <div className="h-full flex items-center justify-center text-xs font-mono text-slate-600 border border-dashed border-white/5 rounded-xl">{t.projectDashboard.noDocument}</div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={financialHistory} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -112,13 +114,13 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           <div className="flex justify-between items-center mb-6">
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-indigo-400" />
-              <h3 className="text-xs font-mono uppercase tracking-widest text-white">Engajamento de Usuários & Retenção</h3>
+              <h3 className="text-xs font-mono uppercase tracking-widest text-white">{t.projectDashboard.retention} & {t.projectDashboard.team}</h3>
             </div>
-            <span className="text-[10px] font-mono text-slate-500">Média de tráfego semanal</span>
+            <span className="text-[10px] font-mono text-slate-500">Weekly traffic average</span>
           </div>
           <div className="h-64">
             {productMetricsHistory.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs font-mono text-slate-600 border border-dashed border-white/5 rounded-xl">MÉTRICAS DE ENGANJAMENTO NÃO ENCONTRADAS</div>
+              <div className="h-full flex items-center justify-center text-xs font-mono text-slate-600 border border-dashed border-white/5 rounded-xl">Engagement metrics not found</div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={productMetricsHistory} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -150,7 +152,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
             </h3>
             <div className="space-y-3">
               <div className="p-3 rounded-lg bg-slate-950/60 border border-white/5">
-                <p className="text-[9px] font-mono text-slate-500 uppercase">Status</p>
+                <p className="text-[9px] font-mono text-slate-500 uppercase">{t.projectDashboard.status}</p>
                 <p className={`text-sm font-bold mt-1 ${
                   activeProject.status === 'Active' ? 'text-emerald-400' :
                   activeProject.status === 'Development' ? 'text-cyan-400' :
@@ -159,7 +161,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
                 }`}>{activeProject.status || 'Nenhum'}</p>
               </div>
               <div className="p-3 rounded-lg bg-slate-950/60 border border-white/5">
-                <p className="text-[9px] font-mono text-slate-500 uppercase">Leader</p>
+                <p className="text-[9px] font-mono text-slate-500 uppercase">{t.projectDashboard.projectLead}</p>
                 <p className="text-sm font-bold text-white mt-1">{activeProject.leader || 'Nenhum'}</p>
               </div>
               <div className="p-3 rounded-lg bg-slate-950/60 border border-white/5">
@@ -178,7 +180,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 text-amber-400">
             <path d="M12 2L14.9 8.2L22 9L16.7 13.6L18.6 20.4L12 16.7L5.4 20.4L7.3 13.6L2 9L9.1 8.2L12 2Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <h3 className="text-xs font-mono uppercase tracking-widest text-white">Centro de Alertas Críticos</h3>
+          <h3 className="text-xs font-mono uppercase tracking-widest text-white">{t.projectDashboard.criticalBugs} Center</h3>
         </div>
         <div className="space-y-2">
           {alerts.length === 0 ? (

@@ -17,6 +17,7 @@ import ProjectDashboardSidebar from '../components/project-dashboard/ProjectDash
 import ProjectDashboardHeader from '../components/project-dashboard/ProjectDashboardHeader';
 import ProjectDashboardOverview from '../components/project-dashboard/ProjectDashboardOverview';
 import ProjectDashboardTabs from '../components/project-dashboard/ProjectDashboardTabs';
+import { useTranslation } from '../hooks/useTranslation';
 
 export interface ProjectStatsWithId extends ProjectStats {
   id: string;
@@ -36,6 +37,7 @@ interface ProjectClient {
 }
 
 export default function ProjectDashboard() {
+  const { t, locale } = useTranslation();
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
@@ -67,7 +69,7 @@ export default function ProjectDashboard() {
     }
   }, [availableProjects, selectedProjectId]);
 
-  const currentDate = new Date().toLocaleDateString('pt-BR', {
+  const currentDate = new Date().toLocaleDateString(locale === 'en' ? 'en-US' : 'pt-BR', {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -155,18 +157,19 @@ export default function ProjectDashboard() {
     const financials = activeProject?.financials || { mrr: 0, arr: 0, growth: 0, burnRate: 0, runwayMonths: 0 };
     const productMetrics = activeProject?.productMetrics || { dau: 0, mau: 0, retentionRate: 0, churnRate: 0 };
     const safeUsersCount = users?.length || 0;
+    const currency = locale === 'en' ? 'en-US' : 'pt-BR';
 
     return [
-      { title: 'MRR Atual', val: `R$ ${(financials.mrr || 0).toLocaleString('pt-BR')}`, change: financials.growth ? `+${financials.growth}%` : '—', up: (financials.growth || 0) >= 0 },
-      { title: 'ARR', val: `R$ ${(financials.arr || 0).toLocaleString('pt-BR')}`, change: 'Anual', up: true },
-      { title: 'Saúde', val: `${activeProject?.healthScore ?? 0}/100`, change: 'Performance', up: (activeProject?.healthScore ?? 0) >= 70 },
-      { title: 'DAU', val: `${productMetrics.dau || 0}`, change: `Retenção ${productMetrics.retentionRate ?? 0}%`, up: (productMetrics.retentionRate ?? 0) >= 70 },
-      { title: 'Equipe', val: `${activeProject?.teamSize ?? safeUsersCount}`, change: `${activeProject?.devsCount ?? 0} devs`, up: true },
-      { title: 'Delivery', val: `${activeProject?.deliveryHealth ?? 0}/100`, change: 'Entrega', up: (activeProject?.deliveryHealth ?? 0) >= 70 },
-      { title: 'Burn Rate', val: `R$ ${(financials.burnRate || 0).toLocaleString('pt-BR')}`, change: `${financials.runwayMonths ?? 0} meses`, up: (financials.burnRate || 0) <= 30000 },
-      { title: 'Bugs Críticos', val: `${activeProject?.criticalBugsOpen ?? 0}`, change: 'Ativos', up: (activeProject?.criticalBugsOpen ?? 0) === 0 }
+      { title: t.projectDashboard.mrr, val: `R$ ${(financials.mrr || 0).toLocaleString(currency)}`, change: financials.growth ? `+${financials.growth}%` : '—', up: (financials.growth || 0) >= 0 },
+      { title: t.projectDashboard.arr, val: `R$ ${(financials.arr || 0).toLocaleString(currency)}`, change: t.projectDashboard.annual, up: true },
+      { title: t.projectDashboard.health, val: `${activeProject?.healthScore ?? 0}/100`, change: t.projectDashboard.performance, up: (activeProject?.healthScore ?? 0) >= 70 },
+      { title: t.projectDashboard.dau, val: `${productMetrics.dau || 0}`, change: `${t.projectDashboard.retention} ${productMetrics.retentionRate ?? 0}%`, up: (productMetrics.retentionRate ?? 0) >= 70 },
+      { title: t.projectDashboard.team, val: `${activeProject?.teamSize ?? safeUsersCount}`, change: `${activeProject?.devsCount ?? 0} devs`, up: true },
+      { title: t.projectDashboard.delivery, val: `${activeProject?.deliveryHealth ?? 0}/100`, change: locale === 'en' ? 'Delivery' : 'Entrega', up: (activeProject?.deliveryHealth ?? 0) >= 70 },
+      { title: t.projectDashboard.burnRate, val: `R$ ${(financials.burnRate || 0).toLocaleString(currency)}`, change: `${financials.runwayMonths ?? 0} ${t.projectDashboard.months}`, up: (financials.burnRate || 0) <= 30000 },
+      { title: t.projectDashboard.criticalBugs, val: `${activeProject?.criticalBugsOpen ?? 0}`, change: t.projectDashboard.active, up: (activeProject?.criticalBugsOpen ?? 0) === 0 }
     ];
-  }, [activeProject, users]);
+  }, [activeProject, users, locale, t]);
 
   const calculatedTytoPowerIndex = useMemo(() => {
     const safeMissionsLength = missions?.length || 0;
@@ -279,8 +282,8 @@ export default function ProjectDashboard() {
     return (
       <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex items-center justify-center">
         <div className="text-center">
-          <p className="text-cyan-400 font-black uppercase tracking-[0.35em]">SINCROZANDO...</p>
-          <p className="mt-4 text-slate-400">Buscando microsserviços.</p>
+          <p className="text-cyan-400 font-black uppercase tracking-[0.35em]">{t.projectDashboard.syncing}</p>
+          <p className="mt-4 text-slate-400">{t.projectDashboard.searchingMicrosservices}</p>
         </div>
       </div>
     );
@@ -290,8 +293,8 @@ export default function ProjectDashboard() {
     return (
       <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex items-center justify-center">
         <div className="text-center">
-          <p className="text-slate-200 font-black uppercase tracking-[0.35em]">NENHUM DOCUMENTO CAPTURADO</p>
-          <p className="mt-4 text-slate-400">Verifique os registros da coleção `project_stats` no seu Firestore.</p>
+          <p className="text-slate-200 font-black uppercase tracking-[0.35em]">{t.projectDashboard.noDocument}</p>
+          <p className="mt-4 text-slate-400">{t.projectDashboard.projectStatsWarning}</p>
         </div>
       </div>
     );

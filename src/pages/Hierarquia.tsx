@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import Footer from "../components/Footer";
 import { Badge } from '../components/ui/badge';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from '../hooks/useTranslation';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import {
   Dialog,
@@ -140,6 +141,7 @@ const hierarchyTiers = [
 ]
 
 export default function HierarquiaPage() {
+  const { t } = useTranslation();
   const [selectedRank, setSelectedRank] = useState<any>(null);
   const navigate = useNavigate();
 
@@ -153,7 +155,7 @@ export default function HierarquiaPage() {
             className='flex items-center gap-2 text-sm text-slate-400 hover:text-[#00e5ff] transition-colors group'
           >
             <User className='h-4 w-4 group-hover:scale-110 transition-transform' />
-            Ir para Login
+            {t.hierarchy.goToLogin}
           </button>
         </div>
       </header>
@@ -161,10 +163,11 @@ export default function HierarquiaPage() {
       <section className="relative overflow-hidden pt-32 pb-16 lg:pt-40">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
           <Badge variant="outline" className="mb-4 border-primary/50 text-primary-foreground bg-primary/10 px-4 py-1">
-            Sistema de Progressão TYTO
+            {t.hierarchy.badge}
           </Badge>
           <h1 className="mb-6 text-4xl font-bold tracking-tight text-white sm:text-6xl" style={{ fontFamily: 'var(--font-heading)' }}>
-            Nossa <span className="text-primary">Hierarquia</span>
+            {t.hierarchy.description}
+            <span className="block mt-2 text-sm text-slate-400 italic">{t.hierarchy.helper}</span>
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-slate-300">
             Conquiste cargos com seu XP. Ganhe recompensas e vantagens para atingir seus objetivos dentro da comunidade.
@@ -206,7 +209,7 @@ export default function HierarquiaPage() {
                       </div>
                       <div className="text-right flex items-center gap-4">
                         <div>
-                          <span className="block text-[10px] font-black uppercase text-slate-500">Requer</span>
+                          <span className="block text-[10px] font-black uppercase text-slate-500">{t.hierarchy.requires}</span>
                           <div className="flex items-center gap-1.5">
                             <Zap className="h-4 w-4 text-yellow-400 fill-yellow-400/20" />
                             <span className="font-mono font-bold text-white text-base tracking-tighter">{rank.xp}</span>
@@ -233,7 +236,7 @@ export default function HierarquiaPage() {
             className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none text-slate-400 hover:text-white"
           >
             <X className="h-4 w-4" />
-            <span className="sr-only">Fechar</span>
+            <span className="sr-only">{t.hierarchy.close}</span>
           </button>
 
           {selectedRank && (
@@ -248,7 +251,7 @@ export default function HierarquiaPage() {
                 
                 {/* Correção de Acessibilidade Necessária para o Dialog do Radix */}
                 <DialogDescription className="text-slate-400 text-xs text-center mt-1">
-                  Detalhes e privilégios da patente corporativa/clã.
+                  {t.hierarchy.details}
                 </DialogDescription>
 
                 <div className="flex items-center gap-2 mt-2 bg-white/5 px-4 py-1 rounded-full border border-white/10">

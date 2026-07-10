@@ -2,6 +2,7 @@ import React from 'react';
 import { Search, Flame, ChevronDown } from 'lucide-react';
 import NotificationsPanel from '../NotificationsPanel';
 import type { AppNotification } from '../../hooks/useNotifications';
+import { useTranslation } from '../../hooks/useTranslation';
 
 interface ProjectDashboardHeaderProps {
   activeProject: {
@@ -49,6 +50,8 @@ export default function ProjectDashboardHeader({
   onClearNotification,
   onRemoveNotification,
 }: ProjectDashboardHeaderProps) {
+  const { t } = useTranslation();
+
   return (
     <header className="h-20 border-b border-white/5 bg-[#040817]/80 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-20">
       <div className="flex items-center gap-4">
@@ -58,8 +61,8 @@ export default function ProjectDashboardHeader({
             className="flex items-center gap-3 px-4 py-2 rounded-lg bg-slate-950 border border-white/5 hover:border-cyan-500/30 hover:bg-slate-900 transition-all group"
           >
             <div>
-              <h1 className="text-sm font-black text-white uppercase tracking-wider text-left">{activeProject?.title || 'Projeto Sem Nome'}</h1>
-              <p className="text-[10px] font-mono text-slate-400 text-left">{activeProject?.leader || 'Líder Não Atribuído'}</p>
+              <h1 className="text-sm font-black text-white uppercase tracking-wider text-left">{activeProject?.title || t.projectDashboard.projectWithoutName}</h1>
+              <p className="text-[10px] font-mono text-slate-400 text-left">{activeProject?.leader || t.projectDashboard.projectLeaderMissing}</p>
             </div>
             <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${isProjectDropdownOpen ? 'rotate-180' : ''}`} />
           </button>
@@ -82,8 +85,8 @@ export default function ProjectDashboardHeader({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs font-bold text-slate-100">{project.title || 'Projeto Sem Nome'}</p>
-                        <p className="text-[10px] font-mono text-slate-500 mt-0.5">{project.leader || 'Líder Oculto'}</p>
+                        <p className="text-xs font-bold text-slate-100">{project.title || t.projectDashboard.projectWithoutName}</p>
+                        <p className="text-[10px] font-mono text-slate-500 mt-0.5">{project.leader || t.projectDashboard.projectLeaderMissing}</p>
                       </div>
                       <span className={`text-[9px] font-mono px-2 py-0.5 rounded whitespace-nowrap ${
                         project.status === 'Active' ? 'bg-emerald-500/10 text-emerald-400' :
@@ -91,7 +94,7 @@ export default function ProjectDashboardHeader({
                         project.status === 'Research' ? 'bg-purple-500/10 text-purple-400' :
                         'bg-slate-500/10 text-slate-400'
                       }`}>
-                        {project.status || 'Desconhecido'}
+                        {project.status || t.projectDashboard.projectStatusUnknown}
                       </span>
                     </div>
                   </button>
@@ -109,7 +112,7 @@ export default function ProjectDashboardHeader({
           <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Execute global command..."
+            placeholder={t.projectDashboard.globalCommandPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-64 bg-slate-950 border border-white/5 rounded-lg pl-9 pr-4 py-1.5 text-xs font-mono text-slate-300 focus:outline-none focus:border-cyan-500/50 transition-all placeholder:text-slate-600"

@@ -11,6 +11,7 @@ import {
   Kanban,
   Zap,
 } from 'lucide-react';
+import { useTranslation } from '../../hooks/useTranslation';
 
 interface ProjectDashboardSidebarProps {
   activeTab: string;
@@ -30,6 +31,18 @@ const sidebarItems = [
 ];
 
 export default function ProjectDashboardSidebar({ activeTab, onTabChange }: ProjectDashboardSidebarProps) {
+  const { t } = useTranslation();
+  const sidebarItemsLocalized = [
+    { id: 'dashboard', label: t.common.dashboard, icon: LayoutDashboard },
+    { id: 'projects', label: t.common.projects, icon: Kanban },
+    { id: 'team', label: t.common.team, icon: Users },
+    { id: 'business', label: t.projectDashboard.businessAndClients, icon: Briefcase },
+    { id: 'missions', label: t.common.missions, icon: Award },
+    { id: 'polis', label: 'Pólis', icon: Globe },
+    { id: 'intelligence', label: 'Inteligência', icon: Target },
+    { id: 'council', label: 'Conselho', icon: Building },
+  ];
+
   return (
     <aside className="w-64 bg-[#090d1f] border-r border-white/5 flex flex-col justify-between hidden lg:flex">
       <div>
@@ -44,7 +57,7 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange }: Proj
         </div>
 
         <nav className="p-4 space-y-1">
-          {sidebarItems.map((item) => {
+          {sidebarItemsLocalized.map((item) => {
             const IconComponent = item.icon;
             const isActive = activeTab === item.id;
             return (

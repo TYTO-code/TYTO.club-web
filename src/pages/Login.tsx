@@ -12,9 +12,11 @@ import {
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../services/firebase'; 
 import { Eye, EyeOff, ArrowLeft, Shield, Loader2, Mail, Lock, User, Users } from 'lucide-react';
+import { useTranslation } from '../hooks/useTranslation';
 
 export default function Login() {
   const navigate = useNavigate();
+  const { t, locale } = useTranslation();
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -47,6 +49,7 @@ export default function Login() {
           xp: 0,
           tier: 'Neófito',
           dracmas: 50,
+          locale,
           createdAt: new Date().toISOString()
         });
         await setDoc(doc(db, 'public_users', user.uid), {
@@ -54,12 +57,13 @@ export default function Login() {
           name: user.displayName || 'Membro TYTO',
           tier: 'Neófito',
           dracmas: 50,
+          locale,
         });
       }
       
       navigate('/dashboard');
     } catch (err: any) {
-      setError('Erro ao conectar com Google.');
+      setError(t.login.googleError);
     } finally {
       setIsGoogleLoading(false);
     }
@@ -86,6 +90,7 @@ export default function Login() {
           xp: 0,
           tier: 'Neófito',
           dracmas: 50,
+          locale,
           createdAt: new Date().toISOString()
         });
 
@@ -94,17 +99,18 @@ export default function Login() {
           name: formData.name,
           tier: 'Neófito',
           dracmas: 50,
+          locale,
         });
         
         navigate('/dashboard');
       }
     } catch (err: any) {
       if (err.code === 'auth/invalid-credential') {
-        setError('E-mail ou senha incorretos.');
+        setError(t.login.invalidCredentials);
       } else if (err.code === 'auth/email-already-in-use') {
-        setError('Este e-mail já está em uso.');
+        setError(t.login.emailInUse);
       } else {
-        setError('Erro ao processar solicitação.');
+        setError(t.login.requestError);
       }
     } finally {
       setIsLoading(false);
@@ -149,7 +155,7 @@ export default function Login() {
         
         <div className='flex items-center gap-2 bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20'>
           <Shield className='h-4 w-4 text-purple-400' />
-          <span className='text-[10px] font-bold uppercase tracking-widest text-purple-300'>Acesso Restrito</span>
+          <span className='text-[10px] font-bold uppercase tracking-widest text-purple-300'>{t.login.restrictedAccess}</span>
         </div>
       </header>
 
@@ -172,9 +178,9 @@ export default function Login() {
               </div>
             </div>
             <h1 className='text-3xl font-black text-white tracking-tighter uppercase'>
-              {isLogin ? 'ÁREA DO ' : 'NOVO '}
+              {isLogin ? t.login.memberArea : t.login.recruitArea}
               <span className='text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-[#00e5ff]'>
-                {isLogin ? 'MEMBRO' : 'RECRUTA'}
+                {isLogin ? t.login.memberLabel : t.login.recruitLabel}
               </span>
             </h1>
           </div>
@@ -188,12 +194,12 @@ export default function Login() {
 
                 {!isLogin && (
                   <div className='space-y-2'>
-                    <label className='text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1'>Identificação</label>
+                    <label className='text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1'>{t.login.identification}</label>
                     <div className='relative'>
                       <User className='absolute left-3 top-1/2 -translate-y-1/2 text-slate-600' size={18} />
                       <input 
                         type='text' 
-                        placeholder='Seu nome ou nick' 
+                        placeholder={t.login.yourName} 
                         value={formData.name} 
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })} 
                         required 
@@ -204,12 +210,12 @@ export default function Login() {
                 )}
 
                 <div className='space-y-2'>
-                  <label className='text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1'>E-mail</label>
+                  <label className='text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1'>{t.login.email}</label>
                   <div className='relative'>
                     <Mail className='absolute left-3 top-1/2 -translate-y-1/2 text-slate-600' size={18} />
                     <input 
                       type='email' 
-                      placeholder='exemplo@tyto.club' 
+                      placeholder={t.login.exampleEmail} 
                       value={formData.email} 
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })} 
                       required 
@@ -219,7 +225,7 @@ export default function Login() {
                 </div>
 
                 <div className='space-y-2'>
-                  <label className='text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1'>Senha</label>
+                  <label className='text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1'>{t.login.password}</label>
                   <div className='relative'>
                     <Lock className='absolute left-3 top-1/2 -translate-y-1/2 text-slate-600' size={18} />
                     <input 
@@ -241,7 +247,7 @@ export default function Login() {
                   className='w-full h-12 bg-gradient-to-r from-purple-600 via-[#00e5ff] to-purple-600 bg-[length:200%_auto] hover:bg-right text-white font-black uppercase tracking-widest rounded-lg shadow-[0_0_15px_rgba(147,51,234,0.4)] hover:shadow-[0_0_30px_rgba(0,229,255,0.8)] border border-purple-500/30 hover:border-[#00e5ff]/50 transition-all duration-500 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center disabled:opacity-50 relative overflow-hidden group/btn'
                 >
                   <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-out" />
-                  {isLoading ? <Loader2 className='h-5 w-5 animate-spin' /> : (isLogin ? 'Entrar' : 'Finalizar Cadastro')}
+                  {isLoading ? <Loader2 className='h-5 w-5 animate-spin' /> : (isLogin ? t.login.enter : t.login.finishRegister)}
                 </button>
               </form>
 

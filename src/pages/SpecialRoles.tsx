@@ -1,8 +1,10 @@
 import React from 'react';
 import { specialRolesData } from '../types/specialRoles';
 import Navbars from '../components/navbars';
+import { useTranslation } from '../hooks/useTranslation';
 
 export default function SpecialRoles() {
+  const { t } = useTranslation();
   return (
     <div className="w-full min-h-screen bg-black text-zinc-100 font-sans selection:bg-amber-500/30">
       <Navbars />
@@ -14,10 +16,10 @@ export default function SpecialRoles() {
             TYTO
           </span>
           <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-zinc-100 via-zinc-400 to-zinc-600 bg-clip-text text-transparent">
-            Ordens e Cargos Especiais
+            {t.specialRoles.title}
           </h1>
           <p className="text-base md:text-lg text-zinc-400">
-            Bem-vindo à área de elite do clube. Conheça as 8 posições de maior prestígio, onde dedicação, conhecimento e liderança são forjados.
+            {t.specialRoles.description}
           </p>
         </header>
 
