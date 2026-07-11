@@ -4,13 +4,15 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
-import { X, GitBranch, Camera, Link2, Upload } from 'lucide-react';
+import { X, GitBranch, Camera, Link2, Upload, Activity, Globe } from 'lucide-react'; // Importado o Globe
 
 export default function EditProfileModal({ isOpen, onClose, userData, userId }: any) {
   const [name, setName] = useState(userData?.name || '');
   const [photoUrl, setPhotoUrl] = useState(userData?.photoUrl || '');
   const [githubUrl, setGithubUrl] = useState(userData?.githubUrl || '');
   const [linkedinUrl, setLinkedinUrl] = useState(userData?.linkedinUrl || '');
+  const [status, setStatus] = useState(userData?.status || 'Available');
+  const [websiteUrl, setWebsiteUrl] = useState(userData?.websiteUrl || ''); // Novo Estado para o Website
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [showUrlInput, setShowUrlInput] = useState(false);
@@ -37,10 +39,12 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
       setPhotoUrl(userData.photoUrl || '');
       setGithubUrl(userData.githubUrl || '');
       setLinkedinUrl(userData.linkedinUrl || '');
+      setStatus(userData.status || 'Available');
+      setWebsiteUrl(userData.websiteUrl || ''); // Sincroniza o website vindo do banco
     }
   }, [userData]);
 
-  // Conversão de arquivo local para Base64 (salva direto como string no Firestore)
+  // Conversão de arquivo local para Base64
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -67,21 +71,25 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
     try {
       const userRef = doc(db, 'users', userId);
       
-      // Atualiza no documento principal do usuário
+      // Atualiza no documento principal do usuário incluindo o website
       await updateDoc(userRef, {
         name,
         photoUrl: photoUrl.trim(),
         githubUrl: githubUrl.trim(),
-        linkedinUrl: linkedinUrl.trim()
+        linkedinUrl: linkedinUrl.trim(),
+        status: status,
+        websiteUrl: websiteUrl.trim() // Salvando o website no Firestore
       });
 
-      // Se você também duplicar esses dados na public_users, atualize aqui:
+      // Se duplicar esses dados na public_users, atualiza aqui também:
       const publicUserRef = doc(db, 'public_users', userId);
       await updateDoc(publicUserRef, {
         name,
-        photoUrl: photoUrl.trim()
+        photoUrl: photoUrl.trim(),
+        status: status,
+        websiteUrl: websiteUrl.trim() // Mantendo sincronizado no perfil público
       }).catch(() => {
-        // Ignora caso o documento público não exista ou use regras diferentes
+        // Ignora caso o documento público não exista
       });
 
       onClose();
@@ -130,7 +138,6 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
                 <span className="text-2xl font-black text-slate-500 uppercase">{name?.substring(0, 2) || 'TY'}</span>
               )}
               
-              {/* Overlay de Edição ao passar o mouse */}
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
@@ -142,7 +149,6 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
             </div>
           </div>
 
-          {/* Inputs oculto e alternador de método */}
           <input 
             type="file" 
             ref={fileInputRef} 
@@ -193,6 +199,43 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
               required
               className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg p-2.5 text-sm text-white focus:outline-none transition-colors"
             />
+          </div>
+
+          {/* Status de Disponibilidade */}
+          <div>
+            <label className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block mb-1 ml-0.5">Status de Disponibilidade</label>
+            <div className="relative flex items-center">
+              <Activity size={16} className="absolute left-3 text-slate-500 pointer-events-none" />
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors appearance-none cursor-pointer"
+              >
+                <option value="Available" className="bg-[#0b0e17] text-emerald-400">Available (Disponível)</option>
+                <option value="On Mission" className="bg-[#0b0e17] text-orange-400">On Mission (Em Missão)</option>
+                <option value="Leading" className="bg-[#0b0e17] text-purple-400">Leading (Liderando Projeto)</option>
+                <option value="Training" className="bg-[#0b0e17] text-amber-400">Training (Em Treinamento)</option>
+                <option value="Bench" className="bg-[#0b0e17] text-blue-400">Bench (Na Reserva / Aguardando)</option>
+                <option value="Resting" className="bg-[#0b0e17] text-pink-400">Resting (Descansando / AFK)</option>
+                <option value="Studying" className="bg-[#0b0e17] text-cyan-400">Studying (Estudando / Focado)</option>
+              </select>
+              <div className="absolute right-3 pointer-events-none text-slate-500 text-xs">▼</div>
+            </div>
+          </div>
+
+          {/* NOVO: Website Pessoal */}
+          <div>
+            <label className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block mb-1 ml-0.5">Website Pessoal</label>
+            <div className="relative flex items-center">
+              <Globe size={16} className="absolute left-3 text-slate-500 pointer-events-none" />
+              <input 
+                type="url"
+                placeholder="https://seu-site.com"
+                value={websiteUrl}
+                onChange={(e) => setWebsiteUrl(e.target.value)}
+                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+              />
+            </div>
           </div>
 
           {/* GitHub Username */}

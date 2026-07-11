@@ -17,10 +17,12 @@ import { useProjectStats } from '../hooks/useProjectStats'
 
 // Simulando um modal simples de criação (você pode extrair para um componente separado depois)
 import CreateMissionModal from '../components/CreateMissionModal' 
+import { useTranslation } from '../hooks/useTranslation'
 
 export default function MissionsPage({ user }: { user: any }) {
+  const { t } = useTranslation();
   if (!user || !user.uid) {
-    return <div className="p-20 text-center text-cyan-500 font-mono">IDENTIFICANDO MEMBRO...</div>;
+    return <div className="p-20 text-center text-cyan-500 font-mono">{t.missions.identifyingMember}</div>;
   }
 
   // 1. Verificação de Liderança e projetos do usuário
@@ -72,13 +74,13 @@ export default function MissionsPage({ user }: { user: any }) {
             <div>
               <div className="flex items-center gap-2 text-cyan-500 font-black uppercase tracking-[0.3em] text-xs mb-2">
                 <Zap size={14} fill="currentColor" />
-                Contratos disponíveis
+                {t.missions.availableContracts}
               </div>
               <h1 className="text-5xl font-black tracking-tighter uppercase">
-                Mural de <span className="text-cyan-500">Desafios</span>
+                {t.missions.title}
               </h1>
               <p className="text-slate-400 mt-2 max-w-md italic">
-                "O conhecimento é a única moeda que não se desvaloriza."
+                {t.missions.subtitle}
               </p>
             </div>
 
@@ -91,18 +93,18 @@ export default function MissionsPage({ user }: { user: any }) {
                   className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black text-xs uppercase tracking-wider py-4 px-6 rounded-2xl flex items-center gap-2 shadow-[0_0_25px_rgba(6,182,212,0.4)] transition-all transform hover:-translate-y-0.5"
                 >
                   <Plus size={16} strokeWidth={3} />
-                  Lançar Missão
+                  {t.missions.launchMission}
                 </button>
               )}
 
               <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col items-center min-w-[100px]">
-                <span className="text-[10px] font-black uppercase text-slate-500">Cargo Especial</span>
+                <span className="text-[10px] font-black uppercase text-slate-500">{t.missions.specialRole}</span>
                 <span className="text-sm font-black text-cyan-400 uppercase">
                   {user?.role || 'Iniciante'}
                 </span>
               </div>
               <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col items-center min-w-[100px]">
-                <span className="text-[10px] font-black uppercase text-slate-500">Patente</span>
+                <span className="text-[10px] font-black uppercase text-slate-500">{t.missions.rank}</span>
                 <span className="text-sm font-black text-cyan-400 uppercase">{user.tier}</span>
               </div>
             </div>
@@ -119,7 +121,7 @@ export default function MissionsPage({ user }: { user: any }) {
                   missionScope === 'all' ? 'bg-white/10 text-cyan-400 border border-cyan-500/30' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <LayoutGrid size={14} /> Todas
+                <LayoutGrid size={14} /> {t.missions.all}
               </button>
               <button
                 onClick={() => { setMissionScope('public'); setSelectedProject('all'); }}
@@ -127,7 +129,7 @@ export default function MissionsPage({ user }: { user: any }) {
                   missionScope === 'public' ? 'bg-white/10 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <Globe size={14} /> Públicas
+                <Globe size={14} /> {t.missions.public}
               </button>
               <button
                 onClick={() => {
@@ -140,18 +142,18 @@ export default function MissionsPage({ user }: { user: any }) {
                   missionScope === 'team' ? 'bg-white/10 text-amber-400 border border-amber-500/30' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <Lock size={14} /> Projeto
+                <Lock size={14} /> {t.missions.teamScope}
               </button>
             </div>
 
             {/* Filtro Seletivo dos Projetos que o membro participa */}
             <div className="md:col-span-2 flex items-center gap-3 bg-white/5 border border-white/10 p-2 rounded-xl">
               <span className="text-xs font-bold uppercase text-slate-500 px-2 flex items-center gap-1 whitespace-nowrap">
-                <Users size={14} /> Seus Projetos:
+                <Users size={14} /> {t.missions.yourProjects}
               </span>
               
               {projectOptions.length === 0 ? (
-                <span className="text-xs text-slate-500 italic px-2">Você não está em nenhum projeto.</span>
+                <span className="text-xs text-slate-500 italic px-2">{t.common.noProjectMembership}</span>
               ) : (
                 <div className="flex gap-2 overflow-x-auto w-full scrollbar-hide">
                   {projectOptions.map((project) => (
@@ -182,7 +184,7 @@ export default function MissionsPage({ user }: { user: any }) {
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
               <input 
                 type="text"
-                placeholder="Buscar contrato por título ou tecnologia..."
+                placeholder={t.missions.searchPlaceholder}
                 className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:outline-none focus:border-cyan-500/50 transition-all"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -212,7 +214,7 @@ export default function MissionsPage({ user }: { user: any }) {
               <ShieldAlert size={20} />
             </div>
             <p className="text-xs text-amber-200/80 leading-relaxed">
-              <strong className="text-amber-400 uppercase">Diretiva de Segurança:</strong> Missões privadas de equipes são criptografadas e visíveis apenas para operadores autorizados do respectivo esquadrão.
+              <strong className="text-amber-400 uppercase">{t.missions.securityTitle}</strong> {t.missions.securityMessage}
             </p>
           </div>
 

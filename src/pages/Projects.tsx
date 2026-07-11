@@ -4,6 +4,7 @@ import { Folder, User, Tag, X, Layers, Code2, Activity, ShieldAlert, Pencil, Sav
 import { collection, onSnapshot, query, orderBy, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import type { ProjectStats } from '../config/projectCodex';
+import { useTranslation } from '../hooks/useTranslation';
 
 interface Project extends ProjectStats {
   techStack: string[];
@@ -14,6 +15,7 @@ interface ProjectsPageProps {
 }
 
 export default function ProjectsPage({ user }: { user: any }) {
+  const { t, locale } = useTranslation();
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
@@ -21,7 +23,7 @@ export default function ProjectsPage({ user }: { user: any }) {
   const [editMode, setEditMode] = useState(false);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
-  const [editClickupListId, setEditClickupListId] = useState('');
+  const [editClickupWorkspaceId, setEditClickupWorkspaceId] = useState('');
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -55,7 +57,7 @@ export default function ProjectsPage({ user }: { user: any }) {
     if (!selectedProject) return;
     setEditTitle(selectedProject.title);
     setEditDescription(selectedProject.description || '');
-    setEditClickupListId(selectedProject.clickupListId || '');
+    setEditClickupWorkspaceId(selectedProject.clickupWorkspaceId || '');
     setSaveError(null);
   }, [selectedProject]);
 
@@ -76,13 +78,13 @@ export default function ProjectsPage({ user }: { user: any }) {
   const translateStatus = (status: string) => {
     switch (status) {
       case 'Active':
-        return 'Ativo';
+        return locale === 'en' ? 'Active' : 'Ativo';
       case 'Development':
-        return 'Em Desenvolvimento';
+        return locale === 'en' ? 'In Development' : 'Em Desenvolvimento';
       case 'Research':
-        return 'Pesquisa';
+        return locale === 'en' ? 'Research' : 'Pesquisa';
       case 'On Hold':
-        return 'Em Espera';
+        return locale === 'en' ? 'On Hold' : 'Em Espera';
       default:
         return status;
     }
@@ -105,7 +107,7 @@ export default function ProjectsPage({ user }: { user: any }) {
       await updateDoc(projectRef, {
         title: editTitle.trim() || selectedProject.title,
         description: editDescription.trim() || selectedProject.description || '',
-        clickupListId: editClickupListId.trim() || '',
+        clickupWorkspaceId: editClickupWorkspaceId.trim() || '',
         updatedAt: new Date().toISOString()
       });
 
@@ -113,12 +115,12 @@ export default function ProjectsPage({ user }: { user: any }) {
         ...selectedProject,
         title: editTitle.trim() || selectedProject.title,
         description: editDescription.trim() || selectedProject.description || '',
-        clickupListId: editClickupListId.trim() || ''
+        clickupWorkspaceId: editClickupWorkspaceId.trim() || ''
       });
       setEditMode(false);
     } catch (err) {
       console.error('[Projects] Error saving project:', err);
-      setSaveError(err instanceof Error ? err.message : 'Falha ao salvar alterações');
+      setSaveError(err instanceof Error ? err.message : (locale === 'en' ? 'Failed to save changes' : 'Falha ao salvar alterações'));
     } finally {
       setSaving(false);
     }
@@ -141,10 +143,10 @@ export default function ProjectsPage({ user }: { user: any }) {
             </div>
             <div>
               <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tighter">
-                Projetos TYTO
+                {t.projects.title}
               </h2>
               <p className="text-xs text-slate-400 font-mono uppercase tracking-widest mt-1">
-                Acompanhe as soluções e softwares em desenvolvimento na comunidade
+                {t.projects.subtitle}
               </p>
             </div>
           </div>
@@ -170,18 +172,18 @@ export default function ProjectsPage({ user }: { user: any }) {
                 </div>
 
                 <p className="text-xs text-slate-400 line-clamp-3 mb-6 flex-grow leading-relaxed">
-                  {project.description || 'Sem descrição disponível.'}
+                  {project.description || t.projects.noDescription}
                 </p>
 
                 <div className="space-y-2.5 pt-4 border-t border-white/5 mt-auto font-mono text-[11px]">
                   <div className="flex items-center gap-2 text-slate-300">
                     <Tag className="w-3.5 h-3.5 text-purple-400" />
-                    <span className="text-slate-500 uppercase font-bold">Tipo:</span> 
+                    <span className="text-slate-500 uppercase font-bold">{t.projects.type}</span> 
                     <span className="text-slate-200">{project.projectType}</span>
                   </div>
                   <div className="flex items-center gap-2 text-slate-300">
                     <User className="w-3.5 h-3.5 text-cyan-400" />
-                    <span className="text-slate-500 uppercase font-bold">Líder:</span> 
+                    <span className="text-slate-500 uppercase font-bold">{t.projects.leader}</span> 
                     <span className="text-slate-200">{project.leader}</span>
                   </div>
                 </div>
@@ -244,7 +246,7 @@ export default function ProjectsPage({ user }: { user: any }) {
                         disabled={saving}
                         className="inline-flex items-center gap-2 rounded-2xl bg-emerald-500 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition hover:bg-emerald-400 disabled:opacity-40"
                       >
-                        <Save className="w-4 h-4" /> Salvar alterações
+                        <Save className="w-4 h-4" /> {t.projects.save}
                       </button>
                       <button
                         type="button"
@@ -252,12 +254,12 @@ export default function ProjectsPage({ user }: { user: any }) {
                           setEditMode(false);
                           setEditTitle(selectedProject.title);
                           setEditDescription(selectedProject.description || '');
-                          setEditClickupListId(selectedProject.clickupListId || '');
+                          setEditClickupWorkspaceId(selectedProject.clickupWorkspaceId || '');
                           setSaveError(null);
                         }}
                         className="inline-flex items-center gap-2 rounded-2xl bg-white/5 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-100 transition hover:bg-white/10"
                       >
-                        <ArrowLeft className="w-4 h-4" /> Cancelar
+                        <ArrowLeft className="w-4 h-4" /> {t.projects.cancel}
                       </button>
                     </>
                   ) : (
@@ -297,16 +299,16 @@ export default function ProjectsPage({ user }: { user: any }) {
                 {canEditProject && editMode && (
                   <div className="mt-5 rounded-2xl border border-white/10 bg-slate-900/80 p-4">
                     <label className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-2 inline-block">
-                      ClickUp List ID
+                      ClickUp Workspace ID
                     </label>
                     <input
-                      value={editClickupListId}
-                      onChange={(e) => setEditClickupListId(e.target.value)}
+                      value={editClickupWorkspaceId}
+                      onChange={(e) => setEditClickupWorkspaceId(e.target.value)}
                       placeholder="Ex: 12345abcde"
                       className="mt-2 w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
                     />
                     <p className="mt-3 text-xs text-slate-500">
-                      Atualize o ClickUp ID para que o rastreador de demandas conecte à lista correta.
+                      Atualize o ClickUp Workspace ID (team_id) para que o rastreador de demandas conecte ao Workspace inteiro.
                     </p>
                     {saveError && <p className="mt-3 text-sm text-rose-300">{saveError}</p>}
                   </div>

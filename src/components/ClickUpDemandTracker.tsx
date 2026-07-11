@@ -31,23 +31,25 @@ interface ClickUpTask {
 }
 
 interface ClickUpDemandTrackerProps {
-  listId?: string;
+  workspaceId?: string;
   projectTitle?: string;
   maxHeight?: string;
+  listId?: string;
 }
 
 const ClickUpDemandTracker: React.FC<ClickUpDemandTrackerProps> = ({ 
-  listId, 
+  workspaceId, 
   projectTitle = 'Demand Tracker',
-  maxHeight = 'max-h-[600px]'
+  maxHeight = 'max-h-[600px]',
+  listId
 }) => {
   const [tasks, setTasks] = useState<ClickUpTask[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch tasks from secure proxy when listId changes
+  // Fetch tasks from secure proxy when workspaceId changes
   useEffect(() => {
-    if (!listId) {
+    if (!workspaceId) {
       setTasks([]);
       setError(null);
       return;
@@ -57,7 +59,7 @@ const ClickUpDemandTracker: React.FC<ClickUpDemandTrackerProps> = ({
       setLoading(true);
       setError(null);
       try {
-        const response = await fetch(`/api/clickup/tasks?listId=${encodeURIComponent(listId)}`);
+        const response = await fetch(`/api/clickup/tasks?workspaceId=${encodeURIComponent(workspaceId)}`);
         if (!response.ok) {
           const errorData = await response.json();
           throw new Error(errorData.details || 'Failed to fetch tasks');
@@ -73,7 +75,7 @@ const ClickUpDemandTracker: React.FC<ClickUpDemandTrackerProps> = ({
     };
 
     fetchTasks();
-  }, [listId]);
+  }, [workspaceId]);
 
   // Group tasks by status
   const tasksByStatus = useMemo(() => {
