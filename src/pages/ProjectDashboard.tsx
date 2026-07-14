@@ -335,6 +335,9 @@ export default function ProjectDashboard() {
                 financialHistory={financialHistory}
                 productMetricsHistory={productMetricsHistory}
                 alerts={alerts}
+                teamMembers={teamMembers}
+                users={users}
+                kanbanTasks={kanbanTasks}
               />
             ) : (
               <ProjectDashboardTabs
