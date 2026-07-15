@@ -95,6 +95,10 @@ export default function Dashboard({ userData }: DashboardProps) {
               <ShieldAlert size={16} />
               <span>{t.dashboard.projectDashboard}</span>
             </a>
+            <a href="/study" className="flex items-center gap-2 text-cyan-300 bg-cyan-500/10 border border-cyan-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-cyan-500/15">
+              <ShieldAlert size={16} />
+              <span>Study Workspace</span>
+            </a>
             <div className="text-sm text-slate-400 font-mono">
               {t.dashboard.welcome}, <span className="font-bold text-slate-100">{userData?.displayName || userData?.name || t.common.user}</span>!
             </div>

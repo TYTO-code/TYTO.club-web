@@ -22,6 +22,9 @@ interface ProjectDashboardOverviewProps {
   financialHistory: Array<Record<string, unknown>>;
   productMetricsHistory: Array<Record<string, unknown>>;
   alerts?: Array<any>;
+  teamMembers: any[];
+  users: any[];
+  kanbanTasks: any[];
 }
 
 export default function ProjectDashboardOverview(props: ProjectDashboardOverviewProps) {
@@ -31,6 +34,9 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
     financialHistory,
     productMetricsHistory,
     alerts = [],
+    teamMembers,
+    users,
+    kanbanTasks,
   } = props;
   const { t } = useTranslation();
 
@@ -74,8 +80,13 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
         </div>
       </div>
 
+      {/* RENDERIZAÇÃO DO PAINEL DO LÍDER E SQUAD COM DADOS REAIS */}
       <div className="rounded-3xl border border-white/5 bg-[#090d1f]/60 p-6">
-        <ProjectLeaderPanels />
+        <ProjectLeaderPanels 
+          activeProject={activeProject} 
+          teamMembers={teamMembers} 
+          users={users} 
+        />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
@@ -129,7 +140,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
                   <YAxis stroke="#475569" fontSize={10} axisLine={false} tickLine={false} />
                   <Tooltip contentStyle={{ backgroundColor: '#090d1f', borderColor: 'rgba(255,255,255,0.05)', borderRadius: '8px', fontSize: '12px', color: '#cbd5e1' }} />
                   <Bar dataKey="activeUsers" fill="#6366f1" radius={[4, 4, 0, 0]} maxBarSize={30} />
-                </BarChart>
+                </AreaChart>
               </ResponsiveContainer>
             )}
           </div>
@@ -138,10 +149,12 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2">
+          {/* DEMAND TRACKER ALIMENTADO COM O PIPELINE REAL DO FIREBASE */}
           <ClickUpDemandTracker
             workspaceId={activeProject.clickupWorkspaceId}
             projectTitle={activeProject.title}
             maxHeight="max-h-[500px]"
+            kanbanTasks={kanbanTasks}
           />
         </div>
 
