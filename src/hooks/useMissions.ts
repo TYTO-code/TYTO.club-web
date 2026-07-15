@@ -1,29 +1,57 @@
-import { useState, useEffect } from 'react';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { useEffect, useState } from 'react';
+import { collection, onSnapshot, orderBy, query, where } from 'firebase/firestore';
 import { db } from '../services/firebase';
+import type { Mission } from '../types/mission';
 
+interface UseMissionsResult {
+  missions: Mission[];
+  loading: boolean;
+  error: string | null;
+}
 
-export function useMissions() {
-  const [missions, setMissions] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+export function useMissions(projectId: string | null, userCountry: string): UseMissionsResult {
+  const [missions, setMissions] = useState<Mission[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const q = query(collection(db, 'missions'), orderBy('rewardXp', 'asc'));
+    if (!projectId || !userCountry.trim()) {
+      setMissions([]);
+      setLoading(false);
+      setError('Missing project and user country context.');
+      return;
+    }
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const missionData = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      setMissions(missionData);
-      setLoading(false);
-    }, (error) => {
-      console.error("Error fetching missions:", error);
-      setLoading(false);
-    });
+    const missionsRef = collection(db, 'projects', projectId, 'missions');
+    const normalizedCountry = userCountry.trim().toUpperCase();
+    const regionScopedQuery = query(
+      missionsRef,
+      where('targetCountries', 'array-contains-any', [normalizedCountry, 'GLOBAL']),
+      orderBy('rewardXp', 'asc')
+    );
+
+    const unsubscribe = onSnapshot(
+      regionScopedQuery,
+      (snapshot) => {
+        const missionData = snapshot.docs.map((docSnapshot) => ({
+          id: docSnapshot.id,
+          ...docSnapshot.data(),
+        })) as Mission[];
+
+        setMissions(missionData);
+        setLoading(false);
+        setError(null);
+      },
+      (err) => {
+        console.error('Error fetching project missions:', err);
+        setMissions([]);
+        setLoading(false);
+        setError(err.message);
+      }
+    );
 
     return () => unsubscribe();
-  }, []);
+  }, [projectId, userCountry]);
 
-  return { missions, loading };
+  return { missions, loading, error };
 }
