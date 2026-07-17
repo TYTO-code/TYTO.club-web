@@ -94,7 +94,18 @@ const App = () => {
 
         {/* --- ROTAS PRIVADAS --- */}
         <Route path="/" element={user ? <Dashboard userData={userData} /> : <Navigate to="/login" />} />
-        <Route path="/missions" element={user ? <MissionsPage user={userData} /> : <Navigate to="/login" />} />
+        <Route 
+          path="/missions" 
+          element={
+            user ? (
+              <MissionsPage 
+                user={userData} 
+              />
+            ) : (
+              <Navigate to="/login" />
+            )
+          } 
+        />
         <Route path="/projects" element={user ? <ProjectsBoard user={userData} /> : <Navigate to="/login" />} />
         <Route path="/members" element={user ? <MembersPage /> : <Navigate to="/login" />} />
         <Route path="/specialroles" element={user ? <SpecialRoles /> : <Navigate to="/login" />} />

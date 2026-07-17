@@ -6,6 +6,7 @@ import { doc, updateDoc, arrayUnion, serverTimestamp } from 'firebase/firestore'
 import { useNotifications } from '../hooks/useNotifications';
 import NotificationsPanel from '../components/NotificationsPanel';
 import { useUserData } from '../hooks/useUserData';
+import { useUserProfile } from '../hooks/useUserProfile';
 import { useUsers } from '../hooks/useUsers';
 import { useMissions } from '../hooks/useMissions';
 import { useActiveContracts } from '../hooks/useActiveContracts';
@@ -54,11 +55,15 @@ export default function ProjectDashboard() {
 
   // --- HOOKS DE CONEXÃO REAL COM O FIREBASE ---
   const { userData, loading: userDataLoading } = useUserData();
+  const { profile: userProfile, loading: userProfileLoading, error: userProfileError } = useUserProfile();
   const { users, loading: usersLoading } = useUsers(userData?.uid);
   const { projects, loading: projectsLoading } = useProjectStats();
   const availableProjects = projects || [];
   const { teamMembers: projectTeamMembers, loading: projectTeamLoading } = useProjectTeamMembers(selectedProjectId);
-  const { missions, loading: missionsLoading } = useMissions();
+  const { missions, loading: missionsLoading } = useMissions(
+    selectedProjectId || null,
+    userProfile?.countryCode || userData?.countryCode || ''
+  );
   const { activeContracts, loading: contractsLoading } = useActiveContracts(userData?.uid);
   const { notifications, loading: notificationsLoading, markAllAsRead, clearNotification, removeNotification } = useNotifications(userData?.uid);
 
@@ -76,7 +81,7 @@ export default function ProjectDashboard() {
     day: 'numeric'
   });
 
-  const isLoading = userDataLoading || usersLoading || projectsLoading || projectTeamLoading || missionsLoading || contractsLoading || notificationsLoading;
+  const isLoading = userDataLoading || userProfileLoading || usersLoading || projectsLoading || projectTeamLoading || missionsLoading || contractsLoading || notificationsLoading;
 
   // Filtro puro do projeto ativo
   const activeProject = useMemo(() => {
@@ -278,6 +283,17 @@ export default function ProjectDashboard() {
     }
   };
 
+  if (userProfileError) {
+    return (
+      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-rose-400 font-black uppercase tracking-[0.35em]">Region profile unavailable</p>
+          <p className="mt-4 text-slate-400">{userProfileError}</p>
+        </div>
+      </div>
+    );
+  }
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex items-center justify-center">
@@ -338,6 +354,7 @@ export default function ProjectDashboard() {
                 teamMembers={teamMembers}
                 users={users}
                 kanbanTasks={kanbanTasks}
+                missions={missions}
               />
             ) : (
               <ProjectDashboardTabs

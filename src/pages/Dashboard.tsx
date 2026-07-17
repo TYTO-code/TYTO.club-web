@@ -90,15 +90,16 @@ export default function Dashboard({ userData }: DashboardProps) {
               {isAdmin && <AdminPanel />}
             </div>
           <nav className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
-            
-            <a href="/project-dashboard" className="flex items-center gap-2 text-cyan-300 bg-cyan-500/10 border border-cyan-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-cyan-500/15">
-              <ShieldAlert size={16} />
-              <span>{t.dashboard.projectDashboard}</span>
-            </a>
-            <a href="/study" className="flex items-center gap-2 text-cyan-300 bg-cyan-500/10 border border-cyan-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-cyan-500/15">
-              <ShieldAlert size={16} />
-              <span>Study Workspace</span>
-            </a>
+            <div>
+              <a href="/project-dashboard" className="flex items-center gap-2 text-cyan-300 bg-cyan-500/10 border border-cyan-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-cyan-500/15">
+                <ShieldAlert size={16} />
+                <span>{t.dashboard.projectDashboard}</span>
+              </a>
+              <a href="/study" className="flex items-center gap-2 text-cyan-300 bg-cyan-500/10 border border-cyan-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-cyan-500/15">
+                <ShieldAlert size={16} />
+                <span>Study Workspace</span>
+              </a>
+            </div>
             <div className="text-sm text-slate-400 font-mono">
               {t.dashboard.welcome}, <span className="font-bold text-slate-100">{userData?.displayName || userData?.name || t.common.user}</span>!
             </div>

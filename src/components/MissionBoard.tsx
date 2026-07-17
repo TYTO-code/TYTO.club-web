@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { collection, onSnapshot, query, orderBy, doc } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, where } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { Lock, Star, Coins, Terminal, Server, BrainCircuit, Layout, X } from 'lucide-react';
 import { checkAccess } from '../utils/tierValidation';
 import { acceptMission } from '../services/missionService';
 import { useUserData } from '../hooks/useUserData';
+import { useUserProfile } from '../hooks/useUserProfile';
 
 interface MissionBoardProps {
   user: any;
@@ -28,7 +29,9 @@ export default function MissionBoard({
   const [selectedMission, setSelectedMission] = useState<any | null>(null);
 
   const { userData } = useUserData();
+  const { profile: userProfile } = useUserProfile();
   const userId = user?.uid || user?.id || userData?.uid;
+  const userCountry = (userProfile?.countryCode || userData?.countryCode || '').trim().toUpperCase();
 
   const categoryIcons: Record<string, any> = {
     'Infrastructure': Terminal,
@@ -56,14 +59,31 @@ export default function MissionBoard({
   });
 
   useEffect(() => {
-    const q = query(collection(db, 'missions'), orderBy('rewardXp', 'asc'));
+    if (!selectedProject || !userCountry) {
+      setMissions([]);
+      setLoading(false);
+      return;
+    }
+
+    const missionsRef = collection(db, 'projects', selectedProject, 'missions');
+    const q = query(
+      missionsRef,
+      where('targetCountries', 'array-contains-any', [userCountry, 'GLOBAL']),
+      orderBy('rewardXp', 'asc')
+    );
+
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const data = snapshot.docs.map((docSnapshot) => ({ id: docSnapshot.id, ...docSnapshot.data() }));
       setMissions(data);
       setLoading(false);
+    }, (error) => {
+      console.error('Error fetching regional missions:', error);
+      setMissions([]);
+      setLoading(false);
     });
+
     return () => unsubscribe();
-  }, []);
+  }, [selectedProject, userCountry]);
 
   const handleAcceptMission = async (mission: any) => {
     if (!userId) return alert("Erro interno: Identificador do usuário não encontrado.");

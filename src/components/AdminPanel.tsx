@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react';
-import { PlusCircle, Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus } from 'lucide-react';
+import { PlusCircle, Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus, Globe } from 'lucide-react';
 import { collection, addDoc, doc, setDoc } from 'firebase/firestore';
 import { db, auth } from '../services/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
@@ -25,7 +25,8 @@ export default function AdminPanel() {
   const [newUser, setNewUser] = useState({
     name: '',
     email: '',
-    password: ''
+    password: '',
+    nationality: 'BR'
   });
 
   const handleCreateMission = async (e: React.FormEvent) => {
@@ -72,6 +73,7 @@ export default function AdminPanel() {
         uid: user.uid,
         name: newUser.name,
         email: newUser.email,
+        nationality: newUser.nationality,
         xp: 0,
         tier: 'Neófito',
         dracmas: 50,
@@ -79,7 +81,7 @@ export default function AdminPanel() {
       });
 
       alert(`Recruta ${newUser.name} ingressado!`);
-      setNewUser({ name: '', email: '', password: '' });
+      setNewUser({ name: '', email: '', password: '', nationality: 'BR' });
       setIsOpen(false);
     } catch (error: any) {
       console.error("Erro completo:", error);
@@ -266,19 +268,45 @@ export default function AdminPanel() {
 
           </div>
 
-          <div className="space-y-1.5 w-full">
-            <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">Senha Provisória (Mínimo 6 dígitos)</label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-              <input 
-                type="text" 
-                placeholder="Insira a chave de acesso inicial" 
-                value={newUser.password}
-                onChange={(e) => setNewUser({...newUser, password: e.target.value})}
-                required 
-                className="w-full bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm font-mono text-white h-11 pl-10 outline-none transition-all" 
-              />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+            <div className="space-y-1.5 w-full">
+              <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">
+                Senha Provisória (Mín. 6)
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
+                <input 
+                  type="text" 
+                  placeholder="Chave de acesso" 
+                  value={newUser.password}
+                  onChange={(e) => setNewUser({...newUser, password: e.target.value})}
+                  required 
+                  className="w-full bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm font-mono text-white h-11 pl-10 outline-none transition-all" 
+                />
+              </div>
             </div>
+
+            <div className="space-y-1.5 w-full">
+              <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">
+                Nacionalidade
+              </label>
+              <div className="relative">
+                <Globe className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
+                <select 
+                  value={newUser.nationality}
+                  onChange={(e) => setNewUser({...newUser, nationality: e.target.value})}
+                  className="w-full bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-slate-200 h-11 pl-10 pr-4 outline-none transition-all appearance-none cursor-pointer"
+                >
+                  <option value="BR">🇧🇷 Brasil (BR)</option>
+                  <option value="US">🇺🇸 Estados Unidos (US)</option>
+                  <option value="PT">🇵🇹 Portugal (PT)</option>
+                  <option value="ES">🇪🇸 Espanha (ES)</option>
+                  <option value="GLOBAL">🌐 Global (Sem restrição)</option>
+                </select>
+              </div>
+            </div>
+
           </div>
 
           <button 

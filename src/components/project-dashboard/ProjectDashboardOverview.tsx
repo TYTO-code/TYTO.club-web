@@ -1,6 +1,7 @@
 import React from 'react';
 import { TrendingUp, DollarSign, Users, Kanban } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
+import type { Mission } from '../../types/mission';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -25,6 +26,7 @@ interface ProjectDashboardOverviewProps {
   teamMembers: any[];
   users: any[];
   kanbanTasks: any[];
+  missions: Mission[];
 }
 
 export default function ProjectDashboardOverview(props: ProjectDashboardOverviewProps) {
@@ -37,6 +39,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
     teamMembers,
     users,
     kanbanTasks,
+    missions,
   } = props;
   const { t } = useTranslation();
 
@@ -140,7 +143,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
                   <YAxis stroke="#475569" fontSize={10} axisLine={false} tickLine={false} />
                   <Tooltip contentStyle={{ backgroundColor: '#090d1f', borderColor: 'rgba(255,255,255,0.05)', borderRadius: '8px', fontSize: '12px', color: '#cbd5e1' }} />
                   <Bar dataKey="activeUsers" fill="#6366f1" radius={[4, 4, 0, 0]} maxBarSize={30} />
-                </AreaChart>
+                </BarChart>
               </ResponsiveContainer>
             )}
           </div>
