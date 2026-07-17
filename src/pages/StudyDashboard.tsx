@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   Play, Pause, RotateCcw, FileText, Plus, Code, 
   Copy, Check, Trash2, BookOpen, Clock, Lightbulb,
-  Tv, ChevronDown, ChevronUp
+  Tv
 } from 'lucide-react';
 
 // Interfaces
@@ -35,30 +35,14 @@ export default function StudyDashboard() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  // --- STATE: NOTES ---
-  const [notes, setNotes] = useState<Note[]>([
-    { id: '1', title: 'Firebase Security Rules', content: 'Lembrar de travar as coleções sensíveis usando request.auth != null.', date: 'Hoje, 14:20' },
-    { id: '2', title: 'Estruturação do i18n', content: 'Usar o hook useTranslation com fallback para "en" no contexto global.', date: 'Ontem' }
-  ]);
+  // --- STATE: NOTES (Mockups Removidos) ---
+  const [notes, setNotes] = useState<Note[]>([]);
   const [newNoteTitle, setNewNoteTitle] = useState('');
   const [newNoteContent, setNewNoteContent] = useState('');
-  const [activeNoteId, setActiveNoteId] = useState<string | null>('1');
+  const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
 
-  // --- STATE: SNIPPETS ---
-  const [snippets, setSnippets] = useState<Snippet[]>([
-    { 
-      id: '1', 
-      title: 'React Custom Hook (useLocalStorage)', 
-      code: `const [value, setValue] = useState(() => {\n  const jsonValue = localStorage.getItem(key);\n  if (jsonValue != null) return JSON.parse(jsonValue);\n  return initialValue;\n});`, 
-      language: 'TypeScript' 
-    },
-    { 
-      id: '2', 
-      title: 'Tailwind Glassmorphism Effect', 
-      code: 'bg-white/10 backdrop-blur-md border border-white/20', 
-      language: 'CSS' 
-    }
-  ]);
+  // --- STATE: SNIPPETS (Mockups Removidos) ---
+  const [snippets, setSnippets] = useState<Snippet[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   
   // Estados para criação de novo Snippet
