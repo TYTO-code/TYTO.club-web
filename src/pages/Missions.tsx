@@ -23,9 +23,6 @@ import {
 } from 'lucide-react'
 import { useProjectStats } from '../hooks/useProjectStats'
 
-// ==========================================
-// 1. INTERFACES & TIPAGENS
-// ==========================================
 interface Project {
   id: string
   title: string
@@ -39,9 +36,6 @@ interface CreateMissionModalProps {
   user: any
 }
 
-// ==========================================
-// 2. COMPONENTE MODAL DE CRIAÇÃO DE MISSÃO
-// ==========================================
 function CreateMissionModal({
   isOpen,
   onClose,
@@ -51,14 +45,12 @@ function CreateMissionModal({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
-  // Estados dos campos do formulário
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState('Frontend')
   const [reward, setReward] = useState('100')
   const [selectedProjectId, setSelectedProjectId] = useState<string>('public')
   
-  // 🌍 ESTADOS GEOGRÁFICOS
   const [geoScope, setGeoScope] = useState<'GLOBAL' | 'NATIONAL'>('GLOBAL')
   const [targetCountry, setTargetCountry] = useState<string>('BR')
 
@@ -67,7 +59,6 @@ function CreateMissionModal({
     'Comercial', 'Arquitetura', 'Segurança'
   ]
 
-  // ⚡ CALCULA O XP AUTOMATICAMENTE COM BASE NO TIER DO PROJETO
   useEffect(() => {
     if (selectedProjectId === 'public') {
       setReward('100') // Valor padrão para missões públicas gerais
@@ -376,9 +367,6 @@ function CreateMissionModal({
   )
 }
 
-// ==========================================
-// 3. PÁGINA PRINCIPAL DE MISSÕES (MissionsPage)
-// ==========================================
 export default function MissionsPage({ user }: { user: any }) {
   if (!user || !user.uid) {
     return <div className="p-20 text-center text-cyan-500 font-mono">IDENTIFICANDO MEMBRO...</div>;
@@ -407,7 +395,7 @@ export default function MissionsPage({ user }: { user: any }) {
   
   const [isModalOpen, setIsModalOpen] = useState(false)
 
-  const categories = ['All', 'Infra', 'Backend', 'IA', 'Frontend', 'Comercial', 'Arquitetura', 'Segurança']
+  const categories = ['All', 'Infra', 'Backend', 'IA', 'Frontend', 'Comercial', 'Arquitetura', 'Segurança', 'Mídias']
   
   const projectOptions = userProjectOptions;
 
@@ -427,16 +415,9 @@ export default function MissionsPage({ user }: { user: any }) {
           {/* Cabeçalho */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
-              <div className="flex items-center gap-2 text-cyan-500 font-black uppercase tracking-[0.3em] text-xs mb-2">
-                <Zap size={14} fill="currentColor" />
-                Contratos disponíveis
-              </div>
               <h1 className="text-5xl font-black tracking-tighter uppercase">
-                Mural de <span className="text-cyan-500">Desafios</span>
+                Contratos e Missões
               </h1>
-              <p className="text-slate-400 mt-2 max-w-md italic">
-                "O conhecimento é a única moeda que não se desvaloriza."
-              </p>
             </div>
 
             {/* Status do Membro + Ação de Líder */}
