@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Navbars from '../components/navbars.tsx';
-import { Users, User, Search, Shield, Zap, Briefcase, Loader2, Code2, GitBranch, Network, Globe } from 'lucide-react'; // Importado o Globe
-import { db } from '../services/firebase';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { Users, User, Search, Shield, Zap, Briefcase, Loader2, Code2, GitBranch, Network, Globe, X, Check } from 'lucide-react';
+// MODIFICADO: Importado o 'auth' do seu serviço Firebase
+import { db, auth } from '../services/firebase'; 
+import { onAuthStateChanged } from 'firebase/auth';
+import { collection, onSnapshot, doc, updateDoc, getDoc } from 'firebase/firestore';
 import { useTranslation } from '../hooks/useTranslation';
 
 interface Member {
@@ -17,7 +19,9 @@ interface Member {
   photoUrl?: string;
   githubUrl?: string;
   linkedinUrl?: string;
-  websiteUrl?: string; // Adicionado o campo opcional do site pessoal
+  websiteUrl?: string;
+  nationality?: string;
+  countryCode?: string;
 }
 
 export default function MembersPage() {
@@ -28,6 +32,40 @@ export default function MembersPage() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [tierFilter, setTierFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
+
+  // ADICIONADO: Estado para controlar se o usuário logado é Administrador
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  // Estados para controle do Modal Regional
+  const [selectedMember, setSelectedMember] = useState<Member | null>(null);
+  const [nationalityInput, setNationalityInput] = useState('');
+  const [countryCodeInput, setCountryCodeInput] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+
+  // ADICIONADO: useEffect para escutar o estado de autenticação e validar cargo de Admin
+  useEffect(() => {
+    const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        try {
+          const userDocRef = doc(db, 'users', user.uid);
+          const userDocSnap = await getDoc(userDocRef);
+          
+          if (userDocSnap.exists() && userDocSnap.data()?.admin === true) {
+            setIsAdmin(true);
+          } else {
+            setIsAdmin(false);
+          }
+        } catch (error) {
+          console.error("Erro ao validar permissões de administrador:", error);
+          setIsAdmin(false);
+        }
+      } else {
+        setIsAdmin(false);
+      }
+    });
+
+    return () => unsubscribeAuth();
+  }, []);
 
   useEffect(() => {
     const membersCollectionRef = collection(db, 'users');
@@ -74,6 +112,34 @@ export default function MembersPage() {
     };
   }, []);
 
+  const handleSaveRegionalData = async (e: React.FormEvent) => {
+    e.preventDefault();
+    // Bloqueio de segurança redundante no método de salvamento externo
+    if (!selectedMember || !isAdmin) return;
+
+    setIsSaving(true);
+    try {
+      const userDocRef = doc(db, 'users', selectedMember.id);
+      await updateDoc(userDocRef, {
+        nationality: nationalityInput.trim(),
+        countryCode: countryCodeInput.trim().toUpperCase()
+      });
+      setSelectedMember(null);
+    } catch (error) {
+      console.error("Erro ao salvar dados regionais:", error);
+      alert("Não foi possível salvar as alterações regionais. Tente novamente.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleOpenModal = (member: Member) => {
+    if (!isAdmin) return; // Proteção adicional contra chamadas manuais
+    setSelectedMember(member);
+    setNationalityInput(member.nationality || '');
+    setCountryCodeInput(member.countryCode || '');
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'Available': return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
@@ -97,7 +163,6 @@ export default function MembersPage() {
     return urlOrUsername.startsWith('http') ? urlOrUsername : `https://linkedin.com/${urlOrUsername.startsWith('in/') ? '' : 'in/'}${urlOrUsername}`;
   };
 
-  // Garante que o link externo funcione mesmo que o usuário não digite o protocolo http/https
   const getWebsiteHref = (url: string) => {
     if (!url) return '#';
     return url.startsWith('http') ? url : `https://${url}`;
@@ -266,9 +331,17 @@ export default function MembersPage() {
               {filteredMembers.map((member) => (
                 <div 
                   key={member.id}
-                  className="p-6 rounded-xl bg-slate-900/40 border border-white/5 hover:border-cyan-500/30 hover:bg-slate-900/60 transition-all duration-300 group flex flex-col relative overflow-hidden backdrop-blur-sm"
+                  // MODIFICADO: Apenas executa a ação se o visualizador for admin
+                  onClick={isAdmin ? () => handleOpenModal(member) : undefined}
+                  // MODIFICADO: Estilos condicionais (cursor-pointer e hovers apenas aparecem se for admin)
+                  className={`p-6 rounded-xl bg-slate-900/40 border border-white/5 transition-all duration-300 group flex flex-col relative overflow-hidden backdrop-blur-sm select-none ${
+                    isAdmin ? 'cursor-pointer hover:border-cyan-500/30 hover:bg-slate-900/60' : 'cursor-default'
+                  }`}
                 >
-                  <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyan-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  {/* MODIFICADO: Linha brilhante de hover restrita aos admins */}
+                  {isAdmin && (
+                    <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyan-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  )}
 
                   <div className="flex justify-between items-start gap-4 mb-6">
                     <div className="flex items-center gap-4">
@@ -289,9 +362,7 @@ export default function MembersPage() {
                             {member.name}
                           </h3>
                           
-                          {/* Módulo de Redes Sociais com Brilho Pulsante */}
-                          <div className="flex items-center gap-2 ml-1">
-                            {/* NOVO: Botão do Site Pessoal */}
+                          <div className="flex items-center gap-2 ml-1" onClick={(e) => e.stopPropagation()}>
                             {member.websiteUrl && (
                               <a 
                                 href={getWebsiteHref(member.websiteUrl)} 
@@ -331,6 +402,15 @@ export default function MembersPage() {
 
                         </div>
                         <p className="text-xs font-mono text-cyan-500/80 mt-0.5">{member.role}</p>
+                        
+                        <div className="flex items-center gap-1.5 mt-1 text-[10px] font-mono text-slate-400">
+                          <Globe className="w-3 h-3 text-slate-500 shrink-0" />
+                          <span className="truncate max-w-[150px]">
+                            {member.nationality 
+                              ? `${member.nationality} [${member.countryCode || '??'}]` 
+                              : (locale === 'en' ? 'Not specified' : 'Não especificada')}
+                          </span>
+                        </div>
                       </div>
                     </div>
                     <span className={`text-[9px] font-mono uppercase font-black tracking-widest px-2.5 py-1 rounded-md border shrink-0 ${getStatusColor(member.status)}`}>
@@ -414,6 +494,101 @@ export default function MembersPage() {
 
         </div>
       </main>
+
+      {/* Modal Dual Input - Apenas renderiza e abre se for admin */}
+      {selectedMember && isAdmin && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 transition-all duration-300 animate-fadeIn">
+          <div 
+            className="w-full max-w-md bg-[#090d1f]/95 border border-white/10 rounded-2xl p-6 shadow-2xl relative overflow-hidden backdrop-blur-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-cyan-500 to-purple-500" />
+            
+            <button 
+              onClick={() => setSelectedMember(null)}
+              className="absolute top-4 right-4 p-1 rounded-lg border border-white/5 text-slate-400 hover:text-white hover:bg-white/5 transition-all"
+            >
+              <X size={16} />
+            </button>
+
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2.5 bg-cyan-500/10 border border-cyan-500/20 rounded-xl">
+                <Globe className="w-5 h-5 text-cyan-400" />
+              </div>
+              <div>
+                <h3 className="text-sm font-mono uppercase tracking-widest text-slate-400">Configurações de Cluster (Admin)</h3>
+                <h4 className="text-base font-black text-white mt-0.5 truncate">{selectedMember.name}</h4>
+              </div>
+            </div>
+
+            <form onSubmit={handleSaveRegionalData} className="space-y-4">
+              <div className="grid grid-cols-3 gap-4">
+                
+                <div className="col-span-2 flex flex-col gap-2">
+                  <label htmlFor="nationality" className="text-xs uppercase tracking-[0.25em] text-slate-500 font-mono">
+                    Nacionalidade
+                  </label>
+                  <input
+                    id="nationality"
+                    type="text"
+                    placeholder="Ex: Brasil, Portugal..."
+                    value={nationalityInput}
+                    onChange={(e) => setNationalityInput(e.target.value)}
+                    disabled={isSaving}
+                    autoFocus
+                    className="w-full bg-slate-900/80 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all font-mono"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="countryCode" className="text-xs uppercase tracking-[0.25em] text-slate-500 font-mono">
+                    Código (ISO)
+                  </label>
+                  <input
+                    id="countryCode"
+                    type="text"
+                    maxLength={2}
+                    placeholder="BR"
+                    value={countryCodeInput}
+                    onChange={(e) => setCountryCodeInput(e.target.value.toUpperCase())}
+                    disabled={isSaving}
+                    className="w-full bg-slate-900/80 border border-white/10 rounded-xl px-4 py-3 text-sm text-white text-center placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all font-mono tracking-widest font-bold"
+                  />
+                </div>
+
+              </div>
+
+              <div className="flex items-center gap-3 justify-end pt-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedMember(null)}
+                  disabled={isSaving}
+                  className="px-4 py-2 text-xs font-mono uppercase tracking-wider text-slate-400 hover:text-white rounded-xl transition-all"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSaving}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-cyan-400/20 hover:from-cyan-500/30 hover:to-cyan-400/30 border border-cyan-500/30 text-cyan-300 text-xs font-bold uppercase tracking-widest transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_15px_rgba(6,180,212,0.05)]"
+                >
+                  {isSaving ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" />
+                      Salvando...
+                    </>
+                  ) : (
+                    <>
+                      <Check size={14} />
+                      Confirmar
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
