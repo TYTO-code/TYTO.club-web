@@ -180,22 +180,28 @@ const Navbars = () => {
         }
       `}} />
 
-      <div className="flex md:hidden items-center">
-        <span className="text-sm font-black tracking-widest text-cyan-500 uppercase font-sans">
-          TYTO
-        </span>
-      </div>
-
-      <div className="hidden md:flex items-center gap-4 flex-1">
-        <div className="w-full max-w-[200px] h-3 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/20">
-          <div 
-            className="h-full bg-gradient-to-r from-cyan-500 to-blue-600 shadow-[0_0_10px_#06b6d4] transition-all duration-500"
-            style={{ width: `${progressPercentage}%` }}
+      {/* MODIFICADO: Container contendo apenas a logo redonda e a barra de progresso */}
+      <div className="flex items-center gap-6 flex-1">
+        <a href="/" className="flex items-center shrink-0 group">
+          <img 
+            src="/simbolo.png" 
+            alt="Logo" 
+            className="h-8 w-8 object-cover rounded-full border border-cyan-500/20 select-none transition-transform duration-300 group-hover:scale-105"
           />
+        </a>
+
+        {/* Barra de Progresso (Exibida apenas do desktop para cima) */}
+        <div className="hidden md:flex items-center gap-4 flex-1">
+          <div className="w-full max-w-[200px] h-3 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/20">
+            <div 
+              className="h-full bg-gradient-to-r from-cyan-500 to-blue-600 shadow-[0_0_10px_#06b6d4] transition-all duration-500"
+              style={{ width: `${progressPercentage}%` }}
+            />
+          </div>
+          <span className="text-xs font-mono text-cyan-400 whitespace-nowrap">
+            {userXp.toLocaleString()} / {nextRank ? nextLevelXp.toLocaleString() : 'MAX'} XP
+          </span>
         </div>
-        <span className="text-xs font-mono text-cyan-400 whitespace-nowrap">
-          {userXp.toLocaleString()} / {nextRank ? nextLevelXp.toLocaleString() : 'MAX'} XP
-        </span>
       </div>
 
       <div className="h-4 w-px bg-white/10 mx-2 hidden md:block" />
