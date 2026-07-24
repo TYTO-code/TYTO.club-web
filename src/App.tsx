@@ -13,6 +13,16 @@ import {
 
 import { auth, db } from "./services/firebase";
 import { applyMonthlyFee } from "./services/economyService";
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import HierarquiaPage from './pages/Hierarquia';
+import MissionsPage from './pages/Missions';
+import ProjectsBoard from './pages/Projects';
+import MembersPage from './pages/Members';
+import Marketplace from './pages/Marketplace';
+import SpecialRoles from './pages/SpecialRoles';
+import ProjectDashboard from './pages/ProjectDashboard';
+import StudyDashboard from './pages/StudyDashboard';
 
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -109,96 +119,34 @@ const App = () => {
   }
 
   return (
-    <Routes>
-      {/* Rotas públicas */}
-      <Route
-        path="/login"
-        element={
-          !user
-            ? <Login />
-            : <Navigate to="/" replace />
-        }
-      />
+      <Routes>
+        {/* --- ROTAS PÚBLICAS --- */}
+        <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
+        <Route path="/hierarquia" element={<HierarquiaPage />} />
 
-      <Route
-        path="/hierarquia"
-        element={<HierarquiaPage />}
-      />
+        {/* --- ROTAS PRIVADAS --- */}
+        <Route path="/" element={user ? <Dashboard userData={userData} /> : <Navigate to="/login" />} />
+        <Route 
+          path="/missions" 
+          element={
+            user ? (
+              <MissionsPage 
+                user={userData} 
+              />
+            ) : (
+              <Navigate to="/login" />
+            )
+          } 
+        />
+        <Route path="/projects" element={user ? <ProjectsBoard user={userData} /> : <Navigate to="/login" />} />
+        <Route path="/members" element={user ? <MembersPage /> : <Navigate to="/login" />} />
+        <Route path="/specialroles" element={user ? <SpecialRoles /> : <Navigate to="/login" />} />
+        <Route path="/project-dashboard" element={user ? <ProjectDashboard /> : <Navigate to="/login" />} />
+        <Route path="/marketplace" element={user ? <Marketplace /> : <Navigate to="/login" />} />
+        <Route path="/study" element={user ? <StudyDashboard /> : <Navigate to="/login" />} />
 
-      {/* Rotas privadas */}
-      <Route
-        path="/"
-        element={
-          user
-            ? <Dashboard userData={userData} />
-            : <Navigate to="/login" replace />
-        }
-      />
-
-      <Route
-        path="/missions"
-        element={
-          user
-            ? <MissionsPage user={userData} />
-            : <Navigate to="/login" replace />
-        }
-      />
-
-      <Route
-        path="/projects"
-        element={
-          user
-            ? <ProjectsBoard user={userData} />
-            : <Navigate to="/login" replace />
-        }
-      />
-
-      <Route
-        path="/members"
-        element={
-          user
-            ? <MembersPage />
-            : <Navigate to="/login" replace />
-        }
-      />
-
-      <Route
-        path="/specialroles"
-        element={
-          user
-            ? <SpecialRoles />
-            : <Navigate to="/login" replace />
-        }
-      />
-
-      <Route
-        path="/project-dashboard"
-        element={
-          user
-            ? <ProjectDashboard />
-            : <Navigate to="/login" replace />
-        }
-      />
-
-      <Route
-        path="/marketplace"
-        element={
-          user
-            ? <Marketplace />
-            : <Navigate to="/login" replace />
-        }
-      />
-
-      <Route
-        path="*"
-        element={
-          <Navigate
-            to={user ? "/" : "/login"}
-            replace
-          />
-        }
-      />
-    </Routes>
+        <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
+      </Routes>
   );
 };
 

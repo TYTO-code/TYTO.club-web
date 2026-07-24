@@ -1,22 +1,12 @@
 'use client'
 
 import React, { useState } from 'react';
-import {
-  Terminal,
-  ShieldCheck,
-  UserPlus,
-  Swords,
-  Mail,
-  Lock,
-  User,
-  Loader2,
-  FolderPlus,
-} from 'lucide-react';
 import { createUserByAdmin } from '../services/userService';
 import {
   createMissionWithRewardPool,
   type CreateMissionInput,
 } from '../services/missionService';
+import { Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus, Globe } from 'lucide-react';
 import CreateProjectModal from './CreateProjectModal';
 
 export default function AdminPanel() {
@@ -31,13 +21,15 @@ export default function AdminPanel() {
     rewardXp: 0,
     rewardDracmas: 0,
     minTier: 'Neófito',
-    category: 'Backend'
+    category: 'Backend',
+    targetCountry: 'BR'
   });
 
   const [newUser, setNewUser] = useState({
     name: '',
     email: '',
-    password: ''
+    password: '',
+    nationality: 'BR'
   });
 
   const handleCreateMission = async (
@@ -45,17 +37,10 @@ export default function AdminPanel() {
   ) => {
     event.preventDefault();
 
-    const title =
-      newMission.title.trim();
-
-    const description =
-      newMission.description.trim();
-
-    const rewardXp =
-      Number(newMission.rewardXp);
-
-    const rewardDracmas =
-      Number(newMission.rewardDracmas);
+    const title = newMission.title.trim();
+    const description = newMission.description.trim();
+    const rewardXp = Number(newMission.rewardXp);
+    const rewardDracmas = Number(newMission.rewardDracmas);
 
     if (!title) {
       alert('Informe o título da missão.');
@@ -67,48 +52,30 @@ export default function AdminPanel() {
       return;
     }
 
-    if (
-      !Number.isInteger(rewardXp) ||
-      rewardXp < 0
-    ) {
-      alert(
-        'A recompensa em XP deve ser um número inteiro maior ou igual a zero.'
-      );
+    if (!Number.isInteger(rewardXp) || rewardXp < 0) {
+      alert('A recompensa em XP deve ser um número inteiro maior ou igual a zero.');
       return;
     }
 
-    if (
-      !Number.isInteger(rewardDracmas) ||
-      rewardDracmas < 1
-    ) {
-      alert(
-        'A recompensa em Dracmas deve ser um número inteiro maior que zero.'
-      );
+    if (!Number.isInteger(rewardDracmas) || rewardDracmas < 1) {
+      alert('A recompensa em Dracmas deve ser um número inteiro maior que zero.');
       return;
     }
 
-    const missionData:
-      CreateMissionInput = {
+    const missionData: CreateMissionInput = {
       title,
       description,
-      category:
-        newMission.category,
-      minTier:
-        newMission.minTier,
+      category: newMission.category,
+      minTier: newMission.minTier,
       rewardXp,
       rewardDracmas,
-
-      // O AdminPanel publica missões gerais.
       scope: 'public',
     };
 
     setIsSubmitting(true);
 
     try {
-     const result =
-      await createMissionWithRewardPool(
-        missionData
-      );
+      const result = await createMissionWithRewardPool(missionData);
 
       alert(
         `Missão criada com sucesso!\n` +
@@ -123,14 +90,11 @@ export default function AdminPanel() {
         rewardDracmas: 0,
         minTier: 'Neófito',
         category: 'Backend',
+        targetCountry: 'BR'
       });
 
     } catch (error) {
-      console.error(
-        'Erro ao criar missão:',
-        error
-      );
-
+      console.error('Erro ao criar missão:', error);
       alert(
         error instanceof Error
           ? error.message
@@ -170,7 +134,8 @@ export default function AdminPanel() {
       const createdUser = await createUserByAdmin(
         normalizedName,
         normalizedEmail,
-        newUser.password
+        newUser.password,
+        newUser.nationality
       );
 
       alert(`Recruta ${createdUser.name} ingressado com sucesso!`);
@@ -179,12 +144,12 @@ export default function AdminPanel() {
         name: '',
         email: '',
         password: '',
+        nationality: 'BR'
       });
 
       setIsOpen(false);
     } catch (error) {
       console.error('Erro ao criar usuário:', error);
-
       alert(
         error instanceof Error
           ? error.message
@@ -265,89 +230,63 @@ export default function AdminPanel() {
 
       {activeTab === 'missions' && (
         <form onSubmit={handleCreateMission} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <input
-            type="text"
-            placeholder="Título da Missão"
-            value={newMission.title}
-            className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-white focus:border-red-500/50 outline-none w-full"
-            onChange={(e) => setNewMission({ ...newMission, title: e.target.value })}
-            required
-          />
+          <div className="flex flex-col gap-1.5 w-full">
+            <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">Título da Missão</label>
+            <input 
+              type="text"
+              placeholder="Ex: Refatorar API de Autenticação"
+              value={newMission.title}
+              className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-white focus:border-red-500/50 outline-none w-full h-11"
+              onChange={(e) => setNewMission({...newMission, title: e.target.value})}
+              required
+            />
+          </div>
+          
+          <div className="flex flex-col gap-1.5 w-full">
+            <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">Patente Mínima Requerida</label>
+            <select 
+              value={newMission.minTier}
+              className="bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-slate-300 h-11 px-3 outline-none transition-all cursor-pointer w-full"
+              onChange={(e) => setNewMission({...newMission, minTier: e.target.value})}
+            >
+              <optgroup label="Níveis de Formação" className="bg-slate-950 text-slate-400 font-bold">
+                <option value="Neófito">Neófito (50 XP)</option>
+                <option value="Escudeiro">Escudeiro (200 XP)</option>
+              </optgroup>
+              <optgroup label="Níveis de Combate" className="bg-slate-950 text-slate-200 font-bold">
+                <option value="Armeiro">Armeiro (800 XP)</option>
+                <option value="Veterano">Veterano (3.200 XP)</option>
+                <option value="Mestre de Armas">Mestre de Armas (12.800 XP)</option>
+              </optgroup>
+              <optgroup label="Oficiais de Campo" className="bg-slate-950 text-emerald-400 font-bold">
+                <option value="Desafiante Legionário">Desafiante Legionário (51.200 XP)</option>
+                <option value="Oficial">Oficial (204.800 XP)</option>
+                <option value="Centurião">Centurião (819.200 XP)</option>
+              </optgroup>
+              <optgroup label="Nobreza" className="bg-slate-950 text-indigo-400 font-bold">
+                <option value="Comandante">Comandante (3.276.800 XP)</option>
+                <option value="Dom">Dom (13.107.200 XP)</option>
+                <option value="Barão">Barão (52.428.800 XP)</option>
+              </optgroup>
+              <optgroup label="Alto Comando" className="bg-slate-950 text-amber-500 font-bold">
+                <option value="Senhor da Guerra">Senhor da Guerra (209.715.200 XP)</option>
+                <option value="Suserano">Suserano (838.860.800 XP)</option>
+                <option value="Monarca">Monarca (3.355.443.200 XP)</option>
+              </optgroup>
+              <optgroup label="Nível Divino" className="bg-slate-950 text-fuchsia-400 font-bold">
+                <option value="Dominador">Dominador (13.421.772.800 XP)</option>
+                <option value="Renovek">Renovek (53.687.091.200 XP)</option>
+                <option value="Omni">Omni (214.748.364.800 XP)</option>
+              </optgroup>
+            </select>
+          </div>
 
-          <select
-            value={newMission.minTier}
-            className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-slate-300 focus:border-red-500/50 outline-none w-full"
-            onChange={(event) =>
-              setNewMission((current) => ({
-                ...current,
-                minTier:
-                  event.target.value,
-              }))
-            }
-          >
-            <option value="Neófito">
-              Neófito
-            </option>
-
-            <option value="Escudeiro">
-              Escudeiro
-            </option>
-
-            <option value="Armeiro">
-              Armeiro
-            </option>
-
-            <option value="Mestre de Armas">
-              Mestre de Armas
-            </option>
-
-            <option value="Desafiante">
-              Desafiante
-            </option>
-
-            <option value="Oficial">
-              Oficial
-            </option>
-
-            <option value="Centurião">
-              Centurião
-            </option>
-
-            <option value="Comandante de Linha">
-              Comandante de Linha
-            </option>
-
-            <option value="Elite">
-              Elite
-            </option>
-
-            <option value="Barão">
-              Barão
-            </option>
-
-            <option value="Senhor da Guerra">
-              Senhor da Guerra
-            </option>
-
-            <option value="Suserano">
-              Suserano
-            </option>
-
-            <option value="Monarca">
-              Monarca
-            </option>
-
-            <option value="Dominador">
-              Dominador
-            </option>
-          </select>
-
-          <div className="sm:col-span-2 flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5 w-full">
             <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">Categoria do Objetivo</label>
             <select
               value={newMission.category}
-              className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-slate-300 focus:border-red-500/50 outline-none w-full"
-              onChange={(e) => setNewMission({ ...newMission, category: e.target.value })}
+              className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-slate-300 focus:border-red-500/50 outline-none w-full h-11"
+              onChange={(e) => setNewMission({...newMission, category: e.target.value})}
             >
               <option value="Infra">Infraestrutura</option>
               <option value="Backend">Backend</option>
@@ -359,7 +298,28 @@ export default function AdminPanel() {
             </select>
           </div>
 
-          <textarea
+          <div className="flex flex-col gap-1.5 w-full">
+            <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">Nacionalidade Alvo</label>
+            <div className="relative">
+              <Globe className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
+              <select 
+                value={newMission.targetCountry}
+                onChange={(e) => setNewMission({...newMission, targetCountry: e.target.value})}
+                className="w-full bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-slate-300 h-11 pl-10 pr-4 outline-none transition-all appearance-none cursor-pointer"
+              >
+                <option value="BR">🇧🇷 Brasil (BR)</option>
+                <option value="US">🇺🇸 Estados Unidos (US)</option>
+                <option value="PT">🇵🇹 Portugal (PT)</option>
+                <option value="ES">🇪🇸 Espanha (ES)</option>
+                <option value="MA">🇲🇦 Marrocos (MA)</option>
+                <option value="IE">🇮🇪 Irlanda (IE)</option>
+                <option value="UK">🇬🇧 Grã-Bretanha (UK)</option>
+                <option value="GLOBAL">🌐 Global (Sem restrição)</option>
+              </select>
+            </div>
+          </div>
+
+          <textarea 
             placeholder="Descrição Completa dos Objetivos"
             value={newMission.description}
             className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm sm:col-span-2 min-h-[100px] text-white focus:border-red-500/50 outline-none w-full"
@@ -378,8 +338,7 @@ export default function AdminPanel() {
             onChange={(event) =>
               setNewMission((current) => ({
                 ...current,
-                rewardXp:
-                  Number(event.target.value),
+                rewardXp: Number(event.target.value),
               }))
             }
           />
@@ -395,8 +354,7 @@ export default function AdminPanel() {
             onChange={(event) =>
               setNewMission((current) => ({
                 ...current,
-                rewardDracmas:
-                  Number(event.target.value),
+                rewardDracmas: Number(event.target.value),
               }))
             }
           />
@@ -453,27 +411,48 @@ export default function AdminPanel() {
 
           </div>
 
-          <div className="space-y-1.5 w-full">
-            <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">Senha Provisória (Mínimo 6 dígitos)</label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-              <input
-                type="text"
-                placeholder="Insira a chave de acesso inicial"
-                value={newUser.password}
-                onChange={(event) =>
-                  setNewUser((currentUser) => ({
-                    ...currentUser,
-                    password: event.target.value,
-                  }))
-                }
-                autoComplete="new-password"
-                minLength={6}
-                disabled={isSubmitting}
-                required
-                className="w-full bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm font-mono text-white h-11 pl-10 outline-none transition-all disabled:opacity-50"
-              />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+            <div className="space-y-1.5 w-full">
+              <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">
+                Senha Provisória (Mín. 6)
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
+                <input 
+                  type="text" 
+                  placeholder="Chave de acesso" 
+                  value={newUser.password}
+                  onChange={(e) => setNewUser({...newUser, password: e.target.value})}
+                  required 
+                  className="w-full bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm font-mono text-white h-11 pl-10 outline-none transition-all" 
+                />
+              </div>
             </div>
+
+            <div className="space-y-1.5 w-full">
+              <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">
+                Nacionalidade
+              </label>
+              <div className="relative">
+                <Globe className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
+                <select 
+                  value={newUser.nationality}
+                  onChange={(e) => setNewUser({...newUser, nationality: e.target.value})}
+                  className="w-full bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-slate-200 h-11 pl-10 pr-4 outline-none transition-all appearance-none cursor-pointer"
+                >
+                  <option value="BR">🇧🇷 Brasil (BR)</option>
+                  <option value="US">🇺🇸 Estados Unidos (US)</option>
+                  <option value="PT">🇵🇹 Portugal (PT)</option>
+                  <option value="ES">🇪🇸 Espanha (ES)</option>
+                  <option value="MA">🇲🇦 Marrocos (MA)</option>
+                  <option value="IE">🇮🇪 Irlanda (IE)</option>
+                  <option value="UK">🇬🇧 Grã-Bretanha (UK)</option>
+                  <option value="GLOBAL">🌐 Global (Sem restrição)</option>
+                </select>
+              </div>
+            </div>
+
           </div>
 
           <button

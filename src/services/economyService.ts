@@ -58,7 +58,6 @@ export interface EconomyTransaction {
   };
 }
 
-
 async function getAuthHeaders(): Promise<HeadersInit> {
   const user = auth.currentUser;
 
@@ -74,11 +73,8 @@ async function getAuthHeaders(): Promise<HeadersInit> {
   };
 }
 
-async function parseApiResponse<T>(
-  response: Response
-): Promise<T> {
+async function parseApiResponse<T>(response: Response): Promise<T> {
   const responseText = await response.text();
-
   let body: ApiResponse<T> | null = null;
 
   if (responseText) {
@@ -93,8 +89,7 @@ async function parseApiResponse<T>(
 
   if (!response.ok) {
     throw new Error(
-      body?.message ??
-        `Erro na requisição (${response.status}).`
+      body?.message ?? `Erro na requisição (${response.status}).`
     );
   }
 
@@ -111,68 +106,42 @@ export async function purchaseItem(
   itemId: string,
   price: number
 ): Promise<PurchaseResult> {
-  const response = await fetch(
-    `${ECONOMY_API}/purchase`,
-    {
-      method: "POST",
-      headers: await getAuthHeaders(),
-      body: JSON.stringify({
-        itemId,
-        price,
-      }),
-    }
-  );
+  const response = await fetch(`${ECONOMY_API}/purchase`, {
+    method: "POST",
+    headers: await getAuthHeaders(),
+    body: JSON.stringify({ itemId, price }),
+  });
 
   return parseApiResponse<PurchaseResult>(response);
 }
 
-export async function getTransactions(): Promise<
-  EconomyTransaction[]
-> {
-  const response = await fetch(
-    `${ECONOMY_API}/transactions`,
-    {
-      method: "GET",
-      headers: await getAuthHeaders(),
-    }
-  );
+export async function getTransactions(): Promise<EconomyTransaction[]> {
+  const response = await fetch(`${ECONOMY_API}/transactions`, {
+    method: "GET",
+    headers: await getAuthHeaders(),
+  });
 
-  return parseApiResponse<
-    EconomyTransaction[]
-  >(response);
+  return parseApiResponse<EconomyTransaction[]>(response);
 }
 
 export async function applyMonthlyFee(): Promise<MonthlyFeeResult> {
-  const response = await fetch(
-    `${ECONOMY_API}/monthly-fee`,
-    {
-      method: "POST",
-      headers: await getAuthHeaders(),
-    }
-  );
+  const response = await fetch(`${ECONOMY_API}/monthly-fee`, {
+    method: "POST",
+    headers: await getAuthHeaders(),
+  });
 
-  return parseApiResponse<MonthlyFeeResult>(
-    response
-  );
+  return parseApiResponse<MonthlyFeeResult>(response);
 }
 
 export async function transferDracmas(
   toUserId: string,
   amount: number
 ): Promise<TransferResult> {
-  const response = await fetch(
-    `${ECONOMY_API}/transfer`,
-    {
-      method: "POST",
-      headers: await getAuthHeaders(),
-      body: JSON.stringify({
-        toUserId,
-        amount,
-      }),
-    }
-  );
+  const response = await fetch(`${ECONOMY_API}/transfer`, {
+    method: "POST",
+    headers: await getAuthHeaders(),
+    body: JSON.stringify({ toUserId, amount }),
+  });
 
-  return parseApiResponse<TransferResult>(
-    response
-  );
+  return parseApiResponse<TransferResult>(response);
 }

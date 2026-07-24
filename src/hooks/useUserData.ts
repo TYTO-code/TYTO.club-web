@@ -1,32 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
-import { getCurrentUser } from "../services/userService";
-
-export interface UserProfile {
-  uid: string;
-  name: string;
-  email: string;
-  tier: string;
-  level: number;
-  xp: number;
-  dracmas: number;
-  admin: boolean;
-  lastMonthlyFee?: string;
-  completedMissions?: string[];
-  
-  photoUrl?: string;
-  githubUrl?: string;
-  linkedinUrl?: string;
-}
+import { useCallback, useEffect, useState } from 'react';
+import { getCurrentUser } from '../services/userService';
+import type { UserProfile } from '../types/userProfile';
 
 export function useUserData() {
-  const [userData, setUserData] =
-    useState<UserProfile | null>(null);
-
-  const [loading, setLoading] =
-    useState(true);
-
-  const [error, setError] =
-    useState<string | null>(null);
+  const [userData, setUserData] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
   const refreshUserData = useCallback(async () => {
     setLoading(true);
@@ -34,20 +13,27 @@ export function useUserData() {
 
     try {
       const data = await getCurrentUser();
+      
+      if (data) {
+        // Normalização de campos caso necessário
+        const normalizedCountryCode = typeof (data as Partial<UserProfile>).countryCode === 'string'
+          ? (data as Partial<UserProfile>).countryCode?.trim().toUpperCase()
+          : '';
 
-      setUserData(data as UserProfile);
+        setUserData({
+          ...(data as UserProfile),
+          countryCode: normalizedCountryCode || (data as UserProfile).countryCode,
+        });
+      } else {
+        setUserData(null);
+      }
     } catch (loadError) {
-      console.error(
-        "Erro ao carregar dados do usuário:",
-        loadError
-      );
-
+      console.error('Erro ao carregar dados do usuário via API:', loadError);
       setUserData(null);
-
       setError(
         loadError instanceof Error
           ? loadError.message
-          : "Erro ao carregar usuário."
+          : 'Erro ao carregar dados do usuário.'
       );
     } finally {
       setLoading(false);

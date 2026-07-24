@@ -1,11 +1,6 @@
-import React, {
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 import Navbars from '../components/navbars.tsx';
-
 import {
   Folder,
   User,
@@ -14,7 +9,6 @@ import {
   Layers,
   Code2,
   Activity,
-  ShieldAlert,
   Pencil,
   Save,
   ArrowLeft,
@@ -27,6 +21,8 @@ import {
   type UpdateProjectInput,
 } from '../services/projectService';
 
+import { useTranslation } from '../hooks/useTranslation';
+
 interface Project extends ProjectStatsWithId {
   techStack: string[];
 }
@@ -38,110 +34,59 @@ interface ProjectsPageProps {
   };
 }
 
-export default function ProjectsPage({
-  user,
-}: ProjectsPageProps) {
-  const [projects, setProjects] =
-    useState<Project[]>([]);
+export default function ProjectsPage({ user }: ProjectsPageProps) {
+  const { t, locale } = useTranslation();
 
-  const [
-    selectedProject,
-    setSelectedProject,
-  ] = useState<Project | null>(
-    null
-  );
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  const [loading, setLoading] =
-    useState(true);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const [error, setError] =
-    useState<string | null>(null);
+  const [editMode, setEditMode] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editClickupWorkspaceId, setEditClickupWorkspaceId] = useState('');
 
-  const [editMode, setEditMode] =
-    useState(false);
-
-  const [editTitle, setEditTitle] =
-    useState('');
-
-  const [
-    editDescription,
-    setEditDescription,
-  ] = useState('');
-
-  const [
-    editClickupListId,
-    setEditClickupListId,
-  ] = useState('');
-
-  const [
-    saveError,
-    setSaveError,
-  ] = useState<string | null>(
-    null
-  );
-
-  const [saving, setSaving] =
-    useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const loadProjects = async () => {
     setLoading(true);
     setError(null);
 
     try {
-      const projectList =
-        await getProjects();
+      const projectList = await getProjects();
 
-      const normalizedProjects:
-        Project[] =
-        projectList.map(
-          (project) => ({
-            ...project,
-            techStack:
-              project.techStack ??
-              [],
-          })
-        );
+      const normalizedProjects: Project[] = projectList.map((project) => ({
+        ...project,
+        techStack: project.techStack ?? [],
+      }));
 
-      normalizedProjects.sort(
-        (projectA, projectB) =>
-          projectA.title.localeCompare(
-            projectB.title
-          )
+      normalizedProjects.sort((projectA, projectB) =>
+        projectA.title.localeCompare(projectB.title)
       );
 
-      setProjects(
-        normalizedProjects
-      );
+      setProjects(normalizedProjects);
 
-      /*
-       * Mantém o projeto selecionado
-       * sincronizado depois de recarregar
-       * a lista.
-       */
-      setSelectedProject(
-        (currentProject) => {
-          if (!currentProject) {
-            return null;
-          }
-
-          return (
-            normalizedProjects.find(
-              (project) =>
-                project.id ===
-                currentProject.id
-            ) ?? null
-          );
+      setSelectedProject((currentProject) => {
+        if (!currentProject) {
+          return null;
         }
-      );
-    } catch (err) {
-      console.error(
-        '[Projects] Error fetching projects:',
-        err
-      );
 
+        return (
+          normalizedProjects.find(
+            (project) => project.id === currentProject.id
+          ) ?? null
+        );
+      });
+    } catch (err) {
+      console.error('[Projects] Error fetching projects:', err);
       setError(
         err instanceof Error
           ? err.message
+          : locale === 'en'
+          ? 'Failed to load projects'
           : 'Falha ao carregar projetos'
       );
     } finally {
@@ -158,32 +103,20 @@ export default function ProjectsPage({
       setEditMode(false);
       setEditTitle('');
       setEditDescription('');
-      setEditClickupListId('');
+      setEditClickupWorkspaceId('');
       setSaveError(null);
-
       return;
     }
 
-    setEditTitle(
-      selectedProject.title
+    setEditTitle(selectedProject.title);
+    setEditDescription(selectedProject.description ?? '');
+    setEditClickupWorkspaceId(
+      selectedProject.clickupWorkspaceId ?? selectedProject.clickupListId ?? ''
     );
-
-    setEditDescription(
-      selectedProject.description ??
-      ''
-    );
-
-    setEditClickupListId(
-      selectedProject.clickupListId ??
-      ''
-    );
-
     setSaveError(null);
   }, [selectedProject]);
 
-  const getStatusStyle = (
-    status: string
-  ) => {
+  const getStatusStyle = (status: string) => {
     switch (status) {
       case 'Active':
       case 'Development':
@@ -200,164 +133,113 @@ export default function ProjectsPage({
     }
   };
 
-  const translateStatus = (
-    status: string
-  ) => {
+  const translateStatus = (status: string) => {
     switch (status) {
       case 'Active':
-        return 'Ativo';
-
+        return locale === 'en' ? 'Active' : 'Ativo';
       case 'Development':
-        return 'Em Desenvolvimento';
-
+        return locale === 'en' ? 'In Development' : 'Em Desenvolvimento';
       case 'Research':
-        return 'Pesquisa';
-
+        return locale === 'en' ? 'Research' : 'Pesquisa';
       case 'On Hold':
-        return 'Em Espera';
-
+        return locale === 'en' ? 'On Hold' : 'Em Espera';
       default:
         return status;
     }
   };
 
-  const isProjectLeader =
-    useMemo(() => {
-      if (
-        !selectedProject ||
-        !user?.uid
-      ) {
-        return false;
-      }
+  const isProjectLeader = useMemo(() => {
+    if (!selectedProject || !user?.uid) {
+      return false;
+    }
 
-      return (
-        selectedProject.members?.[
-        user.uid
-        ] === 'leader'
-      );
-    }, [
-      selectedProject,
-      user?.uid,
-    ]);
+    return selectedProject.members?.[user.uid] === 'leader';
+  }, [selectedProject, user?.uid]);
 
-  const canEditProject =
-    isProjectLeader;
+  const canEditProject = isProjectLeader;
+
   const cancelEdit = () => {
     if (!selectedProject) return;
 
     setEditMode(false);
-
     setEditTitle(selectedProject.title);
-
-    setEditDescription(
-      selectedProject.description ?? ""
+    setEditDescription(selectedProject.description ?? '');
+    setEditClickupWorkspaceId(
+      selectedProject.clickupWorkspaceId ?? selectedProject.clickupListId ?? ''
     );
-
-    setEditClickupListId(
-      selectedProject.clickupListId ?? ""
-    );
-
     setSaveError(null);
   };
-  const handleSaveProject =
-    async () => {
-      if (
-        !selectedProject ||
-        !canEditProject
-      ) {
-        return;
-      }
 
-      setSaveError(null);
+  const handleSaveProject = async () => {
+    if (!selectedProject || !canEditProject) {
+      return;
+    }
 
-      const normalizedTitle =
-        editTitle.trim();
+    setSaveError(null);
 
-      const normalizedDescription =
-        editDescription.trim();
+    const normalizedTitle = editTitle.trim();
+    const normalizedDescription = editDescription.trim();
+    const normalizedClickupWorkspaceId = editClickupWorkspaceId.trim();
 
-      const normalizedClickupListId =
-        editClickupListId.trim();
+    if (!normalizedTitle) {
+      setSaveError(
+        locale === 'en'
+          ? 'Project title is required.'
+          : 'O título do projeto é obrigatório.'
+      );
+      return;
+    }
 
-      if (!normalizedTitle) {
-        setSaveError(
-          'O título do projeto é obrigatório.'
-        );
+    const changes: UpdateProjectInput = {
+      title: normalizedTitle,
+      description: normalizedDescription,
+      clickupWorkspaceId: normalizedClickupWorkspaceId,
+    };
 
-        return;
-      }
+    setSaving(true);
 
-      const changes:
-        UpdateProjectInput = {
-        title: normalizedTitle,
-        description:
-          normalizedDescription,
-        clickupListId:
-          normalizedClickupListId,
+    try {
+      const updatedProject = await updateProject(selectedProject.id, changes);
+
+      const normalizedProject: Project = {
+        ...selectedProject,
+        ...updatedProject,
+        techStack:
+          updatedProject.techStack ?? selectedProject.techStack ?? [],
       };
 
-      setSaving(true);
+      setSelectedProject(normalizedProject);
 
-      try {
-        const updatedProject =
-          await updateProject(
-            selectedProject.id,
-            changes
-          );
+      setProjects((currentProjects) =>
+        currentProjects
+          .map((project) =>
+            project.id === normalizedProject.id ? normalizedProject : project
+          )
+          .sort((projectA, projectB) =>
+            projectA.title.localeCompare(projectB.title)
+          )
+      );
 
-        const normalizedProject:
-          Project = {
-          ...selectedProject,
-          ...updatedProject,
-          techStack:
-            updatedProject.techStack ??
-            selectedProject.techStack ??
-            [],
-        };
-        setSelectedProject(
-          normalizedProject
-        );
+      setEditMode(false);
+    } catch (err) {
+      console.error('[Projects] Error saving project:', err);
 
-        setProjects(
-          (currentProjects) =>
-            currentProjects
-              .map((project) =>
-                project.id ===
-                  normalizedProject.id
-                  ? normalizedProject
-                  : project
-              )
-              .sort(
-                (
-                  projectA,
-                  projectB
-                ) =>
-                  projectA.title.localeCompare(
-                    projectB.title
-                  )
-              )
-        );
+      setSaveError(
+        err instanceof Error
+          ? err.message
+          : locale === 'en'
+          ? 'Failed to save changes'
+          : 'Falha ao salvar alterações'
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
 
-        setEditMode(false);
-      } catch (err) {
-        console.error(
-          '[Projects] Error saving project:',
-          err
-        );
-
-        setSaveError(
-          err instanceof Error
-            ? err.message
-            : 'Falha ao salvar alterações'
-        );
-      } finally {
-        setSaving(false);
-      }
-    };
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p>Carregando projetos...</p>
+        <p>{locale === 'en' ? 'Loading projects...' : 'Carregando projetos...'}</p>
       </div>
     );
   }
@@ -365,18 +247,19 @@ export default function ProjectsPage({
   if (error) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div>
-          <p>{error}</p>
-
+        <div className="text-center">
+          <p className="mb-4 text-rose-400">{error}</p>
           <button
             onClick={loadProjects}
+            className="px-4 py-2 bg-cyan-500 text-slate-950 rounded-xl font-bold uppercase text-xs"
           >
-            Tentar novamente
+            {locale === 'en' ? 'Try again' : 'Tentar novamente'}
           </button>
         </div>
       </div>
     );
   }
+
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30 relative">
       {/* Mesh Grid de Fundo do Dashboard */}
@@ -386,7 +269,6 @@ export default function ProjectsPage({
 
       <main className="container mx-auto px-4 py-12 flex flex-col items-center relative z-10">
         <div className="w-full max-w-6xl space-y-8">
-
           {/* Cabeçalho da Página */}
           <div className="flex items-center gap-4 border-b border-white/5 pb-6">
             <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl shadow-[0_0_15px_rgba(6,180,212,0.1)]">
@@ -394,10 +276,10 @@ export default function ProjectsPage({
             </div>
             <div>
               <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tighter">
-                Projetos TYTO
+                {t.projects.title}
               </h2>
               <p className="text-xs text-slate-400 font-mono uppercase tracking-widest mt-1">
-                Acompanhe as soluções e softwares em desenvolvimento na comunidade
+                {t.projects.subtitle}
               </p>
             </div>
           </div>
@@ -417,31 +299,38 @@ export default function ProjectsPage({
                   <h3 className="text-lg font-bold text-white group-hover:text-cyan-400 transition-colors line-clamp-1">
                     {project.title}
                   </h3>
-                  <span className={`text-[9px] font-mono uppercase font-black tracking-widest px-2.5 py-1 rounded-md border shrink-0 ${getStatusStyle(project.status)}`}>
+                  <span
+                    className={`text-[9px] font-mono uppercase font-black tracking-widest px-2.5 py-1 rounded-md border shrink-0 ${getStatusStyle(
+                      project.status
+                    )}`}
+                  >
                     {translateStatus(project.status)}
                   </span>
                 </div>
 
                 <p className="text-xs text-slate-400 line-clamp-3 mb-6 flex-grow leading-relaxed">
-                  {project.description || 'Sem descrição disponível.'}
+                  {project.description || t.projects.noDescription}
                 </p>
 
                 <div className="space-y-2.5 pt-4 border-t border-white/5 mt-auto font-mono text-[11px]">
                   <div className="flex items-center gap-2 text-slate-300">
                     <Tag className="w-3.5 h-3.5 text-purple-400" />
-                    <span className="text-slate-500 uppercase font-bold">Tipo:</span>
+                    <span className="text-slate-500 uppercase font-bold">
+                      {t.projects.type}
+                    </span>
                     <span className="text-slate-200">{project.projectType}</span>
                   </div>
                   <div className="flex items-center gap-2 text-slate-300">
                     <User className="w-3.5 h-3.5 text-cyan-400" />
-                    <span className="text-slate-500 uppercase font-bold">Líder:</span>
+                    <span className="text-slate-500 uppercase font-bold">
+                      {t.projects.leader}
+                    </span>
                     <span className="text-slate-200">{project.leader}</span>
                   </div>
                 </div>
               </div>
             ))}
           </div>
-
         </div>
       </main>
 
@@ -449,7 +338,6 @@ export default function ProjectsPage({
       {selectedProject && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
           <div className="relative w-full max-w-2xl bg-[#070c19] border border-cyan-900/40 rounded-2xl p-6 md:p-8 shadow-[0_0_50px_rgba(6,180,212,0.15)] max-h-[90vh] overflow-y-auto custom-scrollbar">
-
             {/* Botão de Fechar */}
             <button
               onClick={() => setSelectedProject(null)}
@@ -477,11 +365,16 @@ export default function ProjectsPage({
                     )}
                   </h2>
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className={`text-[9px] font-mono uppercase font-black tracking-widest px-2 py-0.5 rounded-md border ${getStatusStyle(selectedProject.status)}`}>
+                    <span
+                      className={`text-[9px] font-mono uppercase font-black tracking-widest px-2 py-0.5 rounded-md border ${getStatusStyle(
+                        selectedProject.status
+                      )}`}
+                    >
                       {translateStatus(selectedProject.status)}
                     </span>
                     <span className="text-xs font-mono text-slate-400 flex items-center gap-1.5">
-                      <Tag className="w-3.5 h-3.5 text-purple-400" /> {selectedProject.projectType}
+                      <Tag className="w-3.5 h-3.5 text-purple-400" />{' '}
+                      {selectedProject.projectType}
                     </span>
                   </div>
                 </div>
@@ -497,14 +390,14 @@ export default function ProjectsPage({
                         disabled={saving}
                         className="inline-flex items-center gap-2 rounded-2xl bg-emerald-500 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition hover:bg-emerald-400 disabled:opacity-40"
                       >
-                        <Save className="w-4 h-4" /> Salvar alterações
+                        <Save className="w-4 h-4" /> {t.projects.save}
                       </button>
                       <button
                         type="button"
                         onClick={cancelEdit}
                         className="inline-flex items-center gap-2 rounded-2xl bg-white/5 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-100 transition hover:bg-white/10"
                       >
-                        <ArrowLeft className="w-4 h-4" /> Cancelar
+                        <ArrowLeft className="w-4 h-4" /> {t.projects.cancel}
                       </button>
                     </>
                   ) : (
@@ -522,7 +415,6 @@ export default function ProjectsPage({
 
             {/* Corpo do Modal */}
             <div className="space-y-6">
-
               <div>
                 <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-500/80 mb-2 flex items-center gap-2">
                   <Activity className="w-3.5 h-3.5" />
@@ -537,46 +429,54 @@ export default function ProjectsPage({
                   />
                 ) : (
                   <p className="text-slate-300 leading-relaxed font-light text-sm bg-slate-900/40 p-4 rounded-xl border border-white/5">
-                    {selectedProject.description || 'Sem descrição disponível para este projeto.'}
+                    {selectedProject.description ||
+                      'Sem descrição disponível para este projeto.'}
                   </p>
                 )}
 
                 {canEditProject && editMode && (
                   <div className="mt-5 rounded-2xl border border-white/10 bg-slate-900/80 p-4">
                     <label className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-2 inline-block">
-                      ClickUp List ID
+                      ClickUp Workspace ID
                     </label>
                     <input
-                      value={editClickupListId}
-                      onChange={(e) => setEditClickupListId(e.target.value)}
+                      value={editClickupWorkspaceId}
+                      onChange={(e) => setEditClickupWorkspaceId(e.target.value)}
                       placeholder="Ex: 12345abcde"
                       className="mt-2 w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
                     />
                     <p className="mt-3 text-xs text-slate-500">
-                      Atualize o ClickUp ID para que o rastreador de demandas conecte à lista correta.
+                      Atualize o ClickUp Workspace ID (team_id) para que o
+                      rastreador de demandas conecte ao Workspace inteiro.
                     </p>
-                    {saveError && <p className="mt-3 text-sm text-rose-300">{saveError}</p>}
+                    {saveError && (
+                      <p className="mt-3 text-sm text-rose-300">{saveError}</p>
+                    )}
                   </div>
                 )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
                 {/* Container do Líder */}
                 <div className="bg-slate-900/20 p-4 rounded-xl border border-white/5 flex flex-col justify-center">
-                  <h4 className="text-[9px] font-mono font-bold uppercase tracking-widest text-slate-500 mb-2.5">Liderança Operacional</h4>
+                  <h4 className="text-[9px] font-mono font-bold uppercase tracking-widest text-slate-500 mb-2.5">
+                    Liderança Operacional
+                  </h4>
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-full bg-purple-500/10 flex items-center justify-center border border-purple-500/20">
                       <User className="w-4 h-4 text-purple-400" />
                     </div>
-                    <span className="text-sm font-bold text-white">{selectedProject.leader}</span>
+                    <span className="text-sm font-bold text-white">
+                      {selectedProject.leader}
+                    </span>
                   </div>
                 </div>
 
                 {/* Container da Stack */}
                 <div className="bg-slate-900/20 p-4 rounded-xl border border-white/5">
                   <h4 className="text-[9px] font-mono font-bold uppercase tracking-widest text-slate-500 mb-2 flex items-center gap-1.5">
-                    <Code2 className="w-3 h-3 text-cyan-400" /> Infraestrutura / Stack
+                    <Code2 className="w-3 h-3 text-cyan-400" /> Infraestrutura /
+                    Stack
                   </h4>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {(selectedProject.techStack ?? []).map((tech, idx) => (
@@ -589,10 +489,8 @@ export default function ProjectsPage({
                     ))}
                   </div>
                 </div>
-
               </div>
             </div>
-
           </div>
         </div>
       )}
