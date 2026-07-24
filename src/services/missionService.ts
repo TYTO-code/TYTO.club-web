@@ -1,183 +1,216 @@
-import { 
-  doc, 
-  increment, 
-  collection, 
-  addDoc, 
-  serverTimestamp, 
-  runTransaction, 
-  query, 
-  where, 
-  getDocs,
-  getDoc, // 🌟 Adicionado para buscar o contrato antes da transação
-  arrayUnion 
-} from 'firebase/firestore';
-import { db } from './firebase';
-import { getUserTier } from '../constants/tiers';
+import { auth } from './firebase';
 
-export const acceptMission = async (mission: any, userId: string) => {
-  try {
-    if (!mission || !mission.id) {
-      console.error("🚫 Erro: O objeto da missão ou o mission.id está indefinido!", mission);
-      throw new Error("Dados da missão inválidos.");
-    }
-    if (!userId) {
-      console.error("🚫 Erro: O userId está indefinido! Usuário pode não estar logado.");
-      throw new Error("Usuário não autenticado.");
-    }
+const API_URL =
+  import.meta.env.VITE_API_URL ??
+  'http://localhost:3000';
 
-    console.log("Tentando aceitar missão:", { missionId: mission.id, userId });
+const MISSIONS_API =
+  `${API_URL}/api/missions`;
 
-    const userMissionsRef = collection(db, 'user_missions');
-    
-    const duplicateQuery = query(
-      userMissionsRef, 
-      where('userId', '==', userId), 
-      where('missionId', '==', mission.id),
-      where('status', '==', 'active')
+interface ApiResponse<T> {
+  success: boolean;
+  data?: T;
+  message?: string;
+}
+
+export type MissionScope =
+  | 'public'
+  | 'project';
+
+export interface CreateMissionInput {
+  title: string;
+  description: string;
+  category: string;
+  minTier: string;
+  rewardXp: number;
+  rewardDracmas: number;
+  scope: MissionScope;
+  projectId?: string;
+}
+
+export interface CreateMissionResult {
+  missionId: string;
+  rewardDracmas: number;
+  remainingBalance: number;
+}
+
+export interface Mission {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  minTier: string;
+  rewardXp: number;
+  rewardDracmas: number;
+  rewardPool?: number;
+
+  scope: MissionScope;
+  projectId?: string;
+
+  status:
+    | 'open'
+    | 'active'
+    | 'completed';
+
+  donatedBy?: string;
+
+  completedBy?: {
+    userId: string;
+    name: string;
+  };
+
+  createdAt?: unknown;
+  completedAt?: unknown;
+}
+
+export interface UserMissionContract {
+  id: string;
+  userId: string;
+  missionId: string;
+  title: string;
+  category: string;
+  rewardXp: number;
+  rewardDracmas: number;
+  status: 'active';
+  acceptedAt?: unknown;
+}
+
+export type UserMission =
+  UserMissionContract;
+
+export interface AcceptMissionResult {
+  contractId: string;
+  missionId: string;
+}
+
+export interface CompleteContractResult {
+  missionId: string;
+  contractId: string;
+  rewardXp: number;
+  rewardDracmas: number;
+  newXp: number;
+  newBalance: number;
+  newTier: string;
+  newLevel: number;
+  leveledUp: boolean;
+}
+
+async function authenticatedRequest<T>(
+  path: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const currentUser =
+    auth.currentUser;
+
+  if (!currentUser) {
+    throw new Error(
+      'Você precisa estar autenticado.'
     );
-    
-    const existingMissions = await getDocs(duplicateQuery);
-    if (!existingMissions.empty) {
-      throw new Error("Você já possui este contrato ativo em seu terminal.");
-    }
-
-    await addDoc(userMissionsRef, {
-      userId,
-      missionId: mission.id,
-      title: mission.title,
-      category: mission.category || 'General', 
-      rewardXp: Number(mission.rewardXp),
-      rewardDracmas: Number(mission.rewardDracmas),
-      status: 'active',
-      acceptedAt: serverTimestamp(),
-    });
-    
-    return { success: true };
-  } catch (error) {
-    console.error("Erro ao aceitar a missão:", error);
-    throw error;
-  }
-};
-
-export const createMissionWithRewardPool = async (missionData: any, leaderId: string, rewardDracmas: number) => {
-  if (!leaderId) {
-    throw new Error('Líder não autenticado.');
   }
 
-  if (!rewardDracmas || rewardDracmas <= 0) {
-    throw new Error('Defina um valor de recompensa em Dracmas maior que zero para o pool.');
-  }
+  const token =
+    await currentUser.getIdToken();
 
-  const leaderRef = doc(db, 'users', leaderId);
-  const missionsRef = collection(db, 'missions');
-  const newMissionRef = doc(missionsRef);
-
-  return await runTransaction(db, async (transaction) => {
-    const leaderSnap = await transaction.get(leaderRef);
-    if (!leaderSnap.exists()) {
-      throw new Error('Dados do líder não encontrados.');
+  const response = await fetch(
+    `${MISSIONS_API}${path}`,
+    {
+      ...options,
+      headers: {
+        Accept: 'application/json',
+        Authorization:
+          `Bearer ${token}`,
+        ...(options.body
+          ? {
+              'Content-Type':
+                'application/json',
+            }
+          : {}),
+        ...options.headers,
+      },
     }
+  );
 
-    const leaderData = leaderSnap.data();
-    const currentBalance = Number(leaderData?.dracmas || 0);
+  let body: ApiResponse<T>;
 
-    if (currentBalance < rewardDracmas) {
-      throw new Error('Saldo insuficiente para financiar o pool de recompensa.');
-    }
-
-    transaction.update(leaderRef, {
-      dracmas: increment(-rewardDracmas),
-      updatedAt: serverTimestamp()
-    });
-
-    transaction.set(newMissionRef, {
-      ...missionData,
-      rewardDracmas,
-      rewardPool: rewardDracmas,
-      donatedBy: leaderId,
-      status: 'open',
-      createdAt: missionData.createdAt || serverTimestamp()
-    });
-
-    return { success: true, missionId: newMissionRef.id };
-  });
-};
-
-export const completeContract = async (userMissionId: string, userId: string, xp: number, dracmas: number) => {
   try {
-    const userMissionRef = doc(db, 'user_missions', userMissionId);
-    
-    // 1. Busca o contrato individual primeiro para descobrir o 'missionId' global
-    const userMissionSnap = await getDoc(userMissionRef);
-    if (!userMissionSnap.exists()) throw new Error("Contrato de missão não encontrado.");
-    
-    const missionData = userMissionSnap.data();
-    const globalMissionId = missionData.missionId;
-
-    // 2. Busca todos os contratos ativos desta mesma missão (de qualquer usuário, inclusive o atual)
-    const userMissionsRef = collection(db, 'user_missions');
-    const activeContractsQuery = query(
-      userMissionsRef,
-      where('missionId', '==', globalMissionId),
-      where('status', '==', 'active')
+    body =
+      await response.json() as
+        ApiResponse<T>;
+  } catch {
+    throw new Error(
+      `A API retornou uma resposta inválida. HTTP ${response.status}.`
     );
-    const activeContractsSnap = await getDocs(activeContractsQuery);
-
-    // 3. Inicia a transação atômica
-    const result = await runTransaction(db, async (transaction) => {
-      const userRef = doc(db, 'users', userId);
-      const globalMissionRef = doc(db, 'missions', globalMissionId);
-
-      // Validação de corrida (Race Condition)
-      const globalMissionSnap = await transaction.get(globalMissionRef);
-      if (!globalMissionSnap.exists()) throw new Error("Missão global não encontrada.");
-      const globalData = globalMissionSnap.data();
-
-      if (globalData.completedBy || globalData.status === 'completed') {
-        throw new Error(`Tarde demais! A recompensa desta missão já foi reivindicada por ${globalData.completedBy?.name || 'outro membro'}.`);
-      }
-
-      // Busca os dados do usuário para atualizar XP/Tier
-      const userSnap = await transaction.get(userRef);
-      if (!userSnap.exists()) throw new Error("Usuário não encontrado no banco de dados.");
-      const currentData = userSnap.data();
-      
-      const userName = currentData.name || currentData.displayName || 'Membro Anônimo';
-      const newTotalXp = (currentData.xp || 0) + xp;
-      const newTierConfig = getUserTier(newTotalXp);
-
-      // A. Atualiza a missão global no mural travando ela e registrando o vencedor
-      transaction.update(globalMissionRef, {
-        status: 'completed',
-        completedBy: {
-          userId: userId,
-          name: userName
-        },
-        completedAt: serverTimestamp()
-      });
-
-      // B. 🌟 FAXINA TOTAL: Deleta os contratos ativos de TODOS os membros do banco
-      // Isso inclui o do vencedor e o dos rivais, limpando o dashboard de todo mundo.
-      activeContractsSnap.forEach((contractDoc) => {
-        transaction.delete(contractDoc.ref);
-      });
-
-      // C. Entrega as recompensas ao vencedor e salva o ID no histórico dele
-      transaction.update(userRef, {
-        xp: increment(xp),
-        dracmas: increment(dracmas || 0),
-        tier: newTierConfig.label,
-        level: newTierConfig.level,
-        completedMissions: arrayUnion(globalMissionId), // Histórico garantido aqui
-        updatedAt: serverTimestamp()
-      });
-
-      return { leveledUp: currentData.tier !== newTierConfig.label, newTier: newTierConfig.label };
-    });
-
-    return { success: true, ...result };
-  } catch (error) {
-    console.error("Erro na transação de conclusão:", error);
-    throw error;
   }
-};
+
+  if (
+    !response.ok ||
+    !body.success ||
+    body.data === undefined
+  ) {
+    throw new Error(
+      body.message ??
+      `Erro HTTP ${response.status}.`
+    );
+  }
+
+  return body.data;
+}
+
+export function listAvailableMissions():
+  Promise<Mission[]> {
+  return authenticatedRequest<Mission[]>(
+    ''
+  );
+}
+
+export function createMissionWithRewardPool(
+  input: CreateMissionInput
+): Promise<CreateMissionResult> {
+  return authenticatedRequest<CreateMissionResult>(
+    '',
+    {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }
+  );
+}
+
+export function listMyContracts():
+  Promise<UserMissionContract[]> {
+  return authenticatedRequest<
+    UserMissionContract[]
+  >('/contracts/me');
+}
+
+export function acceptMission(
+  missionId: string
+): Promise<AcceptMissionResult> {
+  return authenticatedRequest<
+    AcceptMissionResult
+  >(
+    `/${encodeURIComponent(
+      missionId
+    )}/accept`,
+    {
+      method: 'POST',
+    }
+  );
+}
+
+export function completeContract(
+  contractId: string
+): Promise<CompleteContractResult> {
+  return authenticatedRequest<
+    CompleteContractResult
+  >(
+    `/contracts/${encodeURIComponent(
+      contractId
+    )}/complete`,
+    {
+      method: 'POST',
+    }
+  );
+}
+
+export const getMissions =
+  listAvailableMissions;

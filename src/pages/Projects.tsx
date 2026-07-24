@@ -1,129 +1,382 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import Navbars from '../components/navbars.tsx';
-import { Folder, User, Tag, X, Layers, Code2, Activity, ShieldAlert, Pencil, Save, ArrowLeft } from 'lucide-react';
-import { collection, onSnapshot, query, orderBy, doc, updateDoc } from 'firebase/firestore';
-import { db } from '../services/firebase';
-import type { ProjectStats } from '../config/projectCodex';
+import React, {
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
-interface Project extends ProjectStats {
+import Navbars from '../components/navbars.tsx';
+
+import {
+  Folder,
+  User,
+  Tag,
+  X,
+  Layers,
+  Code2,
+  Activity,
+  ShieldAlert,
+  Pencil,
+  Save,
+  ArrowLeft,
+} from 'lucide-react';
+
+import {
+  getProjects,
+  updateProject,
+  type ProjectStatsWithId,
+  type UpdateProjectInput,
+} from '../services/projectService';
+
+interface Project extends ProjectStatsWithId {
   techStack: string[];
 }
 
 interface ProjectsPageProps {
-  userData: any;
+  user: {
+    uid?: string;
+    [key: string]: unknown;
+  };
 }
 
-export default function ProjectsPage({ user }: { user: any }) {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [editMode, setEditMode] = useState(false);
-  const [editTitle, setEditTitle] = useState('');
-  const [editDescription, setEditDescription] = useState('');
-  const [editClickupListId, setEditClickupListId] = useState('');
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+export default function ProjectsPage({
+  user,
+}: ProjectsPageProps) {
+  const [projects, setProjects] =
+    useState<Project[]>([]);
+
+  const [
+    selectedProject,
+    setSelectedProject,
+  ] = useState<Project | null>(
+    null
+  );
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [error, setError] =
+    useState<string | null>(null);
+
+  const [editMode, setEditMode] =
+    useState(false);
+
+  const [editTitle, setEditTitle] =
+    useState('');
+
+  const [
+    editDescription,
+    setEditDescription,
+  ] = useState('');
+
+  const [
+    editClickupListId,
+    setEditClickupListId,
+  ] = useState('');
+
+  const [
+    saveError,
+    setSaveError,
+  ] = useState<string | null>(
+    null
+  );
+
+  const [saving, setSaving] =
+    useState(false);
+
+  const loadProjects = async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const projectList =
+        await getProjects();
+
+      const normalizedProjects:
+        Project[] =
+        projectList.map(
+          (project) => ({
+            ...project,
+            techStack:
+              project.techStack ??
+              [],
+          })
+        );
+
+      normalizedProjects.sort(
+        (projectA, projectB) =>
+          projectA.title.localeCompare(
+            projectB.title
+          )
+      );
+
+      setProjects(
+        normalizedProjects
+      );
+
+      /*
+       * Mantém o projeto selecionado
+       * sincronizado depois de recarregar
+       * a lista.
+       */
+      setSelectedProject(
+        (currentProject) => {
+          if (!currentProject) {
+            return null;
+          }
+
+          return (
+            normalizedProjects.find(
+              (project) =>
+                project.id ===
+                currentProject.id
+            ) ?? null
+          );
+        }
+      );
+    } catch (err) {
+      console.error(
+        '[Projects] Error fetching projects:',
+        err
+      );
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Falha ao carregar projetos'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const projectsQuery = query(collection(db, 'project_stats'), orderBy('title'));
-    const unsubscribe = onSnapshot(
-      projectsQuery,
-      (snapshot) => {
-        const docs = snapshot.docs.map((doc) => {
-          const data = doc.data() as ProjectStats;
-          return {
-            ...data,
-            id: doc.id,
-            techStack: data.techStack || []
-          };
-        });
-        setProjects(docs);
-        setLoading(false);
-      },
-      (snapshotError) => {
-        console.error('Error fetching projects:', snapshotError);
-        setError('Falha ao carregar projetos');
-        setLoading(false);
-      }
-    );
-
-    return () => unsubscribe();
+    void loadProjects();
   }, []);
 
   useEffect(() => {
-    if (!selectedProject) return;
-    setEditTitle(selectedProject.title);
-    setEditDescription(selectedProject.description || '');
-    setEditClickupListId(selectedProject.clickupListId || '');
+    if (!selectedProject) {
+      setEditMode(false);
+      setEditTitle('');
+      setEditDescription('');
+      setEditClickupListId('');
+      setSaveError(null);
+
+      return;
+    }
+
+    setEditTitle(
+      selectedProject.title
+    );
+
+    setEditDescription(
+      selectedProject.description ??
+      ''
+    );
+
+    setEditClickupListId(
+      selectedProject.clickupListId ??
+      ''
+    );
+
     setSaveError(null);
   }, [selectedProject]);
 
-  const getStatusStyle = (status: string) => {
+  const getStatusStyle = (
+    status: string
+  ) => {
     switch (status) {
       case 'Active':
       case 'Development':
         return 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20 shadow-[0_0_15px_rgba(6,180,212,0.1)]';
+
       case 'Research':
         return 'text-purple-400 bg-purple-500/10 border-purple-500/20 shadow-[0_0_15px_rgba(168,85,247,0.1)]';
+
       case 'On Hold':
         return 'text-amber-400 bg-amber-500/10 border-amber-500/20 shadow-[0_0_15px_rgba(245,158,11,0.1)]';
-      default: 
+
+      default:
         return 'text-slate-400 bg-slate-500/10 border-slate-500/20';
     }
   };
 
-  const translateStatus = (status: string) => {
+  const translateStatus = (
+    status: string
+  ) => {
     switch (status) {
       case 'Active':
         return 'Ativo';
+
       case 'Development':
         return 'Em Desenvolvimento';
+
       case 'Research':
         return 'Pesquisa';
+
       case 'On Hold':
         return 'Em Espera';
+
       default:
         return status;
     }
   };
 
-  const isProjectLeader = useMemo(() => {
-    if (!selectedProject || !user?.uid) return false;
-    return selectedProject.members?.[user.uid] === 'leader';
-  }, [selectedProject, user]);
+  const isProjectLeader =
+    useMemo(() => {
+      if (
+        !selectedProject ||
+        !user?.uid
+      ) {
+        return false;
+      }
 
-  const canEditProject = isProjectLeader;
+      return (
+        selectedProject.members?.[
+        user.uid
+        ] === 'leader'
+      );
+    }, [
+      selectedProject,
+      user?.uid,
+    ]);
 
-  const handleSaveProject = async () => {
+  const canEditProject =
+    isProjectLeader;
+  const cancelEdit = () => {
     if (!selectedProject) return;
+
+    setEditMode(false);
+
+    setEditTitle(selectedProject.title);
+
+    setEditDescription(
+      selectedProject.description ?? ""
+    );
+
+    setEditClickupListId(
+      selectedProject.clickupListId ?? ""
+    );
+
     setSaveError(null);
-    setSaving(true);
-
-    try {
-      const projectRef = doc(db, 'project_stats', selectedProject.id);
-      await updateDoc(projectRef, {
-        title: editTitle.trim() || selectedProject.title,
-        description: editDescription.trim() || selectedProject.description || '',
-        clickupListId: editClickupListId.trim() || '',
-        updatedAt: new Date().toISOString()
-      });
-
-      setSelectedProject({
-        ...selectedProject,
-        title: editTitle.trim() || selectedProject.title,
-        description: editDescription.trim() || selectedProject.description || '',
-        clickupListId: editClickupListId.trim() || ''
-      });
-      setEditMode(false);
-    } catch (err) {
-      console.error('[Projects] Error saving project:', err);
-      setSaveError(err instanceof Error ? err.message : 'Falha ao salvar alterações');
-    } finally {
-      setSaving(false);
-    }
   };
+  const handleSaveProject =
+    async () => {
+      if (
+        !selectedProject ||
+        !canEditProject
+      ) {
+        return;
+      }
 
+      setSaveError(null);
+
+      const normalizedTitle =
+        editTitle.trim();
+
+      const normalizedDescription =
+        editDescription.trim();
+
+      const normalizedClickupListId =
+        editClickupListId.trim();
+
+      if (!normalizedTitle) {
+        setSaveError(
+          'O título do projeto é obrigatório.'
+        );
+
+        return;
+      }
+
+      const changes:
+        UpdateProjectInput = {
+        title: normalizedTitle,
+        description:
+          normalizedDescription,
+        clickupListId:
+          normalizedClickupListId,
+      };
+
+      setSaving(true);
+
+      try {
+        const updatedProject =
+          await updateProject(
+            selectedProject.id,
+            changes
+          );
+
+        const normalizedProject:
+          Project = {
+          ...selectedProject,
+          ...updatedProject,
+          techStack:
+            updatedProject.techStack ??
+            selectedProject.techStack ??
+            [],
+        };
+        setSelectedProject(
+          normalizedProject
+        );
+
+        setProjects(
+          (currentProjects) =>
+            currentProjects
+              .map((project) =>
+                project.id ===
+                  normalizedProject.id
+                  ? normalizedProject
+                  : project
+              )
+              .sort(
+                (
+                  projectA,
+                  projectB
+                ) =>
+                  projectA.title.localeCompare(
+                    projectB.title
+                  )
+              )
+        );
+
+        setEditMode(false);
+      } catch (err) {
+        console.error(
+          '[Projects] Error saving project:',
+          err
+        );
+
+        setSaveError(
+          err instanceof Error
+            ? err.message
+            : 'Falha ao salvar alterações'
+        );
+      } finally {
+        setSaving(false);
+      }
+    };
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p>Carregando projetos...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div>
+          <p>{error}</p>
+
+          <button
+            onClick={loadProjects}
+          >
+            Tentar novamente
+          </button>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30 relative">
       {/* Mesh Grid de Fundo do Dashboard */}
@@ -133,7 +386,7 @@ export default function ProjectsPage({ user }: { user: any }) {
 
       <main className="container mx-auto px-4 py-12 flex flex-col items-center relative z-10">
         <div className="w-full max-w-6xl space-y-8">
-          
+
           {/* Cabeçalho da Página */}
           <div className="flex items-center gap-4 border-b border-white/5 pb-6">
             <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl shadow-[0_0_15px_rgba(6,180,212,0.1)]">
@@ -152,7 +405,7 @@ export default function ProjectsPage({ user }: { user: any }) {
           {/* Grid de Cards de Projetos */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
             {projects.map((project) => (
-              <div 
+              <div
                 key={project.id}
                 onClick={() => setSelectedProject(project)}
                 className="p-6 rounded-xl bg-slate-900/40 border border-white/5 hover:border-cyan-500/30 hover:bg-slate-900/60 transition-all duration-300 group cursor-pointer flex flex-col h-full relative overflow-hidden backdrop-blur-sm"
@@ -176,12 +429,12 @@ export default function ProjectsPage({ user }: { user: any }) {
                 <div className="space-y-2.5 pt-4 border-t border-white/5 mt-auto font-mono text-[11px]">
                   <div className="flex items-center gap-2 text-slate-300">
                     <Tag className="w-3.5 h-3.5 text-purple-400" />
-                    <span className="text-slate-500 uppercase font-bold">Tipo:</span> 
+                    <span className="text-slate-500 uppercase font-bold">Tipo:</span>
                     <span className="text-slate-200">{project.projectType}</span>
                   </div>
                   <div className="flex items-center gap-2 text-slate-300">
                     <User className="w-3.5 h-3.5 text-cyan-400" />
-                    <span className="text-slate-500 uppercase font-bold">Líder:</span> 
+                    <span className="text-slate-500 uppercase font-bold">Líder:</span>
                     <span className="text-slate-200">{project.leader}</span>
                   </div>
                 </div>
@@ -196,9 +449,9 @@ export default function ProjectsPage({ user }: { user: any }) {
       {selectedProject && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
           <div className="relative w-full max-w-2xl bg-[#070c19] border border-cyan-900/40 rounded-2xl p-6 md:p-8 shadow-[0_0_50px_rgba(6,180,212,0.15)] max-h-[90vh] overflow-y-auto custom-scrollbar">
-            
+
             {/* Botão de Fechar */}
-            <button 
+            <button
               onClick={() => setSelectedProject(null)}
               className="absolute top-6 right-6 text-slate-500 hover:text-white transition-colors p-1 bg-white/5 rounded-lg border border-white/5"
             >
@@ -225,7 +478,7 @@ export default function ProjectsPage({ user }: { user: any }) {
                   </h2>
                   <div className="flex flex-wrap items-center gap-3">
                     <span className={`text-[9px] font-mono uppercase font-black tracking-widest px-2 py-0.5 rounded-md border ${getStatusStyle(selectedProject.status)}`}>
-                      {selectedProject.status}
+                      {translateStatus(selectedProject.status)}
                     </span>
                     <span className="text-xs font-mono text-slate-400 flex items-center gap-1.5">
                       <Tag className="w-3.5 h-3.5 text-purple-400" /> {selectedProject.projectType}
@@ -248,13 +501,7 @@ export default function ProjectsPage({ user }: { user: any }) {
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          setEditMode(false);
-                          setEditTitle(selectedProject.title);
-                          setEditDescription(selectedProject.description || '');
-                          setEditClickupListId(selectedProject.clickupListId || '');
-                          setSaveError(null);
-                        }}
+                        onClick={cancelEdit}
                         className="inline-flex items-center gap-2 rounded-2xl bg-white/5 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-100 transition hover:bg-white/10"
                       >
                         <ArrowLeft className="w-4 h-4" /> Cancelar
@@ -275,7 +522,7 @@ export default function ProjectsPage({ user }: { user: any }) {
 
             {/* Corpo do Modal */}
             <div className="space-y-6">
-              
+
               <div>
                 <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-500/80 mb-2 flex items-center gap-2">
                   <Activity className="w-3.5 h-3.5" />
@@ -312,9 +559,9 @@ export default function ProjectsPage({ user }: { user: any }) {
                   </div>
                 )}
               </div>
-              
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                
+
                 {/* Container do Líder */}
                 <div className="bg-slate-900/20 p-4 rounded-xl border border-white/5 flex flex-col justify-center">
                   <h4 className="text-[9px] font-mono font-bold uppercase tracking-widest text-slate-500 mb-2.5">Liderança Operacional</h4>
@@ -332,9 +579,9 @@ export default function ProjectsPage({ user }: { user: any }) {
                     <Code2 className="w-3 h-3 text-cyan-400" /> Infraestrutura / Stack
                   </h4>
                   <div className="flex flex-wrap gap-1.5 mt-2">
-                    {selectedProject.techStack.map((tech, idx) => (
-                      <span 
-                        key={idx} 
+                    {(selectedProject.techStack ?? []).map((tech, idx) => (
+                      <span
+                        key={idx}
                         className="text-[10px] font-mono text-cyan-400 bg-cyan-950/40 px-2.5 py-1 rounded border border-cyan-500/10"
                       >
                         {tech}

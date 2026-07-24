@@ -1,8 +1,6 @@
 'use client'
 
-import React, { useState, useMemo, useEffect } from 'react'
-import MissionBoard from '../components/MissionBoard'
-import Navbars from '../components/navbars.tsx';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Search, 
   LayoutGrid, 
@@ -13,20 +11,44 @@ import {
   Lock,      // Ícone para missões privadas/equipe
   Users      // Ícone para equipes
 } from 'lucide-react'
+
+import { useMissions } from '../hooks/useMissions';
+import MissionBoard from '../components/MissionBoard';
+import Navbars from '../components/navbars';
+import CreateMissionModal from '../components/CreateMissionModal'
+
 import { useProjectStats } from '../hooks/useProjectStats'
 
-// Simulando um modal simples de criação (você pode extrair para um componente separado depois)
-import CreateMissionModal from '../components/CreateMissionModal' 
+interface MissionsPageUser {
+  uid?: string;
+  id?: string;
+  tier?: string;
+  role?: string;
+  isLeader?: boolean;''
+}
 
-export default function MissionsPage({ user }: { user: any }) {
-  if (!user || !user.uid) {
-    return <div className="p-20 text-center text-cyan-500 font-mono">IDENTIFICANDO MEMBRO...</div>;
-  }
+interface MissionsPageProps {
+  user: MissionsPageUser | null;
+}
 
-  // 1. Verificação de Liderança e projetos do usuário
-  const { projects } = useProjectStats();
+export default function MissionsPage({ user,}: MissionsPageProps) {
 
-  const userId = user?.uid || user?.id;
+  const { projects, loading: projectsLoading } = useProjectStats();
+  
+  const {missions, loading: missionsLoading, error: missionsError, refreshMissions, } = useMissions();
+  
+  const [searchTerm, setSearchTerm] = useState('');
+  
+  const [activeCategory, setActiveCategory] = useState('All');
+  
+  const [missionScope, setMissionScope] = useState<'all' | 'public' | 'team'>('all');
+
+  const [selectedProject, setSelectedProject] = useState('all');
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const userId = user?.uid ?? user?.id ?? '';
+  
   const userProjectOptions = useMemo(() => {
     if (!userId) return [];
     return projects.filter((project) => project.members?.[userId]);
@@ -37,28 +59,59 @@ export default function MissionsPage({ user }: { user: any }) {
     return projects.filter((project) => project.members?.[userId] === 'leader');
   }, [projects, userId]);
 
-  const isLeader = leaderProjectOptions.length > 0 || user?.role?.toLowerCase() === 'líder' || user?.role?.toLowerCase() === 'leader' || user?.isLeader === true;
+  const normalizedRole = user?.role?.trim().toLowerCase() ?? '';
 
-  // Estados de Filtro
-  const [searchTerm, setSearchTerm] = useState('')
-  const [activeCategory, setActiveCategory] = useState('All')
-  
-  // 'all' = vê tudo permitido, 'public' = apenas públicas, 'team' = apenas do projeto selecionado
-  const [missionScope, setMissionScope] = useState<'all' | 'public' | 'team'>('all')
-  const [selectedProject, setSelectedProject] = useState<string>('all')
-  
-  // Estado para controlar o modal de criação
-  const [isModalOpen, setIsModalOpen] = useState(false)
+   const isLeader =
+    leaderProjectOptions.length > 0 ||
+    normalizedRole === 'líder' ||
+    normalizedRole === 'lider' ||
+    normalizedRole === 'leader' ||
+    user?.isLeader === true;
 
   const categories = ['All', 'Infra', 'Backend', 'IA', 'Frontend', 'Comercial', 'Arquitetura', 'Segurança']
   
   const projectOptions = userProjectOptions;
 
-  useEffect(() => {
-    if (missionScope === 'team' && selectedProject === 'all' && projectOptions.length > 0) {
-      setSelectedProject(projectOptions[0].id);
+ useEffect(() => {
+    if (missionScope !== 'team') {
+      return;
     }
-  }, [missionScope, selectedProject, projectOptions]);
+
+    const projectStillAvailable =
+      userProjectOptions.some(
+        (project) =>
+          project.id === selectedProject
+      );
+
+    if (
+      !projectStillAvailable &&
+      userProjectOptions.length > 0
+    ) {
+      setSelectedProject(
+        userProjectOptions[0].id
+      );
+    }
+  }, [
+    missionScope,
+    selectedProject,
+    userProjectOptions,
+  ]);
+
+  if (!userId) {
+    return (
+      <div className="p-20 text-center text-cyan-500 font-mono">
+        IDENTIFICANDO MEMBRO...
+      </div>
+    );
+  }
+
+  if (projectsLoading) {
+    return (
+      <div className="p-20 text-center text-cyan-500 font-mono">
+        CARREGANDO PROJETOS...
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
@@ -220,6 +273,10 @@ export default function MissionsPage({ user }: { user: any }) {
           <div className="relative">
              <MissionBoard 
                 user={user} 
+                missions={missions}
+                loading={missionsLoading}
+                error={missionsError}
+                refreshMissions={refreshMissions}                
                 filterCategory={activeCategory} 
                 searchQuery={searchTerm}
                 missionScope={missionScope}
@@ -233,11 +290,13 @@ export default function MissionsPage({ user }: { user: any }) {
 
       {/* Modal de Criação de Missão para os Líderes */}
       {isLeader && (
-        <CreateMissionModal 
-          isOpen={isModalOpen} 
-          onClose={() => setIsModalOpen(false)} 
+      <CreateMissionModal
+          isOpen={isModalOpen}
+          onClose={() =>
+            setIsModalOpen(false)
+          }
           leaderProjects={leaderProjectOptions}
-          user={user}
+          onMissionCreated={refreshMissions}
         />
       )}
     </div>

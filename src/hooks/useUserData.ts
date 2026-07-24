@@ -1,52 +1,67 @@
-import { useState, useEffect } from 'react';
-import { doc, onSnapshot } from 'firebase/firestore';
-import { auth, db } from '../services/firebase';
+import { useCallback, useEffect, useState } from "react";
+import { getCurrentUser } from "../services/userService";
 
-
-interface UserProfile {
+export interface UserProfile {
+  uid: string;
   name: string;
+  email: string;
   tier: string;
+  level: number;
   xp: number;
   dracmas: number;
-  [key: string]: any;
+  admin: boolean;
+  lastMonthlyFee?: string;
+  completedMissions?: string[];
+  
+  photoUrl?: string;
+  githubUrl?: string;
+  linkedinUrl?: string;
 }
 
 export function useUserData() {
-  const [userData, setUserData] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const [userData, setUserData] =
+    useState<UserProfile | null>(null);
 
-  useEffect(() => {
-    const unsubscribeAuth = auth.onAuthStateChanged((user) => {
-      if (user) {
-        const userRef = doc(db, 'users', user.uid);
-        
-        const unsubscribeSnapshot = onSnapshot(
-          userRef, 
-          (docSnapshot) => {
-            if (docSnapshot.exists()) {
-              setUserData(docSnapshot.data() as UserProfile);
-            } else {
-              setError("User data not found");
-            }
-            setLoading(false);
-          },
-          (err) => {
-            console.error("Error fetching user data:", err);
-            setError(err.message);
-            setLoading(false);
-          }
-        );
+  const [loading, setLoading] =
+    useState(true);
 
-        return () => unsubscribeSnapshot();
-      } else {
-        setUserData(null);
-        setLoading(false);
-      }
-    });
+  const [error, setError] =
+    useState<string | null>(null);
 
-    return () => unsubscribeAuth();
+  const refreshUserData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const data = await getCurrentUser();
+
+      setUserData(data as UserProfile);
+    } catch (loadError) {
+      console.error(
+        "Erro ao carregar dados do usuário:",
+        loadError
+      );
+
+      setUserData(null);
+
+      setError(
+        loadError instanceof Error
+          ? loadError.message
+          : "Erro ao carregar usuário."
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  return { userData, loading, error };
+  useEffect(() => {
+    void refreshUserData();
+  }, [refreshUserData]);
+
+  return {
+    userData,
+    loading,
+    error,
+    refreshUserData,
+  };
 }

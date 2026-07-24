@@ -1,29 +1,61 @@
-import { useState, useEffect } from 'react';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
-import { db } from '../services/firebase';
-
+import { useCallback, useEffect, useState } from "react";
+import { getMissions, type Mission } from "../services/missionService";
 
 export function useMissions() {
-  const [missions, setMissions] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [missions, setMissions] =
+    useState<Mission[]>([]);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [error, setError] =
+    useState<string | null>(null);
+
+  const refreshMissions =
+    useCallback(async () => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const data =
+          await getMissions();
+
+        setMissions(data);
+      } catch (loadError) {
+        console.error(
+          "Erro ao carregar missões:",
+          loadError
+        );
+
+        setMissions([]);
+
+        setError(
+          loadError instanceof Error
+            ? loadError.message
+            : "Erro ao carregar missões."
+        );
+      } finally {
+        setLoading(false);
+      }
+    }, []);
 
   useEffect(() => {
-    const q = query(collection(db, 'missions'), orderBy('rewardXp', 'asc'));
+    const timeoutId =
+      window.setTimeout(() => {
+        void refreshMissions();
+      }, 0);
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const missionData = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      setMissions(missionData);
-      setLoading(false);
-    }, (error) => {
-      console.error("Error fetching missions:", error);
-      setLoading(false);
-    });
+    return () => {
+      window.clearTimeout(
+        timeoutId
+      );
+    };
+  }, [refreshMissions]);
 
-    return () => unsubscribe();
-  }, []);
-
-  return { missions, loading };
+  return {
+    missions,
+    loading,
+    error,
+    refreshMissions,
+  };
 }

@@ -1,33 +1,70 @@
-import { useEffect, useState } from "react";
-import { collection, onSnapshot } from "firebase/firestore";
-import { db } from "../services/firebase";
+import { useEffect, useState, } from "react";
+import { getPublicUsers, type PublicUser } from "../services/userService";
 
-export interface UserSummary {
-  uid: string;
-  name: string;
-  dracmas: number;
-  tier?: string;
-}
+export function useUsers(
+  currentUserId?: string
+) {
+  const [users, setUsers] =
+    useState<PublicUser[]>([]);
 
-export function useUsers(currentUserId?: string) {
-  const [users, setUsers] = useState<UserSummary[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] =
+    useState(true);
+
+  const [error, setError] =
+    useState<string | null>(null);
 
   useEffect(() => {
-    const unsubscribe = onSnapshot(
-      collection(db, "public_users"),
-      (snapshot) => {
-        const data = snapshot.docs
-          .map(doc => doc.data() as UserSummary)
-          .filter(user => user.uid !== currentUserId);
+    let cancelled = false;
 
-        setUsers(data);
-        setLoading(false);
+    async function loadUsers() {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const data =
+          await getPublicUsers();
+
+        if (!cancelled) {
+          setUsers(
+            data.filter(
+              (user) =>
+                user.uid !==
+                currentUserId
+            )
+          );
+        }
+      } catch (loadError) {
+        if (!cancelled) {
+          console.error(
+            "Erro ao carregar usuários:",
+            loadError
+          );
+
+          setUsers([]);
+
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : "Erro ao carregar usuários."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
-    );
+    }
 
-    return () => unsubscribe();
+    void loadUsers();
+
+    return () => {
+      cancelled = true;
+    };
   }, [currentUserId]);
 
-  return { users, loading };
+  return {
+    users,
+    loading,
+    error,
+  };
 }

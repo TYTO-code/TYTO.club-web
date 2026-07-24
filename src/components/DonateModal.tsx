@@ -3,13 +3,15 @@ import { transferDracmas } from "../services/economyService";
 import { useUsers } from "../hooks/useUsers";
 
 interface DonateModalProps {
-    currentUserId: string;
-    currentBalance: number;
+  currentUserId: string;
+  currentBalance: number;
+  onDonationSuccess?: () => void | Promise<void>;
 }
 
 export default function DonateModal({
     currentUserId,
     currentBalance,
+    onDonationSuccess,
 }: DonateModalProps) {
     
     const { users } = useUsers(currentUserId);
@@ -55,15 +57,21 @@ export default function DonateModal({
             amount
         );
 
+        await onDonationSuccess?.();
+
         alert("Doação realizada!");
         setOpen(false);
         setAmount(0);
         setSelectedUser("");
         setSearch("");
-        } catch(error: any){
-            const message = error?.message || "Erro ao transferir Dracmas.";
-            alert(message);
-            console.error("Donate Dracmas error:", error);
+        } catch (error: unknown) {
+        const message =
+            error instanceof Error
+            ? error.message
+            : "Erro ao realizar doação.";
+
+        alert(message);
+        console.error(error);
         }
     };
 

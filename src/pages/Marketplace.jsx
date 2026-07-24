@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { db, auth } from '../services/firebase'; // Ajuste conforme necessário
 import { collection, query, where, onSnapshot, doc, runTransaction, addDoc } from 'firebase/firestore'; // Importe addDoc
 import { Shield, User, Users, Coins, Tag, ShoppingCart, PlusCircle, X, Loader2 } from 'lucide-react'; // Ícones extra
+import { purchaseItem } from "../services/economyService";
 
 export default function Marketplace() {
   const [listings, setListings] = useState([]);
@@ -112,34 +113,32 @@ export default function Marketplace() {
   // --- Função de Compra (Inalterada) ---
   const handleBuyResource = async (listing) => {
     const currentUser = auth.currentUser;
-    if (!currentUser) return alert('Você precisa estar logado!');
-    if (userBalance < listing.priceInDracmas) return alert('Dracmas insuficientes!');
 
-    const buyerRef = doc(db, 'users', currentUser.uid);
-    const listingRef = doc(db, 'marketplaceListings', listing.id);
-    const transactionRef = doc(collection(db, 'transactions')); // Novo documento na coleção 'transactions'
+    if (!currentUser) {
+      alert("Você precisa estar logado!");
+      return;
+    }
+
+    if (userBalance < listing.priceInDracmas) {
+      alert("Dracmas insuficientes!");
+      return;
+    }
 
     try {
-      await runTransaction(db, async (transaction) => {
-        // ... (Sua lógica de transação existente permanece aqui)
-        if (listing.sellerId) {
-          const sellerRef = doc(db, 'users', listing.sellerId);
-          //transaction.update(sellerRef, { balance: increment(listing.priceInDracmas) }); // Exemplo
-        }
-        transaction.update(listingRef, { status: 'SOLD' });
-        transaction.set(transactionRef, {
-          buyerId: currentUser.uid,
-          sellerId: listing.sellerId || 'OFFICIAL',
-          listingId: listing.id,
-          amountPaid: listing.priceInDracmas,
-          createdAt: new Date()
-        });
-      });
+      await purchaseItem(
+        listing.id,
+        listing.priceInDracmas
+      );
 
-      alert('Compra realizada com sucesso!');
+      alert("Compra realizada com sucesso!");
     } catch (error) {
-      console.error('Transaction failed: ', error);
-      alert('Erro ao processar a compra.');
+      console.error("Erro ao processar compra:", error);
+
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Erro ao processar a compra."
+      );
     }
   };
 

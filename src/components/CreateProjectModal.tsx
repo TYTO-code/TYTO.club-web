@@ -1,6 +1,10 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, {
+  useEffect,
+  useState,
+} from 'react';
+
 import {
   FolderPlus,
   Users,
@@ -9,21 +13,25 @@ import {
   X,
   Loader2,
   ChevronDown,
-  UserPlus
+  UserPlus,
 } from 'lucide-react';
-import { db } from '../services/firebase';
+
 import {
-  collection,
-  getDocs,
-  setDoc,
-  doc
-} from 'firebase/firestore';
-import { ProjectStats } from '../config/projectCodex';
+  createProject,
+  type CreateProjectInput,
+  type ProjectType,
+} from '../services/projectService';
+
+import {
+  getPublicUsers,
+} from '../services/userService';
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess?: (projectId: string) => void;
+  onSuccess?: (
+    projectId: string
+  ) => void;
 }
 
 interface TeamMember {
@@ -31,214 +39,490 @@ interface TeamMember {
   name: string;
 }
 
+type ConnectedMemberRole =
+  | 'leader'
+  | 'partner';
+
 interface ConnectedMember {
   uid: string;
   name: string;
-  role: 'leader' | 'partner';
+  role: ConnectedMemberRole;
 }
 
-const generateSlug = (text: string): string => {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, '-')
-    .replace(/[^\w-]/g, '')
-    .replace(/-+/g, '-')
-    .replace(/^-+|-+$/g, '');
-};
+export default function CreateProjectModal({
+  isOpen,
+  onClose,
+  onSuccess,
+}: ModalProps) {
+  const [
+    projectName,
+    setProjectName,
+  ] = useState('');
 
-export default function CreateProjectModal({ isOpen, onClose, onSuccess }: ModalProps) {
-  // Form state
-  const [projectName, setProjectName] = useState('');
-  const [projectType, setProjectType] = useState<'Startup' | 'Enterprise' | 'Internal Tool' | 'Research'>('Startup');
-  const [clickupListId, setClickupListId] = useState('');
-  const [description, setDescription] = useState('');
+  const [
+    projectType,
+    setProjectType,
+  ] = useState<ProjectType>(
+    "Startup"
+  );
 
-  // Team member management
-  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
-  const [selectedMemberId, setSelectedMemberId] = useState('');
-  const [selectedRole, setSelectedRole] = useState<'leader' | 'partner'>('leader');
-  const [connectedMembers, setConnectedMembers] = useState<ConnectedMember[]>([]);
+  const [
+    clickupListId,
+    setClickupListId,
+  ] = useState('');
 
-  // UI state
-  const [submitting, setSubmitting] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [
+    description,
+    setDescription,
+  ] = useState('');
 
-  // Fetch team members when modal opens
+  const [
+    teamMembers,
+    setTeamMembers,
+  ] = useState<TeamMember[]>([]);
+
+  const [
+    selectedMemberId,
+    setSelectedMemberId,
+  ] = useState('');
+
+  const [
+    selectedRole,
+    setSelectedRole,
+  ] =
+    useState<ConnectedMemberRole>(
+      'leader'
+    );
+
+  const [
+    connectedMembers,
+    setConnectedMembers,
+  ] = useState<
+    ConnectedMember[]
+  >([]);
+
+  const [
+    submitting,
+    setSubmitting,
+  ] = useState(false);
+
+  const [
+    loading,
+    setLoading,
+  ] = useState(false);
+
+  const [
+    error,
+    setError,
+  ] = useState<
+    string | null
+  >(null);
+
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
 
-    const fetchTeamMembers = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const usersRef = collection(db, 'users');
-        const snapshot = await getDocs(usersRef);
-        const members = snapshot.docs.map((doc) => ({
-          uid: doc.id,
-          name: doc.data().name || 'Unknown'
-        }));
-        setTeamMembers(members);
-      } catch (err) {
-        console.error('[CreateProjectModal] Error fetching team members:', err);
-        setError('Failed to load team members');
-      } finally {
-        setLoading(false);
-      }
+    let cancelled = false;
+
+    const fetchTeamMembers =
+      async () => {
+        setLoading(true);
+        setError(null);
+
+        try {
+          const users =
+            await getPublicUsers();
+
+          if (cancelled) {
+            return;
+          }
+
+          const members =
+            users
+              .filter(
+                (user) =>
+                  Boolean(
+                    user.uid &&
+                    user.name
+                  )
+              )
+              .map((user) => ({
+                uid: user.uid,
+                name: user.name,
+              }))
+              .sort((a, b) =>
+                a.name.localeCompare(
+                  b.name
+                )
+              );
+
+          setTeamMembers(
+            members
+          );
+        } catch (err) {
+          console.error(
+            '[CreateProjectModal] Error fetching team members:',
+            err
+          );
+
+          if (!cancelled) {
+            setError(
+              err instanceof Error
+                ? err.message
+                : 'Failed to load team members'
+            );
+          }
+        } finally {
+          if (!cancelled) {
+            setLoading(false);
+          }
+        }
+      };
+
+    void fetchTeamMembers();
+
+    return () => {
+      cancelled = true;
     };
-
-    fetchTeamMembers();
   }, [isOpen]);
 
-  // Add member to connected list
+  const resetForm = () => {
+    setProjectName('');
+    setProjectType('Startup');
+    setClickupListId('');
+    setDescription('');
+    setConnectedMembers([]);
+    setSelectedMemberId('');
+    setSelectedRole('leader');
+    setError(null);
+  };
+
+  const handleClose = () => {
+    if (submitting) {
+      return;
+    }
+
+    resetForm();
+    onClose();
+  };
+
   const addMember = () => {
     if (!selectedMemberId) {
-      setError('Please select a team member');
+      setError(
+        'Please select a team member'
+      );
       return;
     }
 
-    // Check if already connected
-    if (connectedMembers.some((m) => m.uid === selectedMemberId)) {
-      setError('This member is already connected to the project');
+    const alreadyConnected =
+      connectedMembers.some(
+        (member) =>
+          member.uid ===
+          selectedMemberId
+      );
+
+    if (alreadyConnected) {
+      setError(
+        'This member is already connected to the project'
+      );
       return;
     }
 
-    const member = teamMembers.find((m) => m.uid === selectedMemberId);
-    if (member) {
-      setConnectedMembers([
-        ...connectedMembers,
-        {
-          uid: member.uid,
-          name: member.name,
-          role: selectedRole
-        }
-      ]);
-      setSelectedMemberId('');
-      setError(null);
+    const selectedMember =
+      teamMembers.find(
+        (member) =>
+          member.uid ===
+          selectedMemberId
+      );
+
+    if (!selectedMember) {
+      setError(
+        'Selected member was not found'
+      );
+      return;
     }
-  };
 
-  // Remove member from connected list
-  const removeMember = (uid: string) => {
-    setConnectedMembers(connectedMembers.filter((m) => m.uid !== uid));
-  };
-
-  // Update member role
-  const updateMemberRole = (uid: string, newRole: 'leader' | 'partner') => {
     setConnectedMembers(
-      connectedMembers.map((m) => (m.uid === uid ? { ...m, role: newRole } : m))
+      (currentMembers) => {
+        let role =
+          selectedRole;
+
+        const hasLeader =
+          currentMembers.some(
+            (member) =>
+              member.role ===
+              'leader'
+          );
+
+        // O primeiro membro será líder,
+        // mesmo que "partner" esteja selecionado.
+        if (
+          currentMembers.length ===
+          0 ||
+          !hasLeader
+        ) {
+          role = 'leader';
+        }
+
+        // Mantém somente um líder.
+        const normalizedMembers =
+          role === 'leader'
+            ? currentMembers.map(
+              (member) => ({
+                ...member,
+                role:
+                  'partner' as const,
+              })
+            )
+            : currentMembers;
+
+        return [
+          ...normalizedMembers,
+          {
+            uid:
+              selectedMember.uid,
+            name:
+              selectedMember.name,
+            role,
+          },
+        ];
+      }
+    );
+
+    setSelectedMemberId('');
+    setSelectedRole('partner');
+    setError(null);
+  };
+
+  const removeMember = (
+    uid: string
+  ) => {
+    setConnectedMembers(
+      (currentMembers) => {
+        const removedMember =
+          currentMembers.find(
+            (member) =>
+              member.uid === uid
+          );
+
+        const remainingMembers =
+          currentMembers.filter(
+            (member) =>
+              member.uid !== uid
+          );
+
+        /*
+         * Se o líder for removido,
+         * transforma o primeiro membro
+         * restante em líder.
+         */
+        if (
+          removedMember?.role ===
+          'leader' &&
+          remainingMembers.length >
+          0
+        ) {
+          return remainingMembers.map(
+            (member, index) => ({
+              ...member,
+              role:
+                index === 0
+                  ? 'leader'
+                  : 'partner',
+            })
+          );
+        }
+
+        return remainingMembers;
+      }
     );
   };
 
-  // Handle form submission
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const updateMemberRole = (
+    uid: string,
+    newRole: ConnectedMemberRole
+  ) => {
+    setConnectedMembers(
+      (currentMembers) => {
+        if (
+          newRole === 'leader'
+        ) {
+          return currentMembers.map(
+            (member) => ({
+              ...member,
+              role:
+                member.uid === uid
+                  ? 'leader'
+                  : 'partner',
+            })
+          );
+        }
+
+        const targetMember =
+          currentMembers.find(
+            (member) =>
+              member.uid === uid
+          );
+
+        if (
+          targetMember?.role ===
+          'leader'
+        ) {
+          setError(
+            'A project must have one leader'
+          );
+
+          return currentMembers;
+        }
+
+        return currentMembers.map(
+          (member) =>
+            member.uid === uid
+              ? {
+                ...member,
+                role: newRole,
+              }
+              : member
+        );
+      }
+    );
+  };
+
+  const handleSubmit = async (
+    event: React.FormEvent<
+      HTMLFormElement
+    >
+  ) => {
+    event.preventDefault();
     setError(null);
 
-    // Validation
-    if (!projectName.trim()) {
-      setError('Project name is required');
+    const normalizedName =
+      projectName.trim();
+
+    const normalizedDescription =
+      description.trim();
+
+    const normalizedClickupListId =
+      clickupListId.trim();
+
+    if (!normalizedName) {
+      setError(
+        'Project name is required'
+      );
       return;
     }
 
-    if (connectedMembers.length === 0) {
-      setError('Please add at least one team member');
+    if (
+      connectedMembers.length ===
+      0
+    ) {
+      setError(
+        'Please add at least one team member'
+      );
       return;
+    }
+
+    const leader =
+      connectedMembers.find(
+        (member) =>
+          member.role ===
+          'leader'
+      );
+
+    if (!leader) {
+      setError(
+        'Please select a project leader'
+      );
+      return;
+    }
+
+    const members =
+      connectedMembers.reduce<
+        Record<
+          string,
+          ConnectedMemberRole
+        >
+      >(
+        (
+          membersObject,
+          member
+        ) => {
+          membersObject[
+            member.uid
+          ] = member.role;
+
+          return membersObject;
+        },
+        {}
+      );
+
+    const projectInput:
+      CreateProjectInput = {
+      title: normalizedName,
+      projectType,
+      description:
+        normalizedDescription,
+      leaderId: leader.uid,
+      members,
+    };
+
+    if (
+      normalizedClickupListId
+    ) {
+      projectInput.clickupListId =
+        normalizedClickupListId;
     }
 
     setSubmitting(true);
 
     try {
-      const slug = generateSlug(projectName);
+      const createdProject =
+        await createProject(
+          projectInput
+        );
 
-      // Build members object from connected members
-      const membersObject: { [uid: string]: 'leader' | 'partner' } = {};
-      connectedMembers.forEach((member) => {
-        membersObject[member.uid] = member.role;
-      });
+      resetForm();
 
-      // Initialize telemetry data
-      const projectData: ProjectStats = {
-        id: slug,
-        title: projectName,
-        projectType,
-        leader: connectedMembers.find((m) => m.role === 'leader')?.name || connectedMembers[0].name,
-        status: 'Development',
-        description,
-        members: membersObject,
+      onSuccess?.(
+        createdProject.id
+      );
 
-        // Telemetry metrics - initialized with defaults
-        healthScore: 100,
-        deliveryHealth: 100,
-        devsCount: connectedMembers.length,
-        criticalBugsOpen: 0,
-        
-        // Financial metrics
-        financials: {
-          mrr: 0,
-          arr: 0,
-          growth: 0,
-          burnRate: 0,
-          runwayMonths: 0
-        },
-        
-        // Product metrics
-        productMetrics: {
-          dau: 0,
-          mau: 0,
-          retentionRate: 100,
-          churnRate: 0
-        },
-
-        // Operational metadata
-        tags: [],
-        techStack: [],
-        startDate: new Date().toISOString(),
-        teamSize: connectedMembers.length
-      };
-
-      if (clickupListId.trim()) {
-        projectData.clickupListId = clickupListId.trim();
-      }
-
-      // Write to Firestore
-      const projectRef = doc(db, 'project_stats', slug);
-      await setDoc(projectRef, projectData);
-
-      // Reset form
-      setProjectName('');
-      setProjectType('Startup');
-      setClickupListId('');
-      setDescription('');
-      setConnectedMembers([]);
-      setSelectedMemberId('');
-
-      // Call success callback
-      if (onSuccess) {
-        onSuccess(slug);
-      }
-
-      // Close modal
       onClose();
     } catch (err) {
-      console.error('[CreateProjectModal] Error creating project:', err);
-      setError(err instanceof Error ? err.message : 'Failed to create project');
+      console.error(
+        '[CreateProjectModal] Error creating project:',
+        err
+      );
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Failed to create project'
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (!isOpen) return null;
+  if (!isOpen) {
+    return null;
+  }
 
-  const getAvailableMembers = () => {
-    return teamMembers.filter((m) => !connectedMembers.some((cm) => cm.uid === m.uid));
-  };
+  const availableMembers =
+    teamMembers.filter(
+      (member) =>
+        !connectedMembers.some(
+          (connectedMember) =>
+            connectedMember.uid ===
+            member.uid
+        )
+    );
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
       {/* Modal backdrop click to close */}
-      <div className="absolute inset-0 -z-10" onClick={onClose} />
+      <div className="absolute inset-0 -z-10" onClick={handleClose} />
 
       {/* Modal container */}
       <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#090d1f] border border-white/10 rounded-2xl shadow-2xl">
@@ -254,7 +538,7 @@ export default function CreateProjectModal({ isOpen, onClose, onSuccess }: Modal
             </div>
           </div>
           <button
-            onClick={onClose}
+            onClick={handleClose}
             disabled={submitting}
             className="p-2 rounded-lg hover:bg-slate-950 transition-colors disabled:opacity-50"
           >
@@ -292,11 +576,7 @@ export default function CreateProjectModal({ isOpen, onClose, onSuccess }: Modal
                 placeholder="Enter project name..."
                 className="w-full px-4 py-2.5 bg-slate-950 border border-white/10 rounded-lg text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition-all disabled:opacity-50 font-mono text-sm"
               />
-              {projectName && (
-                <p className="text-[9px] font-mono text-slate-500 mt-1.5">
-                  → Slug: <span className="text-cyan-400">{generateSlug(projectName)}</span>
-                </p>
-              )}
+
             </div>
 
             {/* Project Type */}
@@ -378,11 +658,11 @@ export default function CreateProjectModal({ isOpen, onClose, onSuccess }: Modal
                     <select
                       value={selectedMemberId}
                       onChange={(e) => setSelectedMemberId(e.target.value)}
-                      disabled={submitting || getAvailableMembers().length === 0}
+                      disabled={submitting || availableMembers.length === 0}
                       className="w-full px-3 py-2 bg-black/40 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition-all disabled:opacity-50 appearance-none font-mono"
                     >
                       <option value="">Choose member...</option>
-                      {getAvailableMembers().map((member) => (
+                      {availableMembers.map((member) => (
                         <option key={member.uid} value={member.uid}>
                           {member.name}
                         </option>
@@ -421,7 +701,7 @@ export default function CreateProjectModal({ isOpen, onClose, onSuccess }: Modal
                   </div>
                 </div>
 
-                {getAvailableMembers().length === 0 && connectedMembers.length > 0 && (
+                {availableMembers.length === 0 && connectedMembers.length > 0 && (
                   <p className="text-[9px] font-mono text-slate-500">All available members connected</p>
                 )}
               </div>
