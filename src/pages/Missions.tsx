@@ -1,27 +1,21 @@
 'use client'
 
 import React, { useState, useMemo, useEffect } from 'react'
-import MissionBoard from '../components/MissionBoard'
-import Navbars from '../components/navbars'
 import { 
   Search, 
   LayoutGrid, 
-  Zap, 
   ShieldAlert,
   Plus,       
   Globe,      
   Lock,       
-  Users,      
-  X,
-  MapPin,
-  Shield,
-  Briefcase,
-  Coins,
-  Loader2
+  Users
 } from 'lucide-react'
-import { useProjectStats } from '../hooks/useProjectStats'
-import CreateMissionModal from '../components/CreateMissionModal'
 
+import { useMissions } from '../hooks/useMissions'
+import { useProjectStats } from '../hooks/useProjectStats'
+import MissionBoard from '../components/MissionBoard'
+import Navbars from '../components/navbars'
+import CreateMissionModal from '../components/CreateMissionModal'
 
 interface Project {
   id: string
@@ -29,54 +23,87 @@ interface Project {
   [key: string]: any
 }
 
+interface MissionsPageUser {
+  uid?: string
+  id?: string
+  tier?: string
+  role?: string
+  isLeader?: boolean
+}
 
+interface MissionsPageProps {
+  user: MissionsPageUser | null
+}
 
-
-export default function MissionsPage({ user }: { user: any }) {
-  if (!user || !user.uid) {
-    return <div className="p-20 text-center text-cyan-500 font-mono">IDENTIFICANDO MEMBRO...</div>;
-  }
-
-  const { projects } = useProjectStats();
-
-  const userId = user?.uid || user?.id;
-  const userProjectOptions = useMemo(() => {
-    if (!userId) return [];
-    return projects.filter((project) => project.members?.[userId]);
-  }, [projects, userId]);
-
-  const leaderProjectOptions = useMemo(() => {
-    if (!userId) return [];
-    return projects.filter((project) => project.members?.[userId] === 'leader');
-  }, [projects, userId]);
-
-  const isLeader = leaderProjectOptions.length > 0 || user?.role?.toLowerCase() === 'líder' || user?.role?.toLowerCase() === 'leader' || user?.isLeader === true;
+export default function MissionsPage({ user }: MissionsPageProps) {
+  const { projects, loading: projectsLoading } = useProjectStats()
+  const { missions, loading: missionsLoading, error: missionsError, refreshMissions } = useMissions()
 
   const [searchTerm, setSearchTerm] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
-  
   const [missionScope, setMissionScope] = useState<'all' | 'public' | 'team'>('all')
-  const [selectedProject, setSelectedProject] = useState<string>('all')
-  
+  const [selectedProject, setSelectedProject] = useState('all')
   const [isModalOpen, setIsModalOpen] = useState(false)
 
+  const userId = user?.uid ?? user?.id ?? ''
+
+  const userProjectOptions = useMemo(() => {
+    if (!userId) return []
+    return projects.filter((project) => project.members?.[userId])
+  }, [projects, userId])
+
+  const leaderProjectOptions = useMemo(() => {
+    if (!userId) return []
+    return projects.filter((project) => project.members?.[userId] === 'leader')
+  }, [projects, userId])
+
+  const normalizedRole = user?.role?.trim().toLowerCase() ?? ''
+
+  const isLeader =
+    leaderProjectOptions.length > 0 ||
+    normalizedRole === 'líder' ||
+    normalizedRole === 'lider' ||
+    normalizedRole === 'leader' ||
+    user?.isLeader === true
+
   const categories = ['All', 'Infra', 'Backend', 'IA', 'Frontend', 'Comercial', 'Arquitetura', 'Segurança', 'Mídias']
-  
-  const projectOptions = userProjectOptions;
+  const projectOptions = userProjectOptions
 
   useEffect(() => {
-    if (missionScope === 'team' && selectedProject === 'all' && projectOptions.length > 0) {
-      setSelectedProject(projectOptions[0].id);
+    if (missionScope !== 'team') {
+      return
     }
-  }, [missionScope, selectedProject, projectOptions]);
+
+    const projectStillAvailable = userProjectOptions.some(
+      (project) => project.id === selectedProject
+    )
+
+    if (!projectStillAvailable && userProjectOptions.length > 0) {
+      setSelectedProject(userProjectOptions[0].id)
+    }
+  }, [missionScope, selectedProject, userProjectOptions])
+
+  if (!userId) {
+    return (
+      <div className="p-20 text-center text-cyan-500 font-mono">
+        IDENTIFICANDO MEMBRO...
+      </div>
+    )
+  }
+
+  if (projectsLoading) {
+    return (
+      <div className="p-20 text-center text-cyan-500 font-mono">
+        CARREGANDO PROJETOS...
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
       <Navbars />
       <main className="min-h-screen bg-[#020617] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-900/10 via-slate-950 to-slate-950 text-slate-50 pt-24 pb-12 px-6">
-        
         <div className="mx-auto max-w-7xl">
-          
           {/* Cabeçalho */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
@@ -88,7 +115,7 @@ export default function MissionsPage({ user }: { user: any }) {
             {/* Status do Membro + Ação de Líder */}
             <div className="flex items-center gap-4 flex-wrap">
               {isLeader && (
-                <button 
+                <button
                   onClick={() => setIsModalOpen(true)}
                   className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black text-xs uppercase tracking-wider py-4 px-6 rounded-2xl flex items-center gap-2 shadow-[0_0_25px_rgba(6,182,212,0.4)] transition-all transform hover:-translate-y-0.5"
                 >
@@ -105,40 +132,51 @@ export default function MissionsPage({ user }: { user: any }) {
               </div>
               <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col items-center min-w-[100px]">
                 <span className="text-[10px] font-black uppercase text-slate-500">Patente</span>
-                <span className="text-sm font-black text-cyan-400 uppercase">{user.tier || 'N/A'}</span>
+                <span className="text-sm font-black text-cyan-400 uppercase">{user?.tier || 'N/A'}</span>
               </div>
             </div>
           </div>
 
           {/* Filtros: Separação de Missões Públicas / Projetos */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            
             <div className="bg-white/5 border border-white/10 p-2 rounded-xl flex gap-2">
               <button
-                onClick={() => { setMissionScope('all'); setSelectedProject('all'); }}
+                onClick={() => {
+                  setMissionScope('all')
+                  setSelectedProject('all')
+                }}
                 className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold uppercase transition-all flex items-center justify-center gap-2 ${
-                  missionScope === 'all' ? 'bg-white/10 text-cyan-400 border border-cyan-500/30' : 'text-slate-400 hover:text-slate-200'
+                  missionScope === 'all'
+                    ? 'bg-white/10 text-cyan-400 border border-cyan-500/30'
+                    : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 <LayoutGrid size={14} /> Todas
               </button>
               <button
-                onClick={() => { setMissionScope('public'); setSelectedProject('all'); }}
+                onClick={() => {
+                  setMissionScope('public')
+                  setSelectedProject('all')
+                }}
                 className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold uppercase transition-all flex items-center justify-center gap-2 ${
-                  missionScope === 'public' ? 'bg-white/10 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200'
+                  missionScope === 'public'
+                    ? 'bg-white/10 text-emerald-400 border border-emerald-500/30'
+                    : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 <Globe size={14} /> Públicas
               </button>
               <button
                 onClick={() => {
-                  setMissionScope('team');
+                  setMissionScope('team')
                   if (projectOptions.length > 0 && selectedProject === 'all') {
-                    setSelectedProject(projectOptions[0].id);
+                    setSelectedProject(projectOptions[0].id)
                   }
                 }}
                 className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold uppercase transition-all flex items-center justify-center gap-2 ${
-                  missionScope === 'team' ? 'bg-white/10 text-amber-400 border border-amber-500/30' : 'text-slate-400 hover:text-slate-200'
+                  missionScope === 'team'
+                    ? 'bg-white/10 text-amber-400 border border-amber-500/30'
+                    : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 <Lock size={14} /> Projeto
@@ -149,9 +187,11 @@ export default function MissionsPage({ user }: { user: any }) {
               <span className="text-xs font-bold uppercase text-slate-500 px-2 flex items-center gap-1 whitespace-nowrap">
                 <Users size={14} /> Seus Projetos:
               </span>
-              
+
               {projectOptions.length === 0 ? (
-                <span className="text-xs text-slate-500 italic px-2">Você não está em nenhum projeto.</span>
+                <span className="text-xs text-slate-500 italic px-2">
+                  Você não está em nenhum projeto.
+                </span>
               ) : (
                 <div className="flex gap-2 overflow-x-auto w-full scrollbar-hide">
                   {projectOptions.map((project) => (
@@ -160,11 +200,11 @@ export default function MissionsPage({ user }: { user: any }) {
                       disabled={missionScope !== 'team'}
                       onClick={() => setSelectedProject(project.id)}
                       className={`px-4 py-2 rounded-lg text-xs font-bold uppercase transition-all border whitespace-nowrap ${
-                        missionScope !== 'team' 
+                        missionScope !== 'team'
                           ? 'opacity-40 cursor-not-allowed border-transparent text-slate-600'
                           : selectedProject === project.id
-                            ? 'bg-amber-500/20 text-amber-400 border-amber-500/40 shadow-[0_0_15px_rgba(245,158,11,0.15)]'
-                            : 'bg-transparent text-slate-400 border-white/5 hover:border-white/10'
+                          ? 'bg-amber-500/20 text-amber-400 border-amber-500/40 shadow-[0_0_15px_rgba(245,158,11,0.15)]'
+                          : 'bg-transparent text-slate-400 border-white/5 hover:border-white/10'
                       }`}
                     >
                       {project.title}
@@ -173,14 +213,13 @@ export default function MissionsPage({ user }: { user: any }) {
                 </div>
               )}
             </div>
-
           </div>
 
           {/* Busca por Texto e Categorias */}
           <div className="flex flex-col lg:flex-row gap-4 mb-8">
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
-              <input 
+              <input
                 type="text"
                 placeholder="Buscar contrato por título ou tecnologia..."
                 className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-sm focus:outline-none focus:border-cyan-500/50 transition-all"
@@ -195,9 +234,9 @@ export default function MissionsPage({ user }: { user: any }) {
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
                   className={`px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all whitespace-nowrap border ${
-                    activeCategory === cat 
-                    ? 'bg-cyan-500 text-slate-950 border-cyan-500 shadow-[0_0_20px_rgba(6,182,212,0.3)]' 
-                    : 'bg-white/5 text-slate-400 border-white/5 hover:border-white/20'
+                    activeCategory === cat
+                      ? 'bg-cyan-500 text-slate-950 border-cyan-500 shadow-[0_0_20px_rgba(6,182,212,0.3)]'
+                      : 'bg-white/5 text-slate-400 border-white/5 hover:border-white/20'
                   }`}
                 >
                   {cat === 'All' ? 'Todos' : cat}
@@ -218,26 +257,29 @@ export default function MissionsPage({ user }: { user: any }) {
 
           {/* Quadro de Missões */}
           <div className="relative">
-             <MissionBoard 
-                user={user} 
-                filterCategory={activeCategory} 
-                searchQuery={searchTerm}
-                missionScope={missionScope}
-                selectedProject={selectedProject}
-                userProjects={userProjectOptions}
-             />
+            <MissionBoard
+              user={user}
+              missions={missions}
+              loading={missionsLoading}
+              error={missionsError}
+              refreshMissions={refreshMissions}
+              filterCategory={activeCategory}
+              searchQuery={searchTerm}
+              missionScope={missionScope}
+              selectedProject={selectedProject}
+              userProjects={userProjectOptions}
+            />
           </div>
-
         </div>
       </main>
 
       {/* Modal de Criação de Missão */}
       {isLeader && (
-        <CreateMissionModal 
-          isOpen={isModalOpen} 
-          onClose={() => setIsModalOpen(false)} 
+        <CreateMissionModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
           leaderProjects={leaderProjectOptions}
-          user={user}
+          onMissionCreated={refreshMissions}
         />
       )}
     </div>

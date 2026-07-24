@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react';
-import { doc, onSnapshot } from 'firebase/firestore';
-import { auth, db } from '../services/firebase';
+import { useCallback, useEffect, useState } from 'react';
+import { getCurrentUser } from '../services/userService';
 import type { UserProfile } from '../types/userProfile';
 
 export function useUserData() {
@@ -8,52 +7,47 @@ export function useUserData() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const unsubscribeAuth = auth.onAuthStateChanged((user) => {
-      if (user) {
-        const userRef = doc(db, 'users', user.uid);
+  const refreshUserData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
 
-        const unsubscribeSnapshot = onSnapshot(
-          userRef,
-          (docSnapshot) => {
-            if (docSnapshot.exists()) {
-              const data = docSnapshot.data() as Partial<UserProfile>;
-              const normalizedCountryCode = typeof data.countryCode === 'string'
-                ? data.countryCode.trim().toUpperCase()
-                : '';
+    try {
+      const data = await getCurrentUser();
+      
+      if (data) {
+        // Normalização de campos caso necessário
+        const normalizedCountryCode = typeof (data as Partial<UserProfile>).countryCode === 'string'
+          ? (data as Partial<UserProfile>).countryCode?.trim().toUpperCase()
+          : '';
 
-              setUserData({
-                uid: user.uid,
-                name: typeof data.name === 'string' ? data.name : undefined,
-                displayName: typeof data.displayName === 'string' ? data.displayName : undefined,
-                email: typeof data.email === 'string' ? data.email : undefined,
-                tier: typeof data.tier === 'string' ? data.tier : undefined,
-                xp: typeof data.xp === 'number' ? data.xp : undefined,
-                dracmas: typeof data.dracmas === 'number' ? data.dracmas : undefined,
-                countryCode: normalizedCountryCode,
-                ...data,
-              });
-            } else {
-              setError('User data not found');
-            }
-            setLoading(false);
-          },
-          (err) => {
-            console.error('Error fetching user data:', err);
-            setError(err.message);
-            setLoading(false);
-          }
-        );
-
-        return () => unsubscribeSnapshot();
+        setUserData({
+          ...(data as UserProfile),
+          countryCode: normalizedCountryCode || (data as UserProfile).countryCode,
+        });
       } else {
         setUserData(null);
-        setLoading(false);
       }
-    });
-
-    return () => unsubscribeAuth();
+    } catch (loadError) {
+      console.error('Erro ao carregar dados do usuário via API:', loadError);
+      setUserData(null);
+      setError(
+        loadError instanceof Error
+          ? loadError.message
+          : 'Erro ao carregar dados do usuário.'
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  return { userData, loading, error };
+  useEffect(() => {
+    void refreshUserData();
+  }, [refreshUserData]);
+
+  return {
+    userData,
+    loading,
+    error,
+    refreshUserData,
+  };
 }

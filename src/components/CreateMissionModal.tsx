@@ -1,189 +1,552 @@
-'use client'
+'use client';
 
-import React, { useState } from 'react'
-import { X, Globe, Lock } from 'lucide-react'
+import { useEffect, useState, type FormEvent, } from 'react';
 
-import { db } from '../services/firebase'
-import { createMissionWithRewardPool } from '../services/missionService'
+import {
+  X,
+  Globe,
+  Lock,
+  Loader2,
+} from 'lucide-react';
 
-interface CreateMissionModalProps {
-  isOpen: boolean
-  onClose: () => void
-  leaderProjects: { id: string; title: string }[]
-  user: any
+import {
+  createMissionWithRewardPool,
+  type CreateMissionInput,
+} from '../services/missionService';
+
+interface LeaderProject {
+  id: string;
+  title: string;
 }
 
-export default function CreateMissionModal({ isOpen, onClose, leaderProjects, user }: CreateMissionModalProps) {
-  if (!isOpen) return null
+interface CreateMissionModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  leaderProjects: LeaderProject[];
+  onMissionCreated?: () => void | Promise<void>;
+}
 
-  const [title, setTitle] = useState('')
-  const [category, setCategory] = useState('Infra')
-  const [isPublic, setIsPublic] = useState(true)
-  const [selectedProject, setSelectedProject] = useState<string>(leaderProjects[0]?.id || '')
-  const [rewardDracmas, setRewardDracmas] = useState<number>(50)
+const CATEGORIES = [
+  'Infra',
+  'Backend',
+  'IA',
+  'Frontend',
+  'Comercial',
+  'Arquitetura',
+  'Segurança',
+];
 
-  React.useEffect(() => {
-    if (leaderProjects.length > 0) {
-      setSelectedProject(leaderProjects[0].id)
+export default function CreateMissionModal({
+  isOpen,
+  onClose,
+  leaderProjects,
+  onMissionCreated,
+}: CreateMissionModalProps) {
+  const [title, setTitle] =
+    useState('');
+
+  const [description, setDescription] =
+    useState('');
+
+  const [category, setCategory] =
+    useState('Infra');
+
+  const [isPublic, setIsPublic] =
+    useState(true);
+
+  const [
+    selectedProject,
+    setSelectedProject,
+  ] = useState('');
+
+  const [rewardXp, setRewardXp] =
+    useState(50);
+
+  const [
+    rewardDracmas,
+    setRewardDracmas,
+  ] = useState(50);
+
+  const [minTier, setMinTier] =
+    useState('Neófito');
+
+  const [submitting, setSubmitting] =
+    useState(false);
+
+  const [error, setError] =
+    useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
     }
-  }, [leaderProjects])
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+    const firstProject =
+      leaderProjects[0];
 
-    const missionData = {
-      title,
-      category,
-      isPublic,
-      projectId: isPublic ? null : selectedProject,
-      createdBy: user?.uid || user?.id || null,
-      createdAt: new Date().toISOString(),
-      minTier: 'Neófito',
-      description: title,
-      rewardXp: 50,
-      rewardPool: rewardDracmas,
-      status: 'open'
+    setSelectedProject(
+      firstProject?.id ?? ''
+    );
+  }, [isOpen, leaderProjects]);
+
+  const resetForm = () => {
+    setTitle('');
+    setDescription('');
+    setCategory('Infra');
+    setIsPublic(true);
+    setSelectedProject(
+      leaderProjects[0]?.id ?? ''
+    );
+    setRewardXp(50);
+    setRewardDracmas(50);
+    setMinTier('Neófito');
+    setError(null);
+  };
+
+  const handleClose = () => {
+    if (submitting) {
+      return;
     }
+
+    resetForm();
+    onClose();
+  };
+
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
+    setError(null);
+
+    const normalizedTitle =
+      title.trim();
+
+    const normalizedDescription =
+      description.trim();
+
+    if (!normalizedTitle) {
+      setError(
+        'Informe o título da missão.'
+      );
+      return;
+    }
+
+    if (!normalizedDescription) {
+      setError(
+        'Informe a descrição da missão.'
+      );
+      return;
+    }
+
+    if (
+      !Number.isInteger(rewardXp) ||
+      rewardXp < 0
+    ) {
+      setError(
+        'A recompensa em XP deve ser um número inteiro válido.'
+      );
+      return;
+    }
+
+    if (
+      !Number.isInteger(
+        rewardDracmas
+      ) ||
+      rewardDracmas <= 0
+    ) {
+      setError(
+        'A recompensa em Dracmas deve ser um número inteiro maior que zero.'
+      );
+      return;
+    }
+
+    if (
+      !isPublic &&
+      !selectedProject
+    ) {
+      setError(
+        'Selecione o projeto da missão.'
+      );
+      return;
+    }
+
+    const missionData:
+      CreateMissionInput = {
+        title: normalizedTitle,
+        description:
+          normalizedDescription,
+        category,
+        rewardXp,
+        rewardDracmas,
+        minTier,
+        scope: isPublic
+          ? 'public'
+          : 'project',
+        ...(isPublic
+          ? {}
+          : {
+              projectId:
+                selectedProject,
+            }),
+      };
+
+    setSubmitting(true);
 
     try {
-      await createMissionWithRewardPool(missionData, user?.uid || user?.id, rewardDracmas)
-      alert('Missão criada com sucesso! Dracmas foram doados para o pool.')
-      setTitle('')
-      setCategory('Infra')
-      setIsPublic(true)
-      setSelectedProject(leaderProjects[0]?.id || '')
-      setRewardDracmas(50)
-      onClose()
-    } catch (error: any) {
-      console.error('Erro criando missão privada:', error)
-      alert(error?.message || 'Falha ao criar missão.')
+      await createMissionWithRewardPool(
+        missionData
+      );
+
+      await onMissionCreated?.();
+
+      alert(
+        'Missão criada com sucesso! Os Dracmas foram reservados no pool de recompensa.'
+      );
+
+      resetForm();
+      onClose();
+    } catch (submitError) {
+      console.error(
+        'Erro ao criar missão:',
+        submitError
+      );
+
+      const message =
+        submitError instanceof Error
+          ? submitError.message
+          : 'Falha ao criar missão.';
+
+      setError(message);
+    } finally {
+      setSubmitting(false);
     }
+  };
+
+  if (!isOpen) {
+    return null;
   }
 
+  const hasLeaderProjects =
+    leaderProjects.length > 0;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-      <div className="w-full max-w-md bg-slate-900 border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
-        
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-white/5 bg-white/5">
-          <h2 className="text-xl font-black uppercase tracking-wider text-slate-100">
-            Instanciar <span className="text-cyan-500">Nova Missão</span>
-          </h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+      <div className="w-full max-w-xl rounded-2xl border border-cyan-500/20 bg-[#08101f] shadow-[0_0_50px_rgba(6,182,212,0.15)]">
+        <div className="flex items-center justify-between border-b border-white/10 p-5">
+          <div>
+            <h2 className="text-lg font-black uppercase tracking-wider text-white">
+              Lançar missão
+            </h2>
+
+            <p className="mt-1 text-xs text-slate-400">
+              A recompensa será reservada no momento da criação.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleClose}
+            disabled={submitting}
+            aria-label="Fechar modal"
+            className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-white/5 hover:text-white disabled:opacity-50"
+          >
             <X size={20} />
           </button>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
-          <div>
-            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">Título do Contrato</label>
-            <input 
-              type="text" 
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Ex: Refatoração do Gateway de Pagamento"
-              className="w-full bg-white/5 border border-white/10 rounded-xl py-3 px-4 text-sm text-slate-100 focus:outline-none focus:border-cyan-500/50 transition-all"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">Diretriz Tecnológica (Categoria)</label>
-            <select 
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-full bg-slate-800 border border-white/10 rounded-xl py-3 px-4 text-sm text-slate-100 focus:outline-none focus:border-cyan-500/50 transition-all"
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-5 p-5"
+        >
+          {error && (
+            <div
+              role="alert"
+              className="rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400"
             >
-              {['Infra', 'Backend', 'IA', 'Frontend', 'Comercial', 'Arquitetura', 'Segurança'].map(cat => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">Valor do Pool de Recompensa (Dracmas)</label>
-            <input
-              type="number"
-              min={1}
-              value={rewardDracmas}
-              onChange={(e) => setRewardDracmas(Number(e.target.value))}
-              className="w-full bg-slate-800 border border-white/10 rounded-xl py-3 px-4 text-sm text-slate-100 focus:outline-none focus:border-cyan-500/50 transition-all"
-            />
-            <p className="text-xs text-slate-500 mt-2">O líder do projeto doa esse valor para financiar o contrato.</p>
-          </div>
-
-          {/* Visibilidade da Missão */}
-          <div>
-            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">Nível de Visibilidade</label>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setIsPublic(true)}
-                className={`py-3 px-4 rounded-xl border text-xs font-bold uppercase flex items-center justify-center gap-2 transition-all ${
-                  isPublic 
-                    ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400' 
-                    : 'bg-white/5 border-transparent text-slate-400 hover:border-white/10'
-                }`}
-              >
-                <Globe size={14} /> Pública
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsPublic(false)}
-                className={`py-3 px-4 rounded-xl border text-xs font-bold uppercase flex items-center justify-center gap-2 transition-all ${
-                  !isPublic 
-                    ? 'bg-amber-500/10 border-amber-500 text-amber-400' 
-                    : 'bg-white/5 border-transparent text-slate-400 hover:border-white/10'
-                }`}
-              >
-                <Lock size={14} /> Privada (Equipe)
-              </button>
-            </div>
-          </div>
-
-          {/* Seletor de Equipe (Apenas se for privada) */}
-          {!isPublic && (
-            <div className="animate-in fade-in slide-in-from-top-2 duration-200">
-              <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">Selecione o Projeto Destinatário</label>
-              {leaderProjects.length === 0 ? (
-                <p className="text-xs text-rose-400 bg-rose-500/10 p-3 rounded-xl border border-rose-500/20">
-                  Você precisa liderar algum projeto para criar missões privadas.
-                </p>
-              ) : (
-                <select 
-                  value={selectedProject}
-                  onChange={(e) => setSelectedProject(e.target.value)}
-                  className="w-full bg-slate-800 border border-white/10 rounded-xl py-3 px-4 text-sm text-slate-100 focus:outline-none focus:border-cyan-500/50 transition-all"
-                >
-                  {leaderProjects.map((project) => (
-                    <option key={project.id} value={project.id}>{project.title || project.id}</option>
-                  ))}
-                </select>
-              )}
+              {error}
             </div>
           )}
 
-          {/* Ações */}
-          <div className="flex gap-3 pt-4 border-t border-white/5">
+          <div className="space-y-2">
+            <label
+              htmlFor="mission-title"
+              className="text-[10px] font-bold uppercase tracking-widest text-slate-400"
+            >
+              Título
+            </label>
+
+            <input
+              id="mission-title"
+              type="text"
+              value={title}
+              onChange={(event) =>
+                setTitle(
+                  event.target.value
+                )
+              }
+              disabled={submitting}
+              maxLength={120}
+              required
+              className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none transition-colors focus:border-cyan-500/50 disabled:opacity-50"
+              placeholder="Ex: Implementar autenticação JWT"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label
+              htmlFor="mission-description"
+              className="text-[10px] font-bold uppercase tracking-widest text-slate-400"
+            >
+              Descrição
+            </label>
+
+            <textarea
+              id="mission-description"
+              value={description}
+              onChange={(event) =>
+                setDescription(
+                  event.target.value
+                )
+              }
+              disabled={submitting}
+              maxLength={2000}
+              required
+              rows={4}
+              className="w-full resize-none rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none transition-colors focus:border-cyan-500/50 disabled:opacity-50"
+              placeholder="Descreva os objetivos e critérios de conclusão..."
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <label
+                htmlFor="mission-category"
+                className="text-[10px] font-bold uppercase tracking-widest text-slate-400"
+              >
+                Categoria
+              </label>
+
+              <select
+                id="mission-category"
+                value={category}
+                onChange={(event) =>
+                  setCategory(
+                    event.target.value
+                  )
+                }
+                disabled={submitting}
+                className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50"
+              >
+                {CATEGORIES.map(
+                  (option) => (
+                    <option
+                      key={option}
+                      value={option}
+                    >
+                      {option}
+                    </option>
+                  )
+                )}
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="mission-tier"
+                className="text-[10px] font-bold uppercase tracking-widest text-slate-400"
+              >
+                Patente mínima
+              </label>
+
+              <select
+                id="mission-tier"
+                value={minTier}
+                onChange={(event) =>
+                  setMinTier(
+                    event.target.value
+                  )
+                }
+                disabled={submitting}
+                className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50"
+              >
+                <option value="Neófito">
+                  Neófito
+                </option>
+                <option value="Iniciado">
+                  Iniciado
+                </option>
+                <option value="Escriba">
+                  Escriba
+                </option>
+                <option value="Lorde">
+                  Lorde
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <label
+                htmlFor="mission-xp"
+                className="text-[10px] font-bold uppercase tracking-widest text-slate-400"
+              >
+                Recompensa em XP
+              </label>
+
+              <input
+                id="mission-xp"
+                type="number"
+                min="0"
+                step="1"
+                value={rewardXp}
+                onChange={(event) =>
+                  setRewardXp(
+                    Number(
+                      event.target.value
+                    )
+                  )
+                }
+                disabled={submitting}
+                className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="mission-dracmas"
+                className="text-[10px] font-bold uppercase tracking-widest text-slate-400"
+              >
+                Pool de Dracmas
+              </label>
+
+              <input
+                id="mission-dracmas"
+                type="number"
+                min="1"
+                step="1"
+                value={rewardDracmas}
+                onChange={(event) =>
+                  setRewardDracmas(
+                    Number(
+                      event.target.value
+                    )
+                  )
+                }
+                disabled={submitting}
+                className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              Visibilidade
+            </span>
+
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() =>
+                  setIsPublic(true)
+                }
+                disabled={submitting}
+                className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-xs font-bold uppercase transition-all ${
+                  isPublic
+                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
+                    : 'border-white/10 bg-black/20 text-slate-500 hover:text-slate-300'
+                }`}
+              >
+                <Globe size={16} />
+                Pública
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setIsPublic(false)
+                }
+                disabled={
+                  submitting ||
+                  !hasLeaderProjects
+                }
+                className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-xs font-bold uppercase transition-all disabled:cursor-not-allowed disabled:opacity-40 ${
+                  !isPublic
+                    ? 'border-amber-500/40 bg-amber-500/10 text-amber-400'
+                    : 'border-white/10 bg-black/20 text-slate-500 hover:text-slate-300'
+                }`}
+              >
+                <Lock size={16} />
+                Projeto
+              </button>
+            </div>
+          </div>
+
+          {!isPublic && (
+            <div className="space-y-2">
+              <label
+                htmlFor="mission-project"
+                className="text-[10px] font-bold uppercase tracking-widest text-slate-400"
+              >
+                Projeto
+              </label>
+
+              <select
+                id="mission-project"
+                value={selectedProject}
+                onChange={(event) =>
+                  setSelectedProject(
+                    event.target.value
+                  )
+                }
+                disabled={submitting}
+                required
+                className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-amber-500/50 disabled:opacity-50"
+              >
+                {leaderProjects.map(
+                  (project) => (
+                    <option
+                      key={project.id}
+                      value={project.id}
+                    >
+                      {project.title}
+                    </option>
+                  )
+                )}
+              </select>
+            </div>
+          )}
+
+          <div className="flex flex-col-reverse gap-3 border-t border-white/10 pt-5 sm:flex-row sm:justify-end">
             <button
               type="button"
-              onClick={onClose}
-              className="flex-1 py-3 bg-white/5 hover:bg-white/10 text-slate-300 font-bold text-xs uppercase tracking-wider rounded-xl transition-all"
+              onClick={handleClose}
+              disabled={submitting}
+              className="rounded-lg border border-white/10 px-5 py-3 text-xs font-bold uppercase text-slate-400 transition-colors hover:bg-white/5 hover:text-white disabled:opacity-50"
             >
-              Abortar
+              Cancelar
             </button>
+
             <button
               type="submit"
-              disabled={!isPublic && leaderProjects.length === 0}
-              className="flex-1 py-3 bg-cyan-500 hover:bg-cyan-400 disabled:opacity-30 disabled:cursor-not-allowed text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-[0_0_15px_rgba(6,182,212,0.3)] transition-all"
+              disabled={submitting}
+              className="flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-3 text-xs font-black uppercase text-slate-950 transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Publicar Contrato
+              {submitting ? (
+                <>
+                  <Loader2
+                    size={16}
+                    className="animate-spin"
+                  />
+                  Criando...
+                </>
+              ) : (
+                'Criar missão'
+              )}
             </button>
           </div>
         </form>
-
       </div>
     </div>
-  )
+  );
 }

@@ -1,139 +1,147 @@
-import { db, auth } from "./firebase"; // Certifique-se de que o 'db' (Firestore) e 'auth' são exportados daqui
-import { doc, runTransaction, increment } from "firebase/firestore";
+import { API_URL } from "./api";
+import { auth } from "./firebase";
 
-/**
- * 🌍 1. APLICAÇÃO DE TAXA MENSAL
- * Desconta a taxa direto do saldo do usuário logado usando uma Transação segura.
- */
-export const applyMonthlyFee = async (userId: string) => {
-  const TAX_VALUE = 50; // 💰 Defina o valor da taxa mensal em Dracmas aqui
-  const userDocRef = doc(db, "users", userId);
+interface ApiResponse<T> {
+  success: boolean;
+  data?: T;
+  message?: string;
+}
 
-  try {
-    // Usamos runTransaction para garantir que a leitura e escrita sejam atômicas (evita bugs de saldo)
-    await runTransaction(db, async (transaction) => {
-      const userSnap = await transaction.get(userDocRef);
+interface TransferResult {
+  success: true;
+  transactionId: string;
+  amount: number;
+  senderBalance: number;
+  receiverBalance: number;
+}
 
-      if (!userSnap.exists()) {
-        throw new Error("Usuário não encontrado no banco de dados.");
-      }
+interface PurchaseResult {
+  success: true;
+  transactionId: string;
+  amount: number;
+  balance: number;
+}
 
-      const userData = userSnap.data();
-      const currentSaldo = Number(userData.saldo) || 0;
-      const now = new Date();
-      const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+interface MonthlyFeeResult {
+  success: true;
+  charged: boolean;
+  amount: number;
+  billingMonth: string;
+  reason?:
+    | "before_charge_day"
+    | "already_charged"
+    | "first_month"
+    | "zero_balance";
+}
 
-      // Evita cobrança duplicada caso o snapshot tente rodar de novo
-      if (userData.lastMonthlyFee === currentMonth) {
-        console.log("A taxa deste mês já foi cobrada anteriormente.");
-        return;
-      }
+export interface EconomyTransaction {
+  id: string;
+  type:
+    | "transfer"
+    | "purchase"
+    | "maintenance_fee"
+    | "mission_reward"
+    | "mission_pool";
+  fromId?: string;
+  fromName?: string;
+  toId?: string;
+  toName?: string;
+  amount: number;
+  itemId?: string;
+  missionId?: string;
+  description?: string;
+  timestamp?: {
+    _seconds?: number;
+    _nanoseconds?: number;
+    seconds?: number;
+    nanoseconds?: number;
+  };
+}
 
-      // Se quiser bloquear quem não tem saldo:
-      if (currentSaldo < TAX_VALUE) {
-        throw new Error("Saldo insuficiente para o débito da taxa mensal.");
-      }
+async function getAuthHeaders(): Promise<HeadersInit> {
+  const user = auth.currentUser;
 
-      const novoSaldo = currentSaldo - TAX_VALUE;
-
-      // Atualiza o saldo e registra o mês da cobrança
-      transaction.update(userDocRef, {
-        saldo: novoSaldo,
-        lastMonthlyFee: currentMonth
-      });
-    });
-
-    return { success: true, message: `Taxa de ${TAX_VALUE} cobrada com sucesso.` };
-  } catch (error: any) {
-    console.error("Erro ao aplicar taxa mensal no Firestore:", error);
-    throw error;
-  }
-};
-
-/**
- * 🛒 2. COMPRA DE ITENS NA LOJA
- * Deduz o valor do saldo do comprador se ele tiver saldo suficiente.
- */
-export const purchaseItem = async (userId: string, itemId: string, price: number) => {
-  const userDocRef = doc(db, "users", userId);
-
-  try {
-    await runTransaction(db, async (transaction) => {
-      const userSnap = await transaction.get(userDocRef);
-
-      if (!userSnap.exists()) {
-        throw new Error("Usuário não encontrado.");
-      }
-
-      const currentSaldo = Number(userSnap.data().saldo) || 0;
-
-      if (currentSaldo < price) {
-        throw new Error("Saldo insuficiente para realizar esta compra.");
-      }
-
-      transaction.update(userDocRef, {
-        saldo: currentSaldo - price
-      });
-
-      // Opcional: Se tiver uma coleção de inventário ou compras, salve aqui
-      // const purchaseRef = doc(collection(db, "purchases"));
-      // transaction.set(purchaseRef, { userId, itemId, price, date: new Date() });
-    });
-
-    return { success: true, message: "Compra realizada com sucesso!" };
-  } catch (error: any) {
-    console.error("Erro ao realizar compra:", error);
-    throw error;
-  }
-};
-
-/**
- * 💸 3. TRANSFERÊNCIA DE DRACMAS ENTRE MEMBROS
- * Tira saldo do remetente e envia para o destinatário em uma única operação segura.
- */
-export const transferDracmas = async (toUserId: string, amount: number) => {
-  const fromUserId = auth.currentUser?.uid;
-
-  if (!fromUserId) {
-    throw new Error("Você precisa estar autenticado para realizar uma transferência.");
+  if (!user) {
+    throw new Error("Usuário não autenticado.");
   }
 
-  if (fromUserId === toUserId) {
-    throw new Error("Você não pode transferir dracmas para si mesmo.");
+  const token = await user.getIdToken();
+
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  };
+}
+
+async function parseApiResponse<T>(response: Response): Promise<T> {
+  const responseText = await response.text();
+  let body: ApiResponse<T> | null = null;
+
+  if (responseText) {
+    try {
+      body = JSON.parse(responseText) as ApiResponse<T>;
+    } catch {
+      throw new Error(
+        `A API retornou uma resposta inválida (${response.status}).`
+      );
+    }
   }
 
-  const fromUserRef = doc(db, "users", fromUserId);
-  const toUserRef = doc(db, "users", toUserId);
-
-  try {
-    await runTransaction(db, async (transaction) => {
-      const fromSnap = await transaction.get(fromUserRef);
-      const toSnap = await transaction.get(toUserRef);
-
-      if (!fromSnap.exists() || !toSnap.exists()) {
-        throw new Error("Remetente ou destinatário não encontrado.");
-      }
-
-      const fromSaldo = Number(fromSnap.data().saldo) || 0;
-
-      if (fromSaldo < amount) {
-        throw new Error("Saldo insuficiente para a transferência.");
-      }
-
-      // Deduz do remetente
-      transaction.update(fromUserRef, {
-        saldo: fromSaldo - amount
-      });
-
-      // Adiciona ao destinatário
-      transaction.update(toUserRef, {
-        saldo: (Number(toSnap.data().saldo) || 0) + amount
-      });
-    });
-
-    return { success: true, message: "Transferência concluída com sucesso!" };
-  } catch (error: any) {
-    console.error("Erro na transferência de fundos:", error);
-    throw error;
+  if (!response.ok) {
+    throw new Error(
+      body?.message ?? `Erro na requisição (${response.status}).`
+    );
   }
-};
+
+  if (!body?.data) {
+    throw new Error("A API não retornou os dados esperados.");
+  }
+
+  return body.data;
+}
+
+const ECONOMY_API = `${API_URL}/api/economy`;
+
+export async function purchaseItem(
+  itemId: string,
+  price: number
+): Promise<PurchaseResult> {
+  const response = await fetch(`${ECONOMY_API}/purchase`, {
+    method: "POST",
+    headers: await getAuthHeaders(),
+    body: JSON.stringify({ itemId, price }),
+  });
+
+  return parseApiResponse<PurchaseResult>(response);
+}
+
+export async function getTransactions(): Promise<EconomyTransaction[]> {
+  const response = await fetch(`${ECONOMY_API}/transactions`, {
+    method: "GET",
+    headers: await getAuthHeaders(),
+  });
+
+  return parseApiResponse<EconomyTransaction[]>(response);
+}
+
+export async function applyMonthlyFee(): Promise<MonthlyFeeResult> {
+  const response = await fetch(`${ECONOMY_API}/monthly-fee`, {
+    method: "POST",
+    headers: await getAuthHeaders(),
+  });
+
+  return parseApiResponse<MonthlyFeeResult>(response);
+}
+
+export async function transferDracmas(
+  toUserId: string,
+  amount: number
+): Promise<TransferResult> {
+  const response = await fetch(`${ECONOMY_API}/transfer`, {
+    method: "POST",
+    headers: await getAuthHeaders(),
+    body: JSON.stringify({ toUserId, amount }),
+  });
+
+  return parseApiResponse<TransferResult>(response);
+}
