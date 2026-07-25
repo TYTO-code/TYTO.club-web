@@ -1,372 +1,580 @@
-import React, { useState, useEffect } from 'react';
-import { db, auth } from '../services/firebase'; // Ajuste conforme necessário
-import { collection, query, where, onSnapshot, doc, runTransaction, addDoc } from 'firebase/firestore'; // Importe addDoc
-import { Shield, User, Users, Coins, Tag, ShoppingCart, PlusCircle, X, Loader2 } from 'lucide-react'; // Ícones extra
+import React, { useState, useEffect, useMemo } from 'react';
+import { db, auth } from '../services/firebase';
+import {
+  collection,
+  query,
+  where,
+  onSnapshot,
+  doc,
+  updateDoc,
+  runTransaction,
+  addDoc,
+  increment,
+  serverTimestamp,
+} from 'firebase/firestore';
+import { Shield, User, Users, Coins, Sparkles, ShoppingCart, PlusCircle, X, Loader2, Search } from 'lucide-react';
+import Navbars from '../components/navbars.tsx';
+import { useUserData } from '../hooks/useUserData';
+import { useTranslation } from '../hooks/useTranslation';
+
+const STATUS_LABELS = {
+  OPEN: 'Aguardando vendedor',
+  IN_NEGOTIATION: 'Em negociação',
+  PENDING_PAYMENT: 'Aguardando pagamento',
+  COMPLETED: 'Concluído',
+  CANCELLED: 'Cancelado',
+};
+
+const SCOPE_LABELS = {
+  ALL: 'Todos',
+  PERSONAL: 'Pessoal',
+  TEAM: 'Equipe',
+};
+
+const CATEGORY_OPTIONS = ['Infraestrutura', 'Suporte', 'Ferramenta', 'Outro'];
+
+const formatDate = (timestamp) => {
+  if (!timestamp) return '—';
+  const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+  return date.toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
 
 export default function Marketplace() {
+  const { t } = useTranslation();
   const [listings, setListings] = useState([]);
-  const [userBalance, setUserBalance] = useState(2500); // Exemplo, pegue do BD se possível
   const [scopeFilter, setScopeFilter] = useState('ALL');
-  const [typeFilter, setTypeFilter] = useState('ALL'); 
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [searchKeyword, setSearchKeyword] = useState('');
   const [loadingListings, setLoadingListings] = useState(true);
-
-  // Estado para controlar a abertura do modal
-  const [isSellModalOpen, setIsSellModalOpen] = useState(false);
-  // Estado para os campos do formulário no modal
-  const [sellingResource, setSellingResource] = useState({
+  const [processingId, setProcessingId] = useState(null);
+  const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
+  const [requestForm, setRequestForm] = useState({
     name: '',
     description: '',
-    scope: 'PERSONAL', // Padrão
+    scope: 'PERSONAL',
+    category: 'Infraestrutura',
     price: '',
   });
-  const [isSubmittingResource, setIsSubmittingResource] = useState(false); // Carregamento no modal
+  const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
+
+  const { userData, loading: loadingUserData } = useUserData();
+  const userBalance = userData?.dracmas ?? 0;
+  const currentUser = auth.currentUser;
 
   useEffect(() => {
     const listingsRef = collection(db, 'marketplaceListings');
-    const q = query(listingsRef, where('status', '==', 'ACTIVE'));
+    const q = query(
+      listingsRef,
+      where('listingType', '==', 'REQUEST'),
+      where('status', 'in', ['OPEN', 'IN_NEGOTIATION', 'PENDING_PAYMENT'])
+    );
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const items = [];
-      snapshot.forEach((doc) => {
-        items.push({ id: doc.id, ...doc.data() });
-      });
-      setListings(items);
-      setLoadingListings(false);
-    }, (error) => {
-        console.error("Erro ao carregar anúncios:", error);
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const items = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+        setListings(items);
+        loadingListings && setLoadingListings(false);
+      },
+      (error) => {
+        console.error('Erro ao carregar pedidos:', error);
         setLoadingListings(false);
-        // Exiba um alerta ou erro para o usuário se necessário
-    });
+      }
+    );
 
     return () => unsubscribe();
-  }, []);
+  }, [loadingListings]);
 
-  // Filtragem
-  const filteredListings = listings.filter((item) => {
-    const matchesScope = scopeFilter === 'ALL' || item.resourceScope === scopeFilter;
-    const matchesType = typeFilter === 'ALL' || 
-      (typeFilter === 'OFFICIAL' && !item.sellerId) || 
-      (typeFilter === 'CUSTOM' && item.sellerId);
-    return matchesScope && matchesType;
-  });
+  const normalizedSearch = searchKeyword.trim().toLowerCase();
 
-  // --- Função para lidar com a Venda ---
-  const handleOpenSellModal = () => {
-    const currentUser = auth.currentUser;
-    if (!currentUser) {
-        alert('Você precisa estar logado para vender um recurso!');
-        return;
-    }
-    setSellingResource({ // Limpa o formulário ao abrir
-        name: '',
-        description: '',
-        scope: 'PERSONAL',
-        price: '',
+  const filteredListings = useMemo(
+    () => listings.filter((item) => {
+      const byScope = scopeFilter === 'ALL' || item.resourceScope === scopeFilter;
+      const byStatus = statusFilter === 'ALL' || item.status === statusFilter;
+      const bySearch =
+        !normalizedSearch ||
+        item.resourceName?.toLowerCase().includes(normalizedSearch) ||
+        item.resourceDescription?.toLowerCase().includes(normalizedSearch) ||
+        item.requesterName?.toLowerCase().includes(normalizedSearch) ||
+        item.resourceCategory?.toLowerCase().includes(normalizedSearch);
+
+      return byScope && byStatus && bySearch;
+    }),
+    [listings, scopeFilter, statusFilter, normalizedSearch]
+  );
+
+  const summary = useMemo(() => {
+    const counts = { total: listings.length, open: 0, mine: 0 };
+    listings.forEach((item) => {
+      if (item.status === 'OPEN') counts.open += 1;
+      if (currentUser && item.requesterId === currentUser.uid) counts.mine += 1;
     });
-    setIsSellModalOpen(true);
+    return counts;
+  }, [listings, currentUser]);
+
+  const handleOpenRequestModal = () => {
+    if (!currentUser) {
+      alert(t.marketplace.needLogin);
+      return;
+    }
+    setRequestForm({ name: '', description: '', scope: 'PERSONAL', category: 'Infraestrutura', price: '' });
+    setIsRequestModalOpen(true);
   };
 
-  const handleCreateListing = async (e) => {
-    e.preventDefault(); // Impede o recarregamento da página
+  const handleCreateRequest = async (e) => {
+    e.preventDefault();
+    if (!currentUser) return alert(t.marketplace.needLoginAct);
 
-    const currentUser = auth.currentUser;
-    if (!currentUser) return alert('Você precisa estar logado!');
+    const price = Number(requestForm.price);
+    const resourceName = requestForm.name.trim();
+    const resourceDescription = requestForm.description.trim();
+    const resourceCategory = requestForm.category.trim();
 
-    // Validação básica
-    const price = parseInt(sellingResource.price, 10);
-    if (!sellingResource.name || !sellingResource.description || isNaN(price) || price <= 0) {
-      alert('Por favor, preencha todos os campos corretamente. O preço deve ser maior que zero.');
+    if (!resourceName || !resourceDescription || !resourceCategory || !Number.isFinite(price) || price <= 0) {
+      alert(t.marketplace.invalidRequest);
       return;
     }
 
-    setIsSubmittingResource(true);
-
+    setIsSubmittingRequest(true);
     try {
-      const listingsRef = collection(db, 'marketplaceListings');
-      await addDoc(listingsRef, {
-        resourceName: sellingResource.name,
-        resourceDescription: sellingResource.description,
-        resourceScope: sellingResource.scope,
+      await addDoc(collection(db, 'marketplaceListings'), {
+        listingType: 'REQUEST',
+        resourceName,
+        resourceDescription,
+        resourceScope: requestForm.scope,
+        resourceCategory,
         priceInDracmas: price,
-        sellerId: currentUser.uid,
-        sellerName: currentUser.displayName || 'Membro', // Nome de exibição, pegue do seu perfil se necessário
-        status: 'ACTIVE',
-        createdAt: new Date(),
+        requesterId: currentUser.uid,
+        requesterName: currentUser.displayName || userData?.name || 'Membro',
+        status: 'OPEN',
+        createdAt: serverTimestamp(),
       });
 
-      alert('Anúncio criado com sucesso!');
-      setIsSellModalOpen(false); // Fecha o modal após o sucesso
+      alert(t.marketplace.createSuccess);
+      setIsRequestModalOpen(false);
     } catch (error) {
-      console.error('Erro ao criar anúncio:', error);
-      alert('Ocorreu um erro ao criar o anúncio.');
+      console.error(error);
+      alert(t.marketplace.createFailure);
     } finally {
-      setIsSubmittingResource(false);
+      setIsSubmittingRequest(false);
     }
   };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setSellingResource({ ...sellingResource, [name]: value });
+    setRequestForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  // --- Função de Compra (Inalterada) ---
-  const handleBuyResource = async (listing) => {
-    const currentUser = auth.currentUser;
-    if (!currentUser) return alert('Você precisa estar logado!');
-    if (userBalance < listing.priceInDracmas) return alert('Dracmas insuficientes!');
+  const handleAcceptRequest = async (listing) => {
+    if (!currentUser) return alert(t.marketplace.needLoginAccept);
+    if (currentUser.uid === listing.requesterId) return alert(t.marketplace.cannotAcceptOwn);
 
-    const buyerRef = doc(db, 'users', currentUser.uid);
-    const listingRef = doc(db, 'marketplaceListings', listing.id);
-    const transactionRef = doc(collection(db, 'transactions')); // Novo documento na coleção 'transactions'
+    setProcessingId(listing.id);
+    try {
+      await updateDoc(doc(db, 'marketplaceListings', listing.id), {
+        status: 'PENDING_PAYMENT',
+        sellerId: currentUser.uid,
+        sellerName: currentUser.displayName || userData?.name || 'Vendedor',
+        acceptedAt: serverTimestamp(),
+      });
+      alert(t.marketplace.acceptRequestSuccess);
+    } catch (error) {
+      console.error(error);
+      alert(t.marketplace.acceptRequestFailure);
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
+  const handleCancelRequest = async (listing) => {
+    if (currentUser?.uid !== listing.requesterId) return;
+    setProcessingId(listing.id);
+    try {
+      await updateDoc(doc(db, 'marketplaceListings', listing.id), {
+        status: 'CANCELLED',
+        cancelledAt: serverTimestamp(),
+      });
+      alert(t.marketplace.cancelRequestSuccess);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
+  const handlePayForRequest = async (listing) => {
+    if (userBalance < listing.priceInDracmas) return alert(t.marketplace.insufficientDracmas);
+    setProcessingId(listing.id);
 
     try {
       await runTransaction(db, async (transaction) => {
-        // ... (Sua lógica de transação existente permanece aqui)
+        const buyerRef = doc(db, 'users', currentUser.uid);
+        const sellerRef = doc(db, 'users', listing.sellerId);
+        
+        transaction.update(buyerRef, { dracmas: increment(-listing.priceInDracmas) });
         if (listing.sellerId) {
-          const sellerRef = doc(db, 'users', listing.sellerId);
-          //transaction.update(sellerRef, { balance: increment(listing.priceInDracmas) }); // Exemplo
+          transaction.update(sellerRef, { dracmas: increment(listing.priceInDracmas) });
         }
-        transaction.update(listingRef, { status: 'SOLD' });
-        transaction.set(transactionRef, {
-          buyerId: currentUser.uid,
-          sellerId: listing.sellerId || 'OFFICIAL',
-          listingId: listing.id,
-          amountPaid: listing.priceInDracmas,
-          createdAt: new Date()
+        transaction.update(doc(db, 'marketplaceListings', listing.id), {
+          status: 'COMPLETED',
+          completedAt: serverTimestamp(),
         });
       });
-
-      alert('Compra realizada com sucesso!');
+      alert(t.marketplace.confirmPayment);
     } catch (error) {
-      console.error('Transaction failed: ', error);
-      alert('Erro ao processar a compra.');
+      console.error(error);
+    } finally {
+      setProcessingId(null);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 p-6">
-      {/* Header do Mercado */}
-      <header className="flex flex-col md:flex-row justify-between items-center bg-slate-800 p-6 rounded-2xl border border-slate-700 mb-8 gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-wide text-indigo-400">Mercado de Dracmas</h1>
-          <p className="text-slate-400 text-sm mt-1">Adquira recursos oficiais ou negocie com outros membros.</p>
-        </div>
-        
-        <div className="flex items-center gap-6">
-          {/* Contador de Dracmas */}
-          <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-4 py-2 rounded-xl">
-            <Coins className="text-amber-400 h-6 w-6 animate-pulse" />
-            <span className="text-xl font-bold text-amber-400">{userBalance} <span className="text-xs">Dracmas</span></span>
-          </div>
-          
-          {/* Botão Vender Recurso (Agora abre o modal) */}
-          <button 
-            onClick={handleOpenSellModal} // Chama a função que abre o modal
-            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 transition px-4 py-2 rounded-xl text-sm font-semibold shadow-lg shadow-indigo-600/20"
-          >
-            <PlusCircle className="h-4 w-4" /> Vender Recurso
-          </button>
-        </div>
-      </header>
+    <>
+      <Navbars />
+      <div className="min-h-screen bg-slate-900 text-slate-100 p-4 md:p-6">
 
-      {/* Seção de Filtros (Inalterada) */}
-      <section className="flex flex-wrap items-center justify-between gap-4 mb-6 bg-slate-800/50 p-4 rounded-xl border border-slate-700/60">
-        <div className="flex items-center gap-4 flex-wrap">
-          {/* Filtro de Escopo */}
-          <div className="flex bg-slate-900 p-1 rounded-lg border border-slate-700">
-            {['ALL', 'PERSONAL', 'TEAM'].map((scope) => (
-              <button
-                key={scope}
-                onClick={() => setScopeFilter(scope)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${
-                  scopeFilter === scope ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                {scope === 'ALL' ? 'Todos' : scope === 'PERSONAL' ? 'Pessoal' : 'Equipe'}
-              </button>
-            ))}
+        {/* Header */}
+        <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-slate-800 p-6 rounded-2xl border border-slate-700 my-6 gap-4">
+          <div>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-wide text-indigo-400">Marketplace do Clube</h1>
+            <p className="text-slate-400 text-sm mt-1">Peça recursos ou atenda solicitações da comunidade.</p>
           </div>
 
-          {/* Filtro de Origem */}
-          <div className="flex bg-slate-900 p-1 rounded-lg border border-slate-700">
-            {['ALL', 'OFFICIAL', 'CUSTOM'].map((type) => (
-              <button
-                key={type}
-                onClick={() => setTypeFilter(type)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${
-                  typeFilter === type ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                {type === 'ALL' ? 'Qualquer Origem' : type === 'OFFICIAL' ? 'Oficiais' : 'Membros (P2P)'}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <p className="text-xs text-slate-400 font-mono">{filteredListings.length} recursos disponíveis</p>
-      </section>
-
-      {/* Grid de Itens (Inalterada) */}
-      {loadingListings ? (
-        <div className="text-center py-20 text-slate-400">Carregando mercado...</div>
-      ) : (
-        <main className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredListings.map((item) => (
-            <div 
-              key={item.id} 
-              className="bg-slate-800 border border-slate-700 hover:border-indigo-500/50 transition-all duration-300 rounded-2xl p-5 flex flex-col justify-between group"
-            >
-              <div>
-                {/* Badges de Categoria */}
-                <div className="flex justify-between items-center mb-4">
-                  <span className={`flex items-center gap-1 text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded-md ${
-                    item.resourceScope === 'TEAM' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-sky-500/10 text-sky-400 border border-sky-500/20'
-                  }`}>
-                    {item.resourceScope === 'TEAM' ? <Users className="h-3 w-3" /> : <User className="h-3 w-3" />}
-                    {item.resourceScope === 'TEAM' ? 'Equipe' : 'Pessoal'}
-                  </span>
-
-                  <span className={`text-[10px] font-medium px-2 py-1 rounded-md ${
-                    !item.sellerId ? 'bg-indigo-500/10 text-indigo-300 border border-indigo-500/20' : 'bg-purple-500/10 text-purple-300 border border-purple-500/20'
-                  }`}>
-                    {!item.sellerId ? 'Oficial' : `User: @${item.sellerName || 'Membro'}`}
-                  </span>
-                </div>
-
-                {/* Info do Item */}
-                <h3 className="text-lg font-bold text-slate-100 group-hover:text-indigo-400 transition mb-1">{item.resourceName}</h3>
-                <p className="text-slate-400 text-sm line-clamp-2 mb-4">{item.resourceDescription}</p>
-              </div>
-
-              {/* Footer do Card (Preço e Ação) */}
-              <div className="border-t border-slate-700/60 pt-4 mt-2 flex items-center justify-between">
-                <div className="flex items-center gap-1">
-                  <Coins className="text-amber-500 h-4 w-4" />
-                  <span className="font-extrabold text-amber-400 text-lg">{item.priceInDracmas}</span>
-                </div>
-
-                <button 
-                  onClick={() => handleBuyResource(item)}
-                  className="flex items-center gap-1.5 bg-slate-700 hover:bg-indigo-600 transition text-slate-200 hover:text-white px-3 py-2 rounded-xl text-xs font-semibold"
-                >
-                  <ShoppingCart className="h-3.5 w-3.5" /> Comprar
-                </button>
-              </div>
+          <div className="flex flex-wrap items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
+            <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-4 py-2 rounded-xl">
+              <Coins className="text-amber-400 h-5 w-5 animate-pulse" />
+              <span className="text-lg font-bold text-amber-400">
+                {loadingUserData ? '...' : userBalance}
+                <span className="text-xs ml-1 font-normal text-slate-400">Dracmas</span>
+              </span>
             </div>
-          ))}
-        </main>
-      )}
 
-      {/* --- MODAL PARA VENDER RECURSO --- */}
-      {isSellModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="w-full max-w-lg bg-slate-800 rounded-2xl border border-slate-700 shadow-2xl overflow-hidden relative p-8">
-            <button 
-              onClick={() => setIsSellModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-full bg-slate-700 hover:bg-slate-600 transition"
+            <button
+              onClick={handleOpenRequestModal}
+              className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 transition px-4 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-indigo-600/20"
             >
-              <X className="h-5 w-5" />
+              <PlusCircle className="h-4 w-4" /> Pedir Recurso
             </button>
+          </div>
+        </header>
 
-            <div className="mb-6 flex gap-3 items-center">
-              <div className="bg-indigo-500/10 p-3 rounded-2xl border border-indigo-500/20">
-                <Tag className="h-7 w-7 text-indigo-400" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold text-indigo-400">Vender Novo Recurso</h2>
-                <p className="text-slate-400 text-sm mt-0.5">Defina os detalhes e o preço em Dracmas.</p>
-              </div>
+        {/* Cards de Resumo */}
+        <section className="grid gap-4 mb-6 grid-cols-1 sm:grid-cols-3">
+          <article className="rounded-2xl border border-slate-700/70 bg-slate-800/70 p-5">
+            <p className="text-xs uppercase tracking-wider text-slate-500 font-semibold">Pedidos ativos</p>
+            <p className="mt-2 text-3xl font-bold text-slate-100">{listings.filter((i) => i.status !== 'CANCELLED').length}</p>
+          </article>
+          <article className="rounded-2xl border border-slate-700/70 bg-slate-800/70 p-5">
+            <p className="text-xs uppercase tracking-wider text-slate-500 font-semibold">Pedidos aguardando</p>
+            <p className="mt-2 text-3xl font-bold text-slate-100">{summary.open}</p>
+          </article>
+          <article className="rounded-2xl border border-slate-700/70 bg-slate-800/70 p-5">
+            <p className="text-xs uppercase tracking-wider text-slate-500 font-semibold">Meus pedidos</p>
+            <p className="mt-2 text-3xl font-bold text-slate-100">{summary.mine}</p>
+          </article>
+        </section>
+
+        {/* Filtros e Busca */}
+        <section className="flex flex-col lg:flex-row gap-4 mb-6 bg-slate-800/50 p-4 rounded-xl border border-slate-700/60 items-stretch lg:items-center justify-between">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 overflow-hidden">
+            {/* Escopo */}
+            <div className="flex bg-slate-900 p-1 rounded-lg border border-slate-700 shrink-0">
+              {Object.keys(SCOPE_LABELS).map((scope) => (
+                <button
+                  key={scope}
+                  onClick={() => setScopeFilter(scope)}
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${
+                    scopeFilter === scope ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {SCOPE_LABELS[scope]}
+                </button>
+              ))}
             </div>
 
-            <form onSubmit={handleCreateListing} className="space-y-5">
-              <div>
-                <label className="block text-sm font-semibold text-slate-300 mb-1.5">Nome do Recurso</label>
-                <input 
-                  type="text"
-                  name="name"
-                  value={sellingResource.name}
-                  onChange={handleInputChange}
-                  placeholder="Ex: Template de Relatório de KPIs"
-                  required
-                  className="w-full px-4 py-3 rounded-xl bg-slate-700 border border-slate-600 text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
-                />
-              </div>
+            {/* Statuses */}
+            <div className="flex bg-slate-900 p-1 rounded-lg border border-slate-700 overflow-x-auto max-w-full no-scrollbar">
+              {['ALL', 'OPEN', 'IN_NEGOTIATION', 'PENDING_PAYMENT', 'COMPLETED', 'CANCELLED'].map((status) => (
+                <button
+                  key={status}
+                  onClick={() => setStatusFilter(status)}
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition whitespace-nowrap ${
+                    statusFilter === status ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {status === 'ALL' ? 'Todos' : status === 'OPEN' ? 'Abertos' : status === 'IN_NEGOTIATION' ? 'Negociação' : status === 'PENDING_PAYMENT' ? 'Pagamento' : status === 'COMPLETED' ? 'Concluídos' : 'Cancelados'}
+                </button>
+              ))}
+            </div>
+          </div>
 
-              <div>
-                <label className="block text-sm font-semibold text-slate-300 mb-1.5">Descrição Curta</label>
-                <textarea 
-                  name="description"
-                  value={sellingResource.description}
-                  onChange={handleInputChange}
-                  placeholder="Descreva o que seu recurso faz em poucas palavras."
-                  required
-                  rows="3"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-700 border border-slate-600 text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 resize-none"
-                />
-              </div>
+          {/* Busca */}
+          <div className="relative w-full lg:max-w-xs">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 h-4 w-4" />
+            <input
+              type="search"
+              value={searchKeyword}
+              onChange={(e) => setSearchKeyword(e.target.value)}
+              placeholder="Buscar pedido..."
+              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 placeholder:text-slate-500 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm transition"
+            />
+          </div>
+        </section>
 
-              <div className="flex gap-6">
-                <div className="w-1/2">
-                    <label className="block text-sm font-semibold text-slate-300 mb-1.5">Escopo</label>
-                    <div className="flex bg-slate-700 p-1 rounded-xl border border-slate-600">
-                        {['PERSONAL', 'TEAM'].map((scopeOption) => (
-                            <button
-                                type="button"
-                                key={scopeOption}
-                                onClick={() => setSellingResource({ ...sellingResource, scope: scopeOption })}
-                                className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition ${
-                                    sellingResource.scope === scopeOption ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
-                                }`}
-                            >
-                                {scopeOption === 'TEAM' ? <Users className="h-3.5 w-3.5" /> : <User className="h-3.5 w-3.5" />}
-                                {scopeOption === 'PERSONAL' ? 'Pessoal' : 'Equipe'}
-                            </button>
-                        ))}
+        {/* Grid de Itens */}
+        {loadingListings ? (
+          <div className="text-center py-20 text-slate-400 flex items-center justify-center gap-2">
+            <Loader2 className="animate-spin h-5 w-5 text-indigo-500" /> Carregando marketplace...
+          </div>
+        ) : filteredListings.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-800/40 p-12 text-center text-slate-400">
+            <p className="text-base font-semibold text-slate-200">Nenhum pedido encontrado.</p>
+            <p className="mt-1 text-sm text-slate-500">Experimente alterar os filtros aplicados.</p>
+          </div>
+        ) : (
+          <main className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {filteredListings.map((item) => {
+              const isRequester = currentUser?.uid === item.requesterId;
+              const isSeller = currentUser?.uid === item.sellerId;
+              const canAccept = currentUser && !isRequester && item.status === 'OPEN';
+              const canPay = currentUser && isRequester && ['PENDING_PAYMENT', 'IN_NEGOTIATION'].includes(item.status);
+              const canCancel = currentUser && isRequester && ['OPEN', 'PENDING_PAYMENT', 'IN_NEGOTIATION'].includes(item.status);
+
+              return (
+                <div key={item.id} className="bg-slate-800 border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between gap-5 hover:border-slate-600 transition duration-200">
+                  <div>
+                    <div className="flex justify-between items-center gap-3 mb-4">
+                      <span className="flex items-center gap-1 text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded-md bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                        <Sparkles className="h-3 w-3" /> Pedido
+                      </span>
+                      <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md ${
+                        item.status === 'COMPLETED' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
+                        item.status === 'PENDING_PAYMENT' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
+                        item.status === 'IN_NEGOTIATION' ? 'bg-violet-500/10 text-violet-300 border border-violet-500/20' :
+                        item.status === 'CANCELLED' ? 'bg-red-500/10 text-red-400 border border-red-500/20' : 'bg-slate-700 text-slate-300'
+                      }`}>
+                        {STATUS_LABELS[item.status] || 'Em espera'}
+                      </span>
                     </div>
-                </div>
 
-                <div className="w-1/2">
-                  <label className="block text-sm font-semibold text-slate-300 mb-1.5">Preço (Dracmas)</label>
-                  <div className="relative">
-                    <Coins className="absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-500 h-5 w-5" />
-                    <input 
-                      type="number"
-                      name="price"
-                      value={sellingResource.price}
-                      onChange={handleInputChange}
-                      placeholder="Ex: 500"
-                      min="1"
-                      required
-                      className="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-700 border border-slate-600 text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
-                    />
+                    <h3 className="text-lg font-bold text-slate-100 mb-1 line-clamp-1">{item.resourceName}</h3>
+                    <p className="text-slate-400 text-sm mb-4 line-clamp-2 h-10">{item.resourceDescription}</p>
+
+                    <div className="grid gap-2 grid-cols-2 text-xs text-slate-300 bg-slate-900/60 rounded-xl p-3 border border-slate-700/40">
+                      <div className="flex items-center gap-2">
+                        <User className="h-4 w-4 text-indigo-400 shrink-0" />
+                        <div>
+                          <p className="text-slate-500 text-[10px]">Solicitante</p>
+                          <p className="font-medium truncate max-w-[100px]">{item.requesterName || 'Membro'}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Coins className="h-4 w-4 text-amber-400 shrink-0" />
+                        <div>
+                          <p className="text-slate-500 text-[10px]">Valor</p>
+                          <p className="font-semibold text-amber-400">{item.priceInDracmas} Dr.</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-2 grid-cols-2 mt-2 text-xs text-slate-300 bg-slate-900/60 rounded-xl p-3 border border-slate-700/40">
+                      <div className="flex items-center gap-2">
+                        <Shield className="h-4 w-4 text-cyan-400 shrink-0" />
+                        <div>
+                          <p className="text-slate-500 text-[10px]">Escopo</p>
+                          <p className="font-medium">{item.resourceScope === 'TEAM' ? 'Equipe' : 'Pessoal'}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Users className="h-4 w-4 text-fuchsia-400 shrink-0" />
+                        <div>
+                          <p className="text-slate-500 text-[10px]">Categoria</p>
+                          <p className="font-medium truncate max-w-[100px]">{item.resourceCategory || 'Geral'}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex justify-between items-center text-[11px] text-slate-500 px-1">
+                      <span>Criado: {formatDate(item.createdAt).split(',')[0]}</span>
+                      <span className="truncate max-w-[150px]">Seller: {item.sellerName || '—'}</span>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-slate-700/60 pt-4 flex items-center justify-between gap-2">
+                    <div className="text-[11px] text-slate-400 italic">
+                      {isSeller ? 'Você está atendendo.' : isRequester ? 'Seu pedido.' : 'Disponível.'}
+                    </div>
+
+                    <div className="flex gap-2">
+                      {canAccept && (
+                        <button
+                          onClick={() => handleAcceptRequest(item)}
+                          disabled={processingId === item.id}
+                          className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 transition text-white px-3 py-2 rounded-xl text-xs font-semibold disabled:opacity-50"
+                        >
+                          {processingId === item.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <ShoppingCart className="h-3 w-3" />}
+                          Atender
+                        </button>
+                      )}
+                      {canPay && (
+                        <button
+                          onClick={() => handlePayForRequest(item)}
+                          disabled={processingId === item.id}
+                          className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 transition text-white px-3 py-2 rounded-xl text-xs font-semibold disabled:opacity-50"
+                        >
+                          {processingId === item.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Coins className="h-3 w-3" />}
+                          Pagar
+                        </button>
+                      )}
+                      {canCancel && (
+                        <button
+                          onClick={() => handleCancelRequest(item)}
+                          disabled={processingId === item.id}
+                          className="flex items-center gap-1 bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/20 transition px-3 py-2 rounded-xl text-xs font-semibold disabled:opacity-50"
+                        >
+                          <X className="h-3 w-3" /> Cancelar
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
+              );
+            })}
+          </main>
+        )}
+
+        {/* Modal - Totalmente consertado com CSS Grid responsivo */}
+        {isRequestModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
+            <div className="w-full max-w-xl bg-slate-800 rounded-2xl border border-slate-700 shadow-2xl overflow-hidden relative p-6 md:p-8">
+              <button
+                onClick={() => setIsRequestModalOpen(false)}
+                className="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-full bg-slate-700 hover:bg-slate-600 transition"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <div className="mb-6 flex gap-3 items-center">
+                <div className="bg-indigo-500/10 p-2.5 rounded-xl border border-indigo-500/20">
+                  <Sparkles className="h-6 w-6 text-indigo-400" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-slate-100">Pedir recurso especial</h2>
+                  <p className="text-slate-400 text-xs mt-0.5">Ex.: servidor, consultoria ou infraestrutura extra.</p>
+                </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-700 flex justify-end gap-4 mt-6">
-                <button 
-                  type="button"
-                  onClick={() => setIsSellModalOpen(false)}
-                  className="px-5 py-2.5 rounded-xl text-slate-300 hover:text-white bg-slate-700 hover:bg-slate-600 font-semibold transition"
-                >
-                  Cancelar
-                </button>
-                <button 
-                  type="submit"
-                  disabled={isSubmittingResource}
-                  className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold flex items-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isSubmittingResource ? (
-                      <><Loader2 className="h-4 w-4 animate-spin" /> Anunciando...</>
-                  ) : (
-                      <>Criar Anúncio</>
-                  )}
-                </button>
-              </div>
-            </form>
+              <form onSubmit={handleCreateRequest} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Recurso desejado</label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={requestForm.name}
+                    onChange={handleInputChange}
+                    placeholder="Ex: Servidor para reunião da equipe"
+                    required
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm transition"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Descrição</label>
+                  <textarea
+                    name="description"
+                    value={requestForm.description}
+                    onChange={handleInputChange}
+                    placeholder="Descreva o que você precisa detalhadamente..."
+                    required
+                    rows="3"
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm transition resize-none"
+                  />
+                </div>
+
+                {/* CORREÇÃO AQUI: Mudado de Flexbox quebrado para Grid responsivo */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">Escopo</label>
+                    <div className="flex bg-slate-900 p-1 rounded-xl border border-slate-700">
+                      {['PERSONAL', 'TEAM'].map((scopeOption) => (
+                        <button
+                          type="button"
+                          key={scopeOption}
+                          onClick={() => setRequestForm((prev) => ({ ...prev, scope: scopeOption }))}
+                          className={`flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-medium transition ${
+                            requestForm.scope === scopeOption ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                          }`}
+                        >
+                          {scopeOption === 'TEAM' ? <Users className="h-3 w-3" /> : <User className="h-3 w-3" />}
+                          {scopeOption === 'PERSONAL' ? 'Pessoal' : 'Equipe'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">Categoria</label>
+                    <select
+                      name="category"
+                      value={requestForm.category}
+                      onChange={handleInputChange}
+                      className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none transition"
+                    >
+                      {CATEGORY_OPTIONS.map((option) => (
+                        <option key={option} value={option}>{option}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">Preço (Dracmas)</label>
+                    <div className="relative">
+                      <Coins className="absolute left-3 top-1/2 -translate-y-1/2 text-amber-500 h-4 w-4" />
+                      <input
+                        type="number"
+                        name="price"
+                        value={requestForm.price}
+                        onChange={handleInputChange}
+                        placeholder="500"
+                        min="1"
+                        required
+                        className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm transition"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-slate-700 flex justify-end gap-3 mt-4">
+                  <button
+                    type="button"
+                    onClick={() => setIsRequestModalOpen(false)}
+                    className="px-4 py-2 rounded-xl text-slate-300 hover:text-white bg-slate-700 hover:bg-slate-600 font-medium text-sm transition"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmittingRequest}
+                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm flex items-center gap-1.5 transition disabled:opacity-50"
+                  >
+                    {isSubmittingRequest ? (
+                      <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Enviando...</>
+                    ) : (
+                      'Criar pedido'
+                    )}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </>
   );
 }

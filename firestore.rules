@@ -7,6 +7,15 @@ service cloud.firestore {
       return request.auth != null && 
              exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
+
+    function getUserProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function getUserCountryCode() {
+      let userDoc = getUserProfile();
+      return userDoc != null && userDoc.data.countryCode is string ? userDoc.data.countryCode : '';
+    }
     
     // Helper function to check if user is a leader or partner in the project
     function isProjectMember(projectId) {
@@ -23,6 +32,28 @@ service cloud.firestore {
              projectDoc.data.members[request.auth.uid] == 'leader';
     }
     
+    // --- MARKETPLACE / ECONOMY ---
+    match /marketplaceListings/{listingId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update: if request.auth != null;
+      allow delete: if false;
+    }
+
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow update: if request.auth != null;
+      allow delete: if false;
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update: if request.auth != null;
+      allow delete: if false;
+    }
+
     // Default deny all
     match /{document=**} {
       allow read, write: false;
@@ -72,9 +103,16 @@ service cloud.firestore {
     }
     
     // --- MISSIONS COLLECTION ---
-    // Read access for authenticated users, write for project leaders/admins
+    // Project-scoped missions are region locked to the user's country or GLOBAL visibility.
+    match /projects/{projectId}/missions/{missionId} {
+      allow read: if request.auth != null && (isGlobalAdmin() || isProjectMember(projectId)) &&
+        resource.data.targetCountries.hasAny([getUserCountryCode(), 'GLOBAL']);
+      allow write: if isGlobalAdmin();
+    }
+
+    // Legacy top-level missions collection remains restricted to admins.
     match /missions/{missionId} {
-      allow read: if request.auth != null;
+      allow read: if false;
       allow write: if isGlobalAdmin();
     }
     

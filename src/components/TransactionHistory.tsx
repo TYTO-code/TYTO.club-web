@@ -1,21 +1,62 @@
-import { ArrowUpRight, ArrowDownLeft, Receipt } from "lucide-react";
+import {
+  ArrowUpRight,
+  ArrowDownLeft,
+  Receipt,
+} from "lucide-react";
+
+import type {
+  EconomyTransaction,
+} from "../services/economyService";
 
 interface TransactionHistoryProps {
-  transactions: any[];
+  transactions: EconomyTransaction[];
   currentUserId: string;
+  loading?: boolean;
+}
+
+function getTransactionTime(
+  transaction: EconomyTransaction
+): number {
+  const timestamp = transaction.timestamp;
+
+  if (!timestamp) {
+    return 0;
+  }
+
+  if (
+    typeof timestamp._seconds === "number"
+  ) {
+    return timestamp._seconds * 1000;
+  }
+
+  if (
+    typeof timestamp.seconds === "number"
+  ) {
+    return timestamp.seconds * 1000;
+  }
+
+  return 0;
 }
 
 export default function TransactionHistory({
   transactions,
   currentUserId,
+  loading = false,
 }: TransactionHistoryProps) {
-  const recentTransactions = [...transactions]
-    .sort((a, b) => {
-      const aTime = a.timestamp?.seconds ?? 0;
-      const bTime = b.timestamp?.seconds ?? 0;
+  if (loading) {
+    return (
+      <p className="text-xs text-slate-500">
+        Carregando transações...
+      </p>
+    );
+  }
 
-      return bTime - aTime;
-    })
+  const recentTransactions = [...transactions]
+    .sort(
+      (first, second) =>
+        getTransactionTime(second) -
+        getTransactionTime(first)
+    )
     .slice(0, 5);
 
   return (
@@ -26,17 +67,21 @@ export default function TransactionHistory({
             Nenhuma transação encontrada.
           </p>
         ) : (
-          recentTransactions.map((tx) => {
-            const isSent = tx.fromId === currentUserId;
-            const isFee = tx.type === "maintenance_fee";
+          recentTransactions.map((transaction) => {
+            const isSent =
+              transaction.fromId === currentUserId;
+
+            const isFee =
+              transaction.type ===
+              "maintenance_fee";
 
             return (
               <div
-                key={tx.id}
+                key={transaction.id}
                 className="flex items-center justify-between text-xs bg-black/20 rounded-lg px-3 py-2"
               >
                 <div className="flex items-center gap-2">
-                  {tx.type === "maintenance_fee" ? (
+                  {isFee ? (
                     <Receipt className="w-4 h-4 text-red-400" />
                   ) : isSent ? (
                     <ArrowUpRight className="w-4 h-4 text-red-400" />
@@ -45,14 +90,21 @@ export default function TransactionHistory({
                   )}
 
                   <span>
-                    {tx.type === "maintenance_fee"
+                    {isFee
                       ? "Taxa mensal"
-                      : isSent
-                      ? "Doação enviada"
-                      : "Doação recebida"}
+                      : transaction.type ===
+                          "purchase"
+                        ? "Compra realizada"
+                        : isSent
+                          ? transaction.toName
+                            ? `Doação para ${transaction.toName}`
+                            : "Doação enviada"
+                          : transaction.fromName
+                            ? `Doação de ${transaction.fromName}`
+                            : "Doação recebida"}
                   </span>
                 </div>
-                
+
                 <span
                   className={
                     isFee || isSent
@@ -61,7 +113,10 @@ export default function TransactionHistory({
                   }
                 >
                   {isFee || isSent ? "-" : "+"}
-                  {tx.amount} Ð
+                  {transaction.amount.toLocaleString(
+                    "pt-BR"
+                  )}{" "}
+                  Ð
                 </span>
               </div>
             );
