@@ -114,7 +114,6 @@ export default function MembersPage() {
 
   const handleSaveRegionalData = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Bloqueio de segurança redundante no método de salvamento externo
     if (!selectedMember || !isAdmin) return;
 
     setIsSaving(true);
@@ -134,7 +133,7 @@ export default function MembersPage() {
   };
 
   const handleOpenModal = (member: Member) => {
-    if (!isAdmin) return; // Proteção adicional contra chamadas manuais
+    if (!isAdmin) return;
     setSelectedMember(member);
     setNationalityInput(member.nationality || '');
     setCountryCodeInput(member.countryCode || '');
@@ -196,7 +195,14 @@ export default function MembersPage() {
   }), [members, searchQuery, statusFilter, tierFilter]);
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30 relative">
+    <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30 relative overflow-x-hidden">
+      <div 
+        className="fixed inset-0 bg-cover bg-center scale-110 pointer-events-none blur-sm brightness-[0.4] z-0"
+        style={{
+          backgroundImage: "url('/engnierRoom.png')",
+        }}
+      />
+      
       <style>{`
         @keyframes fast-glow {
           0%, 100% { transform: scale(1); opacity: 0.25; filter: blur(4px); }
@@ -207,7 +213,7 @@ export default function MembersPage() {
         }
       `}</style>
 
-      <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20"></div>
+      <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20 z-0"></div>
 
       <Navbars />
 
@@ -331,14 +337,11 @@ export default function MembersPage() {
               {filteredMembers.map((member) => (
                 <div 
                   key={member.id}
-                  // MODIFICADO: Apenas executa a ação se o visualizador for admin
                   onClick={isAdmin ? () => handleOpenModal(member) : undefined}
-                  // MODIFICADO: Estilos condicionais (cursor-pointer e hovers apenas aparecem se for admin)
                   className={`p-6 rounded-xl bg-slate-900/40 border border-white/5 transition-all duration-300 group flex flex-col relative overflow-hidden backdrop-blur-sm select-none ${
                     isAdmin ? 'cursor-pointer hover:border-cyan-500/30 hover:bg-slate-900/60' : 'cursor-default'
                   }`}
                 >
-                  {/* MODIFICADO: Linha brilhante de hover restrita aos admins */}
                   {isAdmin && (
                     <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyan-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                   )}
@@ -495,7 +498,7 @@ export default function MembersPage() {
         </div>
       </main>
 
-      {/* Modal Dual Input - Apenas renderiza e abre se for admin */}
+      {/* Modal Dual Input */}
       {selectedMember && isAdmin && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 transition-all duration-300 animate-fadeIn">
           <div 

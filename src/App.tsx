@@ -24,15 +24,6 @@ import SpecialRoles from './pages/SpecialRoles';
 import ProjectDashboard from './pages/ProjectDashboard';
 import StudyDashboard from './pages/StudyDashboard';
 
-import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
-import HierarquiaPage from "./pages/Hierarquia";
-import MissionsPage from "./pages/Missions";
-import ProjectsBoard from "./pages/Projects";
-import MembersPage from "./pages/Members";
-import Marketplace from "./pages/Marketplace";
-import SpecialRoles from "./pages/SpecialRoles";
-import ProjectDashboard from "./pages/ProjectDashboard";
 
 const App = () => {
   const [user, setUser] = useState<User | null>(null);

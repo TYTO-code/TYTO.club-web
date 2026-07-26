@@ -1,4 +1,8 @@
 import { auth } from './firebase';
+import type { Mission } from '../types/mission';
+
+export type { Mission };
+
 
 const API_URL =
   import.meta.env.VITE_API_URL ??
@@ -32,35 +36,6 @@ export interface CreateMissionResult {
   missionId: string;
   rewardDracmas: number;
   remainingBalance: number;
-}
-
-export interface Mission {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  minTier: string;
-  rewardXp: number;
-  rewardDracmas: number;
-  rewardPool?: number;
-
-  scope: MissionScope;
-  projectId?: string;
-
-  status:
-    | 'open'
-    | 'active'
-    | 'completed';
-
-  donatedBy?: string;
-
-  completedBy?: {
-    userId: string;
-    name: string;
-  };
-
-  createdAt?: unknown;
-  completedAt?: unknown;
 }
 
 export interface UserMissionContract {

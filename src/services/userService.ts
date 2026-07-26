@@ -116,6 +116,8 @@ export async function getPublicUsers(): Promise<PublicUser[]> {
 export async function createUserByAdmin(
   name: string,
   email: string,
+  role: string,
+  nationality: string,
   password: string
 ): Promise<CreatedUser> {
   const response = await fetch(
@@ -126,6 +128,8 @@ export async function createUserByAdmin(
       body: JSON.stringify({
         name,
         email,
+        role,
+        nationality,
         password,
       }),
     }

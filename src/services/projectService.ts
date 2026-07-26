@@ -6,9 +6,49 @@ import type {
 
 import { API_URL } from "./api";
 
-export interface ProjectStatsWithId
-  extends ProjectStats {
+export interface ProjectFinancials {
+  mrr?: number;
+  arr?: number;
+  growth?: number;
+  burnRate?: number;
+  runwayMonths?: number;
+}
+
+export interface ProjectProductMetrics {
+  dau?: number;
+  mau?: number;
+  retentionRate?: number;
+  churnRate?: number;
+}
+
+export interface ProjectStatsWithId {
   id: string;
+  title: string;
+  description?: string;
+  status: string;
+  projectType: string;
+  leader: string;
+  clickupWorkspaceId?: string;
+  clickupListId?: string;
+  techStack?: string[];
+  members?: Record<string, string>;
+
+  // Dashboard metrics & histories
+  financials?: ProjectFinancials;
+  productMetrics?: ProjectProductMetrics;
+  financialsHistory?: unknown[];
+  productMetricsHistory?: unknown[];
+  kanbanTasks?: unknown[];
+  alerts?: unknown[];
+  courses?: unknown[];
+  clients?: unknown[];
+
+  // Health & team metrics
+  healthScore?: number;
+  teamSize?: number;
+  devsCount?: number;
+  deliveryHealth?: number;
+  criticalBugsOpen?: number;
 }
 
 export type ProjectMemberRole =
@@ -44,7 +84,11 @@ export interface CreateProjectInput {
 export interface UpdateProjectInput {
   title?: string;
   description?: string;
+  clickupWorkspaceId?: string;
   clickupListId?: string;
+  status?: string;
+  projectType?: string;
+  techStack?: string[];
 }
 
 export interface CreatedProject {

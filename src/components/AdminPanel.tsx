@@ -29,7 +29,8 @@ export default function AdminPanel() {
     name: '',
     email: '',
     password: '',
-    nationality: 'BR'
+    role: '',
+    nationality: ''
   });
 
   const handleCreateMission = async (
@@ -135,6 +136,7 @@ export default function AdminPanel() {
         normalizedName,
         normalizedEmail,
         newUser.password,
+        newUser.role,
         newUser.nationality
       );
 
@@ -144,6 +146,7 @@ export default function AdminPanel() {
         name: '',
         email: '',
         password: '',
+        role: '',
         nationality: 'BR'
       });
 

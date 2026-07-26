@@ -25,6 +25,7 @@ import { useTranslation } from '../hooks/useTranslation';
 
 interface Project extends ProjectStatsWithId {
   techStack: string[];
+  clickupListId?: string;
 }
 
 interface ProjectsPageProps {
