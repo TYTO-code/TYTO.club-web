@@ -5,3 +5,5 @@ export const API_URL =
   configuredApiUrl.trim().length > 0
     ? configuredApiUrl.replace(/\/+$/, "")
     : "http://localhost:3001";
+
+console.log("📌 API_URL CONFIGURADA:", API_URL);

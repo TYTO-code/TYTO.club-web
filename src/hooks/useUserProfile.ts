@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { doc, onSnapshot, Unsubscribe } from 'firebase/firestore';
 import type { UserProfile } from '../types/userProfile';
 import { auth, db } from '../services/firebase';
 
@@ -15,7 +15,15 @@ export function useUserProfile(): UseUserProfileResult {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let unsubscribeSnapshot: Unsubscribe | null = null;
+
     const unsubscribeAuth = auth.onAuthStateChanged((user) => {
+      // 1. Limpa qualquer escuta do Firestore anterior ao mudar o estado do Auth
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
       if (!user) {
         setProfile(null);
         setLoading(false);
@@ -23,13 +31,17 @@ export function useUserProfile(): UseUserProfileResult {
         return;
       }
 
+      // Reinicia o loading ao encontrar novo usuário
+      setLoading(true);
+
       const userRef = doc(db, 'users', user.uid);
-      const unsubscribeSnapshot = onSnapshot(
+      
+      unsubscribeSnapshot = onSnapshot(
         userRef,
         (snapshot) => {
           if (!snapshot.exists()) {
             setProfile(null);
-            setError('User profile not found.');
+            setError('Perfil do usuário não encontrado.');
             setLoading(false);
             return;
           }
@@ -41,8 +53,8 @@ export function useUserProfile(): UseUserProfileResult {
 
           if (!normalizedCountryCode) {
             setProfile(null);
+            setError('Perfil do usuário sem countryCode válido.');
             setLoading(false);
-            setError('User profile is missing a valid countryCode.');
             return;
           }
 
@@ -54,24 +66,27 @@ export function useUserProfile(): UseUserProfileResult {
             tier: typeof data.tier === 'string' ? data.tier : undefined,
             xp: typeof data.xp === 'number' ? data.xp : undefined,
             dracmas: typeof data.dracmas === 'number' ? data.dracmas : undefined,
-            countryCode: normalizedCountryCode,
             ...data,
-          });
+            countryCode: normalizedCountryCode,
+          } as UserProfile);
+
           setLoading(false);
           setError(null);
         },
         (err) => {
-          console.error('Error fetching user profile:', err);
+          console.error('Erro ao buscar perfil do usuário no Firestore:', err);
           setProfile(null);
           setLoading(false);
           setError(err.message);
         }
       );
-
-      return unsubscribeSnapshot;
     });
 
-    return unsubscribeAuth;
+    // 2. Garante o cancelamento de ambos ao desmontar o componente
+    return () => {
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+      unsubscribeAuth();
+    };
   }, []);
 
   return { profile, loading, error };

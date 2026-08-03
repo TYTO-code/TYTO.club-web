@@ -1,8 +1,8 @@
 import { auth } from './firebase';
 import type { Mission } from '../types/mission';
 
-export type { Mission };
 
+export type { Mission };
 
 const API_URL =
   import.meta.env.VITE_API_URL ??
@@ -74,6 +74,10 @@ async function authenticatedRequest<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
+  if (typeof auth.authStateReady === "function") {
+    await auth.authStateReady();
+  }
+
   const currentUser =
     auth.currentUser;
 

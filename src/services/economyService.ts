@@ -1,5 +1,7 @@
 import { API_URL } from "./api";
 import { auth } from "./firebase";
+import { waitForAuthUser } from "../utils/waitForUser";
+
 
 interface ApiResponse<T> {
   success: boolean;
@@ -58,13 +60,9 @@ export interface EconomyTransaction {
   };
 }
 
+// CORREÇÃO: Aguarda o Firebase restaurar a sessão antes de checar o usuário
 async function getAuthHeaders(): Promise<HeadersInit> {
-  const user = auth.currentUser;
-
-  if (!user) {
-    throw new Error("Usuário não autenticado.");
-  }
-
+  const user = await waitForAuthUser();
   const token = await user.getIdToken();
 
   return {

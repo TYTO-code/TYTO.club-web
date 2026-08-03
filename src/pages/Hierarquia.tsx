@@ -163,14 +163,14 @@ export default function HierarquiaPage() {
       <section className="relative overflow-hidden pt-32 pb-16 lg:pt-40">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
           <Badge variant="outline" className="mb-4 border-primary/50 text-primary-foreground bg-primary/10 px-4 py-1">
-            {t.hierarchy.badge}
+            {"Conquiste tudo"}
           </Badge>
           <h1 className="mb-6 text-4xl font-bold tracking-tight text-white sm:text-6xl" style={{ fontFamily: 'var(--font-heading)' }}>
-            {t.hierarchy.description}
+            {""}
             <span className="block mt-2 text-sm text-slate-400 italic">{t.hierarchy.helper}</span>
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-slate-300">
-            Conquiste cargos com seu XP. Ganhe recompensas e vantagens para atingir seus objetivos dentro da comunidade.
+            Ganhe Status
             <span className="block mt-2 text-sm text-slate-400 italic">Clique em um cargo para ver detalhes.</span>
           </p>
         </div>
