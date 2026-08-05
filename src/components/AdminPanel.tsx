@@ -71,6 +71,11 @@ export default function AdminPanel() {
       rewardXp,
       rewardDracmas,
       scope: 'public',
+      targetCountry: newMission.targetCountry,
+      targetCountries:
+        newMission.targetCountry === 'GLOBAL'
+          ? ['GLOBAL']
+          : [newMission.targetCountry],
     };
 
     setIsSubmitting(true);

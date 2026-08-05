@@ -30,6 +30,8 @@ export interface CreateMissionInput {
   rewardDracmas: number;
   scope: MissionScope;
   projectId?: string;
+  targetCountry?: string;
+  targetCountries?: string[];
 }
 
 export interface CreateMissionResult {

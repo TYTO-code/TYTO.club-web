@@ -67,6 +67,8 @@ export default function CreateMissionModal({
     setRewardDracmas,
   ] = useState(50);
 
+  const [targetCountry, setTargetCountry] = useState('BR');
+
   const [minTier, setMinTier] =
     useState('Neófito');
 
@@ -170,25 +172,27 @@ export default function CreateMissionModal({
       return;
     }
 
-    const missionData:
-      CreateMissionInput = {
-        title: normalizedTitle,
-        description:
-          normalizedDescription,
-        category,
-        rewardXp,
-        rewardDracmas,
-        minTier,
-        scope: isPublic
-          ? 'public'
-          : 'project',
-        ...(isPublic
-          ? {}
-          : {
-              projectId:
-                selectedProject,
-            }),
-      };
+    const missionData: CreateMissionInput = {
+      title: normalizedTitle,
+      description: normalizedDescription,
+      category,
+      rewardXp,
+      rewardDracmas,
+      minTier,
+      scope: isPublic ? 'public' : 'project',
+
+      targetCountry,
+      targetCountries:
+        targetCountry === 'GLOBAL'
+          ? ['GLOBAL']
+          : [targetCountry],
+
+      ...(isPublic
+        ? {}
+        : {
+            projectId: selectedProject,
+          }),
+    };
 
     setSubmitting(true);
 
