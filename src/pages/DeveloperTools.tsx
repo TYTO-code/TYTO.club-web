@@ -14,6 +14,7 @@ import {
   Binary,
   Clock,
   Wand2,
+  Database,
 } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import JsonFormatterTool from '../components/dev-tools/JsonFormatterTool';
@@ -23,6 +24,7 @@ import HashGeneratorTool from '../components/dev-tools/HashGeneratorTool';
 import Base64Tool from '../components/dev-tools/Base64Tool';
 import TimestampConverterTool from '../components/dev-tools/TimestampConverterTool';
 import FakeDataGeneratorTool from '../components/dev-tools/FakeDataGeneratorTool';
+import SqlValidatorTool from '../components/dev-tools/SqlValidatorTool';
 
 interface DevToolDefinition {
   id: string;
@@ -81,6 +83,13 @@ const DEV_TOOLS: DevToolDefinition[] = [
     description: 'Gere registros fictícios para popular testes.',
     icon: Wand2,
     Component: FakeDataGeneratorTool,
+  },
+  {
+    id: 'sql',
+    name: 'SQL Validator',
+    description: 'Valide a sintaxe e formate consultas SQL em diferentes dialetos.',
+    icon: Database,
+    Component: SqlValidatorTool,
   },
 ];
 
