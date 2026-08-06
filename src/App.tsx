@@ -13,6 +13,7 @@ import {
 
 import { auth, db } from "./services/firebase";
 import { applyMonthlyFee } from "./services/economyService";
+import { useAchievementEngine } from "./hooks/useAchievementEngine";
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import HierarquiaPage from './pages/Hierarquia';
@@ -101,6 +102,8 @@ const App = () => {
       }
     };
   }, []);
+
+  useAchievementEngine(user, userData);
 
   if (loading) {
     return (
