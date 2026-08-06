@@ -116,21 +116,24 @@ export async function getPublicUsers(): Promise<PublicUser[]> {
 export async function createUserByAdmin(
   name: string,
   email: string,
+  password: string,
   role: string,
-  nationality: string,
-  password: string
+  nationality: string
 ): Promise<CreatedUser> {
-  const response = await fetch(`${USERS_API}/admin/create`, {
-    method: "POST",
-    headers: await getAuthHeaders(),
-    body: JSON.stringify({
-      name,
-      email,
-      role,
-      nationality,
-      password,
-    }),
-  });
+  const response = await fetch(
+    `${USERS_API}/admin/create`,
+    {
+      method: "POST",
+      headers: await getAuthHeaders(),
+      body: JSON.stringify({
+        name,
+        email,
+        password,
+        role,
+        nationality,
+      }),
+    }
+  );
 
   return parseResponse<CreatedUser>(response);
 }
