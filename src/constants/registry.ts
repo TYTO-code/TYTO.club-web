@@ -3,7 +3,7 @@ import {
 } from 'lucide-react';
 
 // 1. Definições de Tipos
-export type MissionCategory = 'Web' | 'Infra' | 'IA' | 'Arquitetura' | 'Segurança' | 'Comercial' | 'MidiaPesquisa';
+export type MissionCategory = 'Web' | 'Infra' | 'IA' | 'Arquitetura' | 'Segurança' | 'Comercial' | 'Midia' | 'Pesquisa';
 
 export type UserTier =
   | 'Omni' | 'Renovek' | 'Dominador'
@@ -58,11 +58,11 @@ export const MISSION_CATEGORIES: Record<MissionCategory, CategoryDetail> = {
     subcategories: [],
   },
   IA: {
-    id: 'IA', label: 'Inteligência Artificial (IA)', description: 'Modelos preditivos, agentes autônomos e LLMs.',
+    id: 'IA', label: 'IA', description: 'Modelos preditivos, agentes autônomos e LLMs.',
     subcategories: [],
   },
   Arquitetura: {
-    id: 'Arquitetura', label: 'Arquitetura de Software', description: 'Modelagem de sistemas complexos e performance.',
+    id: 'Arquitetura', label: 'Arquitetura', description: 'Modelagem de sistemas complexos e performance.',
     subcategories: [],
   },
   Segurança: {
@@ -70,15 +70,16 @@ export const MISSION_CATEGORIES: Record<MissionCategory, CategoryDetail> = {
     subcategories: [],
   },
   Comercial: {
-    id: 'Comercial', label: 'Comercial & Negócios', description: 'Estratégias de monetização, validação e pitching.',
+    id: 'Comercial', label: 'Comercial', description: 'Estratégias de monetização, validação e pitching.',
     subcategories: [],
   },
-  MidiaPesquisa: {
-    id: 'MidiaPesquisa', label: 'Mídias & Pesquisa', description: 'Produção de conteúdo, comunicação e pesquisa acadêmica.',
-    subcategories: [
-      { id: 'Mídias', label: 'Mídias' },
-      { id: 'Pesquisa Academica', label: 'Pesquisa Acadêmica' },
-    ],
+  Midia: {
+    id: 'Midia', label: 'Mídias', description: 'Produção de conteúdo e comunicação.',
+    subcategories: [],
+  },
+  Pesquisa: {
+    id: 'Pesquisa', label: 'Pesquisa Acadêmica', description: 'Estudos, artigos e pesquisa acadêmica aplicada.',
+    subcategories: [],
   },
 };
 
@@ -93,8 +94,8 @@ const LEGACY_CATEGORY_TO_PARENT: Record<string, MissionCategory> = {
   Arquitetura: 'Arquitetura',
   Segurança: 'Segurança',
   Comercial: 'Comercial',
-  Mídias: 'MidiaPesquisa',
-  'Pesquisa Academica': 'MidiaPesquisa',
+  Mídias: 'Midia',
+  'Pesquisa Academica': 'Pesquisa',
 };
 
 export function resolveMissionCategory(rawCategory?: string): MissionCategory | undefined {
@@ -105,10 +106,15 @@ export function resolveMissionCategory(rawCategory?: string): MissionCategory | 
 
 export function resolveMissionSubcategory(rawCategory?: string, subcategory?: string): string | undefined {
   if (subcategory) return subcategory;
-  if (rawCategory && LEGACY_CATEGORY_TO_PARENT[rawCategory] && LEGACY_CATEGORY_TO_PARENT[rawCategory] !== rawCategory) {
-    return rawCategory;
-  }
-  return undefined;
+
+  const parent = resolveMissionCategory(rawCategory);
+  if (!parent || !rawCategory) return undefined;
+
+  const isValidSubcategoryOfParent = MISSION_CATEGORIES[parent].subcategories.some(
+    (option) => option.id === rawCategory
+  );
+
+  return isValidSubcategoryOfParent ? rawCategory : undefined;
 }
 
 // 3. Fonte única de dados para TODOS os Tiers individuais

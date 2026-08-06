@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Briefcase,
   Newspaper,
+  BookOpen,
   X,
 } from "lucide-react";
 
@@ -87,14 +88,15 @@ export default function MissionBoard({
     Arquitetura: Layers,
     Segurança: ShieldCheck,
     Comercial: Briefcase,
-    MidiaPesquisa: Newspaper,
+    Midia: Newspaper,
+    Pesquisa: BookOpen,
     // Valores legados salvos antes das subcategorias
     Infrastructure: Terminal,
     Backend: Server,
     AI: BrainCircuit,
     Frontend: Layout,
     Mídias: Newspaper,
-    "Pesquisa Academica": Newspaper,
+    "Pesquisa Academica": BookOpen,
   };
 
   const userProjectIds = useMemo(
