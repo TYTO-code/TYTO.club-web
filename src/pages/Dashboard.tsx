@@ -90,7 +90,7 @@ export default function Dashboard({ userData }: DashboardProps) {
               {isAdmin && <AdminPanel />}
             </div>
           <nav className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
-            <div>
+            <div className="flex flex-wrap items-center gap-3">
               <a href="/project-dashboard" className="flex items-center gap-2 text-cyan-300 bg-cyan-500/10 border border-cyan-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-cyan-500/15">
                 <ShieldAlert size={16} />
                 <span>{t.dashboard.projectDashboard}</span>
