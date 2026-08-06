@@ -9,6 +9,7 @@ export interface Mission {
   title?: string;
   description?: string;
   category: string;
+  subcategory?: string;
   scope?: 'public' | 'team' | 'all' | string;
   isPublic?: boolean;
   projectId?: string;

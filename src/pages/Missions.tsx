@@ -16,6 +16,7 @@ import { useProjectStats } from '../hooks/useProjectStats'
 import MissionBoard from '../components/MissionBoard'
 import Navbars from '../components/navbars'
 import CreateMissionModal from '../components/CreateMissionModal'
+import { MISSION_CATEGORIES_LIST } from '../constants/registry'
 
 interface Project {
   id: string
@@ -41,6 +42,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
 
   const [searchTerm, setSearchTerm] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
+  const [activeSubcategory, setActiveSubcategory] = useState('All')
   const [missionScope, setMissionScope] = useState<'all' | 'public' | 'team'>('all')
   const [selectedProject, setSelectedProject] = useState('all')
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -66,7 +68,10 @@ export default function MissionsPage({ user }: MissionsPageProps) {
     normalizedRole === 'leader' ||
     user?.isLeader === true
 
-  const categories = ['All', 'Infra', 'Backend', 'IA', 'Frontend', 'Comercial', 'Arquitetura', 'Segurança', 'Mídias']
+  const categories = [{ id: 'All', label: 'Todos' }, ...MISSION_CATEGORIES_LIST]
+  const activeSubcategories = MISSION_CATEGORIES_LIST.find(
+    (category) => category.id === activeCategory
+  )?.subcategories ?? []
   const projectOptions = userProjectOptions
 
   useEffect(() => {
@@ -231,19 +236,41 @@ export default function MissionsPage({ user }: MissionsPageProps) {
             <div className="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0 scrollbar-hide">
               {categories.map((cat) => (
                 <button
-                  key={cat}
-                  onClick={() => setActiveCategory(cat)}
+                  key={cat.id}
+                  onClick={() => {
+                    setActiveCategory(cat.id)
+                    setActiveSubcategory('All')
+                  }}
                   className={`px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all whitespace-nowrap border ${
-                    activeCategory === cat
+                    activeCategory === cat.id
                       ? 'bg-cyan-500 text-slate-950 border-cyan-500 shadow-[0_0_20px_rgba(6,182,212,0.3)]'
                       : 'bg-white/5 text-slate-400 border-white/5 hover:border-white/20'
                   }`}
                 >
-                  {cat === 'All' ? 'Todos' : cat}
+                  {cat.label}
                 </button>
               ))}
             </div>
           </div>
+
+          {/* Subcategorias */}
+          {activeSubcategories.length > 0 && (
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-8 scrollbar-hide">
+              {[{ id: 'All', label: 'Todas as subcategorias' }, ...activeSubcategories].map((sub) => (
+                <button
+                  key={sub.id}
+                  onClick={() => setActiveSubcategory(sub.id)}
+                  className={`px-4 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all whitespace-nowrap border ${
+                    activeSubcategory === sub.id
+                      ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+                      : 'bg-white/5 text-slate-500 border-white/5 hover:border-white/20'
+                  }`}
+                >
+                  {sub.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Alerta */}
           <div className="mb-10 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center gap-4">
@@ -264,6 +291,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
               error={missionsError}
               refreshMissions={refreshMissions}
               filterCategory={activeCategory}
+              filterSubcategory={activeSubcategory}
               searchQuery={searchTerm}
               missionScope={missionScope}
               selectedProject={selectedProject}

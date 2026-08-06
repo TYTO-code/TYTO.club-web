@@ -1,4 +1,4 @@
-'use client'
+'use client';
 
 import React, { useState } from 'react';
 import { createUserByAdmin } from '../services/userService';
@@ -8,6 +8,7 @@ import {
 } from '../services/missionService';
 import { Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus, Globe } from 'lucide-react';
 import CreateProjectModal from './CreateProjectModal';
+import { MISSION_CATEGORIES_LIST } from '../constants/registry';
 
 export default function AdminPanel() {
   const [isOpen, setIsOpen] = useState(false);
@@ -21,7 +22,8 @@ export default function AdminPanel() {
     rewardXp: 0,
     rewardDracmas: 0,
     minTier: 'Neófito',
-    category: 'Backend',
+    category: 'Web',
+    subcategory: '',
     targetCountry: 'BR'
   });
 
@@ -30,12 +32,10 @@ export default function AdminPanel() {
     email: '',
     password: '',
     role: '',
-    nationality: ''
+    nationality: 'BR'
   });
 
-  const handleCreateMission = async (
-    event: React.FormEvent<HTMLFormElement>
-  ) => {
+  const handleCreateMission = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const title = newMission.title.trim();
@@ -43,39 +43,31 @@ export default function AdminPanel() {
     const rewardXp = Number(newMission.rewardXp);
     const rewardDracmas = Number(newMission.rewardDracmas);
 
-    if (!title) {
-      alert('Informe o título da missão.');
-      return;
-    }
-
-    if (!description) {
-      alert('Informe a descrição da missão.');
+    if (!title || !description) {
+      alert('Preencha o título e a descrição da missão.');
       return;
     }
 
     if (!Number.isInteger(rewardXp) || rewardXp < 0) {
-      alert('A recompensa em XP deve ser um número inteiro maior ou igual a zero.');
+      alert('A recompensa em XP deve ser maior ou igual a zero.');
       return;
     }
 
     if (!Number.isInteger(rewardDracmas) || rewardDracmas < 1) {
-      alert('A recompensa em Dracmas deve ser um número inteiro maior que zero.');
+      alert('A recompensa em Dracmas deve ser maior que zero.');
       return;
     }
 
-    const missionData: CreateMissionInput = {
+    const missionData: CreateMissionInput & { targetCountry?: string } = {
       title,
       description,
       category: newMission.category,
+      ...(newMission.subcategory ? { subcategory: newMission.subcategory } : {}),
       minTier: newMission.minTier,
       rewardXp,
       rewardDracmas,
       scope: 'public',
       targetCountry: newMission.targetCountry,
-      targetCountries:
-        newMission.targetCountry === 'GLOBAL'
-          ? ['GLOBAL']
-          : [newMission.targetCountry],
     };
 
     setIsSubmitting(true);
@@ -95,42 +87,31 @@ export default function AdminPanel() {
         rewardXp: 0,
         rewardDracmas: 0,
         minTier: 'Neófito',
-        category: 'Backend',
+        category: 'Web',
+        subcategory: '',
         targetCountry: 'BR'
       });
-
     } catch (error) {
       console.error('Erro ao criar missão:', error);
-      alert(
-        error instanceof Error
-          ? error.message
-          : 'Falha ao criar missão.'
-      );
+      alert(error instanceof Error ? error.message : 'Falha ao criar missão.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleCreateUser = async (
-    event: React.FormEvent<HTMLFormElement>
-  ) => {
+  const handleCreateUser = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const normalizedName = newUser.name.trim();
     const normalizedEmail = newUser.email.trim().toLowerCase();
 
-    if (!normalizedName) {
-      alert('Informe o nome do recruta.');
-      return;
-    }
-
-    if (!normalizedEmail) {
-      alert('Informe o e-mail do recruta.');
+    if (!normalizedName || !normalizedEmail) {
+      alert('Informe o nome e e-mail do recruta.');
       return;
     }
 
     if (newUser.password.length < 6) {
-      alert('A senha provisória deve possuir pelo menos 6 caracteres.');
+      alert('A senha provisória deve ter pelo menos 6 caracteres.');
       return;
     }
 
@@ -154,15 +135,9 @@ export default function AdminPanel() {
         role: '',
         nationality: 'BR'
       });
-
-      setIsOpen(false);
     } catch (error) {
       console.error('Erro ao criar usuário:', error);
-      alert(
-        error instanceof Error
-          ? error.message
-          : 'Falha ao criar usuário.'
-      );
+      alert(error instanceof Error ? error.message : 'Falha ao criar usuário.');
     } finally {
       setIsSubmitting(false);
     }
@@ -182,7 +157,6 @@ export default function AdminPanel() {
 
   return (
     <div className="w-full p-4 sm:p-6 bg-slate-900/90 border border-red-500/30 rounded-xl mb-8 font-sans text-slate-200">
-
       <div className="flex flex-col gap-4 mb-6 pb-4 border-b border-white/5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6 w-full sm:w-auto">
           <h3 className="text-white font-black uppercase tracking-tighter flex items-center gap-2 text-sm sm:text-base whitespace-nowrap">
@@ -194,10 +168,11 @@ export default function AdminPanel() {
             <button
               type="button"
               onClick={() => setActiveTab('missions')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${activeTab === 'missions'
-                ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                : 'text-slate-400 hover:text-slate-200'
-                }`}
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+                activeTab === 'missions'
+                  ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
             >
               <Swords className="w-3.5 h-3.5" />
               Missões
@@ -205,10 +180,11 @@ export default function AdminPanel() {
             <button
               type="button"
               onClick={() => setActiveTab('users')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${activeTab === 'users'
-                ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                : 'text-slate-400 hover:text-slate-200'
-                }`}
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+                activeTab === 'users'
+                  ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
             >
               <UserPlus className="w-3.5 h-3.5" />
               Recrutar
@@ -216,10 +192,11 @@ export default function AdminPanel() {
             <button
               type="button"
               onClick={() => setActiveTab('projects')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${activeTab === 'projects'
-                ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                : 'text-slate-400 hover:text-slate-200'
-                }`}
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+                activeTab === 'projects'
+                  ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
             >
               <FolderPlus className="w-3.5 h-3.5" />
               Projetos
@@ -257,35 +234,14 @@ export default function AdminPanel() {
               className="bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-slate-300 h-11 px-3 outline-none transition-all cursor-pointer w-full"
               onChange={(e) => setNewMission({...newMission, minTier: e.target.value})}
             >
-              <optgroup label="Níveis de Formação" className="bg-slate-950 text-slate-400 font-bold">
-                <option value="Neófito">Neófito (50 XP)</option>
-                <option value="Escudeiro">Escudeiro (200 XP)</option>
-              </optgroup>
-              <optgroup label="Níveis de Combate" className="bg-slate-950 text-slate-200 font-bold">
-                <option value="Armeiro">Armeiro (800 XP)</option>
-                <option value="Veterano">Veterano (3.200 XP)</option>
-                <option value="Mestre de Armas">Mestre de Armas (12.800 XP)</option>
-              </optgroup>
-              <optgroup label="Oficiais de Campo" className="bg-slate-950 text-emerald-400 font-bold">
-                <option value="Desafiante Legionário">Desafiante Legionário (51.200 XP)</option>
-                <option value="Oficial">Oficial (204.800 XP)</option>
-                <option value="Centurião">Centurião (819.200 XP)</option>
-              </optgroup>
-              <optgroup label="Nobreza" className="bg-slate-950 text-indigo-400 font-bold">
-                <option value="Comandante">Comandante (3.276.800 XP)</option>
-                <option value="Dom">Dom (13.107.200 XP)</option>
-                <option value="Barão">Barão (52.428.800 XP)</option>
-              </optgroup>
-              <optgroup label="Alto Comando" className="bg-slate-950 text-amber-500 font-bold">
-                <option value="Senhor da Guerra">Senhor da Guerra (209.715.200 XP)</option>
-                <option value="Suserano">Suserano (838.860.800 XP)</option>
-                <option value="Monarca">Monarca (3.355.443.200 XP)</option>
-              </optgroup>
-              <optgroup label="Nível Divino" className="bg-slate-950 text-fuchsia-400 font-bold">
-                <option value="Dominador">Dominador (13.421.772.800 XP)</option>
-                <option value="Renovek">Renovek (53.687.091.200 XP)</option>
-                <option value="Omni">Omni (214.748.364.800 XP)</option>
-              </optgroup>
+              <option value="Neófito">Neófito (50 XP)</option>
+              <option value="Escudeiro">Escudeiro (200 XP)</option>
+              <option value="Armeiro">Armeiro (800 XP)</option>
+              <option value="Veterano">Veterano (3.200 XP)</option>
+              <option value="Mestre de Armas">Mestre de Armas (12.800 XP)</option>
+              <option value="Desafiante Legionário">Desafiante Legionário (51.200 XP)</option>
+              <option value="Oficial">Oficial (204.800 XP)</option>
+              <option value="Centurião">Centurião (819.200 XP)</option>
             </select>
           </div>
 
@@ -294,17 +250,37 @@ export default function AdminPanel() {
             <select
               value={newMission.category}
               className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-slate-300 focus:border-red-500/50 outline-none w-full h-11"
-              onChange={(e) => setNewMission({...newMission, category: e.target.value})}
+              onChange={(e) => setNewMission({...newMission, category: e.target.value, subcategory: ''})}
             >
-              <option value="Infra">Infraestrutura</option>
-              <option value="Backend">Backend</option>
-              <option value="IA">Inteligência Artificial (IA)</option>
-              <option value="Frontend">Frontend</option>
-              <option value="Comercial">Comercial</option>
-              <option value="Arquitetura">Arquitetura de Software</option>
-              <option value="Segurança">Cybersegurança</option>
+              {MISSION_CATEGORIES_LIST.map((option) => (
+                <option key={option.id} value={option.id}>{option.label}</option>
+              ))}
             </select>
           </div>
+
+          {(() => {
+            const activeSubcategories = MISSION_CATEGORIES_LIST.find(
+              (option) => option.id === newMission.category
+            )?.subcategories ?? [];
+
+            if (activeSubcategories.length === 0) return null;
+
+            return (
+              <div className="flex flex-col gap-1.5 w-full">
+                <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">Subcategoria</label>
+                <select
+                  value={newMission.subcategory}
+                  className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-slate-300 focus:border-red-500/50 outline-none w-full h-11"
+                  onChange={(e) => setNewMission({...newMission, subcategory: e.target.value})}
+                >
+                  <option value="">Subcategoria (opcional)</option>
+                  {activeSubcategories.map((option) => (
+                    <option key={option.id} value={option.id}>{option.label}</option>
+                  ))}
+                </select>
+              </div>
+            );
+          })()}
 
           <div className="flex flex-col gap-1.5 w-full">
             <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">Nacionalidade Alvo</label>
@@ -379,7 +355,6 @@ export default function AdminPanel() {
       {activeTab === 'users' && (
         <form onSubmit={handleCreateUser} className="space-y-4 max-w-2xl mx-auto w-full">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
             <div className="space-y-1.5 w-full">
               <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">Codinome / Nome Completo</label>
               <div className="relative">
@@ -416,11 +391,9 @@ export default function AdminPanel() {
                 />
               </div>
             </div>
-
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            
             <div className="space-y-1.5 w-full">
               <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">
                 Senha Provisória (Mín. 6)
@@ -460,7 +433,6 @@ export default function AdminPanel() {
                 </select>
               </div>
             </div>
-
           </div>
 
           <button
@@ -502,17 +474,14 @@ export default function AdminPanel() {
         </div>
       )}
 
-      {/* Create Project Modal */}
       <CreateProjectModal
         isOpen={isCreateProjectModalOpen}
         onClose={() => setIsCreateProjectModalOpen(false)}
         onSuccess={(projectId) => {
-          console.log('✓ Projeto criado:', projectId);
           setIsCreateProjectModalOpen(false);
           alert(`✓ Projeto "${projectId}" criado com sucesso!`);
         }}
       />
-
     </div>
   );
 }

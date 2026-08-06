@@ -6,6 +6,10 @@ import {
   Server,
   BrainCircuit,
   Layout,
+  Layers,
+  ShieldCheck,
+  Briefcase,
+  Newspaper,
   X,
 } from "lucide-react";
 
@@ -15,6 +19,11 @@ import {
   type Mission,
 } from "../services/missionService";
 import { useUserData } from "../hooks/useUserData";
+import {
+  MISSION_CATEGORIES,
+  resolveMissionCategory,
+  resolveMissionSubcategory,
+} from "../constants/registry";
 
 interface MissionBoardUser {
   tier?: string;
@@ -27,6 +36,7 @@ interface MissionBoardProps {
   error: string | null;
   refreshMissions: () => Promise<void>;
   filterCategory: string;
+  filterSubcategory?: string;
   searchQuery: string;
   missionScope: "all" | "public" | "team";
   selectedProject: string;
@@ -50,6 +60,7 @@ export default function MissionBoard({
   error,
   refreshMissions,
   filterCategory,
+  filterSubcategory,
   searchQuery,
   missionScope,
   selectedProject,
@@ -69,12 +80,21 @@ export default function MissionBoard({
     string,
     React.ElementType
   > = {
+    // Categorias atuais
+    Web: Layout,
     Infra: Terminal,
+    IA: BrainCircuit,
+    Arquitetura: Layers,
+    Segurança: ShieldCheck,
+    Comercial: Briefcase,
+    MidiaPesquisa: Newspaper,
+    // Valores legados salvos antes das subcategorias
     Infrastructure: Terminal,
     Backend: Server,
-    IA: BrainCircuit,
     AI: BrainCircuit,
     Frontend: Layout,
+    Mídias: Newspaper,
+    "Pesquisa Academica": Newspaper,
   };
 
   const userProjectIds = useMemo(
@@ -101,9 +121,23 @@ export default function MissionBoard({
           return false;
         }
 
+        const missionCategory =
+          resolveMissionCategory(mission.category);
+
+        const missionSubcategory =
+          resolveMissionSubcategory(
+            mission.category,
+            mission.subcategory
+          );
+
         const matchesCategory =
           filterCategory === "All" ||
-          mission.category === filterCategory;
+          missionCategory === filterCategory;
+
+        const matchesSubcategory =
+          !filterSubcategory ||
+          filterSubcategory === "All" ||
+          missionSubcategory === filterSubcategory;
 
         const titleMatch =
           mission.title
@@ -151,6 +185,7 @@ export default function MissionBoard({
 
         return (
           matchesCategory &&
+          matchesSubcategory &&
           (titleMatch ||
             descriptionMatch) &&
           visibleToUser
@@ -159,6 +194,7 @@ export default function MissionBoard({
     [
       missions,
       filterCategory,
+      filterSubcategory,
       normalizedSearch,
       missionScope,
       selectedProject,
@@ -415,9 +451,26 @@ export default function MissionBoard({
                       : "text-cyan-500"
                   }`}
                 >
-                  {
-                    selectedMission.category
-                  }
+                  {(() => {
+                    const parentCategory =
+                      resolveMissionCategory(
+                        selectedMission.category
+                      );
+
+                    const subcategory =
+                      resolveMissionSubcategory(
+                        selectedMission.category,
+                        selectedMission.subcategory
+                      );
+
+                    const label = parentCategory
+                      ? MISSION_CATEGORIES[parentCategory].label
+                      : selectedMission.category;
+
+                    return subcategory
+                      ? `${label} · ${subcategory}`
+                      : label;
+                  })()}
                 </span>
 
                 <h2 className="text-2xl font-bold text-white leading-tight">

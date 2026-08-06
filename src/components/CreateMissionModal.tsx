@@ -13,6 +13,7 @@ import {
   createMissionWithRewardPool,
   type CreateMissionInput,
 } from '../services/missionService';
+import { MISSION_CATEGORIES_LIST } from '../constants/registry';
 
 interface LeaderProject {
   id: string;
@@ -25,16 +26,6 @@ interface CreateMissionModalProps {
   leaderProjects: LeaderProject[];
   onMissionCreated?: () => void | Promise<void>;
 }
-
-const CATEGORIES = [
-  'Infra',
-  'Backend',
-  'IA',
-  'Frontend',
-  'Comercial',
-  'Arquitetura',
-  'Segurança',
-];
 
 export default function CreateMissionModal({
   isOpen,
@@ -49,7 +40,10 @@ export default function CreateMissionModal({
     useState('');
 
   const [category, setCategory] =
-    useState('Infra');
+    useState('Web');
+
+  const [subcategory, setSubcategory] =
+    useState('');
 
   const [isPublic, setIsPublic] =
     useState(true);
@@ -94,7 +88,8 @@ export default function CreateMissionModal({
   const resetForm = () => {
     setTitle('');
     setDescription('');
-    setCategory('Infra');
+    setCategory('Web');
+    setSubcategory('');
     setIsPublic(true);
     setSelectedProject(
       leaderProjects[0]?.id ?? ''
@@ -176,6 +171,7 @@ export default function CreateMissionModal({
       title: normalizedTitle,
       description: normalizedDescription,
       category,
+      ...(subcategory ? { subcategory } : {}),
       rewardXp,
       rewardDracmas,
       minTier,
@@ -232,6 +228,11 @@ export default function CreateMissionModal({
 
   const hasLeaderProjects =
     leaderProjects.length > 0;
+
+  const activeCategorySubcategories =
+    MISSION_CATEGORIES_LIST.find(
+      (option) => option.id === category
+    )?.subcategories ?? [];
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
@@ -333,25 +334,54 @@ export default function CreateMissionModal({
               <select
                 id="mission-category"
                 value={category}
-                onChange={(event) =>
+                onChange={(event) => {
                   setCategory(
                     event.target.value
-                  )
-                }
+                  );
+                  setSubcategory('');
+                }}
                 disabled={submitting}
                 className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50"
               >
-                {CATEGORIES.map(
+                {MISSION_CATEGORIES_LIST.map(
                   (option) => (
                     <option
-                      key={option}
-                      value={option}
+                      key={option.id}
+                      value={option.id}
                     >
-                      {option}
+                      {option.label}
                     </option>
                   )
                 )}
               </select>
+
+              {activeCategorySubcategories.length > 0 && (
+                <select
+                  id="mission-subcategory"
+                  value={subcategory}
+                  onChange={(event) =>
+                    setSubcategory(
+                      event.target.value
+                    )
+                  }
+                  disabled={submitting}
+                  className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50"
+                >
+                  <option value="">
+                    Subcategoria (opcional)
+                  </option>
+                  {activeCategorySubcategories.map(
+                    (option) => (
+                      <option
+                        key={option.id}
+                        value={option.id}
+                      >
+                        {option.label}
+                      </option>
+                    )
+                  )}
+                </select>
+              )}
             </div>
 
             <div className="space-y-2">

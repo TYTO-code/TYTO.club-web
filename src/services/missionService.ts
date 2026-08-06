@@ -25,6 +25,7 @@ export interface CreateMissionInput {
   title: string;
   description: string;
   category: string;
+  subcategory?: string;
   minTier: string;
   rewardXp: number;
   rewardDracmas: number;
