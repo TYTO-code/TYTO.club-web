@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Loader2, BookmarkCheck, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, Loader2, BookmarkCheck, ShieldAlert, TerminalSquare } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import Navbars from '../components/navbars.tsx';
@@ -10,6 +10,7 @@ import ActiveContracts from '../components/ActiveContracts';
 import EconomyPanel from "../components/EconomyPanel";
 import { useTranslation } from '../hooks/useTranslation';
 import AchievementsPanel from "../components/AchievementsPanel";
+import CustomSidebar from "../components/CustomSidebar";
 
 
 interface DashboardProps {
@@ -84,8 +85,11 @@ export default function Dashboard({ userData }: DashboardProps) {
 
       <Navbars />
 
-      <main className="container mx-auto px-4 py-12 flex flex-col items-center">
-        <div className="w-full max-w-6xl space-y-8">
+      <main className="container mx-auto px-4 py-12">
+        <div className="w-full max-w-7xl mx-auto flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
+          <CustomSidebar userId={userData?.uid} links={userData?.sidebarLinks} />
+
+          <div className="w-full flex-1 min-w-0 space-y-8">
           <div className="text-sm text-slate-400 font-mono flex items-center">
               {isAdmin && <AdminPanel />}
             </div>
@@ -98,6 +102,10 @@ export default function Dashboard({ userData }: DashboardProps) {
               <a href="/study" className="flex items-center gap-2 text-cyan-300 bg-cyan-500/10 border border-cyan-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-cyan-500/15">
                 <ShieldAlert size={16} />
                 <span>Study Workspace</span>
+              </a>
+              <a href="/dev-tools" className="flex items-center gap-2 text-violet-300 bg-violet-500/10 border border-violet-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-violet-500/15">
+                <TerminalSquare size={16} />
+                <span>Developer Tools</span>
               </a>
             </div>
             <div className="text-sm text-slate-400 font-mono">
@@ -179,6 +187,7 @@ export default function Dashboard({ userData }: DashboardProps) {
             )}
           </div>
 
+          </div>
         </div>
       </main>
     </div>

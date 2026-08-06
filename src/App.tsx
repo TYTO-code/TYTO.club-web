@@ -23,6 +23,7 @@ import Marketplace from './pages/Marketplace';
 import SpecialRoles from './pages/SpecialRoles';
 import ProjectDashboard from './pages/ProjectDashboard';
 import StudyDashboard from './pages/StudyDashboard';
+import DeveloperTools from './pages/DeveloperTools';
 
 
 const App = () => {
@@ -135,6 +136,7 @@ const App = () => {
         <Route path="/project-dashboard" element={user ? <ProjectDashboard /> : <Navigate to="/login" />} />
         <Route path="/marketplace" element={user ? <Marketplace /> : <Navigate to="/login" />} />
         <Route path="/study" element={user ? <StudyDashboard /> : <Navigate to="/login" />} />
+        <Route path="/dev-tools" element={user ? <DeveloperTools /> : <Navigate to="/login" />} />
 
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>
