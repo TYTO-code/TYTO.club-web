@@ -11,7 +11,11 @@ interface AchievementsPanelProps {
 }
 
 export default function AchievementsPanel({ unlockedAchievements = [] }: AchievementsPanelProps) {
-  const userAchievementsFullData = unlockedAchievements
+  const dedupedAchievements = Array.from(
+    new Map(unlockedAchievements.map((achievement) => [achievement.id, achievement])).values()
+  );
+
+  const userAchievementsFullData = dedupedAchievements
     .map((achievement) => achievementsList.find(def => def.id === achievement.id))
     .filter(Boolean);
 
