@@ -20,11 +20,13 @@
     "firebase": "^12.11.0",
     "firebase-admin": "^13.10.0",
     "lucide-react": "^1.7.0",
+    "node-sql-parser": "^5.4.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-hot-toast": "^2.6.0",
     "react-router-dom": "^7.13.2",
     "recharts": "^3.9.0",
+    "sql-formatter": "^15.8.2",
     "tailwind-merge": "^3.5.0",
     "tailwindcss-animate": "^1.0.7"
   },

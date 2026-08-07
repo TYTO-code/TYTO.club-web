@@ -22,6 +22,7 @@ import {
 import { auth, db } from '../services/firebase';
 import { bootstrapUser } from '../services/userService';
 import { useTranslation } from '../hooks/useTranslation';
+import { getSeasonBackground } from '../utils/season';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -135,11 +136,11 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-[#06080f] flex flex-col relative overflow-hidden font-sans text-slate-200">
-      {/* Imagem de fundo */}
+      {/* Imagem de fundo (varia conforme a estação do ano atual) */}
       <div
         className="absolute inset-0 bg-cover bg-center scale-110 pointer-events-none blur-sm brightness-[0.4]"
         style={{
-          backgroundImage: "url('/octum.png')",
+          backgroundImage: `url('${getSeasonBackground()}')`,
         }}
       />
 

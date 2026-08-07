@@ -14,6 +14,7 @@ import { useProjectStats } from '../hooks/useProjectStats';
 import { useProjectTeamMembers } from '../hooks/useProjectTeamMembers';
 import type { ProjectStats } from '../config/projectCodex';
 import { db } from '../services/firebase';
+import Navbars from '../components/navbars.tsx';
 import ProjectDashboardSidebar from '../components/project-dashboard/ProjectDashboardSidebar';
 import ProjectDashboardHeader from '../components/project-dashboard/ProjectDashboardHeader';
 import ProjectDashboardOverview from '../components/project-dashboard/ProjectDashboardOverview';
@@ -58,7 +59,13 @@ export default function ProjectDashboard() {
   const { profile: userProfile, loading: userProfileLoading, error: userProfileError } = useUserProfile();
   const { users, loading: usersLoading } = useUsers(userData?.uid);
   const { projects, loading: projectsLoading } = useProjectStats();
-  const availableProjects = projects || [];
+  const isAdmin = userData?.admin === true;
+  const availableProjects = useMemo(() => {
+    const allProjects = projects || [];
+    if (isAdmin) return allProjects;
+    if (!userData?.uid) return [];
+    return allProjects.filter((project) => Boolean(project.members?.[userData.uid]));
+  }, [projects, isAdmin, userData?.uid]);
   const { teamMembers: projectTeamMembers, loading: projectTeamLoading } = useProjectTeamMembers(selectedProjectId);
   const { missions, loading: missionsLoading } = useMissions(
     selectedProjectId || null,
@@ -285,10 +292,13 @@ export default function ProjectDashboard() {
 
   if (userProfileError) {
     return (
-      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-rose-400 font-black uppercase tracking-[0.35em]">Region profile unavailable</p>
-          <p className="mt-4 text-slate-400">{userProfileError}</p>
+      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex flex-col">
+        <Navbars />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-rose-400 font-black uppercase tracking-[0.35em]">Region profile unavailable</p>
+            <p className="mt-4 text-slate-400">{userProfileError}</p>
+          </div>
         </div>
       </div>
     );
@@ -296,10 +306,13 @@ export default function ProjectDashboard() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-cyan-400 font-black uppercase tracking-[0.35em]">{t.projectDashboard.syncing}</p>
-          <p className="mt-4 text-slate-400">{t.projectDashboard.searchingMicrosservices}</p>
+      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex flex-col">
+        <Navbars />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-cyan-400 font-black uppercase tracking-[0.35em]">{t.projectDashboard.syncing}</p>
+            <p className="mt-4 text-slate-400">{t.projectDashboard.searchingMicrosservices}</p>
+          </div>
         </div>
       </div>
     );
@@ -307,10 +320,13 @@ export default function ProjectDashboard() {
 
   if (!activeProject) {
     return (
-      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-slate-200 font-black uppercase tracking-[0.35em]">{t.projectDashboard.noDocument}</p>
-          <p className="mt-4 text-slate-400">{t.projectDashboard.projectStatsWarning}</p>
+      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex flex-col">
+        <Navbars />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-slate-200 font-black uppercase tracking-[0.35em]">{t.projectDashboard.noDocument}</p>
+            <p className="mt-4 text-slate-400">{t.projectDashboard.projectStatsWarning}</p>
+          </div>
         </div>
       </div>
     );
@@ -320,59 +336,63 @@ export default function ProjectDashboard() {
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-10"></div>
 
-      <div className="flex h-screen overflow-hidden relative z-10">
-        <ProjectDashboardSidebar activeTab={activeTab} onTabChange={setActiveTab} />
+      <div className="flex flex-col h-screen relative z-10">
+        <Navbars />
 
-        <div className="flex-1 flex flex-col overflow-y-auto">
-          <ProjectDashboardHeader
-            activeProject={activeProject}
-            currentDate={currentDate}
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            isProjectDropdownOpen={isProjectDropdownOpen}
-            setIsProjectDropdownOpen={setIsProjectDropdownOpen}
-            availableProjects={availableProjects}
-            selectedProjectId={selectedProjectId}
-            setSelectedProjectId={setSelectedProjectId}
-            calculatedTytoPowerIndex={calculatedTytoPowerIndex}
-            notifications={notifications}
-            isNotificationsOpen={isNotificationsOpen}
-            onToggleNotifications={() => setIsNotificationsOpen((prev) => !prev)}
-            onMarkAllAsRead={markAllAsRead}
-            onClearNotification={clearNotification}
-            onRemoveNotification={removeNotification}
-          />
+        <div className="flex flex-1 overflow-hidden">
+          <ProjectDashboardSidebar activeTab={activeTab} onTabChange={setActiveTab} />
 
-          <main className="flex-1 p-6 space-y-6 max-w-[1600px] w-full mx-auto">
-            {activeTab === 'dashboard' ? (
-              <ProjectDashboardOverview
-                activeProject={activeProject}
-                dashboardCards={dashboardCards}
-                financialHistory={financialHistory}
-                productMetricsHistory={productMetricsHistory}
-                alerts={alerts}
-                teamMembers={teamMembers}
-                users={users}
-                kanbanTasks={kanbanTasks}
-                missions={missions}
-              />
-            ) : (
-              <ProjectDashboardTabs
-                activeTab={activeTab}
-                kanbanTasks={kanbanTasks}
-                teamMembers={teamMembers}
-                users={users}
-                groupedMissions={groupedMissions}
-                courses={courses}
-                clients={clients}
-                isProjectLeader={isProjectLeader}
-                clientForm={clientForm}
-                isSavingClient={isSavingClient}
-                handleCreateClient={handleCreateClient}
-                handleClientFormChange={handleClientFormChange}
-              />
-            )}
-          </main>
+          <div className="flex-1 flex flex-col overflow-y-auto">
+            <ProjectDashboardHeader
+              activeProject={activeProject}
+              currentDate={currentDate}
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+              isProjectDropdownOpen={isProjectDropdownOpen}
+              setIsProjectDropdownOpen={setIsProjectDropdownOpen}
+              availableProjects={availableProjects}
+              selectedProjectId={selectedProjectId}
+              setSelectedProjectId={setSelectedProjectId}
+              calculatedTytoPowerIndex={calculatedTytoPowerIndex}
+              notifications={notifications}
+              isNotificationsOpen={isNotificationsOpen}
+              onToggleNotifications={() => setIsNotificationsOpen((prev) => !prev)}
+              onMarkAllAsRead={markAllAsRead}
+              onClearNotification={clearNotification}
+              onRemoveNotification={removeNotification}
+            />
+
+            <main className="flex-1 p-6 space-y-6 max-w-[1600px] w-full mx-auto">
+              {activeTab === 'dashboard' ? (
+                <ProjectDashboardOverview
+                  activeProject={activeProject}
+                  dashboardCards={dashboardCards}
+                  financialHistory={financialHistory}
+                  productMetricsHistory={productMetricsHistory}
+                  alerts={alerts}
+                  teamMembers={teamMembers}
+                  users={users}
+                  kanbanTasks={kanbanTasks}
+                  missions={missions}
+                />
+              ) : (
+                <ProjectDashboardTabs
+                  activeTab={activeTab}
+                  kanbanTasks={kanbanTasks}
+                  teamMembers={teamMembers}
+                  users={users}
+                  groupedMissions={groupedMissions}
+                  courses={courses}
+                  clients={clients}
+                  isProjectLeader={isProjectLeader}
+                  clientForm={clientForm}
+                  isSavingClient={isSavingClient}
+                  handleCreateClient={handleCreateClient}
+                  handleClientFormChange={handleClientFormChange}
+                />
+              )}
+            </main>
+          </div>
         </div>
       </div>
     </div>

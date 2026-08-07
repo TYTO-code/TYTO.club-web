@@ -86,7 +86,7 @@ export default function Dashboard({ userData }: DashboardProps) {
       <Navbars />
 
       <main className="container mx-auto px-4 py-12">
-        <div className="w-full max-w-7xl mx-auto flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
+        <div className="w-full max-w-full mx-auto flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
           <CustomSidebar userId={userData?.uid} links={userData?.sidebarLinks} />
 
           <div className="w-full flex-1 min-w-0 space-y-8">

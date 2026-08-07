@@ -11,19 +11,23 @@ interface AchievementsPanelProps {
 }
 
 export default function AchievementsPanel({ unlockedAchievements = [] }: AchievementsPanelProps) {
-  const userAchievementsFullData = unlockedAchievements
+  const dedupedAchievements = Array.from(
+    new Map(unlockedAchievements.map((achievement) => [achievement.id, achievement])).values()
+  );
+
+  const userAchievementsFullData = dedupedAchievements
     .map((achievement) => achievementsList.find(def => def.id === achievement.id))
     .filter(Boolean);
 
   const hasAchievements = userAchievementsFullData.length > 0;
 
   return (
-    <section className="bg-slate-900/40 p-6 rounded-xl border border-white/5 flex flex-col h-full">
+    <section className="bg-slate-900/40 p-6 rounded-xl border border-white/5 flex flex-col h-[600px]">
       <h3 className="text-sm font-bold text-yellow-500/80 uppercase mb-4 tracking-widest">
         Conquistas ({userAchievementsFullData.length})
       </h3>
-      
-      <div className="space-y-4 overflow-y-auto flex-1 max-h-[350px] pr-1">
+
+      <div className="space-y-4 overflow-y-auto flex-1 pr-1">
         {hasAchievements ? (
           userAchievementsFullData.map((achievement) => (
             <div 

@@ -95,3 +95,11 @@ export function InfoBanner({ message }: { message: string }) {
     </div>
   );
 }
+
+export function SuccessBanner({ message }: { message: string }) {
+  return (
+    <div role="status" className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-xs text-emerald-300 font-mono">
+      {message}
+    </div>
+  );
+}

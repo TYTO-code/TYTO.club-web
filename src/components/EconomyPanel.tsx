@@ -47,7 +47,7 @@ export default function EconomyPanel({
     : "Nenhuma";
 
   return (
-    <section className="bg-slate-900/40 p-6 rounded-xl border border-white/5">
+    <section className="bg-slate-900/40 p-6 rounded-xl border border-white/5 h-[600px] flex flex-col">
       <div className="flex items-center gap-2 mb-6">
         <Coins className="text-yellow-500 w-5 h-5" />
 
@@ -56,7 +56,7 @@ export default function EconomyPanel({
         </h3>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-4 overflow-y-auto flex-1 pr-1">
         <div>
           <p className="text-xs text-slate-400 uppercase">
             Saldo Atual

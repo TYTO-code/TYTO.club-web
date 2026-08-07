@@ -14,6 +14,7 @@ import {
   Binary,
   Clock,
   Wand2,
+  Database,
 } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import JsonFormatterTool from '../components/dev-tools/JsonFormatterTool';
@@ -23,6 +24,7 @@ import HashGeneratorTool from '../components/dev-tools/HashGeneratorTool';
 import Base64Tool from '../components/dev-tools/Base64Tool';
 import TimestampConverterTool from '../components/dev-tools/TimestampConverterTool';
 import FakeDataGeneratorTool from '../components/dev-tools/FakeDataGeneratorTool';
+import SqlValidatorTool from '../components/dev-tools/SqlValidatorTool';
 
 interface DevToolDefinition {
   id: string;
@@ -82,6 +84,13 @@ const DEV_TOOLS: DevToolDefinition[] = [
     icon: Wand2,
     Component: FakeDataGeneratorTool,
   },
+  {
+    id: 'sql',
+    name: 'SQL Validator',
+    description: 'Valide a sintaxe e formate consultas SQL em diferentes dialetos.',
+    icon: Database,
+    Component: SqlValidatorTool,
+  },
 ];
 
 export default function DeveloperTools() {
@@ -119,7 +128,7 @@ export default function DeveloperTools() {
               </h1>
               <p className="text-slate-400 text-sm mt-1 max-w-xl">
                 Utilitários essenciais para o dia a dia de desenvolvimento. Tudo roda localmente no seu
-                navegador — nenhum dado sai da sua máquina.
+                navegador
               </p>
             </div>
 
