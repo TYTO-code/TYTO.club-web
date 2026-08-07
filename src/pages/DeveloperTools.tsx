@@ -128,7 +128,7 @@ export default function DeveloperTools() {
               </h1>
               <p className="text-slate-400 text-sm mt-1 max-w-xl">
                 Utilitários essenciais para o dia a dia de desenvolvimento. Tudo roda localmente no seu
-                navegador — nenhum dado sai da sua máquina.
+                navegador
               </p>
             </div>
 

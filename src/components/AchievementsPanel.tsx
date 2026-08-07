@@ -27,7 +27,7 @@ export default function AchievementsPanel({ unlockedAchievements = [] }: Achieve
         Conquistas ({userAchievementsFullData.length})
       </h3>
       
-      <div className="space-y-4 overflow-y-auto flex-1 max-h-[350px] pr-1">
+      <div className="space-y-4 overflow-y-auto flex-1 max-h-[520px] pr-1">
         {hasAchievements ? (
           userAchievementsFullData.map((achievement) => (
             <div 
