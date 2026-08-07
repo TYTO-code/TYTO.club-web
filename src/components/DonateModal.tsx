@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { transferDracmas } from "../services/economyService";
+import { createNotification } from "../services/notificationService";
 import { useUsers } from "../hooks/useUsers";
 
 interface DonateModalProps {
   currentUserId: string;
+  currentUserName?: string;
   currentBalance: number;
   onDonationSuccess?: () => void | Promise<void>;
 }
 
 export default function DonateModal({
     currentUserId,
+    currentUserName,
     currentBalance,
     onDonationSuccess,
 }: DonateModalProps) {
@@ -56,6 +59,17 @@ export default function DonateModal({
             selectedUser,
             amount
         );
+
+        try {
+            await createNotification({
+                userId: selectedUser,
+                title: "Dracmas recebidos",
+                message: `Você recebeu ${amount} Ð de ${currentUserName || "um membro"}.`,
+                type: "success",
+            });
+        } catch (notificationError) {
+            console.error("Erro ao notificar recebimento de Dracmas:", notificationError);
+        }
 
         await onDonationSuccess?.();
 

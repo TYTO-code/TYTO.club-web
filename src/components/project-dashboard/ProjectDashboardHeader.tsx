@@ -1,7 +1,5 @@
 import React from 'react';
 import { Search, Flame, ChevronDown } from 'lucide-react';
-import NotificationsPanel from '../NotificationsPanel';
-import type { AppNotification } from '../../hooks/useNotifications';
 import { useTranslation } from '../../hooks/useTranslation';
 
 interface ProjectDashboardHeaderProps {
@@ -24,12 +22,6 @@ interface ProjectDashboardHeaderProps {
   selectedProjectId: string;
   setSelectedProjectId: (value: string) => void;
   calculatedTytoPowerIndex: number;
-  notifications: AppNotification[];
-  isNotificationsOpen: boolean;
-  onToggleNotifications: () => void;
-  onMarkAllAsRead: () => Promise<void>;
-  onClearNotification: (notificationId: string) => Promise<void>;
-  onRemoveNotification: (notificationId: string) => Promise<void>;
 }
 
 export default function ProjectDashboardHeader({
@@ -43,12 +35,6 @@ export default function ProjectDashboardHeader({
   selectedProjectId,
   setSelectedProjectId,
   calculatedTytoPowerIndex,
-  notifications,
-  isNotificationsOpen,
-  onToggleNotifications,
-  onMarkAllAsRead,
-  onClearNotification,
-  onRemoveNotification,
 }: ProjectDashboardHeaderProps) {
   const { t } = useTranslation();
 
@@ -118,16 +104,6 @@ export default function ProjectDashboardHeader({
             className="w-64 bg-slate-950 border border-white/5 rounded-lg pl-9 pr-4 py-1.5 text-xs font-mono text-slate-300 focus:outline-none focus:border-cyan-500/50 transition-all placeholder:text-slate-600"
           />
         </div>
-
-        <NotificationsPanel
-          notifications={notifications}
-          isOpen={isNotificationsOpen}
-          onToggle={onToggleNotifications}
-          onMarkAllAsRead={onMarkAllAsRead}
-          onClearNotification={onClearNotification}
-          onRemoveNotification={onRemoveNotification}
-          unreadCount={notifications.length}
-        />
 
         <div className="px-3 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 font-mono text-xs flex items-center gap-2">
           <Flame className="w-3.5 h-3.5 animate-pulse" /> IPT: {calculatedTytoPowerIndex}

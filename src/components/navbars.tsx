@@ -12,10 +12,12 @@ import {
   X 
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
+import { useNotifications } from '../hooks/useNotifications';
 import { useTranslation } from '../hooks/useTranslation';
 import { signOut } from 'firebase/auth';
 import { auth } from '../services/firebase';
 import EditProfileModal from './EditProfileModal';
+import NotificationsPanel from './NotificationsPanel';
 
 interface Rank {
   name: string;
@@ -130,8 +132,10 @@ const getDynamicProgress = (userXp: number) => {
 const Navbars = () => {
   const { userData, loading } = useUserData();
   const { t } = useTranslation();
-  const [isModalOpen, setIsModalOpen] = useState(false);  
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const { notifications, markAllAsRead, clearNotification, removeNotification } = useNotifications(userData?.uid);
 
   useEffect(() => {
     if (isMobileMenuOpen) {
@@ -249,7 +253,17 @@ const Navbars = () => {
       </div>
 
       <div className="flex items-center justify-end gap-3 sm:gap-4 flex-1 md:flex-initial">
-        
+
+        <NotificationsPanel
+          notifications={notifications}
+          isOpen={isNotificationsOpen}
+          onToggle={() => setIsNotificationsOpen((prev) => !prev)}
+          onMarkAllAsRead={markAllAsRead}
+          onClearNotification={clearNotification}
+          onRemoveNotification={removeNotification}
+          unreadCount={notifications.length}
+        />
+
         <div className="hidden md:flex items-center gap-3 pl-6 border-l border-white/10">
           <div 
             className="text-right cursor-pointer hover:opacity-80 transition-opacity"

@@ -14,12 +14,14 @@ import {
   X,
 } from "lucide-react";
 
+import { doc, setDoc, arrayUnion } from "firebase/firestore";
 import { checkAccess } from "../utils/tierValidation";
 import {
   acceptMission,
   type Mission,
 } from "../services/missionService";
 import { useUserData } from "../hooks/useUserData";
+import { db } from "../services/firebase";
 import {
   MISSION_CATEGORIES,
   resolveMissionCategory,
@@ -225,6 +227,18 @@ export default function MissionBoard({
 
     try {
       await acceptMission(mission.id);
+
+      if (userData?.uid) {
+        try {
+          await setDoc(
+            doc(db, "missionWatchers", mission.id),
+            { uids: arrayUnion(userData.uid) },
+            { merge: true }
+          );
+        } catch (watcherError) {
+          console.error("Erro ao registrar interesse na missão:", watcherError);
+        }
+      }
 
       alert(
         "Contrato aceito! Vá para 'Missões Ativas' para tentar concluí-lo primeiro."

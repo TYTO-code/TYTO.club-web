@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Clock } from 'lucide-react';
+import { Plus, Clock, UserMinus } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
 
 interface ProjectDashboardTabsProps {
@@ -28,6 +28,16 @@ interface ProjectDashboardTabsProps {
   isSavingClient: boolean;
   handleCreateClient: (e: React.FormEvent) => Promise<void>;
   handleClientFormChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => void;
+  assignableUsers: any[];
+  newMemberId: string;
+  setNewMemberId: (id: string) => void;
+  newMemberRole: 'partner' | 'contributor';
+  setNewMemberRole: (role: 'partner' | 'contributor') => void;
+  isAddingMember: boolean;
+  handleAddMember: (e: React.FormEvent) => Promise<void>;
+  removingMemberId: string | null;
+  handleRemoveMember: (uid: string) => Promise<void>;
+  memberActionError: string | null;
 }
 
 export default function ProjectDashboardTabs({
@@ -43,6 +53,16 @@ export default function ProjectDashboardTabs({
   isSavingClient,
   handleCreateClient,
   handleClientFormChange,
+  assignableUsers,
+  newMemberId,
+  setNewMemberId,
+  newMemberRole,
+  setNewMemberRole,
+  isAddingMember,
+  handleAddMember,
+  removingMemberId,
+  handleRemoveMember,
+  memberActionError,
 }: ProjectDashboardTabsProps) {
   const { t, locale } = useTranslation();
   const currencyLocale = locale === 'en' ? 'en-US' : 'pt-BR';
@@ -112,13 +132,60 @@ export default function ProjectDashboardTabs({
           <p className="text-xs font-mono text-slate-400">{t.projectDashboard.operationalTracking}</p>
         </div>
 
+        {isProjectLeader && (
+          <div className="p-5 rounded-xl bg-[#090d1f]/60 border border-white/5 space-y-4">
+            <h3 className="text-xs font-mono uppercase tracking-widest text-slate-200">Gerenciar Membros</h3>
+
+            {memberActionError && (
+              <p className="text-xs text-rose-400 font-mono">{memberActionError}</p>
+            )}
+
+            <form onSubmit={handleAddMember} className="flex flex-col sm:flex-row gap-3">
+              <select
+                value={newMemberId}
+                onChange={(e) => setNewMemberId(e.target.value)}
+                disabled={isAddingMember || assignableUsers.length === 0}
+                className="flex-1 rounded-lg bg-slate-950 border border-white/5 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40 disabled:opacity-50"
+              >
+                <option value="">
+                  {assignableUsers.length === 0 ? 'Nenhum usuário disponível' : 'Selecione um usuário'}
+                </option>
+                {assignableUsers.map((user: any) => (
+                  <option key={user.uid} value={user.uid}>{user.name}</option>
+                ))}
+              </select>
+
+              <select
+                value={newMemberRole}
+                onChange={(e) => setNewMemberRole(e.target.value as 'partner' | 'contributor')}
+                disabled={isAddingMember}
+                className="rounded-lg bg-slate-950 border border-white/5 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40 disabled:opacity-50"
+              >
+                <option value="contributor">Contributor</option>
+                <option value="partner">Partner</option>
+              </select>
+
+              <button
+                type="submit"
+                disabled={isAddingMember || !newMemberId}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cyan-500 disabled:opacity-60"
+              >
+                {isAddingMember ? <span className="animate-spin">↻</span> : <Plus className="w-4 h-4" />}
+                Adicionar
+              </button>
+            </form>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           <div className="xl:col-span-2 space-y-3">
             {teamMembers.length === 0 ? (
               <p className="text-xs font-mono text-slate-600 italic">{t.projectDashboard.noMembersInUnit}</p>
             ) : (
-              teamMembers.map((member: any) => (
-                <div key={member.id} className="p-4 rounded-xl bg-[#090d1f]/60 border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              teamMembers.map((member: any, index: number) => {
+                const memberUid = member.uid || member.id;
+                return (
+                <div key={memberUid || index} className="p-4 rounded-xl bg-[#090d1f]/60 border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center font-mono text-xs text-indigo-400 font-bold">
                       {(member.name || 'M').split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase()}
@@ -129,22 +196,41 @@ export default function ProjectDashboardTabs({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-4 text-left font-mono text-xs">
-                    <div>
-                      <p className="text-slate-500 text-[10px] uppercase">{t.projectDashboard.levelXp}</p>
-                      <p className="text-cyan-400 font-bold">Lvl {member.level} <span className="text-slate-400 font-normal text-[10px]">({member.xp} XP)</span></p>
+                  <div className="flex items-center gap-4">
+                    <div className="grid grid-cols-3 gap-4 text-left font-mono text-xs">
+                      <div>
+                        <p className="text-slate-500 text-[10px] uppercase">{t.projectDashboard.levelXp}</p>
+                        <p className="text-cyan-400 font-bold">Lvl {member.level} <span className="text-slate-400 font-normal text-[10px]">({member.xp} XP)</span></p>
+                      </div>
+                      <div>
+                        <p className="text-slate-500 text-[10px] uppercase">{t.projectDashboard.currentAllocation}</p>
+                        <p className="text-slate-200 truncate max-w-[120px]">{member.project}</p>
+                      </div>
+                      <div>
+                        <p className="text-slate-500 text-[10px] uppercase">{t.projectDashboard.status}</p>
+                        <span className={`inline-block w-2 h-2 rounded-full ${member.status === 'optimal' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-slate-500 text-[10px] uppercase">{t.projectDashboard.currentAllocation}</p>
-                      <p className="text-slate-200 truncate max-w-[120px]">{member.project}</p>
-                    </div>
-                    <div>
-                      <p className="text-slate-500 text-[10px] uppercase">{t.projectDashboard.status}</p>
-                      <span className={`inline-block w-2 h-2 rounded-full ${member.status === 'optimal' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-                    </div>
+
+                    {isProjectLeader && member.role !== 'leader' && memberUid && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveMember(memberUid)}
+                        disabled={removingMemberId === memberUid}
+                        aria-label={`Remover ${member.name}`}
+                        className="p-2 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors disabled:opacity-50"
+                      >
+                        {removingMemberId === memberUid ? (
+                          <span className="animate-spin block w-4 h-4">↻</span>
+                        ) : (
+                          <UserMinus className="w-4 h-4" />
+                        )}
+                      </button>
+                    )}
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>
 

@@ -8,12 +8,14 @@ interface EconomyPanelProps {
   dracmas: number;
   lastMonthlyFee?: string;
   userId: string;
+  userName?: string;
 }
 
 export default function EconomyPanel({
   dracmas,
   lastMonthlyFee,
   userId,
+  userName,
 }: EconomyPanelProps) {
   const { transactions, loading, error, refreshTransactions } = useTransactions();
 
@@ -69,6 +71,7 @@ export default function EconomyPanel({
 
         <DonateModal
           currentUserId={userId}
+          currentUserName={userName}
           currentBalance={dracmas}
           onDonationSuccess={refreshTransactions}
         />

@@ -8,6 +8,8 @@ import {
   Zap,
 } from "lucide-react";
 
+import { doc, getDoc } from "firebase/firestore";
+
 import {
   useActiveContracts,
 } from "../hooks/useActiveContracts";
@@ -16,6 +18,9 @@ import {
   completeContract,
   type UserMission,
 } from "../services/missionService";
+
+import { db } from "../services/firebase";
+import { createNotificationsForUsers } from "../services/notificationService";
 
 import LevelUpModal from "./LevelUpModal";
 
@@ -69,6 +74,24 @@ export default function ActiveContracts({
         );
 
       await refreshContracts?.();
+
+      try {
+        const watchersSnap = await getDoc(
+          doc(db, "missionWatchers", result.missionId)
+        );
+        const watcherUids = (watchersSnap.data()?.uids || []) as string[];
+        const otherWatchers = watcherUids.filter((uid) => uid !== userId);
+
+        if (otherWatchers.length > 0) {
+          await createNotificationsForUsers(otherWatchers, {
+            title: "Missão concluída",
+            message: `A missão "${contract.title}", que você também aceitou, foi concluída por outro membro.`,
+            type: "info",
+          });
+        }
+      } catch (notifyError) {
+        console.error("Erro ao notificar interessados na missão:", notifyError);
+      }
 
       if (result.leveledUp) {
         setLevelUpTier(

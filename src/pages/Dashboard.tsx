@@ -120,6 +120,7 @@ export default function Dashboard({ userData }: DashboardProps) {
                   dracmas={userData?.dracmas ?? 0}
                   lastMonthlyFee={userData?.lastMonthlyFee}
                   userId={userData?.uid}
+                  userName={userData?.displayName || userData?.name}
                />
             </section>
 

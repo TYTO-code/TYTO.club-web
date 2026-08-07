@@ -2,9 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import { ShieldAlert } from 'lucide-react';
-import { doc, updateDoc, arrayUnion, serverTimestamp } from 'firebase/firestore';
-import { useNotifications } from '../hooks/useNotifications';
-import NotificationsPanel from '../components/NotificationsPanel';
+import { doc, updateDoc, arrayUnion, serverTimestamp, deleteField } from 'firebase/firestore';
 import { useUserData } from '../hooks/useUserData';
 import { useUserProfile } from '../hooks/useUserProfile';
 import { useUsers } from '../hooks/useUsers';
@@ -52,13 +50,17 @@ export default function ProjectDashboard() {
     budget: '',
   });
   const [isSavingClient, setIsSavingClient] = useState(false);
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [newMemberId, setNewMemberId] = useState('');
+  const [newMemberRole, setNewMemberRole] = useState<'partner' | 'contributor'>('contributor');
+  const [isAddingMember, setIsAddingMember] = useState(false);
+  const [removingMemberId, setRemovingMemberId] = useState<string | null>(null);
+  const [memberActionError, setMemberActionError] = useState<string | null>(null);
 
   // --- HOOKS DE CONEXÃO REAL COM O FIREBASE ---
   const { userData, loading: userDataLoading } = useUserData();
   const { profile: userProfile, loading: userProfileLoading, error: userProfileError } = useUserProfile();
   const { users, loading: usersLoading } = useUsers(userData?.uid);
-  const { projects, loading: projectsLoading } = useProjectStats();
+  const { projects, loading: projectsLoading, refreshProjects } = useProjectStats();
   const isAdmin = userData?.admin === true;
   const availableProjects = useMemo(() => {
     const allProjects = projects || [];
@@ -66,13 +68,12 @@ export default function ProjectDashboard() {
     if (!userData?.uid) return [];
     return allProjects.filter((project) => Boolean(project.members?.[userData.uid]));
   }, [projects, isAdmin, userData?.uid]);
-  const { teamMembers: projectTeamMembers, loading: projectTeamLoading } = useProjectTeamMembers(selectedProjectId);
+  const { teamMembers: projectTeamMembers, loading: projectTeamLoading, refreshTeamMembers } = useProjectTeamMembers(selectedProjectId);
   const { missions, loading: missionsLoading } = useMissions(
     selectedProjectId || null,
     userProfile?.countryCode || userData?.countryCode || ''
   );
   const { activeContracts, loading: contractsLoading } = useActiveContracts(userData?.uid);
-  const { notifications, loading: notificationsLoading, markAllAsRead, clearNotification, removeNotification } = useNotifications(userData?.uid);
 
   useEffect(() => {
     if (availableProjects.length === 0) return;
@@ -88,7 +89,7 @@ export default function ProjectDashboard() {
     day: 'numeric'
   });
 
-  const isLoading = userDataLoading || userProfileLoading || usersLoading || projectsLoading || projectTeamLoading || missionsLoading || contractsLoading || notificationsLoading;
+  const isLoading = userDataLoading || userProfileLoading || usersLoading || projectsLoading || projectTeamLoading || missionsLoading || contractsLoading;
 
   // Filtro puro do projeto ativo
   const activeProject = useMemo(() => {
@@ -235,6 +236,74 @@ export default function ProjectDashboard() {
     })) as ProjectClient[];
   }, [activeProject]);
 
+  const assignableUsers = useMemo(() => {
+    const currentMembers = activeProject?.members || {};
+    return (users || []).filter((user) => !currentMembers[user.uid]);
+  }, [users, activeProject]);
+
+  const handleAddMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMemberActionError(null);
+
+    if (!activeProject) return;
+    if (!isProjectLeader) {
+      setMemberActionError('Apenas o líder do projeto pode gerenciar membros.');
+      return;
+    }
+    if (!newMemberId) {
+      setMemberActionError('Selecione um membro para adicionar.');
+      return;
+    }
+
+    setIsAddingMember(true);
+
+    try {
+      const projectRef = doc(db, 'project_stats', activeProject.id);
+      await updateDoc(projectRef, {
+        [`members.${newMemberId}`]: newMemberRole,
+      });
+
+      setNewMemberId('');
+      setNewMemberRole('contributor');
+      await Promise.all([refreshProjects(), refreshTeamMembers()]);
+    } catch (error) {
+      console.error('Erro ao adicionar membro:', error);
+      setMemberActionError('Não foi possível adicionar o membro. Tente novamente.');
+    } finally {
+      setIsAddingMember(false);
+    }
+  };
+
+  const handleRemoveMember = async (uid: string) => {
+    setMemberActionError(null);
+
+    if (!activeProject) return;
+    if (!isProjectLeader) {
+      setMemberActionError('Apenas o líder do projeto pode gerenciar membros.');
+      return;
+    }
+    if (uid === userData?.uid) {
+      setMemberActionError('O líder não pode remover a si mesmo do projeto.');
+      return;
+    }
+
+    setRemovingMemberId(uid);
+
+    try {
+      const projectRef = doc(db, 'project_stats', activeProject.id);
+      await updateDoc(projectRef, {
+        [`members.${uid}`]: deleteField(),
+      });
+
+      await Promise.all([refreshProjects(), refreshTeamMembers()]);
+    } catch (error) {
+      console.error('Erro ao remover membro:', error);
+      setMemberActionError('Não foi possível remover o membro. Tente novamente.');
+    } finally {
+      setRemovingMemberId(null);
+    }
+  };
+
   const handleClientFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setClientForm((prev) => ({ ...prev, [name]: value }));
@@ -354,12 +423,6 @@ export default function ProjectDashboard() {
               selectedProjectId={selectedProjectId}
               setSelectedProjectId={setSelectedProjectId}
               calculatedTytoPowerIndex={calculatedTytoPowerIndex}
-              notifications={notifications}
-              isNotificationsOpen={isNotificationsOpen}
-              onToggleNotifications={() => setIsNotificationsOpen((prev) => !prev)}
-              onMarkAllAsRead={markAllAsRead}
-              onClearNotification={clearNotification}
-              onRemoveNotification={removeNotification}
             />
 
             <main className="flex-1 p-6 space-y-6 max-w-[1600px] w-full mx-auto">
@@ -389,6 +452,16 @@ export default function ProjectDashboard() {
                   isSavingClient={isSavingClient}
                   handleCreateClient={handleCreateClient}
                   handleClientFormChange={handleClientFormChange}
+                  assignableUsers={assignableUsers}
+                  newMemberId={newMemberId}
+                  setNewMemberId={setNewMemberId}
+                  newMemberRole={newMemberRole}
+                  setNewMemberRole={setNewMemberRole}
+                  isAddingMember={isAddingMember}
+                  handleAddMember={handleAddMember}
+                  removingMemberId={removingMemberId}
+                  handleRemoveMember={handleRemoveMember}
+                  memberActionError={memberActionError}
                 />
               )}
             </main>
