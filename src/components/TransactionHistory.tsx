@@ -57,7 +57,7 @@ export default function TransactionHistory({
         getTransactionTime(second) -
         getTransactionTime(first)
     )
-    .slice(0, 5);
+    .slice(0, 4);
 
   return (
     <div className="border-t border-white/5 pt-4">
@@ -97,11 +97,11 @@ export default function TransactionHistory({
                         ? "Compra realizada"
                         : isSent
                           ? transaction.toName
-                            ? `Doação para ${transaction.toName}`
-                            : "Doação enviada"
+                            ? `Transação para ${transaction.toName}`
+                            : "Transação enviada"
                           : transaction.fromName
-                            ? `Doação de ${transaction.fromName}`
-                            : "Doação recebida"}
+                            ? `Transação de ${transaction.fromName}`
+                            : "Transação recebida"}
                   </span>
                 </div>
 

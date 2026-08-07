@@ -86,12 +86,13 @@ export default function CustomSidebar({ userId, links = [] }: CustomSidebarProps
   };
 
   return (
-    <aside className="w-full lg:w-56 shrink-0 lg:sticky lg:top-24">
+    <aside className="group/sidebar w-full lg:w-14 lg:hover:w-56 shrink-0 lg:sticky lg:top-24 lg:overflow-hidden transition-all duration-300 ease-in-out">
       <div className="rounded-xl bg-slate-900/50 border border-white/5 p-4 space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2 px-1">
-          <Link2 className="w-3.5 h-3.5" /> Meus atalhos
+        <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2 px-1 whitespace-nowrap">
+          <Link2 className="w-3.5 h-3.5 shrink-0" /> <span className="lg:hidden lg:group-hover/sidebar:inline">Meus atalhos</span>
         </h3>
 
+        <div className="lg:hidden lg:group-hover/sidebar:block space-y-3">
         <div className="space-y-1.5">
           {links.map((link) => (
             <div key={link.id} className="group relative">
@@ -178,6 +179,7 @@ export default function CustomSidebar({ userId, links = [] }: CustomSidebarProps
             <Plus className="w-3.5 h-3.5" /> Adicionar botão
           </button>
         )}
+        </div>
       </div>
     </aside>
   );
