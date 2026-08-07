@@ -14,6 +14,7 @@ import {
   type CreateMissionInput,
 } from '../services/missionService';
 import { MISSION_CATEGORIES_LIST } from '../constants/registry';
+import { useAlertModal } from './AlertModalProvider';
 
 interface LeaderProject {
   id: string;
@@ -33,6 +34,8 @@ export default function CreateMissionModal({
   leaderProjects,
   onMissionCreated,
 }: CreateMissionModalProps) {
+  const { showAlert } = useAlertModal();
+
   const [title, setTitle] =
     useState('');
 
@@ -199,8 +202,9 @@ export default function CreateMissionModal({
 
       await onMissionCreated?.();
 
-      alert(
-        'Missão criada com sucesso! Os Dracmas foram reservados no pool de recompensa.'
+      showAlert(
+        'Missão criada com sucesso! Os Dracmas foram reservados no pool de recompensa.',
+        { type: 'success' }
       );
 
       resetForm();

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { transferDracmas } from "../services/economyService";
 import { createNotification } from "../services/notificationService";
 import { useUsers } from "../hooks/useUsers";
+import { useAlertModal } from "./AlertModalProvider";
 
 interface DonateModalProps {
   currentUserId: string;
@@ -18,6 +19,7 @@ export default function DonateModal({
 }: DonateModalProps) {
     
     const { users } = useUsers(currentUserId);
+    const { showAlert, showConfirm } = useAlertModal();
     const [selectedUser, setSelectedUser] = useState("");
     const [search, setSearch] = useState("");
     const [amount, setAmount] = useState(0);
@@ -31,23 +33,24 @@ export default function DonateModal({
 
     const handleDonate = async () => {
         if (!selectedUser) {
-            alert("Selecione um usuário.");
+            showAlert("Selecione um usuário.", { type: "warning" });
             return;
         }
 
         if (amount <= 0) {
-            alert("Informe um valor válido.");
+            showAlert("Informe um valor válido.", { type: "warning" });
             return;
         }
 
         if (amount > currentBalance) {
-            alert("Você não possui dracmas suficientes.");
+            showAlert("Você não possui dracmas suficientes.", { type: "warning" });
             return;
         }
 
         try{
-            const confirmed = window.confirm(
-            `Deseja doar ${amount} Ð para ${selectedUserData?.name}?`
+            const confirmed = await showConfirm(
+                `Deseja doar ${amount} Ð para ${selectedUserData?.name}?`,
+                { title: "Confirmar doação", confirmLabel: "Doar" }
             );
 
         if (!confirmed) {
@@ -73,7 +76,7 @@ export default function DonateModal({
 
         await onDonationSuccess?.();
 
-        alert("Doação realizada!");
+        showAlert("Doação realizada!", { type: "success" });
         setOpen(false);
         setAmount(0);
         setSelectedUser("");
@@ -84,7 +87,7 @@ export default function DonateModal({
             ? error.message
             : "Erro ao realizar doação.";
 
-        alert(message);
+        showAlert(message, { type: "error" });
         console.error(error);
         }
     };

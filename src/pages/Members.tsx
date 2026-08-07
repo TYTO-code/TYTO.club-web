@@ -6,6 +6,7 @@ import { db, auth } from '../services/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { collection, onSnapshot, doc, updateDoc, getDoc } from 'firebase/firestore';
 import { useTranslation } from '../hooks/useTranslation';
+import { useAlertModal } from '../components/AlertModalProvider';
 
 interface Member {
   id: string;
@@ -26,6 +27,7 @@ interface Member {
 
 export default function MembersPage() {
   const { t, locale } = useTranslation();
+  const { showAlert } = useAlertModal();
   const [members, setMembers] = useState<Member[]>([]);
   const [memberProjects, setMemberProjects] = useState<Record<string, string[]>>({});
   const [searchQuery, setSearchQuery] = useState('');
@@ -126,7 +128,7 @@ export default function MembersPage() {
       setSelectedMember(null);
     } catch (error) {
       console.error("Erro ao salvar dados regionais:", error);
-      alert("Não foi possível salvar as alterações regionais. Tente novamente.");
+      showAlert("Não foi possível salvar as alterações regionais. Tente novamente.", { type: "error" });
     } finally {
       setIsSaving(false);
     }

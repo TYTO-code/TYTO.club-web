@@ -5,8 +5,10 @@ import { createPortal } from 'react-dom';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { X, GitBranch, Camera, Link2, Upload, Activity, Globe, Code2, Plus } from 'lucide-react'; // Importado o Globe
+import { useAlertModal } from './AlertModalProvider';
 
 export default function EditProfileModal({ isOpen, onClose, userData, userId }: any) {
+  const { showAlert } = useAlertModal();
   const [name, setName] = useState(userData?.name || '');
   const [photoUrl, setPhotoUrl] = useState(userData?.photoUrl || '');
   const [githubUrl, setGithubUrl] = useState(userData?.githubUrl || '');
@@ -68,7 +70,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
     if (!file) return;
 
     if (file.size > 2 * 1024 * 1024) {
-      alert("A imagem deve ter no máximo 2MB.");
+      showAlert("A imagem deve ter no máximo 2MB.", { type: "warning" });
       return;
     }
 

@@ -18,6 +18,7 @@ import ProjectDashboardHeader from '../components/project-dashboard/ProjectDashb
 import ProjectDashboardOverview from '../components/project-dashboard/ProjectDashboardOverview';
 import ProjectDashboardTabs from '../components/project-dashboard/ProjectDashboardTabs';
 import { useTranslation } from '../hooks/useTranslation';
+import { useAlertModal } from '../components/AlertModalProvider';
 
 export interface ProjectStatsWithId extends ProjectStats {
   id: string;
@@ -38,6 +39,7 @@ interface ProjectClient {
 
 export default function ProjectDashboard() {
   const { t, locale } = useTranslation();
+  const { showAlert } = useAlertModal();
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
@@ -314,7 +316,7 @@ export default function ProjectDashboard() {
 
     if (!activeProject) return;
     if (!isProjectLeader) {
-      alert('Apenas o líder do projeto pode cadastrar clientes.');
+      showAlert('Apenas o líder do projeto pode cadastrar clientes.', { type: 'warning' });
       return;
     }
 
@@ -323,7 +325,7 @@ export default function ProjectDashboard() {
     const budget = Number(clientForm.budget);
 
     if (!name || !description || !Number.isFinite(budget) || budget <= 0) {
-      alert('Preencha o nome, descrição e um orçamento válido.');
+      showAlert('Preencha o nome, descrição e um orçamento válido.', { type: 'warning' });
       return;
     }
 
@@ -350,10 +352,10 @@ export default function ProjectDashboard() {
         segment: '',
         budget: '',
       });
-      alert('Cliente cadastrado com sucesso.');
+      showAlert('Cliente cadastrado com sucesso.', { type: 'success' });
     } catch (error) {
       console.error('Erro ao cadastrar cliente:', error);
-      alert('Não foi possível salvar o cliente. Tente novamente.');
+      showAlert('Não foi possível salvar o cliente. Tente novamente.', { type: 'error' });
     } finally {
       setIsSavingClient(false);
     }

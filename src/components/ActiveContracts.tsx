@@ -21,6 +21,7 @@ import {
 
 import { db } from "../services/firebase";
 import { createNotificationsForUsers } from "../services/notificationService";
+import { useAlertModal } from "./AlertModalProvider";
 
 import LevelUpModal from "./LevelUpModal";
 
@@ -36,6 +37,8 @@ export default function ActiveContracts({
     loading,
     refreshContracts,
   } = useActiveContracts(userId);
+
+  const { showAlert, showConfirm } = useAlertModal();
 
   const [
     completingContractId,
@@ -55,8 +58,9 @@ export default function ActiveContracts({
     }
 
     const confirmed =
-      window.confirm(
-        `Deseja finalizar o contrato "${contract.title}"?`
+      await showConfirm(
+        `Deseja finalizar o contrato "${contract.title}"?`,
+        { title: "Finalizar contrato", confirmLabel: "Finalizar" }
       );
 
     if (!confirmed) {
@@ -98,8 +102,9 @@ export default function ActiveContracts({
           result.newTier
         );
       } else {
-        alert(
-          `Contrato concluído! Você recebeu ${result.rewardXp} XP e ${result.rewardDracmas} Ð.`
+        showAlert(
+          `Contrato concluído! Você recebeu ${result.rewardXp} XP e ${result.rewardDracmas} Ð.`,
+          { type: "success" }
         );
       }
     } catch (error) {
@@ -108,10 +113,11 @@ export default function ActiveContracts({
         error
       );
 
-      alert(
+      showAlert(
         error instanceof Error
           ? error.message
-          : "Erro ao finalizar o contrato."
+          : "Erro ao finalizar o contrato.",
+        { type: "error" }
       );
     } finally {
       setCompletingContractId(

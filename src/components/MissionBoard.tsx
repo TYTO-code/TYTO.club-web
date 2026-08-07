@@ -22,6 +22,7 @@ import {
 } from "../services/missionService";
 import { useUserData } from "../hooks/useUserData";
 import { db } from "../services/firebase";
+import { useAlertModal } from "./AlertModalProvider";
 import {
   MISSION_CATEGORIES,
   resolveMissionCategory,
@@ -78,6 +79,7 @@ export default function MissionBoard({
   ] = useState<string | null>(null);
 
   const { userData } = useUserData();
+  const { showAlert } = useAlertModal();
 
   const categoryIcons: Record<
     string,
@@ -217,8 +219,9 @@ export default function MissionBoard({
     }
 
     if (mission.scope === "project") {
-      alert(
-        "O aceite de missões de projeto ainda não está habilitado."
+      showAlert(
+        "O aceite de missões de projeto ainda não está habilitado.",
+        { type: "warning" }
       );
       return;
     }
@@ -240,8 +243,9 @@ export default function MissionBoard({
         }
       }
 
-      alert(
-        "Contrato aceito! Vá para 'Missões Ativas' para tentar concluí-lo primeiro."
+      showAlert(
+        "Contrato aceito! Vá para 'Missões Ativas' para tentar concluí-lo primeiro.",
+        { type: "success" }
       );
 
       setSelectedMission(null);
@@ -252,7 +256,7 @@ export default function MissionBoard({
           ? acceptError.message
           : "Erro ao aceitar contrato.";
 
-      alert(message);
+      showAlert(message, { type: "error" });
       console.error(
         "Erro ao aceitar contrato:",
         acceptError

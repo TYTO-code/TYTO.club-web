@@ -15,6 +15,7 @@ import { Shield, User, Users, Coins, Sparkles, ShoppingCart, PlusCircle, X, Load
 import Navbars from '../components/navbars.tsx';
 import { useUserData } from '../hooks/useUserData';
 import { transferDracmas } from '../services/economyService';
+import { useAlertModal } from '../components/AlertModalProvider';
 
 const REQUEST_STATUS_LABELS = {
   OPEN: 'Aguardando vendedor',
@@ -93,6 +94,7 @@ export default function Marketplace() {
   const [isSubmittingForm, setIsSubmittingForm] = useState(false);
 
   const { userData, loading: loadingUserData } = useUserData();
+  const { showAlert } = useAlertModal();
   const userBalance = userData?.dracmas ?? 0;
   const currentUser = auth.currentUser;
 
@@ -196,7 +198,7 @@ export default function Marketplace() {
 
   const openCreateModal = () => {
     if (!currentUser) {
-      alert('Você precisa estar logado para usar o marketplace.');
+      showAlert('Você precisa estar logado para usar o marketplace.', { type: 'warning' });
       return;
     }
     setForm({ name: '', description: '', scope: 'PERSONAL', category: CATEGORY_OPTIONS[0], price: '', billingCadence: 'once' });
@@ -218,7 +220,7 @@ export default function Marketplace() {
     const resourceCategory = form.category.trim();
 
     if (!resourceName || !resourceDescription || !resourceCategory || !Number.isFinite(price) || price <= 0) {
-      alert('Preencha o recurso, a descrição, a categoria e um valor válido em Dracmas.');
+      showAlert('Preencha o recurso, a descrição, a categoria e um valor válido em Dracmas.', { type: 'warning' });
       return;
     }
 
@@ -242,7 +244,7 @@ export default function Marketplace() {
           requesterName: currentUser.displayName || userData?.name || 'Membro',
           status: 'OPEN',
         });
-        alert('Seu pedido foi criado e já está disponível para membros do clube.');
+        showAlert('Seu pedido foi criado e já está disponível para membros do clube.', { type: 'success' });
       } else {
         await addDoc(collection(db, 'marketplaceListings'), {
           ...base,
@@ -250,21 +252,21 @@ export default function Marketplace() {
           offererName: currentUser.displayName || userData?.name || 'Membro',
           status: 'ACTIVE',
         });
-        alert('Sua oferta foi publicada no marketplace.');
+        showAlert('Sua oferta foi publicada no marketplace.', { type: 'success' });
       }
 
       setIsFormModalOpen(false);
     } catch (error) {
       console.error(error);
-      alert('Não foi possível salvar. Tente novamente.');
+      showAlert('Não foi possível salvar. Tente novamente.', { type: 'error' });
     } finally {
       setIsSubmittingForm(false);
     }
   };
 
   const handleAcceptRequest = async (listing) => {
-    if (!currentUser) return alert('Você precisa estar logado para atender um pedido.');
-    if (currentUser.uid === listing.requesterId) return alert('Você não pode atender seu próprio pedido.');
+    if (!currentUser) return showAlert('Você precisa estar logado para atender um pedido.', { type: 'warning' });
+    if (currentUser.uid === listing.requesterId) return showAlert('Você não pode atender seu próprio pedido.', { type: 'warning' });
 
     setProcessingId(listing.id);
     try {
@@ -274,10 +276,10 @@ export default function Marketplace() {
         sellerName: currentUser.displayName || userData?.name || 'Vendedor',
         acceptedAt: serverTimestamp(),
       });
-      alert('Pedido aceito! Aguarde o pagamento do solicitante.');
+      showAlert('Pedido aceito! Aguarde o pagamento do solicitante.', { type: 'success' });
     } catch (error) {
       console.error(error);
-      alert('Não foi possível atender este pedido.');
+      showAlert('Não foi possível atender este pedido.', { type: 'error' });
     } finally {
       setProcessingId(null);
     }
@@ -301,7 +303,7 @@ export default function Marketplace() {
   const handlePayForRequest = async (listing) => {
     if (!currentUser) return;
     if (userBalance < listing.priceInDracmas) {
-      alert('Você não possui Dracmas suficientes para este pagamento.');
+      showAlert('Você não possui Dracmas suficientes para este pagamento.', { type: 'warning' });
       return;
     }
 
@@ -316,10 +318,10 @@ export default function Marketplace() {
         paidUntil: cadence === 'monthly' ? Timestamp.fromDate(addMonths(new Date(), 1)) : null,
       });
 
-      alert('Pagamento confirmado!');
+      showAlert('Pagamento confirmado!', { type: 'success' });
     } catch (error) {
       console.error(error);
-      alert(error instanceof Error ? error.message : 'Erro ao confirmar o pagamento.');
+      showAlert(error instanceof Error ? error.message : 'Erro ao confirmar o pagamento.', { type: 'error' });
     } finally {
       setProcessingId(null);
     }
@@ -340,10 +342,10 @@ export default function Marketplace() {
   };
 
   const handlePurchaseOffer = async (listing) => {
-    if (!currentUser) return alert('Você precisa estar logado para comprar um recurso.');
-    if (currentUser.uid === listing.offererId) return alert('Você não pode comprar sua própria oferta.');
+    if (!currentUser) return showAlert('Você precisa estar logado para comprar um recurso.', { type: 'warning' });
+    if (currentUser.uid === listing.offererId) return showAlert('Você não pode comprar sua própria oferta.', { type: 'warning' });
     if (userBalance < listing.priceInDracmas) {
-      alert('Você não possui Dracmas suficientes para este pagamento.');
+      showAlert('Você não possui Dracmas suficientes para este pagamento.', { type: 'warning' });
       return;
     }
 
@@ -376,10 +378,10 @@ export default function Marketplace() {
         });
       }
 
-      alert(listing.billingCadence === 'monthly' ? 'Assinatura confirmada!' : 'Compra confirmada!');
+      showAlert(listing.billingCadence === 'monthly' ? 'Assinatura confirmada!' : 'Compra confirmada!', { type: 'success' });
     } catch (error) {
       console.error(error);
-      alert(error instanceof Error ? error.message : 'Erro ao processar a compra.');
+      showAlert(error instanceof Error ? error.message : 'Erro ao processar a compra.', { type: 'error' });
     } finally {
       setProcessingId(null);
     }

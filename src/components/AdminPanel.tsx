@@ -9,8 +9,10 @@ import {
 import { Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus, Globe } from 'lucide-react';
 import CreateProjectModal from './CreateProjectModal';
 import { MISSION_CATEGORIES_LIST } from '../constants/registry';
+import { useAlertModal } from './AlertModalProvider';
 
 export default function AdminPanel() {
+  const { showAlert } = useAlertModal();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'missions' | 'users' | 'projects'>('missions');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -44,17 +46,17 @@ export default function AdminPanel() {
     const rewardDracmas = Number(newMission.rewardDracmas);
 
     if (!title || !description) {
-      alert('Preencha o título e a descrição da missão.');
+      showAlert('Preencha o título e a descrição da missão.', { type: 'warning' });
       return;
     }
 
     if (!Number.isInteger(rewardXp) || rewardXp < 0) {
-      alert('A recompensa em XP deve ser maior ou igual a zero.');
+      showAlert('A recompensa em XP deve ser maior ou igual a zero.', { type: 'warning' });
       return;
     }
 
     if (!Number.isInteger(rewardDracmas) || rewardDracmas < 1) {
-      alert('A recompensa em Dracmas deve ser maior que zero.');
+      showAlert('A recompensa em Dracmas deve ser maior que zero.', { type: 'warning' });
       return;
     }
 
@@ -75,10 +77,11 @@ export default function AdminPanel() {
     try {
       const result = await createMissionWithRewardPool(missionData);
 
-      alert(
+      showAlert(
         `Missão criada com sucesso!\n` +
         `Dracmas reservados: ${result.rewardDracmas}\n` +
-        `Saldo restante: ${result.remainingBalance}`
+        `Saldo restante: ${result.remainingBalance}`,
+        { type: 'success' }
       );
 
       setNewMission({
@@ -93,7 +96,7 @@ export default function AdminPanel() {
       });
     } catch (error) {
       console.error('Erro ao criar missão:', error);
-      alert(error instanceof Error ? error.message : 'Falha ao criar missão.');
+      showAlert(error instanceof Error ? error.message : 'Falha ao criar missão.', { type: 'error' });
     } finally {
       setIsSubmitting(false);
     }
@@ -106,12 +109,12 @@ export default function AdminPanel() {
     const normalizedEmail = newUser.email.trim().toLowerCase();
 
     if (!normalizedName || !normalizedEmail) {
-      alert('Informe o nome e e-mail do recruta.');
+      showAlert('Informe o nome e e-mail do recruta.', { type: 'warning' });
       return;
     }
 
     if (newUser.password.length < 6) {
-      alert('A senha provisória deve ter pelo menos 6 caracteres.');
+      showAlert('A senha provisória deve ter pelo menos 6 caracteres.', { type: 'warning' });
       return;
     }
 
@@ -126,7 +129,7 @@ export default function AdminPanel() {
         newUser.nationality
       );
 
-      alert(`Recruta ${createdUser.name} ingressado com sucesso!`);
+      showAlert(`Recruta ${createdUser.name} ingressado com sucesso!`, { type: 'success' });
 
       setNewUser({
         name: '',
@@ -137,7 +140,7 @@ export default function AdminPanel() {
       });
     } catch (error) {
       console.error('Erro ao criar usuário:', error);
-      alert(error instanceof Error ? error.message : 'Falha ao criar usuário.');
+      showAlert(error instanceof Error ? error.message : 'Falha ao criar usuário.', { type: 'error' });
     } finally {
       setIsSubmitting(false);
     }
@@ -479,7 +482,7 @@ export default function AdminPanel() {
         onClose={() => setIsCreateProjectModalOpen(false)}
         onSuccess={(projectId) => {
           setIsCreateProjectModalOpen(false);
-          alert(`✓ Projeto "${projectId}" criado com sucesso!`);
+          showAlert(`Projeto "${projectId}" criado com sucesso!`, { type: 'success' });
         }}
       />
     </div>
