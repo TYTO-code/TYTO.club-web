@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
-import { X, GitBranch, Camera, Link2, Upload, Activity, Globe } from 'lucide-react'; // Importado o Globe
+import { X, GitBranch, Camera, Link2, Upload, Activity, Globe, Code2, Plus } from 'lucide-react'; // Importado o Globe
 
 export default function EditProfileModal({ isOpen, onClose, userData, userId }: any) {
   const [name, setName] = useState(userData?.name || '');
@@ -13,11 +13,28 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
   const [linkedinUrl, setLinkedinUrl] = useState(userData?.linkedinUrl || '');
   const [status, setStatus] = useState(userData?.status || 'Available');
   const [websiteUrl, setWebsiteUrl] = useState(userData?.websiteUrl || ''); // Novo Estado para o Website
+  const [techStack, setTechStack] = useState<string[]>(userData?.techStack || []);
+  const [techInput, setTechInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [showUrlInput, setShowUrlInput] = useState(false);
-  
+
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleAddTech = () => {
+    const trimmed = techInput.trim();
+    if (!trimmed) return;
+    if (techStack.some((tech) => tech.toLowerCase() === trimmed.toLowerCase())) {
+      setTechInput('');
+      return;
+    }
+    setTechStack((prev) => [...prev, trimmed]);
+    setTechInput('');
+  };
+
+  const handleRemoveTech = (index: number) => {
+    setTechStack((prev) => prev.filter((_, i) => i !== index));
+  };
 
   // Trava o scroll da página principal ao abrir o modal
   useEffect(() => {
@@ -41,6 +58,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
       setLinkedinUrl(userData.linkedinUrl || '');
       setStatus(userData.status || 'Available');
       setWebsiteUrl(userData.websiteUrl || ''); // Sincroniza o website vindo do banco
+      setTechStack(userData.techStack || []);
     }
   }, [userData]);
 
@@ -78,7 +96,8 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
         githubUrl: githubUrl.trim(),
         linkedinUrl: linkedinUrl.trim(),
         status: status,
-        websiteUrl: websiteUrl.trim() // Salvando o website no Firestore
+        websiteUrl: websiteUrl.trim(), // Salvando o website no Firestore
+        techStack
       });
 
       // Se duplicar esses dados na public_users, atualiza aqui também:
@@ -87,7 +106,8 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
         name,
         photoUrl: photoUrl.trim(),
         status: status,
-        websiteUrl: websiteUrl.trim() // Mantendo sincronizado no perfil público
+        websiteUrl: websiteUrl.trim(), // Mantendo sincronizado no perfil público
+        techStack
       }).catch(() => {
         // Ignora caso o documento público não exista
       });
@@ -257,7 +277,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
           <div>
             <label className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block mb-1 ml-0.5">LinkedIn (Link ou Usuário)</label>
             <div className="relative flex items-center">
-              <input 
+              <input
                 type="text"
                 placeholder="ex: in/seu-perfil"
                 value={linkedinUrl}
@@ -265,6 +285,59 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
                 className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
               />
             </div>
+          </div>
+
+          {/* Tech Stack */}
+          <div>
+            <label className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block mb-1 ml-0.5">Tech Stack</label>
+            <div className="relative flex items-center gap-2">
+              <div className="relative flex-1">
+                <Code2 size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+                <input
+                  type="text"
+                  placeholder="ex: React, Node.js, Python..."
+                  value={techInput}
+                  onChange={(e) => setTechInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddTech();
+                    }
+                  }}
+                  className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={handleAddTech}
+                disabled={!techInput.trim()}
+                className="shrink-0 p-2.5 rounded-lg bg-purple-500/10 border border-purple-500/30 text-purple-300 hover:bg-purple-500/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                aria-label="Adicionar tecnologia"
+              >
+                <Plus size={16} />
+              </button>
+            </div>
+
+            {techStack.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-2.5">
+                {techStack.map((tech, idx) => (
+                  <span
+                    key={`${tech}-${idx}`}
+                    className="flex items-center gap-1.5 text-[10px] font-mono text-slate-300 bg-slate-800/60 pl-2 pr-1.5 py-1 rounded border border-white/10"
+                  >
+                    {tech}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTech(idx)}
+                      className="text-slate-500 hover:text-rose-400 transition-colors"
+                      aria-label={`Remover ${tech}`}
+                    >
+                      <X size={11} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 

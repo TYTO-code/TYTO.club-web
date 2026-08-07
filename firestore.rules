@@ -40,6 +40,15 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Tracks who bought/subscribed to a marketplace OFFER listing. Only the buyer
+    // may create or update their own purchase/subscription record.
+    match /marketplacePurchases/{purchaseId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.buyerId == request.auth.uid;
+      allow update: if request.auth != null && resource.data.buyerId == request.auth.uid;
+      allow delete: if false;
+    }
+
     match /users/{userId} {
       allow read: if request.auth != null;
       allow create: if request.auth != null && request.auth.uid == userId;
