@@ -7,6 +7,7 @@ export interface UserProfile {
   xp?: number;
   dracmas?: number;
   countryCode: string;
+  polisId?: string;
   githubUrl?: string;
   photoUrl?: string;
   locale?: string;

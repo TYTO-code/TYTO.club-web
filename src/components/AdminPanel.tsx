@@ -6,7 +6,7 @@ import {
   createMissionWithRewardPool,
   type CreateMissionInput,
 } from '../services/missionService';
-import { Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus, Globe, Store, Ban, Gavel } from 'lucide-react';
+import { Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus, Globe, Store, Ban, Gavel, Building2 } from 'lucide-react';
 import CreateProjectModal from './CreateProjectModal';
 import { MISSION_CATEGORIES_LIST } from '../constants/registry';
 import { COUNTRY_OPTIONS } from '../constants/countries';
@@ -18,6 +18,8 @@ import { castDisputeVote } from '../services/disputeService';
 import { useMyDisputes } from '../hooks/useMyDisputes';
 import { useCountryMemberCounts } from '../hooks/useCountryMemberCounts';
 import { calculateCouncilSeats } from '../utils/councilFormulas';
+import { usePolisList } from '../hooks/usePolisList';
+import { createPolis } from '../services/polisService';
 
 export default function AdminPanel() {
   const { showAlert, showConfirm } = useAlertModal();
@@ -32,6 +34,10 @@ export default function AdminPanel() {
   const { disputes: pendingDisputes, loading: disputesLoading } = useMyDisputes(activeTab === 'council' ? auth.currentUser?.uid : undefined);
   const [votingDisputeId, setVotingDisputeId] = useState<string | null>(null);
   const { counts: countryMemberCounts, loading: loadingCountryCounts } = useCountryMemberCounts();
+  const { polisList, loading: loadingPolis } = usePolisList();
+  const [newPolisName, setNewPolisName] = useState('');
+  const [newPolisCountry, setNewPolisCountry] = useState('BR');
+  const [isCreatingPolis, setIsCreatingPolis] = useState(false);
 
   React.useEffect(() => {
     if (activeTab !== 'suspended') return;
@@ -632,6 +638,99 @@ export default function AdminPanel() {
                       ))}
                   </tbody>
                 </table>
+              </div>
+            )}
+          </div>
+
+          <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+            <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-red-400" />
+              Polis (Art. I / Art. V)
+            </h4>
+            <p className="text-xs text-slate-500 mb-4">
+              Cidades dentro de um país. Até o motor de eleição de Tribuno existir, a criação fica
+              restrita a admins e nenhuma Polis tem Tribuno atribuído.
+            </p>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const name = newPolisName.trim();
+                if (!name) {
+                  showAlert('Informe o nome da Polis.', { type: 'warning' });
+                  return;
+                }
+
+                setIsCreatingPolis(true);
+                try {
+                  await createPolis(name, newPolisCountry);
+                  setNewPolisName('');
+                  showAlert('Polis criada com sucesso.', { type: 'success' });
+                } catch (error) {
+                  console.error('Erro ao criar Polis:', error);
+                  showAlert('Não foi possível criar a Polis.', { type: 'error' });
+                } finally {
+                  setIsCreatingPolis(false);
+                }
+              }}
+              className="flex flex-col sm:flex-row gap-3 mb-5"
+            >
+              <input
+                type="text"
+                placeholder="Nome da Polis (ex: São Paulo)"
+                value={newPolisName}
+                onChange={(e) => setNewPolisName(e.target.value)}
+                disabled={isCreatingPolis}
+                className="flex-1 bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-white h-11 px-3 outline-none transition-all disabled:opacity-50"
+              />
+              <select
+                value={newPolisCountry}
+                onChange={(e) => setNewPolisCountry(e.target.value)}
+                disabled={isCreatingPolis}
+                className="bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-slate-200 h-11 px-3 outline-none transition-all cursor-pointer disabled:opacity-50"
+              >
+                {COUNTRY_OPTIONS.filter((option) => option.code !== 'GLOBAL').map((option) => (
+                  <option key={option.code} value={option.code}>{option.label}</option>
+                ))}
+              </select>
+              <button
+                type="submit"
+                disabled={isCreatingPolis}
+                className="bg-red-600 hover:bg-red-500 disabled:opacity-50 px-5 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors flex items-center justify-center gap-2"
+              >
+                {isCreatingPolis ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Criar'}
+              </button>
+            </form>
+
+            {loadingPolis ? (
+              <p className="text-sm text-slate-500 font-mono">Carregando...</p>
+            ) : polisList.length === 0 ? (
+              <p className="text-sm text-slate-500 font-mono">Nenhuma Polis cadastrada ainda.</p>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {COUNTRY_OPTIONS.filter((option) => option.code !== 'GLOBAL').map((country) => {
+                  const countryPolis = polisList.filter((polis) => polis.countryCode === country.code);
+                  if (countryPolis.length === 0) return null;
+
+                  return (
+                    <div key={country.code} className="bg-black/20 border border-white/5 rounded-lg p-3">
+                      <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-2">{country.label}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {countryPolis.map((polis) => (
+                          <span
+                            key={polis.id}
+                            className="text-xs font-bold text-slate-200 bg-slate-800/60 px-3 py-1.5 rounded-full border border-white/10"
+                          >
+                            {polis.name}
+                            {!polis.tribunoUid && (
+                              <span className="text-slate-500 font-normal"> · sem Tribuno</span>
+                            )}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

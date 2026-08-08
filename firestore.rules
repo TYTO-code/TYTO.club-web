@@ -97,6 +97,16 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Polis (Carta Institucional, Art. I/V) — estrutura de cidade dentro de um país.
+    // Criação/edição fica com admins até o motor de eleição de Tribuno existir;
+    // leitura é aberta para que qualquer membro veja a lista ao se cadastrar.
+    match /polis/{polisId} {
+      allow read: if request.auth != null;
+      allow create: if isGlobalAdmin();
+      allow update: if isGlobalAdmin();
+      allow delete: if false;
+    }
+
     match /transactions/{transactionId} {
       allow read: if request.auth != null;
       allow create: if request.auth != null;

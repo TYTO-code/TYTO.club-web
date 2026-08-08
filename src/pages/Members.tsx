@@ -7,6 +7,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { collection, onSnapshot, doc, updateDoc, getDoc } from 'firebase/firestore';
 import { useTranslation } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
+import { usePolisList } from '../hooks/usePolisList';
 
 interface Member {
   id: string;
@@ -23,6 +24,7 @@ interface Member {
   websiteUrl?: string;
   nationality?: string;
   countryCode?: string;
+  polisId?: string;
 }
 
 export default function MembersPage() {
@@ -42,7 +44,9 @@ export default function MembersPage() {
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [nationalityInput, setNationalityInput] = useState('');
   const [countryCodeInput, setCountryCodeInput] = useState('');
+  const [polisIdInput, setPolisIdInput] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const { polisList } = usePolisList();
 
   // ADICIONADO: useEffect para escutar o estado de autenticação e validar cargo de Admin
   useEffect(() => {
@@ -123,7 +127,8 @@ export default function MembersPage() {
       const userDocRef = doc(db, 'users', selectedMember.id);
       await updateDoc(userDocRef, {
         nationality: nationalityInput.trim(),
-        countryCode: countryCodeInput.trim().toUpperCase()
+        countryCode: countryCodeInput.trim().toUpperCase(),
+        polisId: polisIdInput || null
       });
       setSelectedMember(null);
     } catch (error) {
@@ -139,6 +144,7 @@ export default function MembersPage() {
     setSelectedMember(member);
     setNationalityInput(member.nationality || '');
     setCountryCodeInput(member.countryCode || '');
+    setPolisIdInput(member.polisId || '');
   };
 
   const getStatusColor = (status: string) => {
@@ -411,11 +417,16 @@ export default function MembersPage() {
                         <div className="flex items-center gap-1.5 mt-1 text-[10px] font-mono text-slate-400">
                           <Globe className="w-3 h-3 text-slate-500 shrink-0" />
                           <span className="truncate max-w-[150px]">
-                            {member.nationality 
-                              ? `${member.nationality} [${member.countryCode || '??'}]` 
+                            {member.nationality
+                              ? `${member.nationality} [${member.countryCode || '??'}]`
                               : t.members.notSpecified}
                           </span>
                         </div>
+                        {member.polisId && (
+                          <p className="text-[10px] font-mono text-slate-500 mt-0.5 truncate max-w-[150px]">
+                            Polis: {polisList.find((polis) => polis.id === member.polisId)?.name ?? '—'}
+                          </p>
+                        )}
                       </div>
                     </div>
                     <span className={`text-[9px] font-mono uppercase font-black tracking-widest px-2.5 py-1 rounded-md border shrink-0 ${getStatusColor(member.status)}`}>
@@ -561,6 +572,26 @@ export default function MembersPage() {
                   />
                 </div>
 
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label htmlFor="polisId" className="text-xs uppercase tracking-[0.25em] text-slate-500 font-mono">
+                  Polis
+                </label>
+                <select
+                  id="polisId"
+                  value={polisIdInput}
+                  onChange={(e) => setPolisIdInput(e.target.value)}
+                  disabled={isSaving}
+                  className="w-full bg-slate-900/80 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all font-mono disabled:opacity-50"
+                >
+                  <option value="">Sem Polis definida</option>
+                  {polisList
+                    .filter((polis) => polis.countryCode === countryCodeInput.trim().toUpperCase())
+                    .map((polis) => (
+                      <option key={polis.id} value={polis.id}>{polis.name}</option>
+                    ))}
+                </select>
               </div>
 
               <div className="flex items-center gap-3 justify-end pt-2">
