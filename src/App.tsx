@@ -17,6 +17,7 @@ import { Toaster } from "react-hot-toast";
 import { auth, db } from "./services/firebase";
 import { applyMonthlyFee } from "./services/economyService";
 import { useAchievementEngine } from "./hooks/useAchievementEngine";
+import { useDuxMentorshipPayout } from "./hooks/useDuxMentorshipPayout";
 import RequireMemberAccount from "./components/RequireMemberAccount";
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -124,6 +125,7 @@ const App = () => {
   }, []);
 
   useAchievementEngine(user, userData);
+  useDuxMentorshipPayout(userData);
 
   if (loading) {
     return (

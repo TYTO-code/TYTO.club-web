@@ -8,6 +8,7 @@ import { collection, onSnapshot, doc, updateDoc, getDoc } from 'firebase/firesto
 import { useTranslation } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
 import { usePolisList } from '../hooks/usePolisList';
+import DuxMentorshipModal from '../components/modals/DuxMentorshipModal';
 
 interface Member {
   id: string;
@@ -25,6 +26,7 @@ interface Member {
   nationality?: string;
   countryCode?: string;
   polisId?: string;
+  duxVecturium?: boolean;
 }
 
 export default function MembersPage() {
@@ -39,34 +41,39 @@ export default function MembersPage() {
 
   // ADICIONADO: Estado para controlar se o usuário logado é Administrador
   const [isAdmin, setIsAdmin] = useState(false);
+  const [currentUserUid, setCurrentUserUid] = useState<string | null>(null);
+  const [isDuxVecturium, setIsDuxVecturium] = useState(false);
 
   // Estados para controle do Modal Regional
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [nationalityInput, setNationalityInput] = useState('');
   const [countryCodeInput, setCountryCodeInput] = useState('');
   const [polisIdInput, setPolisIdInput] = useState('');
+  const [duxVecturiumInput, setDuxVecturiumInput] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const { polisList } = usePolisList();
+  const [mentorshipTarget, setMentorshipTarget] = useState<Member | null>(null);
 
   // ADICIONADO: useEffect para escutar o estado de autenticação e validar cargo de Admin
   useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
+      setCurrentUserUid(user?.uid ?? null);
+
       if (user) {
         try {
           const userDocRef = doc(db, 'users', user.uid);
           const userDocSnap = await getDoc(userDocRef);
-          
-          if (userDocSnap.exists() && userDocSnap.data()?.admin === true) {
-            setIsAdmin(true);
-          } else {
-            setIsAdmin(false);
-          }
+
+          setIsAdmin(userDocSnap.exists() && userDocSnap.data()?.admin === true);
+          setIsDuxVecturium(userDocSnap.exists() && userDocSnap.data()?.duxVecturium === true);
         } catch (error) {
           console.error("Erro ao validar permissões de administrador:", error);
           setIsAdmin(false);
+          setIsDuxVecturium(false);
         }
       } else {
         setIsAdmin(false);
+        setIsDuxVecturium(false);
       }
     });
 
@@ -128,7 +135,8 @@ export default function MembersPage() {
       await updateDoc(userDocRef, {
         nationality: nationalityInput.trim(),
         countryCode: countryCodeInput.trim().toUpperCase(),
-        polisId: polisIdInput || null
+        polisId: polisIdInput || null,
+        duxVecturium: duxVecturiumInput
       });
       setSelectedMember(null);
     } catch (error) {
@@ -145,6 +153,7 @@ export default function MembersPage() {
     setNationalityInput(member.nationality || '');
     setCountryCodeInput(member.countryCode || '');
     setPolisIdInput(member.polisId || '');
+    setDuxVecturiumInput(member.duxVecturium || false);
   };
 
   const getStatusColor = (status: string) => {
@@ -429,9 +438,23 @@ export default function MembersPage() {
                         )}
                       </div>
                     </div>
-                    <span className={`text-[9px] font-mono uppercase font-black tracking-widest px-2.5 py-1 rounded-md border shrink-0 ${getStatusColor(member.status)}`}>
-                      {member.status}
-                    </span>
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      <span className={`text-[9px] font-mono uppercase font-black tracking-widest px-2.5 py-1 rounded-md border ${getStatusColor(member.status)}`}>
+                        {member.status}
+                      </span>
+                      {isDuxVecturium && currentUserUid !== member.id && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setMentorshipTarget(member);
+                          }}
+                          className="text-[9px] font-mono uppercase font-black tracking-widest px-2.5 py-1 rounded-md border border-cyan-500/30 text-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20 transition-colors"
+                        >
+                          Mentorar
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 mb-6 bg-black/20 p-3 rounded-lg border border-white/5">
@@ -594,6 +617,17 @@ export default function MembersPage() {
                 </select>
               </div>
 
+              <label className="flex items-center gap-2.5 text-xs text-slate-300 font-mono cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={duxVecturiumInput}
+                  onChange={(e) => setDuxVecturiumInput(e.target.checked)}
+                  disabled={isSaving}
+                  className="w-4 h-4 rounded border-white/20 bg-slate-900/80 accent-cyan-500"
+                />
+                Dux Vecturium (pode registrar mentorias, Art. VI)
+              </label>
+
               <div className="flex items-center gap-3 justify-end pt-2">
                 <button
                   type="button"
@@ -624,6 +658,14 @@ export default function MembersPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {mentorshipTarget && currentUserUid && (
+        <DuxMentorshipModal
+          dux={{ uid: currentUserUid, name: members.find((m) => m.id === currentUserUid)?.name || 'Dux Vecturium' }}
+          mentee={{ uid: mentorshipTarget.id, name: mentorshipTarget.name }}
+          onClose={() => setMentorshipTarget(null)}
+        />
       )}
     </div>
   );

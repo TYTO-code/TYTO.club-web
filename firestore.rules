@@ -59,10 +59,23 @@ service cloud.firestore {
       return before == after || after == true || isGlobalAdmin();
     }
 
+    // `conselheiro` (Carta Institucional, Art. III/IV — grants admin access, see
+    // the `admins` collection below) and `duxVecturium` (Art. VI — grants a real
+    // Dracmas/XP bonus) are privileged flags. Nobody may flip either one on
+    // themselves or anyone else client-side except an existing global admin;
+    // every other field on `users/{userId}` keeps the pre-existing broad update.
+    function restrictedFieldTransitionOk(field) {
+      let before = resource.data[field] == true;
+      let after = request.resource.data[field] == true;
+      return before == after || isGlobalAdmin();
+    }
+
     match /users/{userId} {
       allow read: if request.auth != null;
       allow create: if request.auth != null && request.auth.uid == userId;
-      allow update: if request.auth != null && suspendedTransitionOk();
+      allow update: if request.auth != null && suspendedTransitionOk() &&
+        restrictedFieldTransitionOk('conselheiro') &&
+        restrictedFieldTransitionOk('duxVecturium');
       allow delete: if false;
     }
 
@@ -104,6 +117,26 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow create: if isGlobalAdmin();
       allow update: if isGlobalAdmin();
+      allow delete: if false;
+    }
+
+    // Dux Vecturium — mentoria de missão (Carta Institucional, Art. VI). O cargo é
+    // concedido pelo Conselho (aqui, um flag admin-gerenciado em users/{uid}), então
+    // a criação exige que o próprio chamador já tenha `duxVecturium == true`.
+    match /dux_mentorias/{mentoriaId} {
+      allow read: if request.auth != null &&
+        (isGlobalAdmin() ||
+         request.auth.uid == resource.data.duxUid ||
+         request.auth.uid == resource.data.mentoradoUid);
+      allow create: if request.auth != null &&
+        request.resource.data.duxUid == request.auth.uid &&
+        request.resource.data.mentoradoUid != request.auth.uid &&
+        request.resource.data.status == 'pendente_confirmacao' &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.duxVecturium == true;
+      allow update: if request.auth != null &&
+        (isGlobalAdmin() ||
+         request.auth.uid == resource.data.duxUid ||
+         request.auth.uid == resource.data.mentoradoUid);
       allow delete: if false;
     }
 

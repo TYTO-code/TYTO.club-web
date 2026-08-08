@@ -13,6 +13,8 @@ export interface UserProfile {
   locale?: string;
   clickupEmail?: string;
   accountType?: 'member' | 'merchant';
+  duxVecturium?: boolean;
+  conselheiro?: boolean;
   suspended?: boolean;
   suspendedAt?: unknown;
   suspendedReason?: 'negative_balance' | string;
