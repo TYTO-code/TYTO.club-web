@@ -161,8 +161,10 @@ service cloud.firestore {
     }
 
     // Legacy top-level missions collection remains restricted to admins.
+    // Read is admin-only (not `false`) so a Conselheiro resolving a mission
+    // dispute can look up the mission doc inside the vote-tally transaction.
     match /missions/{missionId} {
-      allow read: if false;
+      allow read: if isGlobalAdmin();
       allow write: if isGlobalAdmin();
     }
     

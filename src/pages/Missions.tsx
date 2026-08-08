@@ -123,7 +123,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
             </div>
 
             {/* Status do Membro + Ação de Líder */}
-            <div className="flex items-center gap-4 flex-wrap">
+            <div className="flex items-stretch gap-4 flex-wrap">
               {isLeader && (
                 <button
                   onClick={() => setIsModalOpen(true)}
@@ -154,13 +154,13 @@ export default function MissionsPage({ user }: MissionsPageProps) {
                 }`}
               >
                 <span
-                  className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
+                  className={`relative inline-block h-5 w-9 shrink-0 rounded-full transition-colors ${
                     showCompleted ? 'bg-emerald-500' : 'bg-slate-700'
                   }`}
                 >
                   <span
                     className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${
-                      showCompleted ? 'translate-x-4' : 'translate-x-0.5'
+                      showCompleted ? 'translate-x-[18px]' : 'translate-x-0.5'
                     }`}
                   />
                 </span>

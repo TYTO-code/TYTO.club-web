@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import { ShieldAlert } from 'lucide-react';
-import { doc, updateDoc, arrayUnion, deleteField } from 'firebase/firestore';
+import { doc, updateDoc, arrayUnion, deleteField, onSnapshot } from 'firebase/firestore';
 import { useUserData } from '../hooks/useUserData';
 import { useUserProfile } from '../hooks/useUserProfile';
 import { useUsers } from '../hooks/useUsers';
@@ -103,6 +103,32 @@ export default function ProjectDashboard() {
     if (!activeProject) return;
     console.log('[Dashboard] Active project changed:', activeProject.title);
   }, [activeProject]);
+
+  // `activeProject` vem do backend externo via REST (useProjectStats -> getProjects()),
+  // que não sabe nada sobre escritas feitas direto no Firestore (ex.: cadastro de
+  // clientes, que grava em `project_stats/{id}.clients`). Por isso os dados de
+  // clientes precisam de uma escuta própria e em tempo real no Firestore — sem
+  // isso, o cadastro grava certinho, mas a tela nunca reflete o que foi salvo.
+  const [liveProjectStats, setLiveProjectStats] = useState<Record<string, unknown> | null>(null);
+
+  useEffect(() => {
+    if (!activeProject?.id) {
+      setLiveProjectStats(null);
+      return;
+    }
+
+    const unsubscribe = onSnapshot(
+      doc(db, 'project_stats', activeProject.id),
+      (snapshot) => {
+        setLiveProjectStats(snapshot.exists() ? snapshot.data() : null);
+      },
+      (error) => {
+        console.error('Erro ao sincronizar dados do projeto em tempo real:', error);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [activeProject?.id]);
 
   // --- TRATAMENTO E MAPEAMENTO DE DADOS REAIS ---
 
@@ -212,7 +238,11 @@ export default function ProjectDashboard() {
   }, [activeProject, userData]);
 
   const clients = useMemo(() => {
-    return ((activeProject?.clients || []) as Array<Record<string, unknown>>).map((client) => ({
+    // Firestore é a fonte real (é onde `handleCreateClient` grava); só cai para o
+    // valor vindo da API REST enquanto a escuta em tempo real ainda não carregou.
+    const rawClients = (liveProjectStats?.clients ?? activeProject?.clients ?? []) as Array<Record<string, unknown>>;
+
+    return rawClients.map((client) => ({
       name: String(client.name || ''),
       description: String(client.description || ''),
       size: String(client.size || 'SMB'),
@@ -221,7 +251,7 @@ export default function ProjectDashboard() {
       status: String(client.status || 'Prospect'),
       createdAt: client.createdAt,
     })) as ProjectClient[];
-  }, [activeProject]);
+  }, [liveProjectStats, activeProject]);
 
   const assignableUsers = useMemo(() => {
     const currentMembers = activeProject?.members || {};

@@ -56,7 +56,15 @@ async function findCouncilorUids(targetCountries: string[]): Promise<string[]> {
     globalUids.forEach((uid) => combined.add(uid));
   }
 
-  return Array.from(combined);
+  if (combined.size > 0) {
+    return Array.from(combined);
+  }
+
+  // Nenhum admin tem um `countryCode` configurado ainda (ex.: recém-criado o
+  // recurso de Conselho e ninguém passou pela aba "Conselho" no painel). Cai
+  // para todos os admins existentes em vez de travar a contestação.
+  const allAdminsSnapshot = await getDocs(collection(db, 'admins'));
+  return allAdminsSnapshot.docs.map((docSnap) => docSnap.id);
 }
 
 export async function createDispute(mission: Mission, reason: string, raisedBy: RaisedBy): Promise<void> {
@@ -152,20 +160,39 @@ export async function castDisputeVote(
     }
 
     if (resolution === 'uphold') {
+      // Firestore exige que todas as leituras de uma transação aconteçam
+      // antes de qualquer escrita — por isso os dois `transaction.get`
+      // (usuário acusado + missão) vêm primeiro, e só depois as escritas.
+      const accusedRef = doc(db, 'users', dispute.accusedUid);
+      const accusedSnap = await transaction.get(accusedRef);
+
       const missionRef = doc(db, dispute.missionPath);
-      const missionSnap = await transaction.get(missionRef);
+      let missionExists = false;
+      let missionData: Record<string, unknown> | undefined;
+      try {
+        const missionSnap = await transaction.get(missionRef);
+        missionExists = missionSnap.exists();
+        missionData = missionSnap.data();
+      } catch (missionReadError) {
+        console.error('Não foi possível ler o documento da missão contestada:', missionReadError);
+      }
 
-      if (missionSnap.exists() && missionSnap.data()?.completedBy?.uid === dispute.accusedUid) {
+      // A penalidade (Dracmas ganhos com a missão + o XP da missão + os 1000
+      // XP de penalidade) é aplicada sempre que a contestação é aceita — ela
+      // NÃO depende de também conseguirmos reverter o documento da missão,
+      // já que missões públicas podem não ter um espelho gravável/legível no
+      // Firestore (o backend externo é quem controla o estado real delas).
+      if (accusedSnap.exists()) {
+        transaction.update(accusedRef, {
+          dracmas: increment(-(dispute.rewardDracmas ?? 0)),
+          xp: increment(-(dispute.rewardXp ?? 0) - PENALTY_XP),
+        });
+      }
+
+      // Reverter a missão para "disponível" é best-effort.
+      const completedBy = missionData?.completedBy as { uid?: string } | undefined;
+      if (missionExists && completedBy?.uid === dispute.accusedUid) {
         transaction.update(missionRef, { completedBy: deleteField(), status: 'available' });
-
-        const accusedRef = doc(db, 'users', dispute.accusedUid);
-        const accusedSnap = await transaction.get(accusedRef);
-        if (accusedSnap.exists()) {
-          transaction.update(accusedRef, {
-            dracmas: increment(-(dispute.rewardDracmas ?? 0)),
-            xp: increment(-PENALTY_XP),
-          });
-        }
       }
     }
 

@@ -12,6 +12,8 @@ import {
   Newspaper,
   BookOpen,
   X,
+  Users,
+  User,
 } from "lucide-react";
 
 import { doc, setDoc, arrayUnion } from "firebase/firestore";
@@ -21,7 +23,8 @@ import {
   type Mission,
 } from "../services/missionService";
 import { useUserData } from "../hooks/useUserData";
-import { db } from "../services/firebase";
+import { useMissionParticipants } from "../hooks/useMissionParticipants";
+import { auth, db } from "../services/firebase";
 import { useAlertModal } from "./AlertModalProvider";
 import {
   MISSION_CATEGORIES,
@@ -77,6 +80,11 @@ export default function MissionBoard({
   const [selectedMission, setSelectedMission] =
     useState<Mission | null>(null);
 
+  const { participants: missionParticipants, loading: loadingParticipants } =
+    useMissionParticipants(
+      selectedMission && !isMissionCompleted(selectedMission) ? selectedMission.id : null
+    );
+
   const [
     acceptingMissionId,
     setAcceptingMissionId,
@@ -94,7 +102,9 @@ export default function MissionBoard({
       return;
     }
 
-    if (!userData?.uid) {
+    const currentUserUid = auth.currentUser?.uid;
+
+    if (!currentUserUid) {
       showAlert("Você precisa estar logado para contestar uma missão.", { type: "warning" });
       return;
     }
@@ -102,7 +112,10 @@ export default function MissionBoard({
     setIsSubmittingDispute(true);
 
     try {
-      await createDispute(mission, reason, { uid: userData.uid, name: userData.name || userData.displayName || "Membro" });
+      await createDispute(mission, reason, {
+        uid: currentUserUid,
+        name: userData?.name || userData?.displayName || auth.currentUser?.displayName || "Membro",
+      });
       showAlert("Contestação enviada! Os Conselheiros do país da missão foram notificados.", { type: "success" });
       setIsDisputeModalOpen(false);
       setSelectedMission(null);
@@ -257,24 +270,22 @@ export default function MissionBoard({
       return;
     }
 
-    if (mission.scope === "project") {
-      showAlert(
-        "O aceite de missões de projeto ainda não está habilitado.",
-        { type: "warning" }
-      );
-      return;
-    }
-
     setAcceptingMissionId(mission.id);
 
     try {
       await acceptMission(mission.id);
 
-      if (userData?.uid) {
+      // Usa auth.currentUser (sessão do Firebase Auth, disponível na hora,
+      // sem round-trip de rede) em vez de userData (que vem de uma chamada
+      // REST separada e pode ainda não ter resolvido neste momento) — caso
+      // contrário o próprio uid de quem aceitou pode nunca ser gravado aqui.
+      const acceptingUid = auth.currentUser?.uid;
+
+      if (acceptingUid) {
         try {
           await setDoc(
             doc(db, "missionWatchers", mission.id),
-            { uids: arrayUnion(userData.uid) },
+            { uids: arrayUnion(acceptingUid) },
             { merge: true }
           );
         } catch (watcherError) {
@@ -350,9 +361,6 @@ export default function MissionBoard({
           selectedMission.minTier
         )
       : false;
-
-  const selectedMissionIsProject =
-    selectedMission?.scope === "project";
 
   return (
     <div className="w-full space-y-6">
@@ -573,6 +581,43 @@ export default function MissionBoard({
                   </span>
                 </div>
               </div>
+
+              {!selectedMissionCompleted && (
+                <div className="p-4 bg-white/5 rounded-xl border border-white/5">
+                  <span className="flex items-center gap-1.5 text-[10px] text-slate-500 uppercase font-bold mb-3">
+                    <Users className="w-3.5 h-3.5" />
+                    Inscritos {missionParticipants.length > 0 && `(${missionParticipants.length})`}
+                  </span>
+
+                  {loadingParticipants ? (
+                    <p className="text-xs text-slate-500 font-mono">Carregando...</p>
+                  ) : missionParticipants.length === 0 ? (
+                    <p className="text-xs text-slate-500 font-mono">Ninguém se inscreveu ainda.</p>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      {missionParticipants.map((participant) => (
+                        <div
+                          key={participant.uid}
+                          className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-full pl-1 pr-3 py-1"
+                        >
+                          <div className="w-6 h-6 rounded-full bg-purple-600/20 flex items-center justify-center border border-purple-500/30 overflow-hidden shrink-0">
+                            {participant.photoUrl ? (
+                              <img
+                                src={participant.photoUrl}
+                                alt={participant.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <User className="w-3.5 h-3.5 text-purple-400" />
+                            )}
+                          </div>
+                          <span className="text-xs font-bold text-slate-200">{participant.name}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {selectedMissionCompleted ? (
@@ -599,7 +644,7 @@ export default function MissionBoard({
                 </div>
 
                 {selectedMission.completedBy?.uid &&
-                  selectedMission.completedBy.uid !== userData?.uid && (
+                  selectedMission.completedBy.uid !== auth.currentUser?.uid && (
                     <button
                       type="button"
                       onClick={() => setIsDisputeModalOpen(true)}
@@ -608,11 +653,6 @@ export default function MissionBoard({
                       Contestar conclusão
                     </button>
                   )}
-              </div>
-            ) : selectedMissionIsProject ? (
-              <div className="w-full py-4 bg-amber-500/10 text-amber-400 font-bold text-center rounded-xl border border-amber-500/20 uppercase text-xs">
-                O aceite de missões de projeto
-                ainda não está habilitado.
               </div>
             ) : selectedMissionUnlocked ? (
               <button
