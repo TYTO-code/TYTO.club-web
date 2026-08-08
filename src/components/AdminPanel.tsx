@@ -6,17 +6,40 @@ import {
   createMissionWithRewardPool,
   type CreateMissionInput,
 } from '../services/missionService';
-import { Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus, Globe } from 'lucide-react';
+import { Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus, Globe, Store, Ban, Gavel } from 'lucide-react';
 import CreateProjectModal from './CreateProjectModal';
 import { MISSION_CATEGORIES_LIST } from '../constants/registry';
+import { COUNTRY_OPTIONS } from '../constants/countries';
 import { useAlertModal } from './AlertModalProvider';
+import { db } from '../services/firebase';
+import { doc, updateDoc, collection, query, where, onSnapshot, setDoc } from 'firebase/firestore';
+import { auth } from '../services/firebase';
+import { castDisputeVote } from '../services/disputeService';
+import { useMyDisputes } from '../hooks/useMyDisputes';
 
 export default function AdminPanel() {
-  const { showAlert } = useAlertModal();
+  const { showAlert, showConfirm } = useAlertModal();
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'missions' | 'users' | 'projects'>('missions');
+  const [activeTab, setActiveTab] = useState<'missions' | 'users' | 'projects' | 'suspended' | 'council'>('missions');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCreateProjectModalOpen, setIsCreateProjectModalOpen] = useState(false);
+
+  const [suspendedUsers, setSuspendedUsers] = useState<Array<{ id: string; name?: string; email?: string; dracmas?: number }>>([]);
+  const [myCountryCode, setMyCountryCode] = useState('GLOBAL');
+  const [isSavingCountry, setIsSavingCountry] = useState(false);
+  const { disputes: pendingDisputes, loading: disputesLoading } = useMyDisputes(activeTab === 'council' ? auth.currentUser?.uid : undefined);
+  const [votingDisputeId, setVotingDisputeId] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (activeTab !== 'suspended') return;
+
+    const suspendedQuery = query(collection(db, 'users'), where('suspended', '==', true));
+    const unsubscribe = onSnapshot(suspendedQuery, (snapshot) => {
+      setSuspendedUsers(snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() })));
+    });
+
+    return () => unsubscribe();
+  }, [activeTab]);
 
   const [newMission, setNewMission] = useState({
     title: '',
@@ -34,7 +57,8 @@ export default function AdminPanel() {
     email: '',
     password: '',
     role: '',
-    nationality: 'BR'
+    nationality: 'BR',
+    accountType: 'member' as 'member' | 'merchant'
   });
 
   const handleCreateMission = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -129,14 +153,19 @@ export default function AdminPanel() {
         newUser.nationality
       );
 
-      showAlert(`Recruta ${createdUser.name} ingressado com sucesso!`, { type: 'success' });
+      if (newUser.accountType === 'merchant') {
+        await updateDoc(doc(db, 'users', createdUser.uid), { accountType: 'merchant' });
+      }
+
+      showAlert(`${newUser.accountType === 'merchant' ? 'Mercador' : 'Recruta'} ${createdUser.name} ingressado com sucesso!`, { type: 'success' });
 
       setNewUser({
         name: '',
         email: '',
         password: '',
         role: '',
-        nationality: 'BR'
+        nationality: 'BR',
+        accountType: 'member'
       });
     } catch (error) {
       console.error('Erro ao criar usuário:', error);
@@ -203,6 +232,30 @@ export default function AdminPanel() {
             >
               <FolderPlus className="w-3.5 h-3.5" />
               Projetos
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('suspended')}
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+                activeTab === 'suspended'
+                  ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Ban className="w-3.5 h-3.5" />
+              Suspensos
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('council')}
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+                activeTab === 'council'
+                  ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Gavel className="w-3.5 h-3.5" />
+              Conselho
             </button>
           </div>
         </div>
@@ -294,19 +347,14 @@ export default function AdminPanel() {
                 onChange={(e) => setNewMission({...newMission, targetCountry: e.target.value})}
                 className="w-full bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-slate-300 h-11 pl-10 pr-4 outline-none transition-all appearance-none cursor-pointer"
               >
-                <option value="BR">🇧🇷 Brasil (BR)</option>
-                <option value="US">🇺🇸 Estados Unidos (US)</option>
-                <option value="PT">🇵🇹 Portugal (PT)</option>
-                <option value="ES">🇪🇸 Espanha (ES)</option>
-                <option value="MA">🇲🇦 Marrocos (MA)</option>
-                <option value="IE">🇮🇪 Irlanda (IE)</option>
-                <option value="UK">🇬🇧 Grã-Bretanha (UK)</option>
-                <option value="GLOBAL">🌐 Global (Sem restrição)</option>
+                {COUNTRY_OPTIONS.map((option) => (
+                  <option key={option.code} value={option.code}>{option.label}</option>
+                ))}
               </select>
             </div>
           </div>
 
-          <textarea 
+          <textarea
             placeholder="Descrição Completa dos Objetivos"
             value={newMission.description}
             className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm sm:col-span-2 min-h-[100px] text-white focus:border-red-500/50 outline-none w-full"
@@ -357,6 +405,36 @@ export default function AdminPanel() {
 
       {activeTab === 'users' && (
         <form onSubmit={handleCreateUser} className="space-y-4 max-w-2xl mx-auto w-full">
+          <div className="space-y-1.5 w-full">
+            <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">Tipo de Conta</label>
+            <div className="flex gap-2 bg-black/40 p-1 rounded-lg border border-white/10">
+              <button
+                type="button"
+                onClick={() => setNewUser({ ...newUser, accountType: 'member' })}
+                className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+                  newUser.accountType === 'member'
+                    ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                Membro
+              </button>
+              <button
+                type="button"
+                onClick={() => setNewUser({ ...newUser, accountType: 'merchant' })}
+                className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+                  newUser.accountType === 'merchant'
+                    ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Store className="w-3.5 h-3.5" />
+                Mercador
+              </button>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5 w-full">
               <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">Codinome / Nome Completo</label>
@@ -425,14 +503,9 @@ export default function AdminPanel() {
                   onChange={(e) => setNewUser({...newUser, nationality: e.target.value})}
                   className="w-full bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-slate-200 h-11 pl-10 pr-4 outline-none transition-all appearance-none cursor-pointer"
                 >
-                  <option value="BR">🇧🇷 Brasil (BR)</option>
-                  <option value="US">🇺🇸 Estados Unidos (US)</option>
-                  <option value="PT">🇵🇹 Portugal (PT)</option>
-                  <option value="ES">🇪🇸 Espanha (ES)</option>
-                  <option value="MA">🇲🇦 Marrocos (MA)</option>
-                  <option value="IE">🇮🇪 Irlanda (IE)</option>
-                  <option value="UK">🇬🇧 Grã-Bretanha (UK)</option>
-                  <option value="GLOBAL">🌐 Global (Sem restrição)</option>
+                  {COUNTRY_OPTIONS.map((option) => (
+                    <option key={option.code} value={option.code}>{option.label}</option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -473,6 +546,165 @@ export default function AdminPanel() {
               <FolderPlus className="w-4 h-4" />
               Abrir Criador de Projetos
             </button>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'suspended' && (
+        <div className="flex flex-col gap-3">
+          {suspendedUsers.length === 0 ? (
+            <p className="text-sm text-slate-500 font-mono text-center py-8">Nenhuma conta suspensa no momento.</p>
+          ) : (
+            suspendedUsers.map((suspendedUser) => (
+              <div key={suspendedUser.id} className="flex items-center justify-between gap-4 bg-black/30 border border-white/5 rounded-lg p-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-white truncate">{suspendedUser.name || suspendedUser.email}</p>
+                  <p className="text-xs text-rose-400 font-mono">Saldo: {suspendedUser.dracmas ?? 0} Ð</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const confirmed = await showConfirm(
+                      `Reativar a conta de ${suspendedUser.name || suspendedUser.email}?`,
+                      { confirmLabel: 'Reativar' }
+                    );
+                    if (!confirmed) return;
+
+                    try {
+                      await updateDoc(doc(db, 'users', suspendedUser.id), {
+                        suspended: false,
+                        suspendedAt: null,
+                        suspendedReason: null,
+                        reactivatedAt: new Date().toISOString(),
+                        reactivatedBy: auth.currentUser?.uid ?? null,
+                      });
+                      showAlert('Conta reativada com sucesso.', { type: 'success' });
+                    } catch (error) {
+                      console.error('Erro ao reativar conta:', error);
+                      showAlert('Não foi possível reativar a conta.', { type: 'error' });
+                    }
+                  }}
+                  className="shrink-0 bg-emerald-600 hover:bg-emerald-500 px-4 py-2 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors"
+                >
+                  Reativar
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {activeTab === 'council' && (
+        <div className="flex flex-col gap-6">
+          <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+            <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+              <Globe className="w-4 h-4 text-red-400" />
+              Meu Escopo de País
+            </h4>
+            <div className="flex gap-3">
+              <select
+                value={myCountryCode}
+                onChange={(e) => setMyCountryCode(e.target.value)}
+                className="flex-1 bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-slate-200 h-11 px-3 outline-none transition-all cursor-pointer"
+              >
+                {COUNTRY_OPTIONS.map((option) => (
+                  <option key={option.code} value={option.code}>{option.label}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                disabled={isSavingCountry}
+                onClick={async () => {
+                  if (!auth.currentUser) return;
+                  setIsSavingCountry(true);
+                  try {
+                    await setDoc(doc(db, 'admins', auth.currentUser.uid), { countryCode: myCountryCode }, { merge: true });
+                    showAlert('Escopo de país salvo.', { type: 'success' });
+                  } catch (error) {
+                    console.error('Erro ao salvar escopo de país:', error);
+                    showAlert('Não foi possível salvar o escopo de país.', { type: 'error' });
+                  } finally {
+                    setIsSavingCountry(false);
+                  }
+                }}
+                className="bg-red-600 hover:bg-red-500 disabled:opacity-50 px-4 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors"
+              >
+                {isSavingCountry ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Salvar'}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+              <Gavel className="w-4 h-4 text-red-400" />
+              Contestações Pendentes
+            </h4>
+
+            {disputesLoading ? (
+              <p className="text-sm text-slate-500 font-mono text-center py-8">Carregando...</p>
+            ) : pendingDisputes.length === 0 ? (
+              <p className="text-sm text-slate-500 font-mono text-center py-8">Nenhuma contestação pendente para o seu escopo.</p>
+            ) : (
+              <div className="flex flex-col gap-3">
+                {pendingDisputes.map((dispute) => (
+                  <div key={dispute.id} className="bg-black/30 border border-white/5 rounded-lg p-4">
+                    <p className="text-sm font-bold text-white">{dispute.missionTitle}</p>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Concluída por <span className="font-bold text-slate-200">{dispute.accusedName}</span>, contestada por{' '}
+                      <span className="font-bold text-slate-200">{dispute.raisedByName}</span>
+                    </p>
+                    {dispute.reason && (
+                      <p className="text-xs text-slate-500 italic mt-2">"{dispute.reason}"</p>
+                    )}
+                    <div className="flex gap-2 mt-4">
+                      <button
+                        type="button"
+                        disabled={votingDisputeId === dispute.id}
+                        onClick={async () => {
+                          const confirmed = await showConfirm(
+                            'Confirma que a missão NÃO foi concluída de fato e deve ser revertida?',
+                            { confirmLabel: 'Concordo', tone: 'danger' }
+                          );
+                          if (!confirmed || !auth.currentUser) return;
+
+                          setVotingDisputeId(dispute.id);
+                          try {
+                            await castDisputeVote(dispute.id, auth.currentUser.uid, 'uphold');
+                          } catch (error) {
+                            console.error('Erro ao votar na disputa:', error);
+                            showAlert('Não foi possível registrar seu voto.', { type: 'error' });
+                          } finally {
+                            setVotingDisputeId(null);
+                          }
+                        }}
+                        className="flex-1 bg-rose-600 hover:bg-rose-500 disabled:opacity-50 py-2 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors"
+                      >
+                        Concordo (reverter)
+                      </button>
+                      <button
+                        type="button"
+                        disabled={votingDisputeId === dispute.id}
+                        onClick={async () => {
+                          if (!auth.currentUser) return;
+                          setVotingDisputeId(dispute.id);
+                          try {
+                            await castDisputeVote(dispute.id, auth.currentUser.uid, 'dismiss');
+                          } catch (error) {
+                            console.error('Erro ao votar na disputa:', error);
+                            showAlert('Não foi possível registrar seu voto.', { type: 'error' });
+                          } finally {
+                            setVotingDisputeId(null);
+                          }
+                        }}
+                        className="flex-1 bg-white/5 hover:bg-white/10 disabled:opacity-50 py-2 rounded-lg font-bold uppercase tracking-widest text-slate-200 text-xs transition-colors border border-white/10"
+                      >
+                        Discordo (manter)
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -5,18 +5,23 @@ import {
   Navigate,
 } from "react-router-dom";
 import type { User } from "firebase/auth";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import {
   doc,
   onSnapshot,
+  updateDoc,
+  serverTimestamp,
 } from "firebase/firestore";
 import { Toaster } from "react-hot-toast";
 
 import { auth, db } from "./services/firebase";
 import { applyMonthlyFee } from "./services/economyService";
 import { useAchievementEngine } from "./hooks/useAchievementEngine";
+import RequireMemberAccount from "./components/RequireMemberAccount";
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
+import MerchantDashboard from './pages/MerchantDashboard';
+import SuspendedScreen from './pages/SuspendedScreen';
 import HierarquiaPage from './pages/Hierarquia';
 import MissionsPage from './pages/Missions';
 import ProjectsBoard from './pages/Projects';
@@ -63,10 +68,22 @@ const App = () => {
           userDocRef,
           (docSnap) => {
             if (docSnap.exists()) {
+              const data = docSnap.data();
+
               setUserData({
                 id: docSnap.id,
-                ...docSnap.data(),
+                ...data,
               });
+
+              if (typeof data.dracmas === "number" && data.dracmas < 0 && data.suspended !== true) {
+                void updateDoc(userDocRef, {
+                  suspended: true,
+                  suspendedAt: serverTimestamp(),
+                  suspendedReason: "negative_balance",
+                }).catch((error) => {
+                  console.error("Erro ao suspender conta:", error);
+                });
+              }
             } else {
               console.error(
                 "Documento do usuário não encontrado."
@@ -115,6 +132,10 @@ const App = () => {
     );
   }
 
+  if (userData?.suspended === true) {
+    return <SuspendedScreen onLogout={() => signOut(auth)} />;
+  }
+
   return (
     <>
       <Toaster
@@ -138,25 +159,82 @@ const App = () => {
         <Route path="/hierarquia" element={<HierarquiaPage />} />
 
         {/* --- ROTAS PRIVADAS --- */}
-        <Route path="/" element={user ? <Dashboard userData={userData} /> : <Navigate to="/login" />} />
-        <Route 
-          path="/missions" 
+        <Route
+          path="/"
           element={
             user ? (
-              <MissionsPage 
-                user={userData} 
-              />
+              userData?.accountType === "merchant" ? (
+                <MerchantDashboard userData={userData} />
+              ) : (
+                <Dashboard userData={userData} />
+              )
             ) : (
               <Navigate to="/login" />
             )
-          } 
+          }
         />
-        <Route path="/projects" element={user ? <ProjectsBoard user={userData} /> : <Navigate to="/login" />} />
+        <Route
+          path="/missions"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <MissionsPage user={userData} />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/projects"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <ProjectsBoard user={userData} />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
         <Route path="/teams" element={user ? <TeamsPage /> : <Navigate to="/login" />} />
-        <Route path="/members" element={user ? <MembersPage /> : <Navigate to="/login" />} />
+        <Route
+          path="/members"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <MembersPage />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
         <Route path="/specialroles" element={user ? <SpecialRoles /> : <Navigate to="/login" />} />
-        <Route path="/project-dashboard" element={user ? <ProjectDashboard /> : <Navigate to="/login" />} />
-        <Route path="/marketplace" element={user ? <Marketplace /> : <Navigate to="/login" />} />
+        <Route
+          path="/project-dashboard"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <ProjectDashboard />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/marketplace"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <Marketplace />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
         <Route path="/study" element={user ? <StudyDashboard /> : <Navigate to="/login" />} />
         <Route path="/dev-tools" element={user ? <DeveloperTools /> : <Navigate to="/login" />} />
 

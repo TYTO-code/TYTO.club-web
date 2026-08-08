@@ -158,8 +158,9 @@ const Navbars = () => {
   }
 
   const userXp = userData?.xp || 0;
+  const isMerchant = userData?.accountType === 'merchant';
 
-  const { 
+  const {
     currentRank, 
     nextRank, 
     nextLevelXp, 
@@ -215,26 +216,30 @@ const Navbars = () => {
           <Home size={16} />
           <span>{t.nav.domus}</span>
         </a>
-        <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-          <a href="/members" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
-            <Users size={16} />
-            <span>{t.nav.members}</span>
-          </a>
-        </button>
-        <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-          <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
-            <Target size={16} />
-            <span>{t.nav.missions}</span>
-          </a>
-        </button>
-        
-        <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-           <a href="/marketplace" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
-            <Briefcase size={16} />
-            <span>{t.nav.marketplace}</span>
-          </a>
-        </button>
-        
+        {!isMerchant && (
+          <>
+            <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
+              <a href="/members" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+                <Users size={16} />
+                <span>{t.nav.members}</span>
+              </a>
+            </button>
+            <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
+              <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+                <Target size={16} />
+                <span>{t.nav.missions}</span>
+              </a>
+            </button>
+
+            <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
+               <a href="/marketplace" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+                <Briefcase size={16} />
+                <span>{t.nav.marketplace}</span>
+              </a>
+            </button>
+          </>
+        )}
+
         <div className="h-4 w-px bg-white/10 mx-2" />
         
         <a 
@@ -384,31 +389,35 @@ const Navbars = () => {
               <Home size={16} />
               <span>{t.nav.domus}</span>
             </a>
-            <a 
-              href="/members" 
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
-            >
-              <Users size={16} />
-              <span>{t.nav.members}</span>
-            </a>
-            <a 
-              href="/missions" 
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
-            >
-              <Target size={16} />
-              <span>{t.nav.missions}</span>
-            </a>
-            <a 
-              href="/marketplace" 
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
-            >
-              <Briefcase size={16} />
-              <span>{t.nav.projects}</span>
-            </a>
-            <a 
+            {!isMerchant && (
+              <>
+                <a
+                  href="/members"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                >
+                  <Users size={16} />
+                  <span>{t.nav.members}</span>
+                </a>
+                <a
+                  href="/missions"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                >
+                  <Target size={16} />
+                  <span>{t.nav.missions}</span>
+                </a>
+                <a
+                  href="/marketplace"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                >
+                  <Briefcase size={16} />
+                  <span>{t.nav.projects}</span>
+                </a>
+              </>
+            )}
+            <a
               href={resolvedGithubUrl} 
               target="_blank" 
               rel="noopener noreferrer"

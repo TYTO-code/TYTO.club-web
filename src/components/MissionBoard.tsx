@@ -28,6 +28,8 @@ import {
   resolveMissionCategory,
   resolveMissionSubcategory,
 } from "../constants/registry";
+import { createDispute } from "../services/disputeService";
+import DisputeMissionModal from "./modals/DisputeMissionModal";
 
 interface MissionBoardUser {
   tier?: string;
@@ -80,8 +82,38 @@ export default function MissionBoard({
     setAcceptingMissionId,
   ] = useState<string | null>(null);
 
+  const [isDisputeModalOpen, setIsDisputeModalOpen] = useState(false);
+  const [isSubmittingDispute, setIsSubmittingDispute] = useState(false);
+
   const { userData } = useUserData();
   const { showAlert } = useAlertModal();
+
+  const handleSubmitDispute = async (mission: Mission, reason: string) => {
+    if (!reason) {
+      showAlert("Explique por que você está contestando esta missão.", { type: "warning" });
+      return;
+    }
+
+    if (!userData?.uid) {
+      showAlert("Você precisa estar logado para contestar uma missão.", { type: "warning" });
+      return;
+    }
+
+    setIsSubmittingDispute(true);
+
+    try {
+      await createDispute(mission, reason, { uid: userData.uid, name: userData.name || userData.displayName || "Membro" });
+      showAlert("Contestação enviada! Os Conselheiros do país da missão foram notificados.", { type: "success" });
+      setIsDisputeModalOpen(false);
+      setSelectedMission(null);
+    } catch (disputeError) {
+      const message = disputeError instanceof Error ? disputeError.message : "Erro ao contestar missão.";
+      showAlert(message, { type: "error" });
+      console.error("Erro ao contestar missão:", disputeError);
+    } finally {
+      setIsSubmittingDispute(false);
+    }
+  };
 
   const categoryIcons: Record<
     string,
@@ -544,25 +576,38 @@ export default function MissionBoard({
             </div>
 
             {selectedMissionCompleted ? (
-              <div className="w-full py-4 bg-yellow-500/10 text-yellow-500 font-bold text-center rounded-xl border border-yellow-500/20 flex flex-col items-center justify-center">
-                {selectedMission.completedBy ? (
-                  <>
-                    <span className="uppercase text-[10px] tracking-widest mb-1 opacity-80">
-                      Recompensa resgatada por
-                    </span>
+              <div className="space-y-3">
+                <div className="w-full py-4 bg-yellow-500/10 text-yellow-500 font-bold text-center rounded-xl border border-yellow-500/20 flex flex-col items-center justify-center">
+                  {selectedMission.completedBy ? (
+                    <>
+                      <span className="uppercase text-[10px] tracking-widest mb-1 opacity-80">
+                        Recompensa resgatada por
+                      </span>
 
-                    <span className="text-lg">
-                      {
-                        selectedMission
-                          .completedBy.name
-                      }
+                      <span className="text-lg">
+                        {
+                          selectedMission
+                            .completedBy.name
+                        }
+                      </span>
+                    </>
+                  ) : (
+                    <span className="uppercase text-xs tracking-widest">
+                      Missão concluída
                     </span>
-                  </>
-                ) : (
-                  <span className="uppercase text-xs tracking-widest">
-                    Missão concluída
-                  </span>
-                )}
+                  )}
+                </div>
+
+                {selectedMission.completedBy?.uid &&
+                  selectedMission.completedBy.uid !== userData?.uid && (
+                    <button
+                      type="button"
+                      onClick={() => setIsDisputeModalOpen(true)}
+                      className="w-full py-3 bg-white/5 hover:bg-rose-500/10 text-slate-400 hover:text-rose-400 font-bold text-xs uppercase tracking-widest rounded-xl border border-white/10 hover:border-rose-500/30 transition-colors"
+                    >
+                      Contestar conclusão
+                    </button>
+                  )}
               </div>
             ) : selectedMissionIsProject ? (
               <div className="w-full py-4 bg-amber-500/10 text-amber-400 font-bold text-center rounded-xl border border-amber-500/20 uppercase text-xs">
@@ -596,6 +641,15 @@ export default function MissionBoard({
             )}
           </div>
         </div>
+      )}
+
+      {isDisputeModalOpen && selectedMission && (
+        <DisputeMissionModal
+          mission={selectedMission}
+          isSubmitting={isSubmittingDispute}
+          onClose={() => setIsDisputeModalOpen(false)}
+          onSubmit={(reason) => void handleSubmitDispute(selectedMission, reason)}
+        />
       )}
     </div>
   );
