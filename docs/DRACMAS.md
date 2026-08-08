@@ -53,17 +53,21 @@ não por um job automático — depende de alguém (o comprador) revisitar a tel
 
 ## 3. Caminho direto — transação no Firestore pelo cliente
 
-Duas features construídas nesta sessão (a partir da Carta Institucional) alteram `dracmas`
-**sem passar pelo backend**, direto do navegador via `runTransaction` do Firestore:
+Duas features construídas a partir da Carta Institucional alteram `dracmas` **sem passar pelo
+backend**, direto do navegador via `runTransaction` do Firestore. Desde a criação do Ledger da CMT
+(ver `docs/LEDGER_CMT.md`), as duas também gravam uma entrada imutável em `ledger/{transactionId}`
+— **dentro da mesma transação** que move o saldo, então nunca ficam fora de sincronia entre si:
 
-| Fluxo | Onde | Mecanismo |
-|---|---|---|
-| Penalidade de disputa de missão | `src/services/disputeService.ts` → `castDisputeVote` | Se o Conselho confirma que a conclusão foi indevida, `increment(-rewardDracmas)` é aplicado direto em `users/{acusado}.dracmas` (junto com `-1000 XP` de penalidade + o XP da própria missão) |
-| Bônus do Dux Vecturium | `src/services/duxMentoriaService.ts` → `payoutMentoriaIfCompleted` | Ao detectar que uma missão mentorada foi concluída, `increment(+40% de rewardDracmas)` é aplicado direto em `users/{duxUid}.dracmas` |
+| Fluxo | Onde | Mecanismo | Entrada no Ledger |
+|---|---|---|---|
+| Penalidade de disputa de missão | `src/services/disputeService.ts` → `castDisputeVote` | Se o Conselho confirma que a conclusão foi indevida, `increment(-rewardDracmas)` é aplicado direto em `users/{acusado}.dracmas` (junto com `-1000 XP` de penalidade + o XP da própria missão) | `BURN`, `origin` = acusado, `destination` = `SYSTEM:BURN`, `authorizedBy` = o Conselheiro cujo voto resolveu a disputa |
+| Bônus do Dux Vecturium | `src/services/duxMentoriaService.ts` → `markMentoriaAwaitingPayout` + `approveMentoriaPayout` | Ao detectar que uma missão mentorada foi concluída, o mentorado só marca a mentoria como `concluida_pendente_pagamento` — o crédito de fato (`increment(+40% de rewardDracmas)` em `users/{duxUid}.dracmas`) só acontece quando um admin/Conselheiro aprova pela aba "CMT" do `AdminPanel.tsx`, porque as regras reais do Firestore só deixam admin tocar em `dracmas`, mesmo o próprio dono não pode | `REWARD`, `origin` = `SYSTEM:MINT`, `destination` = o Dux, `authorizedBy` = o admin que aprovou |
 
-Essas duas escritas são reais e imediatas (o saldo muda de fato), mas **não geram nenhum registro
+Essas duas escritas são reais e imediatas (o saldo muda de fato) e **agora aparecem no Ledger da
+CMT** (aba "CMT" do `AdminPanel.tsx` → Extrato Recente), mas **continuam sem gerar nenhum registro
 no `getTransactions()` do backend** — do ponto de vista do extrato que o membro vê em
-`EconomyPanel.tsx`, esse dinheiro simplesmente aparece ou desaparece sem explicação.
+`EconomyPanel.tsx` ("Histórico Recente"), esse dinheiro ainda aparece ou desaparece sem explicação.
+O Ledger é auditável só por admins hoje (não há uma tela de extrato pessoal pro membro comum).
 
 ## 4. Suspensão automática por saldo negativo (`src/App.tsx`)
 
@@ -94,22 +98,37 @@ antigo (que usa o extrato do backend via `getTransactions()`), nem os fluxos nov
 Ou é escrita exclusivamente pelo backend externo via Admin SDK (que ignora regras do Firestore),
 ou é uma coleção vestigial. Não dá para confirmar qual das duas a partir deste repositório.
 
-## Resumo — o que aparece no histórico do membro e o que não aparece
+## 7. Ledger da CMT (Casa da Moeda da TYTO)
 
-| Origem da mudança de saldo | Passa pelo backend? | Aparece em "Histórico Recente" (EconomyPanel)? |
-|---|---|---|
-| Taxa mensal | Sim | Sim |
-| Doação entre membros | Sim | Sim |
-| Pagar pedido / comprar oferta no Marketplace | Sim | Sim |
-| Reserva ao criar missão com recompensa | Sim | Sim (`mission_pool`) |
-| Recompensa ao concluir missão | Sim | Sim (`mission_reward`) |
-| Penalidade de disputa de missão | Não | **Não** |
-| Bônus do Dux Vecturium | Não | **Não** |
+Não confundir com a coleção `transactions` da seção 6 (vestigial, sem escritas conhecidas) — o
+Ledger é uma coleção nova e separada, `ledger/{transactionId}`. Desde a Carta Institucional, existe
+um livro-razão imutável que registra
+MINT/BURN/TRANSFER/REWARD/TAX/REFUND com schema obrigatório (origem, destino, valor, tipo,
+justificativa, responsável) e um teto monetário de 7.000.000.000 DRC. Cobre hoje: penalidades de
+disputa (seção 3), bônus de Dux aprovados (seção 3) e emissões pro Pote Nacional. **Não** cobre — e
+não tem como cobrir a partir deste repositório — os fluxos da seção 1 (backend externo). Ver
+`docs/LEDGER_CMT.md` para o desenho completo (schema, invariantes, Pote Nacional, reconstrução de
+saldo).
 
-## Inconsistência conhecida (não corrigida neste documento)
+## Resumo — o que aparece em cada rastro auditável
 
-Os dois fluxos da seção 3 são as únicas mutações de saldo desta plataforma que não deixam nenhum
-rastro auditável visível ao usuário. Isso não impede o funcionamento (o saldo muda corretamente),
-mas quebra a expectativa de que "todo Ð que entra ou sai aparece no extrato" — um membro penalizado
-numa disputa, ou um Dux recebendo bônus, veria o número mudar sem nenhuma linha correspondente no
-histórico. Registrado aqui como fato observado, não como algo já resolvido.
+| Origem da mudança de saldo | Passa pelo backend? | Aparece em "Histórico Recente" (EconomyPanel)? | Aparece no Ledger da CMT? |
+|---|---|---|---|
+| Taxa mensal | Sim | Sim | Não |
+| Doação entre membros | Sim | Sim | Não |
+| Pagar pedido / comprar oferta no Marketplace | Sim | Sim | Não |
+| Reserva ao criar missão com recompensa | Sim | Sim (`mission_pool`) | Não |
+| Recompensa ao concluir missão | Sim | Sim (`mission_reward`) | Não |
+| Penalidade de disputa de missão | Não | Não | **Sim** (`BURN`) |
+| Bônus do Dux Vecturium (aprovado pela CMT) | Não | Não | **Sim** (`REWARD`) |
+| Emissão pro Pote Nacional | Não | Não | **Sim** (`MINT`) |
+
+## Inconsistência conhecida (parcialmente corrigida pelo Ledger)
+
+Nenhuma das oito linhas acima aparece nos dois lugares ao mesmo tempo — o Ledger da CMT e o extrato
+do backend (`getTransactions()`) são auditorias paralelas e não se cruzam. Isso ainda quebra a
+expectativa de "todo Ð que entra ou sai aparece num único extrato": um membro seguiria vendo o
+número mudar por disputa/Dux sem nenhuma linha em `EconomyPanel.tsx`, e um admin auditando o Ledger
+não veria nada dos fluxos do backend. A ferramenta de "Reconstrução de Saldo" na aba CMT do
+`AdminPanel.tsx` deixa essa divergência explícita em vez de escondê-la — mostra o saldo reconstruído
+só do Ledger ao lado do saldo real, com a diferença sendo exatamente o quanto se moveu fora dele.

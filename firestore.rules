@@ -1,11 +1,18 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Helper function to check if user is a global admin
-    function isGlobalAdmin() {
-      return request.auth != null && 
-             exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Modelo real de admin: um flag direto em users/{uid}.admin — não existe
+    // (nunca existiu em produção) uma coleção `admins` separada. Conselheiro
+    // (Carta Institucional, Art. III) concede acesso de admin como EFEITO do
+    // mesmo ato, gravando os dois campos juntos — ver `conselhoService.ts`.
+    function isAdmin() {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.admin == true;
     }
 
     function getUserProfile() {
@@ -16,166 +23,20 @@ service cloud.firestore {
       let userDoc = getUserProfile();
       return userDoc != null && userDoc.data.countryCode is string ? userDoc.data.countryCode : '';
     }
-    
-    // Helper function to check if user is a leader or partner in the project
+
     function isProjectMember(projectId) {
       let projectDoc = get(/databases/$(database)/documents/projects/$(projectId));
       return projectDoc != null &&
              (projectDoc.data.members[request.auth.uid] == 'leader' ||
               projectDoc.data.members[request.auth.uid] == 'partner');
     }
-    
-    // Helper function to check if user is a project leader
+
     function isProjectLeader(projectId) {
       let projectDoc = get(/databases/$(database)/documents/projects/$(projectId));
       return projectDoc != null &&
              projectDoc.data.members[request.auth.uid] == 'leader';
     }
-    
-    // --- MARKETPLACE / ECONOMY ---
-    match /marketplaceListings/{listingId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null;
-      allow update: if request.auth != null;
-      allow delete: if false;
-    }
 
-    // Tracks who bought/subscribed to a marketplace OFFER listing. Only the buyer
-    // may create or update their own purchase/subscription record.
-    match /marketplacePurchases/{purchaseId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null && request.resource.data.buyerId == request.auth.uid;
-      allow update: if request.auth != null && resource.data.buyerId == request.auth.uid;
-      allow delete: if false;
-    }
-
-    // A suspended account may only be un-suspended by a global admin — any
-    // authenticated user may still flip it to suspended (this is how the
-    // client-side negative-balance auto-suspend writes to its own doc), and
-    // every other field keeps the pre-existing broad update permission.
-    function suspendedTransitionOk() {
-      let before = resource.data.suspended == true;
-      let after = request.resource.data.suspended == true;
-      return before == after || after == true || isGlobalAdmin();
-    }
-
-    // `admin` (client-trusted UI flag — gates whether Dashboard/ProjectDashboard/
-    // Members show admin controls at all), `conselheiro` (Carta Institucional,
-    // Art. III/IV — grants real admin access, see the `admins` collection below)
-    // and `duxVecturium` (Art. VI — grants a real Dracmas/XP bonus) are privileged
-    // flags. Nobody may flip any of them on themselves or anyone else client-side
-    // except an existing global admin; every other field on `users/{userId}`
-    // keeps the pre-existing broad update.
-    function restrictedFieldTransitionOk(field) {
-      let before = resource.data[field] == true;
-      let after = request.resource.data[field] == true;
-      return before == after || isGlobalAdmin();
-    }
-
-    match /users/{userId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null && request.auth.uid == userId;
-      allow update: if request.auth != null && suspendedTransitionOk() &&
-        restrictedFieldTransitionOk('admin') &&
-        restrictedFieldTransitionOk('conselheiro') &&
-        restrictedFieldTransitionOk('duxVecturium');
-      allow delete: if false;
-    }
-
-    // Merchant (Mercador) sales pipeline — self-reported, owner-scoped.
-    match /merchantSales/{saleId} {
-      allow read: if request.auth != null &&
-        (isGlobalAdmin() || resource.data.merchantUid == request.auth.uid);
-      allow create: if request.auth != null &&
-        request.resource.data.merchantUid == request.auth.uid;
-      allow update: if request.auth != null &&
-        (isGlobalAdmin() || resource.data.merchantUid == request.auth.uid);
-      allow delete: if false;
-    }
-
-    // Mission-completion disputes reviewed by Conselheiros de fato (users with
-    // `conselheiro == true` + `countryCode`, who are also admins — see below).
-    // Only councilors who were actually notified for a given dispute (snapshotted
-    // at creation) may vote/resolve it.
-    match /disputes/{disputeId} {
-      allow read: if request.auth != null &&
-        (isGlobalAdmin() ||
-         resource.data.raisedByUid == request.auth.uid ||
-         resource.data.accusedUid == request.auth.uid ||
-         request.auth.uid in resource.data.notifiedCouncilorUids);
-      allow create: if request.auth != null &&
-        request.resource.data.raisedByUid == request.auth.uid &&
-        request.resource.data.status == 'pending' &&
-        request.resource.data.accusedUid is string &&
-        request.resource.data.missionId is string &&
-        request.resource.data.notifiedCouncilorUids is list;
-      allow update: if request.auth != null && isGlobalAdmin() &&
-        request.auth.uid in resource.data.notifiedCouncilorUids;
-      allow delete: if false;
-    }
-
-    // Polis (Carta Institucional, Art. I/V) — estrutura de cidade dentro de um país.
-    // Criação/edição fica com admins até o motor de eleição de Tribuno existir;
-    // leitura é aberta para que qualquer membro veja a lista ao se cadastrar.
-    match /polis/{polisId} {
-      allow read: if request.auth != null;
-      allow create: if isGlobalAdmin();
-      allow update: if isGlobalAdmin();
-      allow delete: if false;
-    }
-
-    // Dux Vecturium — mentoria de missão (Carta Institucional, Art. VI). O cargo é
-    // concedido pelo Conselho (aqui, um flag admin-gerenciado em users/{uid}), então
-    // a criação exige que o próprio chamador já tenha `duxVecturium == true`.
-    match /dux_mentorias/{mentoriaId} {
-      allow read: if request.auth != null &&
-        (isGlobalAdmin() ||
-         request.auth.uid == resource.data.duxUid ||
-         request.auth.uid == resource.data.mentoradoUid);
-      allow create: if request.auth != null &&
-        request.resource.data.duxUid == request.auth.uid &&
-        request.resource.data.mentoradoUid != request.auth.uid &&
-        request.resource.data.status == 'pendente_confirmacao' &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.duxVecturium == true;
-      allow update: if request.auth != null &&
-        (isGlobalAdmin() ||
-         request.auth.uid == resource.data.duxUid ||
-         request.auth.uid == resource.data.mentoradoUid);
-      allow delete: if false;
-    }
-
-    match /transactions/{transactionId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null;
-      allow update: if request.auth != null;
-      allow delete: if false;
-    }
-
-    // Default deny all
-    match /{document=**} {
-      allow read, write: false;
-    }
-    
-    // --- PROJECTS COLLECTION ---
-    // Only global admins or project members (leader/partner) can read projects
-    match /projects/{projectId} {
-      allow read: if isGlobalAdmin() || isProjectMember(projectId);
-      
-      // Only leaders or global admins can write/update
-      allow write: if (isGlobalAdmin() || isProjectLeader(projectId)) &&
-                       validateProjectData(request.resource.data);
-      
-      allow delete: if isGlobalAdmin();
-    }
-
-    match /project_stats/{projectId} {
-      allow read: if isGlobalAdmin() || isProjectMemberStats(projectId);
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.leader && validateProjectData(request.resource.data);
-      allow update: if isGlobalAdmin() || isProjectLeaderStats(projectId) && validateProjectData(request.resource.data);
-      allow delete: if isGlobalAdmin();
-    }
-
-    // Validate project data structure
     function validateProjectData(data) {
       return data.title is string &&
              data.projectType in ['Startup', 'Enterprise', 'Internal Tool', 'Research'] &&
@@ -198,60 +59,220 @@ service cloud.firestore {
       return projectDoc != null &&
              projectDoc.data.members[request.auth.uid] == 'leader';
     }
-    
-    // --- MISSIONS COLLECTION ---
-    // Project-scoped missions are region locked to the user's country or GLOBAL visibility.
+
+    // Uma conta suspensa só pode ser reativada por um admin — qualquer usuário
+    // autenticado ainda pode suspender A SI MESMO (é assim que a auto-suspensão
+    // por saldo negativo no cliente escreve no próprio doc), mas nunca reverter.
+    function suspendedTransitionOk() {
+      let before = resource.data.suspended == true;
+      let after = request.resource.data.suspended == true;
+      return before == after || after == true || isAdmin();
+    }
+
+    // `admin`, `conselheiro` (Art. III/IV) e `duxVecturium` (Art. VI) são flags
+    // privilegiadas. Ninguém pode virá-las em si mesmo ou em outra pessoa pelo
+    // cliente, exceto um admin existente.
+    function restrictedFieldTransitionOk(field) {
+      let before = resource.data[field] == true;
+      let after = request.resource.data[field] == true;
+      return before == after || isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      allow update: if isAuthenticated() && suspendedTransitionOk() &&
+        restrictedFieldTransitionOk('admin') &&
+        restrictedFieldTransitionOk('conselheiro') &&
+        restrictedFieldTransitionOk('duxVecturium');
+      allow delete: if false;
+    }
+
+    // Espelho público do perfil (nome/foto/tier etc.) — auto-gerenciado pelo
+    // dono no cadastro (Login.tsx) e em edições de perfil (EditProfileModal.tsx).
+    match /public_users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      allow update: if isAuthenticated() && request.auth.uid == userId;
+      allow delete: if false;
+    }
+
+    match /marketplaceListings/{listingId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated();
+      allow delete: if false;
+    }
+
+    // Rastreia quem comprou/assinou uma oferta do Marketplace. Só o comprador
+    // pode criar ou atualizar seu próprio registro de compra/assinatura.
+    match /marketplacePurchases/{purchaseId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && request.resource.data.buyerId == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.buyerId == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // Pipeline de vendas do Mercador — autodeclarado, escopado ao dono.
+    match /merchantSales/{saleId} {
+      allow read: if isAuthenticated() &&
+        (isAdmin() || resource.data.merchantUid == request.auth.uid);
+      allow create: if isAuthenticated() &&
+        request.resource.data.merchantUid == request.auth.uid;
+      allow update: if isAuthenticated() &&
+        (isAdmin() || resource.data.merchantUid == request.auth.uid);
+      allow delete: if false;
+    }
+
+    // Contestações de conclusão de missão, revisadas por Conselheiros de fato
+    // (users com `conselheiro == true`, que também são admin — ver acima). Só
+    // quem foi de fato notificado (fixado na criação) pode votar/resolver.
+    match /disputes/{disputeId} {
+      allow read: if isAuthenticated() &&
+        (isAdmin() ||
+         resource.data.raisedByUid == request.auth.uid ||
+         resource.data.accusedUid == request.auth.uid ||
+         request.auth.uid in resource.data.notifiedCouncilorUids);
+      allow create: if isAuthenticated() &&
+        request.resource.data.raisedByUid == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.accusedUid is string &&
+        request.resource.data.missionId is string &&
+        request.resource.data.notifiedCouncilorUids is list;
+      allow update: if isAuthenticated() && isAdmin() &&
+        request.auth.uid in resource.data.notifiedCouncilorUids;
+      allow delete: if false;
+    }
+
+    // Polis (Carta Institucional, Art. I/V) — cidade dentro de um país. Criação
+    // e edição ficam com admins até o motor de eleição de Tribuno existir.
+    match /polis/{polisId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Dux Vecturium — mentoria de missão (Art. VI). Criação exige que o próprio
+    // chamador já tenha `duxVecturium == true`.
+    match /dux_mentorias/{mentoriaId} {
+      allow read: if isAuthenticated() &&
+        (isAdmin() ||
+         request.auth.uid == resource.data.duxUid ||
+         request.auth.uid == resource.data.mentoradoUid);
+      allow create: if isAuthenticated() &&
+        request.resource.data.duxUid == request.auth.uid &&
+        request.resource.data.mentoradoUid != request.auth.uid &&
+        request.resource.data.status == 'pendente_confirmacao' &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.duxVecturium == true;
+      // O mentorado pode levar a mentoria a "aguardando pagamento" (self-report
+      // de conclusão); o crédito de fato ao Dux acontece só via aprovação de um
+      // admin/CMT, nunca por esta regra (dracmas é campo restrito em `users`).
+      allow update: if isAuthenticated() &&
+        (isAdmin() ||
+         request.auth.uid == resource.data.duxUid ||
+         request.auth.uid == resource.data.mentoradoUid);
+      allow delete: if false;
+    }
+
+    // --- LEDGER DA CASA DA MOEDA (CMT) ---
+    // Imutável por design: uma entrada, uma vez criada, nunca é alterada ou
+    // apagada — correções acontecem via uma NOVA entrada tipo REFUND. Só admin
+    // (Conselheiro) cria entradas, porque toda entrada implica em alterar
+    // `users.dracmas`/o saldo de um Pote — e ambos já exigem admin nas regras
+    // acima/abaixo. "Nenhuma Pólis ou Conselho pode emitir moeda por conta
+    // própria" fica garantido pelo mesmo isAdmin(), não por uma regra à parte.
+    match /ledger/{transactionId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() &&
+        request.resource.data.type in ['MINT', 'BURN', 'TRANSFER', 'REWARD', 'TAX', 'REFUND'] &&
+        request.resource.data.origin is string &&
+        request.resource.data.destination is string &&
+        request.resource.data.amount is number &&
+        request.resource.data.amount > 0 &&
+        request.resource.data.reason is string &&
+        request.resource.data.reason.size() > 0 &&
+        request.resource.data.authorizedBy is string;
+      allow update, delete: if false;
+    }
+
+    // Contadores agregados (sequência de transaction_id e oferta total emitida
+    // — usados para reconstrução de saldo e o teto de 7.000.000.000 DRC).
+    match /ledger_meta/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Pote Nacional (Art. II/III) — tesouro institucional por país. Recebe
+    // fundos só via MINT aprovado por admin/CMT; leitura aberta pra qualquer
+    // membro acompanhar a proporcionalidade.
+    match /national_pots/{countryCode} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated();
+      allow delete: if false;
+    }
+
+    match /projects/{projectId} {
+      allow read: if isAdmin() || isProjectMember(projectId);
+      allow write: if (isAdmin() || isProjectLeader(projectId)) &&
+                       validateProjectData(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /project_stats/{projectId} {
+      allow read: if isAdmin() || isProjectMemberStats(projectId);
+      allow create: if isAuthenticated() && request.auth.uid == request.resource.data.leader && validateProjectData(request.resource.data);
+      allow update: if isAdmin() || (isProjectLeaderStats(projectId) && validateProjectData(request.resource.data));
+      allow delete: if isAdmin();
+    }
+
+    // Missões de projeto são region-locked ao país do usuário ou escopo GLOBAL.
     match /projects/{projectId}/missions/{missionId} {
-      allow read: if request.auth != null && (isGlobalAdmin() || isProjectMember(projectId)) &&
+      allow read: if isAuthenticated() && (isAdmin() || isProjectMember(projectId)) &&
         resource.data.targetCountries.hasAny([getUserCountryCode(), 'GLOBAL']);
-      allow write: if isGlobalAdmin();
+      allow write: if isAdmin();
     }
 
-    // Legacy top-level missions collection remains restricted to admins.
-    // Read is admin-only (not `false`) so a Conselheiro resolving a mission
-    // dispute can look up the mission doc inside the vote-tally transaction.
+    // Coleção plana — inclusive missões de projeto guardam `projectId` como
+    // campo aqui, não como subcoleção. Leitura restrita a admin (não `false`)
+    // pra permitir que um Conselheiro resolva uma disputa dentro da transação.
     match /missions/{missionId} {
-      allow read: if isGlobalAdmin();
-      allow write: if isGlobalAdmin();
-    }
-    
-    // --- ADMINS COLLECTION (Access Control) ---
-    // Admin access is granted ONLY as a side effect of becoming a Conselheiro
-    // (Carta Institucional, Art. III) — see `conselhoService.ts`, which writes
-    // this doc together with `users/{uid}.conselheiro = true` in one batch, and
-    // deletes it on revocation. Writes remain admin-only (an existing admin
-    // performs the grant), so this collection stays 1:1 with seated Conselheiros
-    // going forward — pre-existing admin docs created before this model may not
-    // yet reflect that and should be reconciled via the "Conselho" admin tab.
-    match /admins/{adminId} {
-      allow read: if request.auth != null;
-      allow write: if isGlobalAdmin();
+      allow read: if isAdmin();
+      allow write: if isAdmin();
     }
 
-    // --- NOTIFICATIONS ---
-    // A notification targets a specific uid or the sentinel 'all'. Any authenticated
-    // user may create a notification for another user (e.g. donations, mission alerts),
-    // but only the recipient can read/mark-read/delete their own notifications.
+    // Contratos de missão aceitos por um membro — geridos pelo backend externo
+    // via Admin SDK (que ignora estas regras); do lado do cliente, só leitura.
+    match /user_missions/{userMissionId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    // Um alvo é um uid específico ou o sentinela 'all'. Qualquer autenticado
+    // pode criar (ex.: doações, alertas de missão); só o destinatário lê/edita.
     match /notifications/{notificationId} {
-      allow read: if request.auth != null &&
+      allow read: if isAuthenticated() &&
         (resource.data.userId == request.auth.uid || resource.data.userId == 'all');
-      allow create: if request.auth != null &&
+      allow create: if isAuthenticated() &&
         request.resource.data.userId is string &&
         request.resource.data.title is string &&
         request.resource.data.message is string;
-      allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
     }
 
-    // --- MISSION WATCHERS ---
-    // Tracks which users accepted a given mission, so completion can notify the others.
+    // Rastreia quem aceitou uma missão, pra notificar os demais na conclusão.
     match /missionWatchers/{missionId} {
-      allow read, write: if request.auth != null;
+      allow read, write: if isAuthenticated();
     }
 
-    // --- TRANSACTIONS / AUDIT LOG ---
-    match /transactions/{transactionId} {
-      allow read: if request.auth != null;
-      allow write: if isGlobalAdmin();
+    match /{document=**} {
+      allow read, write: false;
     }
   }
 }

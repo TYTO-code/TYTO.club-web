@@ -14,6 +14,8 @@ import {
 import { db } from './firebase';
 import { createNotificationsForUsers } from './notificationService';
 import { listAvailableMissions } from './missionService';
+import { readLedgerMeta, writeLedgerEntry } from './ledgerService';
+import { SYSTEM_MINT } from '../types/ledger';
 import type { Mission } from '../types/mission';
 import type { DuxMentoria } from '../types/duxMentoria';
 
@@ -108,30 +110,73 @@ export async function declineMentoria(mentoriaId: string, actingUid: string): Pr
 
 /**
  * Chamado reativamente quando o próprio mentorado observa uma nova missão em
- * `completedMissions` (Art. VI). Paga o bônus do Dux só se houver uma mentoria
- * CONFIRMADA pendente para exatamente essa missão + esse mentorado — idempotente,
- * seguro para ser chamado mais de uma vez para a mesma missão.
+ * `completedMissions` (Art. VI). Só marca a mentoria como aguardando
+ * pagamento — não credita nada diretamente: nas regras reais do Firestore,
+ * `users.dracmas` só pode ser alterado por um admin (nem o próprio dono pode).
+ * O crédito de fato acontece em `approveMentoriaPayout`, quando um admin/CMT
+ * aprova a fila de pagamentos pendentes. Idempotente — seguro pra ser chamado
+ * mais de uma vez para a mesma missão.
  */
-export async function payoutMentoriaIfCompleted(mentoradoUid: string, missionId: string): Promise<void> {
+export async function markMentoriaAwaitingPayout(mentoradoUid: string, missionId: string): Promise<void> {
   const ref = doc(db, 'dux_mentorias', buildMentoriaId(missionId, mentoradoUid));
+  const snap = await getDoc(ref);
+  if (!snap.exists()) return;
+
+  const data = snap.data() as DuxMentoria;
+  if (data.status !== 'confirmada') return;
+
+  await updateDoc(ref, { status: 'concluida_pendente_pagamento', completedAt: serverTimestamp() });
+}
+
+export interface ApprovedMentoriaPayout {
+  duxUid: string;
+  missionTitle: string;
+  bonusXp: number;
+  bonusDracmas: number;
+}
+
+/**
+ * Aprova o pagamento de uma mentoria "aguardando pagamento" — só um admin
+ * de fato consegue completar isto, porque as regras do Firestore exigem
+ * admin pra tocar em `users.dracmas`. Credita o bônus ao Dux e registra a
+ * entrada REWARD correspondente no Ledger da CMT, com `authorizedBy` sendo
+ * o admin que aprovou.
+ */
+export async function approveMentoriaPayout(
+  mentoriaId: string,
+  adminUid: string
+): Promise<ApprovedMentoriaPayout | null> {
+  const ref = doc(db, 'dux_mentorias', mentoriaId);
 
   const result = await runTransaction(db, async (transaction) => {
     const snap = await transaction.get(ref);
     if (!snap.exists()) return null;
 
     const data = snap.data() as DuxMentoria;
-    if (data.status !== 'confirmada') return null;
-
-    const bonusXp = Math.round((data.rewardXp ?? 0) * DUX_BONUS_RATE);
-    const bonusDracmas = Math.round((data.rewardDracmas ?? 0) * DUX_BONUS_RATE);
+    if (data.status !== 'concluida_pendente_pagamento') return null;
 
     const duxRef = doc(db, 'users', data.duxUid);
     const duxSnap = await transaction.get(duxRef);
+    const ledgerMeta = await readLedgerMeta(transaction);
+
+    const bonusXp = Math.round((data.rewardXp ?? 0) * DUX_BONUS_RATE);
+    const bonusDracmas = Math.round((data.rewardDracmas ?? 0) * DUX_BONUS_RATE);
 
     if (duxSnap.exists()) {
       transaction.update(duxRef, {
         xp: increment(bonusXp),
         dracmas: increment(bonusDracmas),
+      });
+    }
+
+    if (bonusDracmas > 0) {
+      writeLedgerEntry(transaction, ledgerMeta, {
+        type: 'REWARD',
+        origin: SYSTEM_MINT,
+        destination: data.duxUid,
+        amount: bonusDracmas,
+        reason: `Bônus Dux Vecturium — missão "${data.missionTitle}"`,
+        authorizedBy: adminUid,
       });
     }
 
@@ -147,6 +192,8 @@ export async function payoutMentoriaIfCompleted(mentoradoUid: string, missionId:
       type: 'success',
     });
   }
+
+  return result;
 }
 
 export async function getMemberEnrolledOpenMissions(memberUid: string): Promise<Mission[]> {

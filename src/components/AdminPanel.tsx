@@ -6,8 +6,9 @@ import {
   createMissionWithRewardPool,
   type CreateMissionInput,
 } from '../services/missionService';
-import { Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus, Globe, Store, Ban, Gavel, Building2 } from 'lucide-react';
+import { Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus, Globe, Store, Ban, Gavel, Building2, Coins } from 'lucide-react';
 import CreateProjectModal from './CreateProjectModal';
+import CMTPanel from './CMTPanel';
 import { MISSION_CATEGORIES_LIST } from '../constants/registry';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 import { useAlertModal } from './AlertModalProvider';
@@ -25,7 +26,7 @@ import { revokeLegacyAdmin } from '../services/conselhoService';
 export default function AdminPanel() {
   const { showAlert, showConfirm } = useAlertModal();
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'missions' | 'users' | 'projects' | 'suspended' | 'council'>('missions');
+  const [activeTab, setActiveTab] = useState<'missions' | 'users' | 'projects' | 'suspended' | 'council' | 'cmt'>('missions');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCreateProjectModalOpen, setIsCreateProjectModalOpen] = useState(false);
 
@@ -71,25 +72,19 @@ export default function AdminPanel() {
     (async () => {
       try {
         const [adminsSnap, conselheirosSnap] = await Promise.all([
-          getDocs(collection(db, 'admins')),
+          getDocs(query(collection(db, 'users'), where('admin', '==', true))),
           getDocs(query(collection(db, 'users'), where('conselheiro', '==', true))),
         ]);
 
         const conselheiroUids = new Set(conselheirosSnap.docs.map((d) => d.id));
-        const legacyIds = adminsSnap.docs.map((d) => d.id).filter((uid) => !conselheiroUids.has(uid));
+        const legacyDocs = adminsSnap.docs.filter((d) => !conselheiroUids.has(d.id));
 
-        if (legacyIds.length === 0) {
-          if (!cancelled) setLegacyAdmins([]);
-          return;
-        }
-
-        const legacyDocs = await Promise.all(legacyIds.map((uid) => getDoc(doc(db, 'users', uid))));
         if (!cancelled) {
           setLegacyAdmins(
-            legacyDocs.map((snap, index) => ({
-              id: legacyIds[index],
-              name: snap.data()?.name,
-              email: snap.data()?.email,
+            legacyDocs.map((docSnap) => ({
+              id: docSnap.id,
+              name: docSnap.data()?.name,
+              email: docSnap.data()?.email,
             }))
           );
         }
@@ -320,6 +315,18 @@ export default function AdminPanel() {
             >
               <Gavel className="w-3.5 h-3.5" />
               Conselho
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('cmt')}
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+                activeTab === 'cmt'
+                  ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Coins className="w-3.5 h-3.5" />
+              CMT
             </button>
           </div>
         </div>
@@ -941,6 +948,8 @@ export default function AdminPanel() {
           </div>
         </div>
       )}
+
+      {activeTab === 'cmt' && <CMTPanel />}
 
       <CreateProjectModal
         isOpen={isCreateProjectModalOpen}

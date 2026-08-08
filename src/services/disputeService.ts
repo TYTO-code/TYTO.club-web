@@ -12,6 +12,8 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { createNotificationsForUsers } from './notificationService';
+import { readLedgerMeta, writeLedgerEntry } from './ledgerService';
+import { SYSTEM_BURN } from '../types/ledger';
 import type { Mission } from '../types/mission';
 import type { Dispute, DisputeVote } from '../types/dispute';
 
@@ -24,9 +26,9 @@ interface RaisedBy {
 }
 
 function resolveMissionPath(mission: Mission): string {
-  return mission.projectId
-    ? `projects/${mission.projectId}/missions/${mission.id}`
-    : `missions/${mission.id}`;
+  // `missions` é sempre uma coleção plana — mesmo missões de projeto guardam
+  // `projectId` como campo, não como uma subcoleção `projects/{id}/missions`.
+  return `missions/${mission.id}`;
 }
 
 /**
@@ -179,6 +181,11 @@ export async function castDisputeVote(
         console.error('Não foi possível ler o documento da missão contestada:', missionReadError);
       }
 
+      // Leitura do Ledger precisa acontecer aqui, antes de qualquer escrita —
+      // o Firestore exige que todas as leituras de uma transação venham primeiro.
+      const rewardDracmas = dispute.rewardDracmas ?? 0;
+      const ledgerMeta = rewardDracmas > 0 ? await readLedgerMeta(transaction) : null;
+
       // A penalidade (Dracmas ganhos com a missão + o XP da missão + os 1000
       // XP de penalidade) é aplicada sempre que a contestação é aceita — ela
       // NÃO depende de também conseguirmos reverter o documento da missão,
@@ -186,8 +193,22 @@ export async function castDisputeVote(
       // Firestore (o backend externo é quem controla o estado real delas).
       if (accusedSnap.exists()) {
         transaction.update(accusedRef, {
-          dracmas: increment(-(dispute.rewardDracmas ?? 0)),
+          dracmas: increment(-rewardDracmas),
           xp: increment(-(dispute.rewardXp ?? 0) - PENALTY_XP),
+        });
+      }
+
+      // Registro imutável no Ledger da CMT (Casa da Moeda) — a penalidade é
+      // uma destruição de Dracmas (BURN), não uma transferência: o valor havia
+      // sido creditado indevidamente e deixa de existir, não vai pra ninguém.
+      if (ledgerMeta) {
+        writeLedgerEntry(transaction, ledgerMeta, {
+          type: 'BURN',
+          origin: dispute.accusedUid,
+          destination: SYSTEM_BURN,
+          amount: rewardDracmas,
+          reason: `Penalidade de disputa — missão "${dispute.missionTitle}"`,
+          authorizedBy: voterUid,
         });
       }
 

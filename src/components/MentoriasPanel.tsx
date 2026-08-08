@@ -12,6 +12,7 @@ interface MentoriasPanelProps {
 const STATUS_LABELS: Record<DuxMentoriaStatus, string> = {
   pendente_confirmacao: 'Aguardando confirmação',
   confirmada: 'Confirmada',
+  concluida_pendente_pagamento: 'Aguardando pagamento (CMT)',
   concluida: 'Concluída',
   cancelada: 'Cancelada',
 };
@@ -19,6 +20,7 @@ const STATUS_LABELS: Record<DuxMentoriaStatus, string> = {
 const STATUS_COLORS: Record<DuxMentoriaStatus, string> = {
   pendente_confirmacao: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
   confirmada: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20',
+  concluida_pendente_pagamento: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
   concluida: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
   cancelada: 'text-slate-500 bg-slate-500/10 border-slate-500/20',
 };

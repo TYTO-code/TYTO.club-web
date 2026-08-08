@@ -1,4 +1,9 @@
-export type DuxMentoriaStatus = 'pendente_confirmacao' | 'confirmada' | 'concluida' | 'cancelada';
+export type DuxMentoriaStatus =
+  | 'pendente_confirmacao'
+  | 'confirmada'
+  | 'concluida_pendente_pagamento'
+  | 'concluida'
+  | 'cancelada';
 
 export interface DuxMentoria {
   id: string;
