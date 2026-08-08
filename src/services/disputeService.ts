@@ -209,6 +209,7 @@ export async function castDisputeVote(
           amount: rewardDracmas,
           reason: `Penalidade de disputa — missão "${dispute.missionTitle}"`,
           authorizedBy: voterUid,
+          sourceRef: { type: 'dispute', id: disputeId },
         });
       }
 

@@ -13,6 +13,7 @@ import AchievementsPanel from "../components/AchievementsPanel";
 import CustomSidebar from "../components/CustomSidebar";
 import MissionDetailModal from "../components/MissionDetailModal";
 import MentoriasPanel from "../components/MentoriasPanel";
+import StatementPanel from "../components/StatementPanel";
 
 
 interface DashboardProps {
@@ -193,6 +194,12 @@ export default function Dashboard({ userData }: DashboardProps) {
               </div>
             )}
           </div>
+
+          <StatementPanel
+            uid={userData?.uid}
+            dracmas={userData?.dracmas ?? 0}
+            suspended={userData?.suspended}
+          />
 
           </div>
         </div>

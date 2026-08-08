@@ -11,7 +11,14 @@ import {
   type Transaction,
 } from 'firebase/firestore';
 import { db } from './firebase';
-import { SYSTEM_BURN, SYSTEM_MINT, type LedgerEntry, type LedgerEntryType, type LedgerSupplySnapshot } from '../types/ledger';
+import {
+  SYSTEM_BURN,
+  SYSTEM_MINT,
+  type LedgerEntry,
+  type LedgerEntryType,
+  type LedgerSourceRef,
+  type LedgerSupplySnapshot,
+} from '../types/ledger';
 
 /**
  * Teto Monetário (CMT): a soma de tudo que já foi MINTado menos tudo que já
@@ -56,6 +63,8 @@ export interface AppendLedgerEntryParams {
   reason: string;
   authorizedBy: string;
   refundOf?: string;
+  /** Permite ao Extrato do membro montar o "clique para auditar". */
+  sourceRef?: LedgerSourceRef;
 }
 
 /**
@@ -115,6 +124,7 @@ export function writeLedgerEntry(
     reason: params.reason,
     authorizedBy: params.authorizedBy,
     ...(params.refundOf ? { refundOf: params.refundOf } : {}),
+    ...(params.sourceRef ? { sourceRef: params.sourceRef } : {}),
   });
 
   if (delta !== 0) {
@@ -142,6 +152,26 @@ export async function getRecentLedgerEntries(max = 50): Promise<LedgerEntry[]> {
     query(collection(db, 'ledger'), orderBy('sequence', 'desc'), limit(max))
   );
   return snap.docs.map((docSnap) => ({ id: docSnap.id, ...(docSnap.data() as Omit<LedgerEntry, 'id'>) }));
+}
+
+/**
+ * Todas as entradas do Ledger onde o uid aparece como origem OU destino — a
+ * base do Extrato Auditável do próprio membro. Duas queries (Firestore não
+ * faz OR entre campos diferentes) e mescla por `sequence`, mesmo padrão de
+ * `reconstructBalance`.
+ */
+export async function getMemberLedgerEntries(uid: string): Promise<LedgerEntry[]> {
+  const [creditsSnap, debitsSnap] = await Promise.all([
+    getDocs(query(collection(db, 'ledger'), where('destination', '==', uid))),
+    getDocs(query(collection(db, 'ledger'), where('origin', '==', uid))),
+  ]);
+
+  const byId = new Map<string, LedgerEntry>();
+  [...creditsSnap.docs, ...debitsSnap.docs].forEach((docSnap) => {
+    byId.set(docSnap.id, { id: docSnap.id, ...(docSnap.data() as Omit<LedgerEntry, 'id'>) });
+  });
+
+  return Array.from(byId.values()).sort((a, b) => a.sequence - b.sequence);
 }
 
 export interface ReconstructedBalance {

@@ -24,7 +24,7 @@ interface PurchaseResult {
   balance: number;
 }
 
-interface MonthlyFeeResult {
+export interface MonthlyFeeResult {
   success: true;
   charged: boolean;
   amount: number;

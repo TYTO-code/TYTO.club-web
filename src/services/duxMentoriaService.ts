@@ -177,6 +177,7 @@ export async function approveMentoriaPayout(
         amount: bonusDracmas,
         reason: `Bônus Dux Vecturium — missão "${data.missionTitle}"`,
         authorizedBy: adminUid,
+        sourceRef: { type: 'mission', id: data.missionId },
       });
     }
 
