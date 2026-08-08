@@ -59,11 +59,13 @@ service cloud.firestore {
       return before == after || after == true || isGlobalAdmin();
     }
 
-    // `conselheiro` (Carta Institucional, Art. III/IV — grants admin access, see
-    // the `admins` collection below) and `duxVecturium` (Art. VI — grants a real
-    // Dracmas/XP bonus) are privileged flags. Nobody may flip either one on
-    // themselves or anyone else client-side except an existing global admin;
-    // every other field on `users/{userId}` keeps the pre-existing broad update.
+    // `admin` (client-trusted UI flag — gates whether Dashboard/ProjectDashboard/
+    // Members show admin controls at all), `conselheiro` (Carta Institucional,
+    // Art. III/IV — grants real admin access, see the `admins` collection below)
+    // and `duxVecturium` (Art. VI — grants a real Dracmas/XP bonus) are privileged
+    // flags. Nobody may flip any of them on themselves or anyone else client-side
+    // except an existing global admin; every other field on `users/{userId}`
+    // keeps the pre-existing broad update.
     function restrictedFieldTransitionOk(field) {
       let before = resource.data[field] == true;
       let after = request.resource.data[field] == true;
@@ -74,6 +76,7 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow create: if request.auth != null && request.auth.uid == userId;
       allow update: if request.auth != null && suspendedTransitionOk() &&
+        restrictedFieldTransitionOk('admin') &&
         restrictedFieldTransitionOk('conselheiro') &&
         restrictedFieldTransitionOk('duxVecturium');
       allow delete: if false;

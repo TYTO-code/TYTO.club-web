@@ -825,37 +825,44 @@ export default function AdminPanel() {
               <p className="text-sm text-emerald-400 font-mono">Nenhuma — todos os admins atuais são Conselheiros.</p>
             ) : (
               <div className="flex flex-col gap-2">
-                {legacyAdmins.map((admin) => (
-                  <div key={admin.id} className="flex items-center justify-between gap-3 bg-black/30 border border-white/5 rounded-lg p-3">
-                    <p className="text-sm text-slate-200 truncate">{admin.name || admin.email || admin.id}</p>
-                    <button
-                      type="button"
-                      disabled={revokingLegacyId === admin.id}
-                      onClick={async () => {
-                        const confirmed = await showConfirm(
-                          `Revogar o acesso de admin de ${admin.name || admin.email || admin.id}?`,
-                          { confirmLabel: 'Revogar', tone: 'danger' }
-                        );
-                        if (!confirmed) return;
+                {legacyAdmins.map((admin) => {
+                  const isSelf = admin.id === auth.currentUser?.uid;
+                  return (
+                    <div key={admin.id} className="flex items-center justify-between gap-3 bg-black/30 border border-white/5 rounded-lg p-3">
+                      <p className="text-sm text-slate-200 truncate">
+                        {admin.name || admin.email || admin.id}
+                        {isSelf && <span className="text-slate-500"> (você)</span>}
+                      </p>
+                      <button
+                        type="button"
+                        disabled={revokingLegacyId === admin.id || isSelf}
+                        title={isSelf ? 'Conceda Conselheiro a outra pessoa antes de revogar seu próprio acesso.' : undefined}
+                        onClick={async () => {
+                          const confirmed = await showConfirm(
+                            `Revogar o acesso de admin de ${admin.name || admin.email || admin.id}?`,
+                            { confirmLabel: 'Revogar', tone: 'danger' }
+                          );
+                          if (!confirmed) return;
 
-                        setRevokingLegacyId(admin.id);
-                        try {
-                          await revokeLegacyAdmin(admin.id);
-                          setLegacyAdmins((current) => current.filter((item) => item.id !== admin.id));
-                          showAlert('Acesso de admin revogado.', { type: 'success' });
-                        } catch (error) {
-                          console.error('Erro ao revogar admin legado:', error);
-                          showAlert('Não foi possível revogar o acesso.', { type: 'error' });
-                        } finally {
-                          setRevokingLegacyId(null);
-                        }
-                      }}
-                      className="shrink-0 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 px-4 py-2 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors"
-                    >
-                      Revogar
-                    </button>
-                  </div>
-                ))}
+                          setRevokingLegacyId(admin.id);
+                          try {
+                            await revokeLegacyAdmin(admin.id);
+                            setLegacyAdmins((current) => current.filter((item) => item.id !== admin.id));
+                            showAlert('Acesso de admin revogado.', { type: 'success' });
+                          } catch (error) {
+                            console.error('Erro ao revogar admin legado:', error);
+                            showAlert('Não foi possível revogar o acesso.', { type: 'error' });
+                          } finally {
+                            setRevokingLegacyId(null);
+                          }
+                        }}
+                        className="shrink-0 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors"
+                      >
+                        Revogar
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
