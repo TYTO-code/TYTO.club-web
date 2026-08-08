@@ -44,9 +44,9 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange }: Proj
   ];
 
   return (
-    <aside className="w-64 bg-[#090d1f] border-r border-white/5 flex flex-col justify-between hidden lg:flex">
+    <aside className="w-64 bg-[#090d1f] border-r border-white/10 flex flex-col justify-between hidden lg:flex">
       <div>
-        <div className="h-20 flex items-center px-6 border-b border-white/5 gap-3">
+        <div className="h-20 flex items-center px-6 border-b border-white/10 gap-3">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
             <Zap className="w-4 h-4 text-white" />
           </div>
@@ -78,7 +78,7 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange }: Proj
         </nav>
       </div>
 
-      <div className="p-4 border-t border-white/5 bg-slate-950/40">
+      <div className="p-4 border-t border-white/10 bg-slate-950/40">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-full bg-slate-800 border border-cyan-500/30 overflow-hidden flex items-center justify-center text-xs font-bold font-mono text-cyan-400">
             CM

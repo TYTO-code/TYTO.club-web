@@ -258,7 +258,7 @@ export default function Marketplace() {
       setIsFormModalOpen(false);
     } catch (error) {
       console.error(error);
-      showAlert('Não foi possível salvar. Tente novamente.', { type: 'error' });
+      showAlert(error instanceof Error ? error.message : 'Não foi possível salvar. Tente novamente.', { type: 'error' });
     } finally {
       setIsSubmittingForm(false);
     }

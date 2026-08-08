@@ -197,25 +197,10 @@ export default function ProjectDashboard() {
     return Math.min(score, 100);
   }, [missionRewardTotal, missions, users, activeContracts]);
 
-  const teamMembers = useMemo(() => {
-    const safeProjectTeam = projectTeamMembers || [];
-    const safeUsers = users || [];
-
-    if (!projectTeamLoading && safeProjectTeam.length > 0) {
-      return safeProjectTeam;
-    }
-
-    return safeUsers.slice(0, 4).map((member, index) => ({
-      id: member.uid || String(index),
-      name: member.name || 'Membro TYTO',
-      role: member.tier || 'Operador',
-      xp: member.dracmas ? Math.round(member.dracmas * 8) : 0,
-      level: Math.floor((member.dracmas || 0) / 1000) + 1,
-      project: activeProject?.title || 'TYTO Core',
-      engagement: Math.min(100, Math.max(45, member.dracmas ? Math.round((member.dracmas / 1000) * 100) : 70)),
-      status: 'optimal' as const
-    }));
-  }, [projectTeamMembers, projectTeamLoading, users, activeProject]);
+  const teamMembers = useMemo(
+    () => projectTeamMembers || [],
+    [projectTeamMembers]
+  );
 
   const isProjectLeader = useMemo(() => {
     if (!activeProject || !userData) return false;
@@ -445,7 +430,6 @@ export default function ProjectDashboard() {
                   activeTab={activeTab}
                   kanbanTasks={kanbanTasks}
                   teamMembers={teamMembers}
-                  users={users}
                   groupedMissions={groupedMissions}
                   courses={courses}
                   clients={clients}

@@ -46,7 +46,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
   return (
     <>
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="xl:col-span-1 p-6 rounded-xl bg-gradient-to-b from-[#090d1f] to-[#040714] border border-white/5 flex flex-col justify-between relative overflow-hidden group">
+        <div className="xl:col-span-1 p-6 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between relative overflow-hidden group">
           <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/[0.02] rounded-full blur-3xl pointer-events-none"></div>
           <div>
             <div className="flex justify-between items-center mb-4">
@@ -59,11 +59,11 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
               <span className="text-5xl font-black text-white tracking-tight">{activeProject?.healthScore ?? 0}</span>
               <span className="text-slate-500 font-mono text-xs">/100</span>
             </div>
-            <div className="w-full bg-slate-950 h-2 rounded-full mt-4 overflow-hidden p-[1px] border border-white/5">
+            <div className="w-full bg-slate-950 h-2 rounded-full mt-4 overflow-hidden p-[1px] border border-white/10">
               <div className="bg-gradient-to-r from-indigo-500 to-cyan-400 h-full rounded-full" style={{ width: `${activeProject?.healthScore ?? 0}%` }}></div>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-2 pt-4 mt-6 border-t border-white/5 text-center text-[10px] font-mono text-slate-400">
+          <div className="grid grid-cols-3 gap-2 pt-4 mt-6 border-t border-white/10 text-center text-[10px] font-mono text-slate-400">
             <div><p className="text-white font-bold">96%</p><p>Growth</p></div>
             <div><p className="text-cyan-400 font-bold">{activeProject?.deliveryHealth ?? 0}%</p><p>Delivery</p></div>
             <div><p className="text-emerald-400 font-bold">94%</p><p>NPS</p></div>
@@ -72,7 +72,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
 
         <div className="xl:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-4">
           {dashboardCards.map((card, idx) => (
-            <div key={idx} className="p-4 rounded-xl bg-[#090d1f]/60 border border-white/5 flex flex-col justify-between">
+            <div key={idx} className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
               <p className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">{card.title}</p>
               <div className="mt-2 flex items-baseline justify-between">
                 <p className="text-lg font-bold text-white tracking-tight">{card.val}</p>
@@ -84,7 +84,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
       </div>
 
       {/* RENDERIZAÇÃO DO PAINEL DO LÍDER E SQUAD COM DADOS REAIS */}
-      <div className="rounded-3xl border border-white/5 bg-[#090d1f]/60 p-6">
+      <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
         <ProjectLeaderPanels 
           activeProject={activeProject} 
           teamMembers={teamMembers} 
@@ -93,7 +93,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <div className="p-6 rounded-xl bg-[#090d1f]/40 border border-white/5">
+        <div className="p-6 rounded-xl bg-white/[0.03] border border-white/10">
           <div className="flex justify-between items-center mb-6">
             <div className="flex items-center gap-2">
               <DollarSign className="w-4 h-4 text-cyan-400" />
@@ -103,7 +103,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           </div>
           <div className="h-64">
             {financialHistory.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs font-mono text-slate-600 border border-dashed border-white/5 rounded-xl">{t.projectDashboard.noDocument}</div>
+              <div className="h-full flex items-center justify-center text-xs font-mono text-slate-600 border border-dashed border-white/10 rounded-xl">{t.projectDashboard.noDocument}</div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={financialHistory} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -124,7 +124,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           </div>
         </div>
 
-        <div className="p-6 rounded-xl bg-[#090d1f]/40 border border-white/5">
+        <div className="p-6 rounded-xl bg-white/[0.03] border border-white/10">
           <div className="flex justify-between items-center mb-6">
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-indigo-400" />
@@ -134,7 +134,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           </div>
           <div className="h-64">
             {productMetricsHistory.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs font-mono text-slate-600 border border-dashed border-white/5 rounded-xl">Engagement metrics not found</div>
+              <div className="h-full flex items-center justify-center text-xs font-mono text-slate-600 border border-dashed border-white/10 rounded-xl">Engagement metrics not found</div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={productMetricsHistory} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -161,13 +161,13 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           />
         </div>
 
-        <div className="p-6 rounded-xl bg-[#090d1f]/40 border border-white/5 flex flex-col gap-4">
+        <div className="p-6 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col gap-4">
           <div>
             <h3 className="text-xs font-mono uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2">
               <Kanban className="w-3.5 h-3.5 text-cyan-400" /> Project Stats
             </h3>
             <div className="space-y-3">
-              <div className="p-3 rounded-lg bg-slate-950/60 border border-white/5">
+              <div className="p-3 rounded-lg bg-slate-950/60 border border-white/10">
                 <p className="text-[9px] font-mono text-slate-500 uppercase">{t.projectDashboard.status}</p>
                 <p className={`text-sm font-bold mt-1 ${
                   activeProject.status === 'Active' ? 'text-emerald-400' :
@@ -176,11 +176,11 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
                   'text-slate-400'
                 }`}>{activeProject.status || 'Nenhum'}</p>
               </div>
-              <div className="p-3 rounded-lg bg-slate-950/60 border border-white/5">
+              <div className="p-3 rounded-lg bg-slate-950/60 border border-white/10">
                 <p className="text-[9px] font-mono text-slate-500 uppercase">{t.projectDashboard.projectLead}</p>
                 <p className="text-sm font-bold text-white mt-1">{activeProject.leader || 'Nenhum'}</p>
               </div>
-              <div className="p-3 rounded-lg bg-slate-950/60 border border-white/5">
+              <div className="p-3 rounded-lg bg-slate-950/60 border border-white/10">
                 <p className="text-[9px] font-mono text-slate-500 uppercase">ClickUp Integration</p>
                 <p className={`text-sm font-bold mt-1 ${activeProject.clickupWorkspaceId ? 'text-emerald-400' : 'text-slate-500'}`}>
                   {activeProject.clickupWorkspaceId ? '✓ Connected' : '✗ Not configured'}
@@ -191,7 +191,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
         </div>
       </div>
 
-      <div className="p-6 rounded-xl bg-[#090d1f]/40 border border-white/5">
+      <div className="p-6 rounded-xl bg-white/[0.03] border border-white/10">
         <div className="flex items-center gap-2 mb-4">
           <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 text-amber-400">
             <path d="M12 2L14.9 8.2L22 9L16.7 13.6L18.6 20.4L12 16.7L5.4 20.4L7.3 13.6L2 9L9.1 8.2L12 2Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

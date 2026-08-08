@@ -6,7 +6,6 @@ interface ProjectDashboardTabsProps {
   activeTab: string;
   kanbanTasks: any[];
   teamMembers: any[];
-  users: any[];
   groupedMissions: any[];
   courses: any[];
   isProjectLeader: boolean;
@@ -44,7 +43,6 @@ export default function ProjectDashboardTabs({
   activeTab,
   kanbanTasks,
   teamMembers,
-  users,
   groupedMissions,
   courses,
   clients,
@@ -84,18 +82,18 @@ export default function ProjectDashboardTabs({
           {['backlog', 'planning', 'development', 'review', 'completed'].map((col) => {
             const tasksInCol = kanbanTasks.filter((t: any) => t.column === col);
             return (
-              <div key={col} className="p-4 rounded-xl bg-[#090d1f]/80 border border-white/5 min-w-[240px] flex flex-col gap-3">
-                <div className="flex justify-between items-center pb-2 border-b border-white/5 mb-1">
+              <div key={col} className="p-4 rounded-xl bg-white/5 border border-white/10 min-w-[240px] flex flex-col gap-3">
+                <div className="flex justify-between items-center pb-2 border-b border-white/10 mb-1">
                   <span className="text-xs font-mono uppercase text-slate-300 tracking-wider font-bold">{col}</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-950 text-slate-400 border border-white/5">{tasksInCol.length}</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-950 text-slate-400 border border-white/10">{tasksInCol.length}</span>
                 </div>
 
                 <div className="space-y-2 flex-1">
                   {tasksInCol.length === 0 ? (
-                    <div className="h-16 flex items-center justify-center border border-dashed border-white/5 rounded-lg text-[9px] font-mono text-slate-700 uppercase">{t.projectDashboard.empty}</div>
+                    <div className="h-16 flex items-center justify-center border border-dashed border-white/10 rounded-lg text-[9px] font-mono text-slate-700 uppercase">{t.projectDashboard.empty}</div>
                   ) : (
                     tasksInCol.map((task: any, id: number) => (
-                      <div key={task.id || id} className="p-3 rounded-lg bg-slate-950 border border-white/5 hover:border-cyan-500/30 transition-all group cursor-grab">
+                      <div key={task.id || id} className="p-3 rounded-lg bg-slate-950 border border-white/10 hover:border-cyan-500/30 transition-all group cursor-grab">
                         <div className="flex justify-between items-center mb-2">
                           <span className={`text-[8px] font-mono uppercase px-1.5 py-0.5 rounded ${
                             task.priority === 'critical' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' :
@@ -109,7 +107,7 @@ export default function ProjectDashboardTabs({
                           </span>
                         </div>
                         <h4 className="text-xs font-bold text-slate-200 group-hover:text-cyan-400 transition-colors">{task.title}</h4>
-                        <p className="text-[10px] font-mono text-slate-500 mt-2 pt-2 border-t border-white/5 flex items-center justify-between">
+                        <p className="text-[10px] font-mono text-slate-500 mt-2 pt-2 border-t border-white/10 flex items-center justify-between">
                           <span>{t.projectDashboard.owner}</span> <span className="text-slate-300 font-sans">{task.assignee || t.projectDashboard.unassigned}</span>
                         </p>
                       </div>
@@ -133,7 +131,7 @@ export default function ProjectDashboardTabs({
         </div>
 
         {isProjectLeader && (
-          <div className="p-5 rounded-xl bg-[#090d1f]/60 border border-white/5 space-y-4">
+          <div className="p-5 rounded-xl bg-white/[0.03] border border-white/10 space-y-4">
             <h3 className="text-xs font-mono uppercase tracking-widest text-slate-200">Gerenciar Membros</h3>
 
             {memberActionError && (
@@ -145,7 +143,7 @@ export default function ProjectDashboardTabs({
                 value={newMemberId}
                 onChange={(e) => setNewMemberId(e.target.value)}
                 disabled={isAddingMember || assignableUsers.length === 0}
-                className="flex-1 rounded-lg bg-slate-950 border border-white/5 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40 disabled:opacity-50"
+                className="flex-1 rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40 disabled:opacity-50"
               >
                 <option value="">
                   {assignableUsers.length === 0 ? 'Nenhum usuário disponível' : 'Selecione um usuário'}
@@ -159,7 +157,7 @@ export default function ProjectDashboardTabs({
                 value={newMemberRole}
                 onChange={(e) => setNewMemberRole(e.target.value as 'partner' | 'contributor')}
                 disabled={isAddingMember}
-                className="rounded-lg bg-slate-950 border border-white/5 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40 disabled:opacity-50"
+                className="rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40 disabled:opacity-50"
               >
                 <option value="contributor">Contributor</option>
                 <option value="partner">Partner</option>
@@ -185,7 +183,7 @@ export default function ProjectDashboardTabs({
               teamMembers.map((member: any, index: number) => {
                 const memberUid = member.uid || member.id;
                 return (
-                <div key={memberUid || index} className="p-4 rounded-xl bg-[#090d1f]/60 border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div key={memberUid || index} className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center font-mono text-xs text-indigo-400 font-bold">
                       {(member.name || 'M').split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase()}
@@ -234,7 +232,7 @@ export default function ProjectDashboardTabs({
             )}
           </div>
 
-          <div className="p-6 rounded-xl bg-gradient-to-b from-[#090d1f] to-slate-950 border border-white/5">
+          <div className="p-6 rounded-2xl bg-white/[0.03] border border-white/10">
             <h3 className="text-xs font-mono uppercase tracking-widest text-slate-200 mb-4 flex items-center gap-2">
               <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 text-amber-400">
                 <path d="M12 2L14.9 8.2L22 9L16.7 13.6L18.6 20.4L12 16.7L5.4 20.4L7.3 13.6L2 9L9.1 8.2L12 2Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -242,11 +240,11 @@ export default function ProjectDashboardTabs({
               {t.projectDashboard.internalRanking}
             </h3>
             <div className="space-y-3">
-              {users.length === 0 ? (
+              {teamMembers.length === 0 ? (
                 <p className="text-[10px] font-mono text-slate-600 italic">{t.projectDashboard.emptyLeaderboard}</p>
               ) : (
-                users.slice(0, 5).sort((a, b) => (b.dracmas || 0) - (a.dracmas || 0)).map((lead, i) => (
-                  <div key={lead.uid || i} className="p-3 rounded-lg bg-slate-950 border border-white/5 flex items-center justify-between text-xs font-mono">
+                teamMembers.slice(0, 5).sort((a, b) => (b.dracmas || 0) - (a.dracmas || 0)).map((lead, i) => (
+                  <div key={lead.uid || i} className="p-3 rounded-lg bg-slate-950 border border-white/10 flex items-center justify-between text-xs font-mono">
                     <div className="flex items-center gap-3">
                       <span>{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '🔹'}</span>
                       <span className="text-slate-200 font-bold">{lead.name || 'Agente Anonimizado'}</span>
@@ -279,7 +277,7 @@ export default function ProjectDashboardTabs({
           </div>
         ) : (
           <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_0.9fr] gap-6">
-            <form onSubmit={handleCreateClient} className="p-6 rounded-xl bg-[#090d1f]/60 border border-white/5 space-y-4">
+            <form onSubmit={handleCreateClient} className="p-6 rounded-xl bg-white/[0.03] border border-white/10 space-y-4">
               <div className="flex items-center gap-2 text-sm font-bold text-white uppercase tracking-wider">
                 <Plus className="w-4 h-4 text-cyan-400" /> {t.projectDashboard.newClient}
               </div>
@@ -292,7 +290,7 @@ export default function ProjectDashboardTabs({
                     value={clientForm.name}
                     onChange={handleClientFormChange}
                     placeholder="Ex.: Nova Saúde"
-                    className="w-full rounded-lg bg-slate-950 border border-white/5 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
+                    className="w-full rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
                     required
                   />
                 </div>
@@ -303,7 +301,7 @@ export default function ProjectDashboardTabs({
                     name="size"
                     value={clientForm.size}
                     onChange={handleClientFormChange}
-                    className="w-full rounded-lg bg-slate-950 border border-white/5 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
+                    className="w-full rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
                   >
                     <option value="SMB">SMB</option>
                     <option value="Médio">Médio</option>
@@ -321,7 +319,7 @@ export default function ProjectDashboardTabs({
                   onChange={handleClientFormChange}
                   placeholder={t.projectDashboard.projectDescriptionPlaceholder}
                   rows={4}
-                  className="w-full rounded-lg bg-slate-950 border border-white/5 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
+                  className="w-full rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
                   required
                 />
               </div>
@@ -334,7 +332,7 @@ export default function ProjectDashboardTabs({
                     value={clientForm.segment}
                     onChange={handleClientFormChange}
                     placeholder="Ex.: Saúde"
-                    className="w-full rounded-lg bg-slate-950 border border-white/5 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
+                    className="w-full rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
                   />
                 </div>
 
@@ -347,7 +345,7 @@ export default function ProjectDashboardTabs({
                     value={clientForm.budget}
                     onChange={handleClientFormChange}
                     placeholder="Ex.: 15000"
-                    className="w-full rounded-lg bg-slate-950 border border-white/5 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
+                    className="w-full rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
                     required
                   />
                 </div>
@@ -363,7 +361,7 @@ export default function ProjectDashboardTabs({
               </button>
             </form>
 
-            <div className="p-6 rounded-xl bg-[#090d1f]/60 border border-white/5">
+            <div className="p-6 rounded-xl bg-white/[0.03] border border-white/10">
               <div className="flex items-center gap-2 text-sm font-bold text-white uppercase tracking-wider mb-4">
                 <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 text-indigo-400">
                   <path d="M7 4h10M7 12h10M7 20h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -372,13 +370,13 @@ export default function ProjectDashboardTabs({
               </div>
 
               {clients.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-white/5 p-6 text-center text-xs font-mono text-slate-600 uppercase">
+                <div className="rounded-lg border border-dashed border-white/10 p-6 text-center text-xs font-mono text-slate-600 uppercase">
                   {t.projectDashboard.noClientsYet}
                 </div>
               ) : (
                 <div className="space-y-3">
                   {clients.map((client, index) => (
-                    <div key={`${client.name}-${index}`} className="rounded-lg border border-white/5 bg-slate-950/70 p-4">
+                    <div key={`${client.name}-${index}`} className="rounded-lg border border-white/10 bg-slate-950/70 p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <h3 className="text-sm font-semibold text-slate-100">{client.name}</h3>
@@ -414,15 +412,15 @@ export default function ProjectDashboardTabs({
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {groupedMissions.length === 0 ? (
-            <div className="xl:col-span-3 p-12 text-center text-xs font-mono text-slate-600 border border-dashed border-white/5 rounded-xl uppercase">{t.projectDashboard.noTacticalContracts}</div>
+            <div className="xl:col-span-3 p-12 text-center text-xs font-mono text-slate-600 border border-dashed border-white/10 rounded-xl uppercase">{t.projectDashboard.noTacticalContracts}</div>
           ) : (
             groupedMissions.map((group: any, index: number) => (
-              <div key={index} className="p-5 rounded-xl bg-[#090d1f]/60 border border-white/5 flex flex-col justify-between">
+              <div key={index} className="p-5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-white mb-4 font-mono uppercase tracking-wider border-b border-white/5 pb-2">{group.title}</h3>
+                  <h3 className="text-sm font-bold text-white mb-4 font-mono uppercase tracking-wider border-b border-white/10 pb-2">{group.title}</h3>
                   <div className="space-y-3">
                     {group.tasks.map((task: any, idx: number) => (
-                      <div key={idx} className="p-3 rounded-lg bg-slate-950 border border-white/5 flex items-start gap-3">
+                      <div key={idx} className="p-3 rounded-lg bg-slate-950 border border-white/10 flex items-start gap-3">
                         <input
                           type="checkbox"
                           checked={task.done}
@@ -455,13 +453,13 @@ export default function ProjectDashboardTabs({
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {courses.length === 0 ? (
-            <div className="col-span-full p-12 text-center text-xs font-mono text-slate-600 border border-dashed border-white/5 rounded-xl uppercase">{t.projectDashboard.noCertificationsAvailable}</div>
+            <div className="col-span-full p-12 text-center text-xs font-mono text-slate-600 border border-dashed border-white/10 rounded-xl uppercase">{t.projectDashboard.noCertificationsAvailable}</div>
           ) : (
             courses.map((course: any, idx: number) => (
-              <div key={idx} className="p-5 rounded-xl bg-[#090d1f]/60 border border-white/5 flex flex-col justify-between">
+              <div key={idx} className="p-5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
                 <div>
                   <div className="flex justify-between items-center mb-3">
-                    <span className="text-[9px] font-mono bg-slate-950 border border-white/5 px-2 py-0.5 rounded text-slate-400 uppercase">{course.badge || 'Trilha'}</span>
+                    <span className="text-[9px] font-mono bg-slate-950 border border-white/10 px-2 py-0.5 rounded text-slate-400 uppercase">{course.badge || 'Trilha'}</span>
                     <span className="text-xs font-mono text-slate-500">{course.tracks || 0} {t.common.modules ?? 'Modules'}</span>
                   </div>
                   <h4 className="text-sm font-bold text-slate-100 mb-4">{course.title}</h4>
@@ -471,7 +469,7 @@ export default function ProjectDashboardTabs({
                     <span>{t.common.progress ?? 'Progress'}</span>
                     <span>{course.progress || 0}%</span>
                   </div>
-                  <div className="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden border border-white/5">
+                  <div className="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden border border-white/10">
                     <div className="bg-cyan-500 h-full rounded-full transition-all" style={{ width: `${course.progress || 0}%` }}></div>
                   </div>
                 </div>

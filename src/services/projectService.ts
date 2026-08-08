@@ -31,6 +31,11 @@ export interface ProjectStatsWithId {
   techStack?: string[];
   members?: Record<string, string>;
 
+  // Business metrics used by the IPT (Índice de Progresso do Projeto) ranking
+  cac?: number; // Customer Acquisition Cost
+  ltv?: number; // Customer Lifetime Value
+  roi?: number; // Return on Investment (%)
+
   // Dashboard metrics & histories
   financials?: ProjectFinancials;
   productMetrics?: ProjectProductMetrics;

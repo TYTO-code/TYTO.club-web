@@ -29,7 +29,7 @@ export default function ProjectLeaderPanels({ activeProject, teamMembers, users 
         
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {/* Card 1: Líder da Operação */}
-          <div className="p-4 rounded-xl bg-slate-950/80 border border-white/5 relative overflow-hidden">
+          <div className="p-4 rounded-xl bg-slate-950/80 border border-white/10 relative overflow-hidden">
             <p className="text-[9px] font-mono text-slate-500 uppercase tracking-wider">Líder do Projeto</p>
             <p className="text-base font-black text-white mt-1 truncate">{activeProject?.leader || 'Não Atribuído'}</p>
             <div className="mt-3 text-[10px] text-slate-400 font-mono flex items-center gap-1.5">
@@ -39,7 +39,7 @@ export default function ProjectLeaderPanels({ activeProject, teamMembers, users 
           </div>
 
           {/* Card 2: Margem Operacional Real */}
-          <div className="p-4 rounded-xl bg-slate-950/80 border border-white/5">
+          <div className="p-4 rounded-xl bg-slate-950/80 border border-white/10">
             <p className="text-[9px] font-mono text-slate-500 uppercase tracking-wider">MRR Consolidado</p>
             <p className="text-base font-black text-emerald-400 mt-1">
               R$ {(financials.mrr || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
@@ -50,7 +50,7 @@ export default function ProjectLeaderPanels({ activeProject, teamMembers, users 
           </div>
 
           {/* Card 3: Eficiência Operacional */}
-          <div className="p-4 rounded-xl bg-slate-950/80 border border-white/5">
+          <div className="p-4 rounded-xl bg-slate-950/80 border border-white/10">
             <p className="text-[9px] font-mono text-slate-500 uppercase tracking-wider">Taxa de Queima (Burn)</p>
             <p className="text-base font-black text-rose-400 mt-1">
               R$ {(financials.burnRate || 0).toLocaleString('pt-BR')}
@@ -61,7 +61,7 @@ export default function ProjectLeaderPanels({ activeProject, teamMembers, users 
           </div>
 
           {/* Card 4: Índice de Qualidade */}
-          <div className="p-4 rounded-xl bg-slate-950/80 border border-white/5">
+          <div className="p-4 rounded-xl bg-slate-950/80 border border-white/10">
             <p className="text-[9px] font-mono text-slate-500 uppercase tracking-wider">Status das Entregas</p>
             <p className="text-base font-black text-indigo-400 mt-1">{activeProject?.deliveryHealth ?? 0}/100</p>
             <div className="mt-3 text-[10px] text-slate-400 font-mono">
@@ -84,7 +84,7 @@ export default function ProjectLeaderPanels({ activeProject, teamMembers, users 
         </div>
 
         {teamMembers.length === 0 ? (
-          <div className="p-6 rounded-xl border border-dashed border-white/5 text-center text-xs font-mono text-slate-500">
+          <div className="p-6 rounded-xl border border-dashed border-white/10 text-center text-xs font-mono text-slate-500">
             Nenhum membro vinculado a este projeto.
           </div>
         ) : (
@@ -92,14 +92,14 @@ export default function ProjectLeaderPanels({ activeProject, teamMembers, users 
             {teamMembers.map((member) => {
               const safeEngagement = member.engagement ?? 70;
               return (
-                <div key={member.id} className="p-4 rounded-xl bg-slate-950/60 border border-white/5 flex flex-col justify-between group hover:border-cyan-500/20 transition-all">
+                <div key={member.id} className="p-4 rounded-xl bg-slate-950/60 border border-white/10 flex flex-col justify-between group hover:border-cyan-500/20 transition-all">
                   <div>
                     <div className="flex justify-between items-start gap-2">
                       <div>
                         <h4 className="text-xs font-black text-white group-hover:text-cyan-400 transition-colors">{member.name}</h4>
                         <p className="text-[10px] text-slate-500 font-mono mt-0.5 uppercase tracking-wider">{member.role}</p>
                       </div>
-                      <span className="text-[9px] px-1.5 py-0.5 font-mono rounded bg-slate-900 border border-white/5 text-slate-400">
+                      <span className="text-[9px] px-1.5 py-0.5 font-mono rounded bg-slate-900 border border-white/10 text-slate-400">
                         Nível {member.level || 1}
                       </span>
                     </div>
@@ -110,7 +110,7 @@ export default function ProjectLeaderPanels({ activeProject, teamMembers, users 
                         <span>ENGAJAMENTO</span>
                         <span className="text-cyan-400">{safeEngagement}%</span>
                       </div>
-                      <div className="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden p-[1px] border border-white/5">
+                      <div className="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden p-[1px] border border-white/10">
                         <div 
                           className="bg-gradient-to-r from-indigo-500 to-cyan-400 h-full rounded-full transition-all duration-500" 
                           style={{ width: `${safeEngagement}%` }}
@@ -119,7 +119,7 @@ export default function ProjectLeaderPanels({ activeProject, teamMembers, users 
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-white/5 flex justify-between items-center text-[10px] font-mono text-slate-500">
+                  <div className="mt-4 pt-3 border-t border-white/10 flex justify-between items-center text-[10px] font-mono text-slate-500">
                     <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-amber-400" /> {member.xp || 0} XP</span>
                     <span className="text-emerald-500 font-bold">● ONLINE</span>
                   </div>

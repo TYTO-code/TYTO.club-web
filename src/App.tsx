@@ -10,6 +10,7 @@ import {
   doc,
   onSnapshot,
 } from "firebase/firestore";
+import { Toaster } from "react-hot-toast";
 
 import { auth, db } from "./services/firebase";
 import { applyMonthlyFee } from "./services/economyService";
@@ -25,6 +26,7 @@ import SpecialRoles from './pages/SpecialRoles';
 import ProjectDashboard from './pages/ProjectDashboard';
 import StudyDashboard from './pages/StudyDashboard';
 import DeveloperTools from './pages/DeveloperTools';
+import TeamsPage from './pages/Teams';
 
 
 const App = () => {
@@ -114,6 +116,22 @@ const App = () => {
   }
 
   return (
+    <>
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: '#0b0e17',
+            color: '#e2e8f0',
+            border: '1px solid rgba(255,255,255,0.1)',
+            fontSize: '13px',
+          },
+          iconTheme: {
+            primary: '#06b6d4',
+            secondary: '#0b0e17',
+          },
+        }}
+      />
       <Routes>
         {/* --- ROTAS PÚBLICAS --- */}
         <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
@@ -134,6 +152,7 @@ const App = () => {
           } 
         />
         <Route path="/projects" element={user ? <ProjectsBoard user={userData} /> : <Navigate to="/login" />} />
+        <Route path="/teams" element={user ? <TeamsPage /> : <Navigate to="/login" />} />
         <Route path="/members" element={user ? <MembersPage /> : <Navigate to="/login" />} />
         <Route path="/specialroles" element={user ? <SpecialRoles /> : <Navigate to="/login" />} />
         <Route path="/project-dashboard" element={user ? <ProjectDashboard /> : <Navigate to="/login" />} />
@@ -143,6 +162,7 @@ const App = () => {
 
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>
+    </>
   );
 };
 

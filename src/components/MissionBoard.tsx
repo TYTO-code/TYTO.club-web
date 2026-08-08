@@ -48,6 +48,7 @@ interface MissionBoardProps {
     id: string;
     title?: string;
   }[];
+  showCompleted: boolean;
 }
 
 function isMissionCompleted(mission: Mission): boolean {
@@ -69,6 +70,7 @@ export default function MissionBoard({
   missionScope,
   selectedProject,
   userProjects,
+  showCompleted,
 }: MissionBoardProps) {
   const [selectedMission, setSelectedMission] =
     useState<Mission | null>(null);
@@ -124,6 +126,10 @@ export default function MissionBoard({
          * Missões concluídas continuam visíveis como histórico.
          */
         if (mission.status === "cancelled") {
+          return false;
+        }
+
+        if (!showCompleted && isMissionCompleted(mission)) {
           return false;
         }
 
@@ -205,6 +211,7 @@ export default function MissionBoard({
       missionScope,
       selectedProject,
       userProjectIds,
+      showCompleted,
     ]
   );
 

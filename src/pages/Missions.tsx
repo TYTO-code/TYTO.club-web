@@ -1,14 +1,16 @@
 'use client'
 
 import React, { useState, useMemo, useEffect } from 'react'
-import { 
-  Search, 
-  LayoutGrid, 
+import { Link } from 'react-router-dom'
+import {
+  Search,
+  LayoutGrid,
   ShieldAlert,
-  Plus,       
-  Globe,      
-  Lock,       
-  Users
+  Plus,
+  Globe,
+  Lock,
+  Users,
+  Trophy
 } from 'lucide-react'
 
 import { useMissions } from '../hooks/useMissions'
@@ -46,6 +48,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
   const [missionScope, setMissionScope] = useState<'all' | 'public' | 'team'>('all')
   const [selectedProject, setSelectedProject] = useState('all')
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [showCompleted, setShowCompleted] = useState(true)
 
   const userId = user?.uid ?? user?.id ?? ''
 
@@ -128,6 +131,39 @@ export default function MissionsPage({ user }: MissionsPageProps) {
                   Lançar Missão
                 </button>
               )}
+
+              <Link
+                to="/teams"
+                className="bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 font-black text-xs uppercase tracking-wider py-4 px-6 rounded-2xl flex items-center gap-2 transition-all"
+              >
+                <Trophy size={16} strokeWidth={3} />
+                Equipes
+              </Link>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showCompleted}
+                onClick={() => setShowCompleted((prev) => !prev)}
+                className={`flex items-center gap-3 rounded-2xl border px-4 py-4 text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap ${
+                  showCompleted
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                    : 'bg-white/5 border-white/10 text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <span
+                  className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
+                    showCompleted ? 'bg-emerald-500' : 'bg-slate-700'
+                  }`}
+                >
+                  <span
+                    className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                      showCompleted ? 'translate-x-4' : 'translate-x-0.5'
+                    }`}
+                  />
+                </span>
+                Concluídas
+              </button>
 
               <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col items-center min-w-[100px]">
                 <span className="text-[10px] font-black uppercase text-slate-500">Cargo Especial</span>
@@ -296,6 +332,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
               missionScope={missionScope}
               selectedProject={selectedProject}
               userProjects={userProjectOptions}
+              showCompleted={showCompleted}
             />
           </div>
         </div>
