@@ -26,7 +26,7 @@ interface Member {
 }
 
 export default function MembersPage() {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const { showAlert } = useAlertModal();
   const [members, setMembers] = useState<Member[]>([]);
   const [memberProjects, setMemberProjects] = useState<Record<string, string[]>>({});
@@ -128,7 +128,7 @@ export default function MembersPage() {
       setSelectedMember(null);
     } catch (error) {
       console.error("Erro ao salvar dados regionais:", error);
-      showAlert("Não foi possível salvar as alterações regionais. Tente novamente.", { type: "error" });
+      showAlert(t.members.saveRegionalError, { type: "error" });
     } finally {
       setIsSaving(false);
     }
@@ -293,7 +293,7 @@ export default function MembersPage() {
                   >
                     {statusOptions.map((status) => (
                       <option key={status} value={status} className="bg-slate-900 text-white">
-                        {status === 'ALL' ? 'Todos' : status}
+                        {status === 'ALL' ? t.common.all : status}
                       </option>
                     ))}
                   </select>
@@ -309,7 +309,7 @@ export default function MembersPage() {
                   >
                     {tierOptions.map((tier) => (
                       <option key={tier} value={tier} className="bg-slate-900 text-white">
-                        {tier === 'ALL' ? 'Todos' : tier}
+                        {tier === 'ALL' ? t.common.all : tier}
                       </option>
                     ))}
                   </select>
@@ -374,7 +374,7 @@ export default function MembersPage() {
                                 target="_blank" 
                                 rel="noopener noreferrer"
                                 className="relative p-1.5 rounded-lg bg-violet-500/5 border border-violet-500/20 text-violet-400 hover:text-violet-300 hover:border-violet-400/40 transition-all flex items-center justify-center overflow-visible"
-                                title={locale === 'en' ? 'Personal Website' : 'Website Pessoal'}
+                                title={t.members.personalWebsite}
                               >
                                 <div className="absolute inset-0 rounded-lg bg-violet-500/30 animate-fast-glow pointer-events-none" />
                                 <Globe size={13} className="relative z-10" />
@@ -413,7 +413,7 @@ export default function MembersPage() {
                           <span className="truncate max-w-[150px]">
                             {member.nationality 
                               ? `${member.nationality} [${member.countryCode || '??'}]` 
-                              : (locale === 'en' ? 'Not specified' : 'Não especificada')}
+                              : t.members.notSpecified}
                           </span>
                         </div>
                       </div>
@@ -426,7 +426,7 @@ export default function MembersPage() {
                   <div className="grid grid-cols-2 gap-3 mb-6 bg-black/20 p-3 rounded-lg border border-white/5">
                     <div className="flex flex-col">
                       <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                        <Shield className="w-3 h-3 text-yellow-500" /> Rank
+                        <Shield className="w-3 h-3 text-yellow-500" /> {t.members.rank}
                       </span>
                       <span className="text-xs font-bold text-slate-200 truncate">{member.tier}</span>
                     </div>
@@ -445,7 +445,7 @@ export default function MembersPage() {
                       <div className="grid gap-2 text-xs font-mono">
                         <div className="flex items-center gap-2">
                           <Briefcase className="w-3.5 h-3.5 text-purple-400" />
-                          <span className="text-slate-500">Projetos</span>
+                          <span className="text-slate-500">{t.members.projects}</span>
                         </div>
                         <div className="flex flex-wrap gap-2">
                           {(memberProjects[member.id] || (member.activeProject ? [member.activeProject] : [])).map((projectName, idx) => (
@@ -462,11 +462,11 @@ export default function MembersPage() {
 
                     <div className="grid gap-3 sm:grid-cols-2 text-sm text-slate-300 bg-slate-900/70 rounded-xl px-3 py-3 mt-4">
                       <div>
-                        <p className="text-[10px] uppercase tracking-[0.28em] text-slate-500">Projetos</p>
+                        <p className="text-[10px] uppercase tracking-[0.28em] text-slate-500">{t.members.projects}</p>
                         <p className="mt-1 text-sm text-white">{(memberProjects[member.id] || []).length || (member.activeProject ? 1 : 0)}</p>
                       </div>
                       <div>
-                        <p className="text-[10px] uppercase tracking-[0.28em] text-slate-500">Techs</p>
+                        <p className="text-[10px] uppercase tracking-[0.28em] text-slate-500">{t.members.techs}</p>
                         <p className="mt-1 text-sm text-white">{member.techStack?.length || 0}</p>
                       </div>
                     </div>
@@ -493,7 +493,7 @@ export default function MembersPage() {
           {!loading && filteredMembers.length === 0 && (
             <div className="w-full py-12 flex flex-col items-center justify-center text-slate-500 font-mono">
               <Search className="w-8 h-8 mb-4 opacity-50" />
-              <p>Nenhum membro encontrado na base de dados.</p>
+              <p>{t.members.noMembersFound}</p>
             </div>
           )}
 
@@ -521,7 +521,7 @@ export default function MembersPage() {
                 <Globe className="w-5 h-5 text-cyan-400" />
               </div>
               <div>
-                <h3 className="text-sm font-mono uppercase tracking-widest text-slate-400">Configurações de Cluster (Admin)</h3>
+                <h3 className="text-sm font-mono uppercase tracking-widest text-slate-400">{t.members.clusterSettings}</h3>
                 <h4 className="text-base font-black text-white mt-0.5 truncate">{selectedMember.name}</h4>
               </div>
             </div>
@@ -531,12 +531,12 @@ export default function MembersPage() {
                 
                 <div className="col-span-2 flex flex-col gap-2">
                   <label htmlFor="nationality" className="text-xs uppercase tracking-[0.25em] text-slate-500 font-mono">
-                    Nacionalidade
+                    {t.members.nationality}
                   </label>
                   <input
                     id="nationality"
                     type="text"
-                    placeholder="Ex: Brasil, Portugal..."
+                    placeholder={t.members.nationalityPlaceholder}
                     value={nationalityInput}
                     onChange={(e) => setNationalityInput(e.target.value)}
                     disabled={isSaving}
@@ -547,7 +547,7 @@ export default function MembersPage() {
 
                 <div className="flex flex-col gap-2">
                   <label htmlFor="countryCode" className="text-xs uppercase tracking-[0.25em] text-slate-500 font-mono">
-                    Código (ISO)
+                    {t.members.countryCode}
                   </label>
                   <input
                     id="countryCode"
@@ -570,7 +570,7 @@ export default function MembersPage() {
                   disabled={isSaving}
                   className="px-4 py-2 text-xs font-mono uppercase tracking-wider text-slate-400 hover:text-white rounded-xl transition-all"
                 >
-                  Cancelar
+                  {t.common.cancel}
                 </button>
                 <button
                   type="submit"
@@ -580,12 +580,12 @@ export default function MembersPage() {
                   {isSaving ? (
                     <>
                       <Loader2 size={14} className="animate-spin" />
-                      Salvando...
+                      {t.members.saving}
                     </>
                   ) : (
                     <>
                       <Check size={14} />
-                      Confirmar
+                      {t.members.confirm}
                     </>
                   )}
                 </button>

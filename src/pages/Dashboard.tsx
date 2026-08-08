@@ -167,7 +167,7 @@ export default function Dashboard({ userData }: DashboardProps) {
                     <div>
                       <div className="flex justify-between items-center gap-2 mb-2">
                         <span className="text-[9px] font-mono uppercase bg-slate-950 text-slate-400 px-2 py-0.5 rounded border border-white/5 tracking-wider">
-                          {mission.category || 'Geral'}
+                          {mission.category || t.dashboard.general}
                         </span>
                         <span className="text-[10px] font-mono text-emerald-400 font-bold flex items-center gap-1 bg-emerald-500/5 px-2 py-0.5 rounded-md border border-emerald-500/10">
                           <BookmarkCheck className="w-3 h-3" /> {t.dashboard.archived}
@@ -201,7 +201,7 @@ export default function Dashboard({ userData }: DashboardProps) {
         onClose={() => setSelectedMission(null)}
         footer={
           <div className="w-full py-4 bg-emerald-500/10 text-emerald-400 font-bold text-center rounded-xl border border-emerald-500/20 uppercase text-xs">
-            Missão concluída
+            {t.dashboard.missionCompleted}
           </div>
         }
       />

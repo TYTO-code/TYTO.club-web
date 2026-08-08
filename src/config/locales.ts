@@ -60,7 +60,15 @@ export const translations = {
       invalidCredentials: 'E-mail ou senha incorretos.',
       emailInUse: 'Este e-mail já está em uso.',
       requestError: 'Erro ao processar solicitação.',
-      exampleEmail: 'exemplo@tyto.club'
+      exampleEmail: 'exemplo@tyto.club',
+      invalidEmail: 'Informe um endereço de e-mail válido.',
+      popupClosed: 'A janela de autenticação foi fechada.',
+      popupBlocked: 'O navegador bloqueou a janela de autenticação.',
+      networkError: 'Não foi possível conectar ao serviço de autenticação.',
+      viewHierarchy: 'Ver Hierarquia',
+      hidePassword: 'Ocultar senha',
+      showPassword: 'Mostrar senha',
+      helpContact: 'Dúvidas sobre o acesso? Entre em contato com um administrador do Conselho.'
     },
     dashboard: {
       projectDashboard: 'Dashboard de Projetos',
@@ -72,7 +80,8 @@ export const translations = {
       archived: 'Arquivado',
       general: 'Geral',
       welcome: 'Bem-vindo(a)',
-      missions: 'Missões'
+      missions: 'Missões',
+      missionCompleted: 'Missão concluída'
     },
     missions: {
       title: 'Mural de Desafios',
@@ -88,7 +97,12 @@ export const translations = {
       searchPlaceholder: 'Buscar contrato por título ou tecnologia...',
       securityTitle: 'Diretiva de Segurança:',
       securityMessage: 'Missões privadas de equipes são criptografadas e visíveis apenas para operadores autorizados do respectivo esquadrão.',
-      identifyingMember: 'IDENTIFICANDO MEMBRO...'
+      identifyingMember: 'IDENTIFICANDO MEMBRO...',
+      loadingProjects: 'CARREGANDO PROJETOS...',
+      teams: 'Equipes',
+      completedToggle: 'Concluídas',
+      beginner: 'Iniciante',
+      allSubcategories: 'Todas as subcategorias'
     },
     projects: {
       title: 'Projetos TYTO',
@@ -98,7 +112,29 @@ export const translations = {
       save: 'Salvar alterações',
       cancel: 'Cancelar',
       openProject: 'Abrir Projeto',
-      noDescription: 'Sem descrição disponível.'
+      noDescription: 'Sem descrição disponível.',
+      failedToLoad: 'Falha ao carregar projetos',
+      titleRequired: 'O título do projeto é obrigatório.',
+      failedToSave: 'Falha ao salvar alterações',
+      failedToSaveMetrics: 'Falha ao salvar as métricas',
+      loading: 'Carregando projetos...',
+      tryAgain: 'Tentar novamente',
+      statusActive: 'Ativo',
+      statusDevelopment: 'Em Desenvolvimento',
+      statusResearch: 'Pesquisa',
+      statusOnHold: 'Em Espera',
+      editProject: 'Editar projeto',
+      technicalSpec: 'Especificação Técnica e Escopo',
+      noProjectDescription: 'Sem descrição disponível para este projeto.',
+      clickupPlaceholder: 'Ex: 12345abcde',
+      clickupHelp: 'Atualize o ClickUp Workspace ID (team_id) para que o rastreador de demandas conecte ao Workspace inteiro.',
+      iptMetricsTitle: 'Métricas do IPT (Índice de Progresso do Projeto)',
+      retentionLabel: 'Retenção (%)',
+      runwayLabel: 'Runway (meses)',
+      saving: 'Salvando...',
+      saveMetrics: 'Salvar métricas',
+      operationalLeadership: 'Liderança Operacional',
+      infrastructureStack: 'Infraestrutura / Stack'
     },
     members: {
       title: 'Membros da TYTO',
@@ -116,7 +152,19 @@ export const translations = {
       readyForMission: 'Prontos para novas missões.',
       involvedProjects: 'Projetos onde membros estão envolvidos.',
       communityXp: 'Acúmulo de XP da comunidade.',
-      loadingMembers: 'Acessando banco de dados...'
+      loadingMembers: 'Acessando banco de dados...',
+      personalWebsite: 'Website Pessoal',
+      notSpecified: 'Não especificada',
+      rank: 'Patente',
+      techs: 'Techs',
+      noMembersFound: 'Nenhum membro encontrado na base de dados.',
+      clusterSettings: 'Configurações de Cluster (Admin)',
+      nationality: 'Nacionalidade',
+      nationalityPlaceholder: 'Ex: Brasil, Portugal...',
+      countryCode: 'Código (ISO)',
+      saving: 'Salvando...',
+      confirm: 'Confirmar',
+      saveRegionalError: 'Não foi possível salvar as alterações regionais. Tente novamente.'
     },
     specialRoles: {
       title: 'Ordens e Cargos Especiais',
@@ -130,7 +178,133 @@ export const translations = {
       helper: 'Clique em um cargo para ver detalhes.',
       requires: 'Requer',
       details: 'Detalhes e privilégios da patente corporativa/clã.',
-      close: 'Fechar'
+      close: 'Fechar',
+      legacy: 'O Legado',
+      privileges: 'Privilégios da Patente',
+      xpRequired: 'XP Necessário',
+      closeRecord: 'Fechar Registro',
+      honorCode: 'Código de Honra TYTO.code',
+      ascendPrefix: 'Como ascender na',
+      ascendHighlight: 'Hierarquia?',
+      ascendCards: {
+        challenges: { title: 'Desafios', xp: 'Até +5k XP', desc: 'Vença maratonas de código e Coding Justas!' },
+        missions: { title: 'Missões', xp: 'Variável', desc: 'Finalise missões e tasks!' },
+        events: { title: 'Eventos', xp: 'Até +50k XP', desc: 'Participe de eventos e vença competições representando a bandeira da TYTO!' }
+      }
+    },
+    hierarchyData: {
+      tiers: {
+        divine: { title: 'Nível Divino', description: 'Zona exclusiva.' },
+        highCommand: { title: 'Alto Comando', description: 'Os governantes e estrategistas da TYTO.' },
+        nobility: { title: 'Nobreza', description: 'Elite TYTO.' },
+        fieldOfficers: { title: 'Oficiais de Campo', description: 'Líderes operacionais do dia a dia.' },
+        combatLevels: { title: 'Níveis de Combate', description: 'Membros ativos e prontos.' },
+        trainingLevels: { title: 'Níveis de Formação', description: 'O início da jornada no servidor.' }
+      },
+      ranks: {
+        omni: {
+          name: 'Omni',
+          desc: 'A autoridade máxima.',
+          longDesc: 'O Omni é a autoridade máxima. Representa um membro que não apenas domina, mas moldou o próprio ecossistema TYTO.',
+          perks: ['Voto de Minerva em decisões da comunidade', 'Acesso vitalício a todos os recursos', 'PC Gamer de até R$20.000']
+        },
+        renovek: {
+          name: 'Renovek',
+          desc: 'Ápice da estabilidade financeira da TYTO. Ponto mais alto em remuneração.',
+          longDesc: 'Membros que alcançaram um nível de contribuição e conhecimento que beira o impossível. São os guardiões do clube.',
+          perks: ['500.000 Dracmas', 'Criação de sub-comunidades oficiais', 'Badge de perfil animada exclusiva', 'Convite para eventos presenciais VIP', 'Viagens pagas em até R$5.000 por semestre']
+        },
+        dominador: {
+          name: 'Dominador',
+          desc: 'Controle completo sobre todo o sistema. Inclusive, sobre outros monarcas.',
+          longDesc: 'Aquele que domina todas as stacks e lidera projetos de escala global dentro do ecossistema.',
+          perks: ['Sociedade na Holding', 'Acesso a todos os recursos da Atena', 'Cargo de moderador global']
+        },
+        monarca: {
+          name: 'Monarca',
+          desc: 'Líder supremo de grandes divisões.',
+          longDesc: 'Garante a ordem e o progresso das guildas. Um pilar de liderança e estratégia.',
+          perks: ['Poder de banimento de membros/bots/spam', 'Canal de voz exclusivo', 'Personalização de todos os itens']
+        },
+        suserano: {
+          name: 'Suserano',
+          desc: 'Ditador das regras e autoridades da TYTO.',
+          longDesc: 'Responsável por revisar as normas da comunidade e garantir que a ordem e o conhecimento seja transmitido corretamente.',
+          perks: ['Decisão na criação e manutenção de normas e diretrizes', 'Possibilidade de multiplicador permanente de XP 1.5x (Comprado com Dracmas)']
+        },
+        senhorDaGuerra: {
+          name: 'Senhor da Guerra',
+          desc: 'Líder de grandes equipes e voz mais importante em tomada de decisões.',
+          longDesc: 'Lidera os maiores desafios de programação, justas e torneios internos.',
+          perks: ['Notebook de até R$6.000', 'Escolher liderar qualquer time em competições', 'Capa de perfil exclusiva']
+        },
+        barao: {
+          name: 'Barão',
+          desc: 'Mais equipes, mais confiança, mais recursos. Você dita as regras.',
+          longDesc: 'Reconhecido por sua consistência e apoio aos novos membros.',
+          perks: ['Drone de até R$3000', 'Acesso ao fórum de Nobres', 'Cupom mensal na loja TYTO']
+        },
+        dom: {
+          name: 'Dom',
+          desc: 'O padrão de ouro do clube.',
+          longDesc: 'Membros que provaram seu valor em múltiplos projetos complexos.',
+          perks: ['Beta tester de ferramentas', 'R$1000 em financiamento de projeto pessoal']
+        },
+        comandante: {
+          name: 'Comandante',
+          desc: 'Líder de esquadrão tático.',
+          longDesc: 'Gerencia pequenos grupos em sprints e desafios de código.',
+          perks: ['Pode criar salas de estudo públicas e particulares', 'Acesso ao laboratório TYTO']
+        },
+        centuriao: {
+          name: 'Centurião',
+          desc: 'Líder de equipe.',
+          longDesc: 'Membro ativo que ajuda na organização e suporte.',
+          perks: ['Suporte prioritário']
+        },
+        oficial: {
+          name: 'Oficial',
+          desc: 'Executor experiente.',
+          longDesc: 'Domina as ferramentas básicas e auxilia nos Coding Justas.',
+          perks: ['Prioridade de escolha para projetos']
+        },
+        desafianteLegionario: {
+          name: 'Desafiante Legionário',
+          desc: 'Início da fase financeira na TYTO.',
+          longDesc: 'Membro que superou os níveis básicos e começou a se destacar.',
+          perks: ['Participação em sorteios']
+        },
+        mestreDeArmas: {
+          name: 'Mestre de Armas',
+          desc: 'Domínio de habilidades.',
+          longDesc: 'Membro que já completou diversos desafios técnicos.',
+          perks: ['Acesso a repositórios privados']
+        },
+        veterano: {
+          name: 'Veterano',
+          desc: 'Membro com experiência.',
+          longDesc: 'Superou a fase inicial e possui consistência no clube.',
+          perks: ['Reações personalizadas']
+        },
+        armeiro: {
+          name: 'Armeiro',
+          desc: 'Construtor de soluções.',
+          longDesc: 'Membro que começou a contribuir com código e ideias.',
+          perks: ['Badge de Armeiro']
+        },
+        escudeiro: {
+          name: 'Escudeiro',
+          desc: 'Auxiliar.',
+          longDesc: 'Membro que já entendeu o funcionamento e começou a subir.',
+          perks: ['Acesso ao canal geral']
+        },
+        neofito: {
+          name: 'Neófito',
+          desc: 'O primeiro passo.',
+          longDesc: 'Todo mestre começou por aqui. Bem-vindo ao clube!',
+          perks: ['Boas-vindas oficial']
+        }
+      }
     },
     projectDashboard: {
       currentDateLabel: 'Data atual',
@@ -347,7 +521,15 @@ export const translations = {
       invalidCredentials: 'Incorrect email or password.',
       emailInUse: 'This email is already in use.',
       requestError: 'Error processing the request.',
-      exampleEmail: 'example@tyto.club'
+      exampleEmail: 'example@tyto.club',
+      invalidEmail: 'Enter a valid email address.',
+      popupClosed: 'The authentication window was closed.',
+      popupBlocked: 'The browser blocked the authentication window.',
+      networkError: 'Could not connect to the authentication service.',
+      viewHierarchy: 'View Hierarchy',
+      hidePassword: 'Hide password',
+      showPassword: 'Show password',
+      helpContact: 'Questions about access? Contact a Council administrator.'
     },
     dashboard: {
       projectDashboard: 'Project Dashboard',
@@ -359,7 +541,8 @@ export const translations = {
       archived: 'Archived',
       general: 'General',
       welcome: 'Welcome',
-      missions: 'Missions'
+      missions: 'Missions',
+      missionCompleted: 'Mission completed'
     },
     missions: {
       title: 'Challenge Board',
@@ -375,7 +558,12 @@ export const translations = {
       searchPlaceholder: 'Search contracts by title or technology...',
       securityTitle: 'Security Directive:',
       securityMessage: 'Private team missions are encrypted and visible only to authorized operators of the respective squad.',
-      identifyingMember: 'IDENTIFYING MEMBER...'
+      identifyingMember: 'IDENTIFYING MEMBER...',
+      loadingProjects: 'LOADING PROJECTS...',
+      teams: 'Teams',
+      completedToggle: 'Completed',
+      beginner: 'Beginner',
+      allSubcategories: 'All subcategories'
     },
     projects: {
       title: 'TYTO Projects',
@@ -385,7 +573,29 @@ export const translations = {
       save: 'Save changes',
       cancel: 'Cancel',
       openProject: 'Open Project',
-      noDescription: 'No description available.'
+      noDescription: 'No description available.',
+      failedToLoad: 'Failed to load projects',
+      titleRequired: 'Project title is required.',
+      failedToSave: 'Failed to save changes',
+      failedToSaveMetrics: 'Failed to save metrics',
+      loading: 'Loading projects...',
+      tryAgain: 'Try again',
+      statusActive: 'Active',
+      statusDevelopment: 'In Development',
+      statusResearch: 'Research',
+      statusOnHold: 'On Hold',
+      editProject: 'Edit project',
+      technicalSpec: 'Technical Specification and Scope',
+      noProjectDescription: 'No description available for this project.',
+      clickupPlaceholder: 'E.g.: 12345abcde',
+      clickupHelp: 'Update the ClickUp Workspace ID (team_id) so the task tracker connects to the entire Workspace.',
+      iptMetricsTitle: 'IPT Metrics (Project Progress Index)',
+      retentionLabel: 'Retention (%)',
+      runwayLabel: 'Runway (months)',
+      saving: 'Saving...',
+      saveMetrics: 'Save metrics',
+      operationalLeadership: 'Operational Leadership',
+      infrastructureStack: 'Infrastructure / Stack'
     },
     members: {
       title: 'TYTO Members',
@@ -403,7 +613,19 @@ export const translations = {
       readyForMission: 'Ready for new missions.',
       involvedProjects: 'Projects where members are involved.',
       communityXp: 'Community XP accumulation.',
-      loadingMembers: 'Accessing database...'
+      loadingMembers: 'Accessing database...',
+      personalWebsite: 'Personal Website',
+      notSpecified: 'Not specified',
+      rank: 'Rank',
+      techs: 'Techs',
+      noMembersFound: 'No members found in the database.',
+      clusterSettings: 'Cluster Settings (Admin)',
+      nationality: 'Nationality',
+      nationalityPlaceholder: 'E.g.: Brazil, Portugal...',
+      countryCode: 'Code (ISO)',
+      saving: 'Saving...',
+      confirm: 'Confirm',
+      saveRegionalError: 'Unable to save the regional changes. Please try again.'
     },
     specialRoles: {
       title: 'Special Orders and Roles',
@@ -417,7 +639,133 @@ export const translations = {
       helper: 'Click a rank to see details.',
       requires: 'Requires',
       details: 'Details and privileges of the corporate/clan rank.',
-      close: 'Close'
+      close: 'Close',
+      legacy: 'The Legacy',
+      privileges: 'Rank Privileges',
+      xpRequired: 'XP Required',
+      closeRecord: 'Close Record',
+      honorCode: 'TYTO.code Honor Code',
+      ascendPrefix: 'How to climb the',
+      ascendHighlight: 'Hierarchy?',
+      ascendCards: {
+        challenges: { title: 'Challenges', xp: 'Up to +5k XP', desc: 'Win coding marathons and Coding Duels!' },
+        missions: { title: 'Missions', xp: 'Variable', desc: 'Complete missions and tasks!' },
+        events: { title: 'Events', xp: 'Up to +50k XP', desc: 'Take part in events and win competitions representing the TYTO flag!' }
+      }
+    },
+    hierarchyData: {
+      tiers: {
+        divine: { title: 'Divine Tier', description: 'Exclusive zone.' },
+        highCommand: { title: 'High Command', description: 'The rulers and strategists of TYTO.' },
+        nobility: { title: 'Nobility', description: 'TYTO elite.' },
+        fieldOfficers: { title: 'Field Officers', description: 'Day-to-day operational leaders.' },
+        combatLevels: { title: 'Combat Levels', description: 'Active and ready members.' },
+        trainingLevels: { title: 'Training Levels', description: 'The start of the journey on the server.' }
+      },
+      ranks: {
+        omni: {
+          name: 'Omni',
+          desc: 'The ultimate authority.',
+          longDesc: 'Omni is the ultimate authority. Represents a member who has not only mastered, but shaped the TYTO ecosystem itself.',
+          perks: ['Minerva vote on community decisions', 'Lifetime access to all resources', 'Gaming PC worth up to R$20,000']
+        },
+        renovek: {
+          name: 'Renovek',
+          desc: "The pinnacle of TYTO's financial stability. The highest point in compensation.",
+          longDesc: 'Members who reached a level of contribution and knowledge that borders on the impossible. They are the guardians of the club.',
+          perks: ['500,000 Dracmas', 'Creation of official sub-communities', 'Exclusive animated profile badge', 'Invitation to VIP in-person events', 'Paid trips worth up to R$5,000 per semester']
+        },
+        dominador: {
+          name: 'Dominator',
+          desc: 'Complete control over the entire system. Including over other monarchs.',
+          longDesc: 'The one who masters every stack and leads global-scale projects within the ecosystem.',
+          perks: ['Partnership in the Holding', 'Access to all Athena resources', 'Global moderator role']
+        },
+        monarca: {
+          name: 'Monarch',
+          desc: 'Supreme leader of large divisions.',
+          longDesc: 'Ensures the order and progress of the guilds. A pillar of leadership and strategy.',
+          perks: ['Power to ban members/bots/spam', 'Exclusive voice channel', 'Customization of all items']
+        },
+        suserano: {
+          name: 'Suzerain',
+          desc: "Enforcer of TYTO's rules and authorities.",
+          longDesc: "Responsible for reviewing the community's standards and ensuring order and knowledge are passed on correctly.",
+          perks: ['Decision-making in creating and maintaining rules and guidelines', 'Possibility of a permanent 1.5x XP multiplier (purchased with Dracmas)']
+        },
+        senhorDaGuerra: {
+          name: 'Warlord',
+          desc: 'Leader of large teams and the most important voice in decision-making.',
+          longDesc: 'Leads the biggest programming challenges, duels and internal tournaments.',
+          perks: ['Laptop worth up to R$6,000', 'Choose to lead any team in competitions', 'Exclusive profile banner']
+        },
+        barao: {
+          name: 'Baron',
+          desc: 'More teams, more trust, more resources. You call the shots.',
+          longDesc: 'Recognized for consistency and support of new members.',
+          perks: ['Drone worth up to R$3,000', 'Access to the Nobility forum', 'Monthly coupon in the TYTO store']
+        },
+        dom: {
+          name: 'Dom',
+          desc: 'The gold standard of the club.',
+          longDesc: 'Members who have proven their worth across multiple complex projects.',
+          perks: ['Beta tester for tools', 'R$1,000 in personal project funding']
+        },
+        comandante: {
+          name: 'Commander',
+          desc: 'Leader of a tactical squad.',
+          longDesc: 'Manages small groups in sprints and code challenges.',
+          perks: ['Can create public and private study rooms', 'Access to the TYTO lab']
+        },
+        centuriao: {
+          name: 'Centurion',
+          desc: 'Team leader.',
+          longDesc: 'Active member who helps with organization and support.',
+          perks: ['Priority support']
+        },
+        oficial: {
+          name: 'Officer',
+          desc: 'Experienced executor.',
+          longDesc: 'Masters the basic tools and assists in Coding Duels.',
+          perks: ['Priority choice for projects']
+        },
+        desafianteLegionario: {
+          name: 'Legionary Challenger',
+          desc: "Start of the financial phase in TYTO.",
+          longDesc: 'Member who has overcome the basic levels and started to stand out.',
+          perks: ['Participation in raffles']
+        },
+        mestreDeArmas: {
+          name: 'Arms Master',
+          desc: 'Mastery of skills.',
+          longDesc: 'Member who has already completed several technical challenges.',
+          perks: ['Access to private repositories']
+        },
+        veterano: {
+          name: 'Veteran',
+          desc: 'Experienced member.',
+          longDesc: 'Overcame the initial phase and has consistency in the club.',
+          perks: ['Custom reactions']
+        },
+        armeiro: {
+          name: 'Armorer',
+          desc: 'Builder of solutions.',
+          longDesc: 'Member who has started contributing with code and ideas.',
+          perks: ['Armorer badge']
+        },
+        escudeiro: {
+          name: 'Squire',
+          desc: 'Assistant.',
+          longDesc: 'Member who has understood how things work and started climbing.',
+          perks: ['Access to the general channel']
+        },
+        neofito: {
+          name: 'Neophyte',
+          desc: 'The first step.',
+          longDesc: 'Every master started here. Welcome to the club!',
+          perks: ['Official welcome']
+        }
+      }
     },
     projectDashboard: {
       currentDateLabel: 'Current date',
@@ -571,6 +919,467 @@ export const translations = {
       acceptRequestSuccess: 'Request forwarded to you. The member can now complete the payment.',
       acceptRequestFailure: 'Unable to accept the request.',
       memberPlaceholder: 'Member'
+    }
+  },
+  es: {
+    common: {
+      loading: 'CARGANDO...',
+      empty: 'VACÍO',
+      welcome: 'Bienvenido(a)',
+      dashboard: 'Panel',
+      projects: 'Proyectos',
+      team: 'Equipo',
+      missions: 'Misiones',
+      members: 'Miembros',
+      marketplace: 'Mercado',
+      github: 'GitHub',
+      clickup: 'ClickUp',
+      logout: 'Cerrar sesión',
+      search: 'Buscar',
+      all: 'Todos',
+      public: 'Públicas',
+      teamScope: 'Proyecto',
+      user: 'Usuario',
+      leader: 'Líder',
+      type: 'Tipo',
+      status: 'Estado',
+      save: 'Guardar',
+      cancel: 'Cancelar',
+      edit: 'Editar',
+      archive: 'Archivado',
+      noDescription: 'Sin descripción disponible.',
+      noProjectMembership: 'Aún no formas parte de ningún proyecto.',
+      reward: 'Recompensa',
+      modules: 'Módulos',
+      progress: 'Progreso'
+    },
+    nav: {
+      domus: 'Inicio',
+      members: 'Miembros',
+      missions: 'Misiones',
+      marketplace: 'Mercado',
+      projects: 'Proyectos',
+      github: 'GitHub',
+      clickup: 'ClickUp',
+      editProfile: 'Editar',
+      logout: 'Cerrar sesión',
+      rankProgress: 'Progreso de Rango',
+      operator: 'Operador'
+    },
+    login: {
+      restrictedAccess: 'Acceso Restringido',
+      memberArea: 'ÁREA DE',
+      recruitArea: 'NUEVO',
+      memberLabel: 'MIEMBRO',
+      recruitLabel: 'RECLUTA',
+      identification: 'Identificación',
+      yourName: 'Tu nombre o apodo',
+      email: 'Correo electrónico',
+      password: 'Contraseña',
+      enter: 'Ingresar',
+      finishRegister: 'Finalizar Registro',
+      googleError: 'Error al conectar con Google.',
+      invalidCredentials: 'Correo o contraseña incorrectos.',
+      emailInUse: 'Este correo ya está en uso.',
+      requestError: 'Error al procesar la solicitud.',
+      exampleEmail: 'ejemplo@tyto.club',
+      invalidEmail: 'Ingresa una dirección de correo válida.',
+      popupClosed: 'La ventana de autenticación fue cerrada.',
+      popupBlocked: 'El navegador bloqueó la ventana de autenticación.',
+      networkError: 'No se pudo conectar con el servicio de autenticación.',
+      viewHierarchy: 'Ver Jerarquía',
+      hidePassword: 'Ocultar contraseña',
+      showPassword: 'Mostrar contraseña',
+      helpContact: '¿Dudas sobre el acceso? Contacta a un administrador del Consejo.'
+    },
+    dashboard: {
+      projectDashboard: 'Panel de Proyectos',
+      achievements: 'Logros',
+      achievementsPlaceholder: 'Aquí aparecerán tus logros',
+      completedContracts: 'Contratos Finalizados',
+      loadingContracts: 'Consultando archivos del clan...',
+      noCompletedContracts: 'Este miembro aún no ha finalizado ningún contrato firmado.',
+      archived: 'Archivado',
+      general: 'General',
+      welcome: 'Bienvenido(a)',
+      missions: 'Misiones',
+      missionCompleted: 'Misión completada'
+    },
+    missions: {
+      title: 'Tablón de Desafíos',
+      subtitle: 'El conocimiento es la única moneda que nunca se devalúa.',
+      availableContracts: 'Contratos disponibles',
+      launchMission: 'Lanzar Misión',
+      specialRole: 'Cargo Especial',
+      rank: 'Rango',
+      all: 'Todas',
+      public: 'Públicas',
+      teamScope: 'Proyecto',
+      yourProjects: 'Tus Proyectos:',
+      searchPlaceholder: 'Buscar contrato por título o tecnología...',
+      securityTitle: 'Directiva de Seguridad:',
+      securityMessage: 'Las misiones privadas de equipo están cifradas y solo son visibles para los operadores autorizados del escuadrón respectivo.',
+      identifyingMember: 'IDENTIFICANDO MIEMBRO...',
+      loadingProjects: 'CARGANDO PROYECTOS...',
+      teams: 'Equipos',
+      completedToggle: 'Completadas',
+      beginner: 'Principiante',
+      allSubcategories: 'Todas las subcategorías'
+    },
+    projects: {
+      title: 'Proyectos TYTO',
+      subtitle: 'Sigue las soluciones y el software en desarrollo en la comunidad',
+      type: 'Tipo:',
+      leader: 'Líder:',
+      save: 'Guardar cambios',
+      cancel: 'Cancelar',
+      openProject: 'Abrir Proyecto',
+      noDescription: 'Sin descripción disponible.',
+      failedToLoad: 'Error al cargar los proyectos',
+      titleRequired: 'El título del proyecto es obligatorio.',
+      failedToSave: 'Error al guardar los cambios',
+      failedToSaveMetrics: 'Error al guardar las métricas',
+      loading: 'Cargando proyectos...',
+      tryAgain: 'Intentar de nuevo',
+      statusActive: 'Activo',
+      statusDevelopment: 'En Desarrollo',
+      statusResearch: 'Investigación',
+      statusOnHold: 'En Espera',
+      editProject: 'Editar proyecto',
+      technicalSpec: 'Especificación Técnica y Alcance',
+      noProjectDescription: 'Sin descripción disponible para este proyecto.',
+      clickupPlaceholder: 'Ej: 12345abcde',
+      clickupHelp: 'Actualiza el ClickUp Workspace ID (team_id) para que el rastreador de tareas se conecte a todo el Workspace.',
+      iptMetricsTitle: 'Métricas del IPT (Índice de Progreso del Proyecto)',
+      retentionLabel: 'Retención (%)',
+      runwayLabel: 'Runway (meses)',
+      saving: 'Guardando...',
+      saveMetrics: 'Guardar métricas',
+      operationalLeadership: 'Liderazgo Operativo',
+      infrastructureStack: 'Infraestructura / Stack'
+    },
+    members: {
+      title: 'Miembros de TYTO',
+      subtitle: 'Los chicos del programa que hacen que las cosas sucedan',
+      specialRoles: 'Ver Cargos Especiales',
+      projects: 'Proyectos',
+      membersCount: 'Miembros',
+      availableCount: 'Disponibles',
+      activeProjects: 'Proyectos activos',
+      totalXp: 'XP total',
+      filterStatus: 'Filtro de estado',
+      filterTier: 'Filtro de nivel',
+      searchPlaceholder: 'Buscar por nombre, stack o rol...',
+      totalRegistered: 'Total registrado en TYTO.',
+      readyForMission: 'Listos para nuevas misiones.',
+      involvedProjects: 'Proyectos en los que participan los miembros.',
+      communityXp: 'Acumulación de XP de la comunidad.',
+      loadingMembers: 'Accediendo a la base de datos...',
+      personalWebsite: 'Sitio Web Personal',
+      notSpecified: 'No especificada',
+      rank: 'Rango',
+      techs: 'Techs',
+      noMembersFound: 'No se encontraron miembros en la base de datos.',
+      clusterSettings: 'Configuración de Clúster (Admin)',
+      nationality: 'Nacionalidad',
+      nationalityPlaceholder: 'Ej: Brasil, Portugal...',
+      countryCode: 'Código (ISO)',
+      saving: 'Guardando...',
+      confirm: 'Confirmar',
+      saveRegionalError: 'No se pudieron guardar los cambios regionales. Inténtalo de nuevo.'
+    },
+    specialRoles: {
+      title: 'Órdenes y Cargos Especiales',
+      description: 'Bienvenido al área de élite del club. Descubre las 8 posiciones de mayor prestigio, donde se forjan la dedicación, el conocimiento y el liderazgo.'
+    },
+    hierarchy: {
+      goToLogin: 'Ir a Iniciar Sesión',
+      badge: 'Sistema de Progresión TYTO',
+      title: 'Nuestra Jerarquía',
+      description: 'Consigue rangos con tu XP. Obtén recompensas y ventajas al alcanzar tus objetivos dentro de la comunidad.',
+      helper: 'Haz clic en un rango para ver los detalles.',
+      requires: 'Requiere',
+      details: 'Detalles y privilegios del rango corporativo/clan.',
+      close: 'Cerrar',
+      legacy: 'El Legado',
+      privileges: 'Privilegios del Rango',
+      xpRequired: 'XP Necesarios',
+      closeRecord: 'Cerrar Registro',
+      honorCode: 'Código de Honor TYTO.code',
+      ascendPrefix: 'Cómo ascender en la',
+      ascendHighlight: 'Jerarquía?',
+      ascendCards: {
+        challenges: { title: 'Desafíos', xp: 'Hasta +5k XP', desc: '¡Gana maratones de código y Coding Justas!' },
+        missions: { title: 'Misiones', xp: 'Variable', desc: '¡Completa misiones y tareas!' },
+        events: { title: 'Eventos', xp: 'Hasta +50k XP', desc: '¡Participa en eventos y gana competiciones representando la bandera de TYTO!' }
+      }
+    },
+    hierarchyData: {
+      tiers: {
+        divine: { title: 'Nivel Divino', description: 'Zona exclusiva.' },
+        highCommand: { title: 'Alto Mando', description: 'Los gobernantes y estrategas de TYTO.' },
+        nobility: { title: 'Nobleza', description: 'Élite TYTO.' },
+        fieldOfficers: { title: 'Oficiales de Campo', description: 'Líderes operativos del día a día.' },
+        combatLevels: { title: 'Niveles de Combate', description: 'Miembros activos y listos.' },
+        trainingLevels: { title: 'Niveles de Formación', description: 'El inicio del camino en el servidor.' }
+      },
+      ranks: {
+        omni: {
+          name: 'Omni',
+          desc: 'La autoridad máxima.',
+          longDesc: 'Omni es la autoridad máxima. Representa a un miembro que no solo domina, sino que ha dado forma al propio ecosistema TYTO.',
+          perks: ['Voto de Minerva en decisiones de la comunidad', 'Acceso vitalicio a todos los recursos', 'PC Gamer de hasta R$20.000']
+        },
+        renovek: {
+          name: 'Renovek',
+          desc: 'La cúspide de la estabilidad financiera de TYTO. El punto más alto en remuneración.',
+          longDesc: 'Miembros que alcanzaron un nivel de contribución y conocimiento que roza lo imposible. Son los guardianes del club.',
+          perks: ['500.000 Dracmas', 'Creación de subcomunidades oficiales', 'Insignia de perfil animada exclusiva', 'Invitación a eventos presenciales VIP', 'Viajes pagados de hasta R$5.000 por semestre']
+        },
+        dominador: {
+          name: 'Dominador',
+          desc: 'Control total sobre todo el sistema. Incluso sobre otros monarcas.',
+          longDesc: 'Quien domina todas las stacks y lidera proyectos de escala global dentro del ecosistema.',
+          perks: ['Sociedad en el Holding', 'Acceso a todos los recursos de Atena', 'Cargo de moderador global']
+        },
+        monarca: {
+          name: 'Monarca',
+          desc: 'Líder supremo de grandes divisiones.',
+          longDesc: 'Garantiza el orden y el progreso de los gremios. Un pilar de liderazgo y estrategia.',
+          perks: ['Poder de expulsión de miembros/bots/spam', 'Canal de voz exclusivo', 'Personalización de todos los ítems']
+        },
+        suserano: {
+          name: 'Suserano',
+          desc: 'Garante de las reglas y autoridades de TYTO.',
+          longDesc: 'Responsable de revisar las normas de la comunidad y garantizar que el orden y el conocimiento se transmitan correctamente.',
+          perks: ['Decisión en la creación y mantenimiento de normas y directrices', 'Posibilidad de multiplicador permanente de XP 1.5x (comprado con Dracmas)']
+        },
+        senhorDaGuerra: {
+          name: 'Señor de la Guerra',
+          desc: 'Líder de grandes equipos y la voz más importante en la toma de decisiones.',
+          longDesc: 'Lidera los mayores desafíos de programación, duelos y torneos internos.',
+          perks: ['Notebook de hasta R$6.000', 'Puede elegir liderar cualquier equipo en competiciones', 'Portada de perfil exclusiva']
+        },
+        barao: {
+          name: 'Barón',
+          desc: 'Más equipos, más confianza, más recursos. Tú dictas las reglas.',
+          longDesc: 'Reconocido por su constancia y apoyo a los nuevos miembros.',
+          perks: ['Dron de hasta R$3.000', 'Acceso al foro de la Nobleza', 'Cupón mensual en la tienda TYTO']
+        },
+        dom: {
+          name: 'Dom',
+          desc: 'El estándar de oro del club.',
+          longDesc: 'Miembros que han demostrado su valor en múltiples proyectos complejos.',
+          perks: ['Beta tester de herramientas', 'R$1.000 en financiamiento de proyecto personal']
+        },
+        comandante: {
+          name: 'Comandante',
+          desc: 'Líder de escuadrón táctico.',
+          longDesc: 'Gestiona pequeños grupos en sprints y desafíos de código.',
+          perks: ['Puede crear salas de estudio públicas y privadas', 'Acceso al laboratorio TYTO']
+        },
+        centuriao: {
+          name: 'Centurión',
+          desc: 'Líder de equipo.',
+          longDesc: 'Miembro activo que ayuda en la organización y el soporte.',
+          perks: ['Soporte prioritario']
+        },
+        oficial: {
+          name: 'Oficial',
+          desc: 'Ejecutor experimentado.',
+          longDesc: 'Domina las herramientas básicas y ayuda en las Coding Justas.',
+          perks: ['Prioridad de elección para proyectos']
+        },
+        desafianteLegionario: {
+          name: 'Desafiante Legionario',
+          desc: 'Inicio de la fase financiera en TYTO.',
+          longDesc: 'Miembro que ha superado los niveles básicos y comenzó a destacar.',
+          perks: ['Participación en sorteos']
+        },
+        mestreDeArmas: {
+          name: 'Maestro de Armas',
+          desc: 'Dominio de habilidades.',
+          longDesc: 'Miembro que ya ha completado varios desafíos técnicos.',
+          perks: ['Acceso a repositorios privados']
+        },
+        veterano: {
+          name: 'Veterano',
+          desc: 'Miembro con experiencia.',
+          longDesc: 'Superó la fase inicial y tiene constancia en el club.',
+          perks: ['Reacciones personalizadas']
+        },
+        armeiro: {
+          name: 'Armero',
+          desc: 'Constructor de soluciones.',
+          longDesc: 'Miembro que comenzó a contribuir con código e ideas.',
+          perks: ['Insignia de Armero']
+        },
+        escudeiro: {
+          name: 'Escudero',
+          desc: 'Auxiliar.',
+          longDesc: 'Miembro que ya entendió el funcionamiento y comenzó a subir.',
+          perks: ['Acceso al canal general']
+        },
+        neofito: {
+          name: 'Neófito',
+          desc: 'El primer paso.',
+          longDesc: '¡Todo maestro comenzó aquí. Bienvenido al club!',
+          perks: ['Bienvenida oficial']
+        }
+      }
+    },
+    projectDashboard: {
+      currentDateLabel: 'Fecha actual',
+      detailsLabel: 'Detalles',
+      mrr: 'MRR Actual',
+      arr: 'ARR',
+      health: 'Salud',
+      dau: 'DAU',
+      team: 'Equipo',
+      delivery: 'Entrega',
+      burnRate: 'Burn Rate',
+      criticalBugs: 'Errores Críticos',
+      annual: 'Anual',
+      performance: 'Rendimiento',
+      retention: 'Retención',
+      active: 'Activos',
+      months: 'meses',
+      yearly: 'Anual',
+      operationMissions: 'Misiones de la Operación',
+      dailyMissions: 'Misiones Diarias',
+      weeklyMissions: 'Misiones Semanales',
+      monthlyMissions: 'Misiones Mensuales',
+      missionWithoutTitle: 'Misión Sin Título',
+      onlyProjectLeader: 'Solo el líder del proyecto puede registrar clientes.',
+      fillFields: 'Completa el nombre, la descripción y un presupuesto válido.',
+      operationalFlow: 'Mapeo de Flujo Operativo',
+      operationalPipelines: 'Pipelines de entrega activa del equipo técnico',
+      newTask: 'Nueva Tarea',
+      empty: 'Vacío',
+      owner: 'Owner:',
+      unassigned: 'Sin asignar',
+      operationalPerformance: 'Rendimiento de Activos Humanos',
+      operationalTracking: 'Seguimiento de XP, niveles individuales y entrega de valor',
+      noMembersInUnit: 'Ningún miembro vinculado a esta unidad operativa.',
+      levelXp: 'Nivel / XP',
+      currentAllocation: 'Asignación Actual',
+      status: 'Estado',
+      internalRanking: 'Ranking Interno de Contribución',
+      emptyLeaderboard: 'Tabla vacía.',
+      businessAndClients: 'Clientes y Negocios',
+      businessDescription: 'Registra clientes del proyecto con nombre, descripción, tamaño, segmento y presupuesto estimado.',
+      businessAccessDenied: 'Solo el líder del proyecto puede registrar clientes y supervisar este panel.',
+      newClient: 'Nuevo cliente',
+      clientName: 'Nombre / Empresa',
+      size: 'Tamaño',
+      description: 'Descripción',
+      projectDescriptionPlaceholder: 'Describe al cliente, su punto de dolor y el contexto del proyecto.',
+      segment: 'Segmento',
+      budget: 'Presupuesto estimado',
+      saveClient: 'Guardar cliente',
+      registeredClients: 'Clientes registrados',
+      noClientsYet: 'Aún no hay clientes registrados.',
+      noTacticalContracts: 'NINGÚN CONTRATO TÁCTICO ESTABLECIDO EN LAS MISIONES',
+      strategicMissionMatrix: 'Matriz de Misiones Estratégicas',
+      strategicDescription: 'Contratos tácticos y objetivos gamificados de corto a largo plazo',
+      academy: 'Academia TYTO y Árbol de Habilidades',
+      academyDescription: 'Rutas de capacitación avanzada y certificaciones corporativas',
+      noCertificationsAvailable: 'NO HAY CERTIFICACIONES DISPONIBLES EN TU ARCHIVO CENTRAL',
+      syncing: 'SINCRONIZANDO...',
+      searchingMicrosservices: 'Buscando microservicios.',
+      noDocument: 'NINGÚN DOCUMENTO CAPTURADO',
+      projectStatsWarning: 'Verifica los registros de la colección `project_stats` en tu Firestore.',
+      projectLead: 'Líder',
+      projectLeaderMissing: 'Líder No Asignado',
+      projectStatusUnknown: 'Desconocido',
+      projectWithoutName: 'Proyecto Sin Nombre',
+      globalCommandPlaceholder: 'Ejecutar comando global...'
+    },
+    marketplace: {
+      waitingSeller: 'Esperando vendedor',
+      inNegotiation: 'En negociación',
+      pendingPayment: 'Pendiente de pago',
+      completed: 'Completado',
+      cancelled: 'Cancelado',
+      all: 'Todos',
+      personal: 'Personal',
+      team: 'Equipo',
+      infrastructure: 'Infraestructura',
+      support: 'Soporte',
+      tool: 'Herramienta',
+      other: 'Otro',
+      needLogin: 'Debes iniciar sesión para solicitar un recurso especial.',
+      needLoginAccept: 'Debes iniciar sesión para atender una solicitud.',
+      needLoginAct: '¡Debes iniciar sesión!',
+      invalidRequest: 'Completa el recurso, la descripción, la categoría y un valor válido en Dracmas.',
+      createSuccess: 'Tu solicitud fue creada y ya está disponible para los vendedores del club.',
+      createFailure: 'No se pudo crear la solicitud. Inténtalo de nuevo.',
+      createPermissionDenied: 'No se pudo crear la solicitud porque Firestore denegó la escritura. Verifica las reglas y la autenticación.',
+      cannotAcceptOwn: 'No puedes atender tu propia solicitud.',
+      resourceName: 'Recurso',
+      resourceDescription: 'Descripción',
+      category: 'Categoría',
+      price: 'Precio',
+      openRequest: 'Abrir solicitud',
+      createRequestTitle: 'Solicitar Recurso Especial',
+      submitRequest: 'Enviar solicitud',
+      clubMarketplaceTitle: 'Marketplace del Club',
+      clubMarketplaceSubtitle: 'Los miembros solicitan recursos especiales y los vendedores del club pueden atender esas solicitudes.',
+      dracmasUnit: 'Dracmas',
+      requestResource: 'Solicitar Recurso',
+      activeRequests: 'Solicitudes activas',
+      activeRequestsDescription: 'Incluye solicitudes abiertas, en negociación y pendientes de pago.',
+      waitingRequests: 'Solicitudes pendientes',
+      waitingRequestsDescription: 'Solicitudes disponibles para los vendedores del club.',
+      myRequests: 'Mis solicitudes',
+      myRequestsDescription: 'Solicitudes creadas por ti en el marketplace.',
+      searchPlaceholder: 'Buscar solicitud, recurso o miembro',
+      loadingListings: 'Cargando solicitudes del marketplace...',
+      noOpenRequests: 'No hay solicitudes abiertas en este momento.',
+      beFirstRequest: 'Sé el primero en solicitar un recurso especial para el club.',
+      requestBadge: 'Solicitud de recurso',
+      requester: 'Solicitante',
+      value: 'Valor',
+      createdAt: 'Creado el',
+      seller: 'Vendedor',
+      scope: 'Alcance',
+      status: 'Estado',
+      youAreServing: 'Estás atendiendo esta solicitud.',
+      youStarted: 'Tú creaste esta solicitud.',
+      openToClub: 'Esta solicitud está abierta para el club.',
+      acceptRequest: 'Atender solicitud',
+      payAndConfirm: 'Pagar y confirmar',
+      cancelRequest: 'Cancelar solicitud',
+      requestResourceSpecial: 'Solicitar recurso especial',
+      requestResourceHint: 'Ej.: servidor, espacio extra, consultoría u otro soporte.',
+      createRequest: 'Crear solicitud',
+      cancel: 'Cancelar',
+      sending: 'Enviando...',
+      member: 'Miembro',
+      open: 'Abiertas',
+      negotiation: 'Negociación',
+      payment: 'Pago',
+      completedShort: 'Completadas',
+      cancelledShort: 'Canceladas',
+      requestScopePersonal: 'Personal',
+      requestScopeTeam: 'Equipo',
+      requestScopeTeamBadge: 'Solicitud de equipo',
+      requestScopePersonalBadge: 'Solicitud personal',
+      requestCompleted: 'Solicitud completada.',
+      confirmPayment: 'Pago confirmado. El recurso ha sido reservado para ti.',
+      awaitingPayment: 'Espera mientras cargamos tu saldo.',
+      needToLogin: 'Debes iniciar sesión.',
+      onlyRequesterCanPay: 'Solo el miembro que creó la solicitud puede completar el pago.',
+      insufficientDracmas: 'Dracmas insuficientes para completar la solicitud.',
+      paymentFailure: 'No se pudo completar el pago en este momento.',
+      cancelRequestNeedLogin: 'Debes iniciar sesión para cancelar una solicitud.',
+      cancelRequestUnauthorized: 'Solo el miembro que creó la solicitud puede cancelarla.',
+      cancelRequestBlocked: 'Esta solicitud no se puede cancelar en este momento.',
+      cancelRequestSuccess: 'Solicitud cancelada con éxito.',
+      cancelRequestFailure: 'No se pudo cancelar la solicitud.',
+      acceptRequestSuccess: 'Solicitud reenviada a ti. El miembro ya puede completar el pago.',
+      acceptRequestFailure: 'No se pudo aceptar la solicitud.',
+      memberPlaceholder: 'Miembro'
     }
   }
 };

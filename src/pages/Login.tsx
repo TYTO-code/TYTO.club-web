@@ -50,16 +50,16 @@ export default function Login() {
           return t.login.invalidCredentials || 'E-mail ou senha incorretos.';
 
         case 'auth/invalid-email':
-          return 'Informe um endereço de e-mail válido.';
+          return t.login.invalidEmail;
 
         case 'auth/popup-closed-by-user':
-          return 'A janela de autenticação foi fechada.';
+          return t.login.popupClosed;
 
         case 'auth/popup-blocked':
-          return 'O navegador bloqueou a janela de autenticação.';
+          return t.login.popupBlocked;
 
         case 'auth/network-request-failed':
-          return 'Não foi possível conectar ao serviço de autenticação.';
+          return t.login.networkError;
       }
     }
 
@@ -184,7 +184,7 @@ export default function Login() {
             className="flex items-center gap-2 text-sm text-slate-400 hover:text-[#00e5ff] transition-colors group"
           >
             <Users className="h-4 w-4 group-hover:scale-110 transition-transform" />
-            Ver Hierarquia
+            {t.login.viewHierarchy}
           </button>
         </div>
 
@@ -303,7 +303,7 @@ export default function Login() {
                       onClick={() => setShowPassword((prev) => !prev)}
                       disabled={isLoading || isGoogleLoading}
                       aria-label={
-                        showPassword ? 'Ocultar senha' : 'Mostrar senha'
+                        showPassword ? t.login.hidePassword : t.login.showPassword
                       }
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-purple-400 transition-colors disabled:opacity-50"
                     >
@@ -335,8 +335,7 @@ export default function Login() {
 
               <div className="mt-6 pt-6 border-t border-white/5 text-center">
                 <p className="text-[11px] text-slate-500">
-                  Dúvidas sobre o acesso? Entre em contato com um administrador
-                  do Conselho.
+                  {t.login.helpContact}
                 </p>
               </div>
             </div>
