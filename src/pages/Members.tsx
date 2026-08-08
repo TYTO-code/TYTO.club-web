@@ -9,6 +9,10 @@ import { useTranslation } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
 import { usePolisList } from '../hooks/usePolisList';
 import DuxMentorshipModal from '../components/modals/DuxMentorshipModal';
+import { grantConselheiro, revokeConselheiro } from '../services/conselhoService';
+import { checkAccess } from '../utils/tierValidation';
+
+const CONSELHEIRO_MIN_TIER = 'Comandante';
 
 interface Member {
   id: string;
@@ -27,6 +31,7 @@ interface Member {
   countryCode?: string;
   polisId?: string;
   duxVecturium?: boolean;
+  conselheiro?: boolean;
 }
 
 export default function MembersPage() {
@@ -50,6 +55,7 @@ export default function MembersPage() {
   const [countryCodeInput, setCountryCodeInput] = useState('');
   const [polisIdInput, setPolisIdInput] = useState('');
   const [duxVecturiumInput, setDuxVecturiumInput] = useState(false);
+  const [conselheiroInput, setConselheiroInput] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const { polisList } = usePolisList();
   const [mentorshipTarget, setMentorshipTarget] = useState<Member | null>(null);
@@ -129,15 +135,37 @@ export default function MembersPage() {
     e.preventDefault();
     if (!selectedMember || !isAdmin) return;
 
+    const normalizedCountryCode = countryCodeInput.trim().toUpperCase();
+    const wasConselheiro = selectedMember.conselheiro || false;
+
+    if (conselheiroInput && !checkAccess(selectedMember.tier, CONSELHEIRO_MIN_TIER)) {
+      showAlert(`Só membros de patente ${CONSELHEIRO_MIN_TIER} ou superior podem ser Conselheiros (Art. III).`, { type: 'warning' });
+      return;
+    }
+
+    if (conselheiroInput && !normalizedCountryCode) {
+      showAlert('Defina o país do membro antes de concedê-lo Conselheiro.', { type: 'warning' });
+      return;
+    }
+
     setIsSaving(true);
     try {
       const userDocRef = doc(db, 'users', selectedMember.id);
       await updateDoc(userDocRef, {
         nationality: nationalityInput.trim(),
-        countryCode: countryCodeInput.trim().toUpperCase(),
+        countryCode: normalizedCountryCode,
         polisId: polisIdInput || null,
         duxVecturium: duxVecturiumInput
       });
+
+      if (conselheiroInput !== wasConselheiro) {
+        if (conselheiroInput) {
+          await grantConselheiro(selectedMember.id, normalizedCountryCode);
+        } else {
+          await revokeConselheiro(selectedMember.id);
+        }
+      }
+
       setSelectedMember(null);
     } catch (error) {
       console.error("Erro ao salvar dados regionais:", error);
@@ -154,6 +182,7 @@ export default function MembersPage() {
     setCountryCodeInput(member.countryCode || '');
     setPolisIdInput(member.polisId || '');
     setDuxVecturiumInput(member.duxVecturium || false);
+    setConselheiroInput(member.conselheiro || false);
   };
 
   const getStatusColor = (status: string) => {
@@ -627,6 +656,22 @@ export default function MembersPage() {
                 />
                 Dux Vecturium (pode registrar mentorias, Art. VI)
               </label>
+
+              <label className="flex items-center gap-2.5 text-xs text-slate-300 font-mono cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={conselheiroInput}
+                  onChange={(e) => setConselheiroInput(e.target.checked)}
+                  disabled={isSaving || (!conselheiroInput && !checkAccess(selectedMember.tier, CONSELHEIRO_MIN_TIER))}
+                  className="w-4 h-4 rounded border-white/20 bg-slate-900/80 accent-red-500"
+                />
+                Conselheiro (concede admin, Art. III)
+              </label>
+              {!checkAccess(selectedMember.tier, CONSELHEIRO_MIN_TIER) && !conselheiroInput && (
+                <p className="text-[10px] text-slate-500 -mt-2">
+                  Só elegível a partir da patente {CONSELHEIRO_MIN_TIER} (atual: {selectedMember.tier || 'desconhecida'}).
+                </p>
+              )}
 
               <div className="flex items-center gap-3 justify-end pt-2">
                 <button

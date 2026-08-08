@@ -90,9 +90,10 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Mission-completion disputes reviewed by Conselheiros (admins with a
-    // countryCode scope). Only councilors who were actually notified for a
-    // given dispute (snapshotted at creation) may vote/resolve it.
+    // Mission-completion disputes reviewed by Conselheiros de fato (users with
+    // `conselheiro == true` + `countryCode`, who are also admins — see below).
+    // Only councilors who were actually notified for a given dispute (snapshotted
+    // at creation) may vote/resolve it.
     match /disputes/{disputeId} {
       allow read: if request.auth != null &&
         (isGlobalAdmin() ||
@@ -212,11 +213,13 @@ service cloud.firestore {
     }
     
     // --- ADMINS COLLECTION (Access Control) ---
-    // Read is intentionally open to any authenticated user (loosened from
-    // self-only) so members can query this collection by `countryCode` to
-    // find which Conselheiros to notify when contesting a mission. This only
-    // exposes who the admins/councilors are and which country each covers —
-    // low sensitivity. Writes remain admin-only.
+    // Admin access is granted ONLY as a side effect of becoming a Conselheiro
+    // (Carta Institucional, Art. III) — see `conselhoService.ts`, which writes
+    // this doc together with `users/{uid}.conselheiro = true` in one batch, and
+    // deletes it on revocation. Writes remain admin-only (an existing admin
+    // performs the grant), so this collection stays 1:1 with seated Conselheiros
+    // going forward — pre-existing admin docs created before this model may not
+    // yet reflect that and should be reconciled via the "Conselho" admin tab.
     match /admins/{adminId} {
       allow read: if request.auth != null;
       allow write: if isGlobalAdmin();

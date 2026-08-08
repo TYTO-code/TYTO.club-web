@@ -29,12 +29,16 @@ function resolveMissionPath(mission: Mission): string {
     : `missions/${mission.id}`;
 }
 
+/**
+ * Conselheiros de fato (Carta Institucional, Art. III/IV) — não "qualquer admin
+ * com país". A fonte de verdade é `users/{uid}.conselheiro == true` (que também
+ * é o que concede acesso de admin, ver `conselhoService.ts`), não a coleção
+ * `admins` diretamente. Busca todos de uma vez e agrupa por país no cliente —
+ * evita depender de índice composto, e o total de Conselheiros da comunidade
+ * inteira é sempre pequeno (assentos = ⌈membros ÷ 10⌉ por país).
+ */
 async function findCouncilorUids(targetCountries: string[]): Promise<string[]> {
-  const countries = Array.from(new Set([...targetCountries, 'GLOBAL'])).slice(0, 30);
-
-  const snapshot = await getDocs(
-    query(collection(db, 'admins'), where('countryCode', 'in', countries))
-  );
+  const snapshot = await getDocs(query(collection(db, 'users'), where('conselheiro', '==', true)));
 
   const byCountry = new Map<string, string[]>();
   snapshot.docs.forEach((docSnap) => {
@@ -49,7 +53,7 @@ async function findCouncilorUids(targetCountries: string[]): Promise<string[]> {
   const globalUids = byCountry.get('GLOBAL') ?? [];
 
   // Reforço de quórum: se poucos Conselheiros cobrem especificamente o país da
-  // missão, os admins 'GLOBAL' entram como reforço para evitar travar a
+  // missão, os Conselheiros 'GLOBAL' entram como reforço para evitar travar a
   // disputa ou deixá-la nas mãos de uma única pessoa.
   const combined = new Set(specificCountryUids);
   if (specificCountryUids.length < MIN_COUNCILORS_PER_COUNTRY) {
@@ -60,11 +64,9 @@ async function findCouncilorUids(targetCountries: string[]): Promise<string[]> {
     return Array.from(combined);
   }
 
-  // Nenhum admin tem um `countryCode` configurado ainda (ex.: recém-criado o
-  // recurso de Conselho e ninguém passou pela aba "Conselho" no painel). Cai
-  // para todos os admins existentes em vez de travar a contestação.
-  const allAdminsSnapshot = await getDocs(collection(db, 'admins'));
-  return allAdminsSnapshot.docs.map((docSnap) => docSnap.id);
+  // Nenhum Conselheiro cobre esse país nem 'GLOBAL' ainda. Cai para todos os
+  // Conselheiros existentes em vez de travar a contestação.
+  return snapshot.docs.map((docSnap) => docSnap.id);
 }
 
 export async function createDispute(mission: Mission, reason: string, raisedBy: RaisedBy): Promise<void> {
