@@ -113,7 +113,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
       <Navbars />
       <main className="min-h-screen bg-[#020617] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-900/10 via-slate-950 to-slate-950 text-slate-50 pt-24 pb-12 px-6">
-        <div className="mx-auto max-w-7xl">
+        <div className="mx-auto max-w-8xl">
           {/* Cabeçalho */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
@@ -123,11 +123,11 @@ export default function MissionsPage({ user }: MissionsPageProps) {
             </div>
 
             {/* Status do Membro + Ação de Líder */}
-            <div className="flex items-stretch gap-4 flex-wrap">
+            <div className="flex items-stretch gap-3 flex-nowrap overflow-x-auto pb-1 -mb-1">
               {isLeader && (
                 <button
                   onClick={() => setIsModalOpen(true)}
-                  className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black text-xs uppercase tracking-wider py-4 px-6 rounded-2xl flex items-center gap-2 shadow-[0_0_25px_rgba(6,182,212,0.4)] transition-all transform hover:-translate-y-0.5"
+                  className="shrink-0 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black text-xs uppercase tracking-wider py-4 px-6 rounded-2xl flex items-center gap-2 shadow-[0_0_25px_rgba(6,182,212,0.4)] transition-all transform hover:-translate-y-0.5 whitespace-nowrap"
                 >
                   <Plus size={16} strokeWidth={3} />
                   {t.missions.launchMission}
@@ -136,7 +136,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
 
               <Link
                 to="/teams"
-                className="bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 font-black text-xs uppercase tracking-wider py-4 px-6 rounded-2xl flex items-center gap-2 transition-all"
+                className="shrink-0 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 font-black text-xs uppercase tracking-wider py-4 px-6 rounded-2xl flex items-center gap-2 transition-all whitespace-nowrap"
               >
                 <Trophy size={16} strokeWidth={3} />
                 {t.missions.teams}
@@ -147,33 +147,22 @@ export default function MissionsPage({ user }: MissionsPageProps) {
                 role="switch"
                 aria-checked={showCompleted}
                 onClick={() => setShowCompleted((prev) => !prev)}
-                className={`flex items-center gap-3 rounded-2xl border px-4 py-4 text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap ${
+                className={`shrink-0 flex items-center gap-3 rounded-2xl border px-4 py-4 text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap ${
                   showCompleted
                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                     : 'bg-white/5 border-white/10 text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <span
-                  className={`relative inline-block h-5 w-9 shrink-0 rounded-full transition-colors ${
-                    showCompleted ? 'bg-emerald-500' : 'bg-slate-700'
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${
-                      showCompleted ? 'translate-x-[18px]' : 'translate-x-0.5'
-                    }`}
-                  />
-                </span>
                 {t.missions.completedToggle}
               </button>
 
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col items-center min-w-[100px]">
+              <div className="shrink-0 bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col items-center min-w-[100px] whitespace-nowrap">
                 <span className="text-[10px] font-black uppercase text-slate-500">{t.missions.specialRole}</span>
                 <span className="text-sm font-black text-cyan-400 uppercase">
                   {user?.role || t.missions.beginner}
                 </span>
               </div>
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col items-center min-w-[100px]">
+              <div className="shrink-0 bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col items-center min-w-[100px] whitespace-nowrap">
                 <span className="text-[10px] font-black uppercase text-slate-500">{t.missions.rank}</span>
                 <span className="text-sm font-black text-cyan-400 uppercase">{user?.tier || 'N/A'}</span>
               </div>
