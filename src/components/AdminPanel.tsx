@@ -6,9 +6,10 @@ import {
   createMissionWithRewardPool,
   type CreateMissionInput,
 } from '../services/missionService';
-import { Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus, Globe, Store, Ban, Gavel, Building2, Coins } from 'lucide-react';
+import { Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus, Globe, Store, Ban, Gavel, Building2, Coins, LineChart } from 'lucide-react';
 import CreateProjectModal from './CreateProjectModal';
 import CMTPanel from './CMTPanel';
+import CMTVisibilityDashboard from './cmt-dashboard/CMTVisibilityDashboard';
 import { MISSION_CATEGORIES_LIST } from '../constants/registry';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 import { useAlertModal } from './AlertModalProvider';
@@ -26,7 +27,7 @@ import { revokeLegacyAdmin } from '../services/conselhoService';
 export default function AdminPanel() {
   const { showAlert, showConfirm } = useAlertModal();
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'missions' | 'users' | 'projects' | 'suspended' | 'council' | 'cmt'>('missions');
+  const [activeTab, setActiveTab] = useState<'missions' | 'users' | 'projects' | 'suspended' | 'council' | 'cmt' | 'cmt-dashboard'>('missions');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCreateProjectModalOpen, setIsCreateProjectModalOpen] = useState(false);
 
@@ -327,6 +328,18 @@ export default function AdminPanel() {
             >
               <Coins className="w-3.5 h-3.5" />
               CMT
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('cmt-dashboard')}
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+                activeTab === 'cmt-dashboard'
+                  ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <LineChart className="w-3.5 h-3.5" />
+              Visibilidade
             </button>
           </div>
         </div>
@@ -950,6 +963,7 @@ export default function AdminPanel() {
       )}
 
       {activeTab === 'cmt' && <CMTPanel />}
+      {activeTab === 'cmt-dashboard' && <CMTVisibilityDashboard />}
 
       <CreateProjectModal
         isOpen={isCreateProjectModalOpen}

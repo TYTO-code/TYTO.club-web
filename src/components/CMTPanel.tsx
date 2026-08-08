@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { Coins, Landmark, Flame, AlertTriangle, Loader2, Search, CheckCircle2, ScrollText } from 'lucide-react';
 import { db, auth } from '../services/firebase';
@@ -12,6 +12,7 @@ import { proposeNationalMintRequest } from '../services/nationalMintRequestServi
 import { approveMentoriaPayout } from '../services/duxMentoriaService';
 import { reconstructBalance } from '../services/ledgerService';
 import { SYSTEM_BURN, SYSTEM_MINT, type LedgerEntryType } from '../types/ledger';
+import { calculateTerritorialBalance } from '../utils/economicIndex';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 import { MISSION_CATEGORIES_LIST } from '../constants/registry';
 
@@ -67,12 +68,6 @@ export default function CMTPanel() {
     category: 'Web',
   });
   const [isCreatingNationalMission, setIsCreatingNationalMission] = useState(false);
-
-  const totalMembers = useMemo(
-    () => Object.values(countryMemberCounts).reduce((sum, n) => sum + n, 0),
-    [countryMemberCounts]
-  );
-  const totalPotBalance = useMemo(() => pots.reduce((sum, pot) => sum + pot.balance, 0), [pots]);
 
   const supplyRatio = supply.cap > 0 ? supply.totalIssued / supply.cap : 0;
   const supplyColor = supplyRatio >= 0.9 ? 'bg-rose-500' : supplyRatio >= 0.7 ? 'bg-amber-500' : 'bg-emerald-500';
@@ -241,32 +236,26 @@ export default function CMTPanel() {
                 </tr>
               </thead>
               <tbody>
-                {pots
+                {calculateTerritorialBalance(pots, countryMemberCounts)
                   .slice()
-                  .sort((a, b) => b.balance - a.balance)
-                  .map((pot) => {
-                    const potSharePct = totalPotBalance > 0 ? (pot.balance / totalPotBalance) * 100 : 0;
-                    const memberSharePct = totalMembers > 0 ? ((countryMemberCounts[pot.countryCode] ?? 0) / totalMembers) * 100 : 0;
-                    const isDisproportionate = totalPotBalance > 0 && totalMembers > 0 && Math.abs(potSharePct - memberSharePct) > 15;
-
-                    return (
-                      <tr key={pot.countryCode} className="border-b border-white/5 last:border-0">
-                        <td className="py-2 pr-4 text-slate-200 font-bold">
-                          {COUNTRY_OPTIONS.find((option) => option.code === pot.countryCode)?.label ?? pot.countryCode}
-                        </td>
-                        <td className="py-2 pr-4 font-mono text-emerald-400">{pot.balance.toLocaleString('pt-BR')} Ð</td>
-                        <td className="py-2 pr-4 font-mono text-slate-300">{potSharePct.toFixed(1)}%</td>
-                        <td className="py-2 pr-4 font-mono text-slate-400">
-                          {memberSharePct.toFixed(1)}%
-                          {isDisproportionate && (
-                            <span className="ml-2 text-[10px] text-amber-400 inline-flex items-center gap-1">
-                              <AlertTriangle className="w-3 h-3" /> desproporcional
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  .sort((a, b) => b.potBalance - a.potBalance)
+                  .map((entry) => (
+                    <tr key={entry.countryCode} className="border-b border-white/5 last:border-0">
+                      <td className="py-2 pr-4 text-slate-200 font-bold">
+                        {COUNTRY_OPTIONS.find((option) => option.code === entry.countryCode)?.label ?? entry.countryCode}
+                      </td>
+                      <td className="py-2 pr-4 font-mono text-emerald-400">{entry.potBalance.toLocaleString('pt-BR')} Ð</td>
+                      <td className="py-2 pr-4 font-mono text-slate-300">{entry.potSharePercent.toFixed(1)}%</td>
+                      <td className="py-2 pr-4 font-mono text-slate-400">
+                        {entry.memberSharePercent.toFixed(1)}%
+                        {entry.isDisproportionate && (
+                          <span className="ml-2 text-[10px] text-amber-400 inline-flex items-center gap-1">
+                            <AlertTriangle className="w-3 h-3" /> desproporcional
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </div>

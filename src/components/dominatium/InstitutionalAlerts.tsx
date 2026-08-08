@@ -4,6 +4,7 @@ import { useTerritorialMismatch } from '../../hooks/useTerritorialMismatch';
 import { useEconomicDisputes } from '../../hooks/useEconomicDisputes';
 import { castEconomicDisputeVote } from '../../services/economicDisputeService';
 import { useAlertModal } from '../AlertModalProvider';
+import AlertCard from '../shared/AlertCard';
 import type { LedgerSupplySnapshot } from '../../types/ledger';
 
 interface InstitutionalAlertsProps {
@@ -51,31 +52,25 @@ export default function InstitutionalAlerts({ countryCode, representativeUid, su
   return (
     <div className="space-y-3">
       {supplyRatio >= 0.9 && (
-        <div className="flex items-start gap-3 p-4 rounded-xl bg-rose-500/10 border border-rose-500/30">
-          <AlertOctagon className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm font-bold text-rose-300 uppercase tracking-wide">
-              Escassez — {(supplyRatio * 100).toFixed(1)}% do teto monetário
-            </p>
-            <p className="text-xs text-rose-200/80 mt-1">
-              Oferta global: {supply.totalIssued.toLocaleString('pt-BR')} / {supply.cap.toLocaleString('pt-BR')} Ð.
-            </p>
-          </div>
-        </div>
+        <AlertCard
+          severity="critical"
+          icon={AlertOctagon}
+          title={`Escassez — ${(supplyRatio * 100).toFixed(1)}% do teto monetário`}
+          message={`Oferta global: ${supply.totalIssued.toLocaleString('pt-BR')} / ${supply.cap.toLocaleString('pt-BR')} Ð.`}
+        />
       )}
 
       {mismatch !== 0 && (
-        <div className="flex items-start gap-3 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30">
-          <Users className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm font-bold text-amber-300 uppercase tracking-wide">Redimensionamento Territorial</p>
-            <p className="text-xs text-amber-200/80 mt-1">
-              {mismatch > 0
-                ? `O país cresceu — ${targetSeats} assento(s) previsto(s), ${seatedCount} assentado(s). Nova eleição necessária (Art. IV).`
-                : `O país encolheu — ${targetSeats} assento(s) previsto(s), ${seatedCount} assentado(s). Votação de exclusão necessária (Art. IV).`}
-            </p>
-          </div>
-        </div>
+        <AlertCard
+          severity="warning"
+          icon={Users}
+          title="Redimensionamento Territorial"
+          message={
+            mismatch > 0
+              ? `O país cresceu — ${targetSeats} assento(s) previsto(s), ${seatedCount} assentado(s). Nova eleição necessária (Art. IV).`
+              : `O país encolheu — ${targetSeats} assento(s) previsto(s), ${seatedCount} assentado(s). Votação de exclusão necessária (Art. IV).`
+          }
+        />
       )}
 
       {pendingToVote.map((dispute) => (

@@ -7,6 +7,7 @@ import {
   orderBy,
   query,
   serverTimestamp,
+  Timestamp,
   where,
   type Transaction,
 } from 'firebase/firestore';
@@ -145,6 +146,25 @@ export async function getSupplySnapshot(): Promise<LedgerSupplySnapshot> {
     cap: MONETARY_CAP,
     updatedAt: snap.data()?.updatedAt,
   };
+}
+
+/**
+ * Entradas do Ledger desde uma data — usado pelo Dashboard de Visibilidade
+ * da CMT (Velocidade da Moeda: soma o volume de uma janela recente). Só
+ * cobre o que passa pelo Ledger, mesmo escopo honesto do resto deste
+ * arquivo — ver docs/CMT_DASHBOARD.md "Limitações".
+ */
+export async function getLedgerEntriesSince(cutoff: Date): Promise<LedgerEntry[]> {
+  const snap = await getDocs(
+    query(collection(db, 'ledger'), where('timestamp', '>=', Timestamp.fromDate(cutoff)))
+  );
+  return snap.docs.map((docSnap) => ({ id: docSnap.id, ...(docSnap.data() as Omit<LedgerEntry, 'id'>) }));
+}
+
+/** Todas as entradas BURN (`destination === SYSTEM_BURN`) — o balde "Queimado" da composição da oferta, com detalhamento auditável por entrada. */
+export async function getBurnLedgerEntries(): Promise<LedgerEntry[]> {
+  const snap = await getDocs(query(collection(db, 'ledger'), where('destination', '==', SYSTEM_BURN)));
+  return snap.docs.map((docSnap) => ({ id: docSnap.id, ...(docSnap.data() as Omit<LedgerEntry, 'id'>) }));
 }
 
 export async function getRecentLedgerEntries(max = 50): Promise<LedgerEntry[]> {

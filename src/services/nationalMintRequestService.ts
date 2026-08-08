@@ -201,6 +201,18 @@ export async function approveNationalMintRequest(requestId: string, representati
   return result;
 }
 
+/**
+ * Todas as solicitações já aprovadas — usado pelo Dashboard de Visibilidade
+ * da CMT (ritmo de emissão recente e total investido via Pote Nacional).
+ * Volume baixo esperado (uma aprovação por missão nacional), então uma
+ * leitura pontual sem paginação é suficiente, mesmo padrão de
+ * `reconstructBalance` em `ledgerService.ts`.
+ */
+export async function getApprovedNationalMintRequests(): Promise<NationalMintRequest[]> {
+  const snap = await getDocs(query(collection(db, 'national_mint_requests'), where('status', '==', 'approved')));
+  return snap.docs.map((docSnap) => ({ id: docSnap.id, ...(docSnap.data() as Omit<NationalMintRequest, 'id'>) }));
+}
+
 export async function vetoNationalMintRequest(
   requestId: string,
   representativeUid: string,
