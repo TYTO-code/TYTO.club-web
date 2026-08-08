@@ -1,0 +1,244 @@
+import {
+  addDoc,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  increment,
+  query,
+  runTransaction,
+  serverTimestamp,
+  where,
+} from 'firebase/firestore';
+import { db } from './firebase';
+import { createNotificationsForUsers } from './notificationService';
+import { readLedgerMeta, writeLedgerEntry } from './ledgerService';
+import { potAccountId } from '../types/ledger';
+import { spendFromNationalPot } from './nationalPotService';
+import type { NationalMintRequest } from '../types/nationalMintRequest';
+
+async function findDominatiumUid(countryCode: string): Promise<string[]> {
+  const snap = await getDocs(
+    query(collection(db, 'users'), where('dominatium', '==', true), where('countryCode', '==', countryCode))
+  );
+  return snap.docs.map((d) => d.id);
+}
+
+interface ProposeInput {
+  countryCode: string;
+  proposedByUid: string;
+  proposedByName: string;
+  missionTitle: string;
+  missionDescription: string;
+  category: string;
+  minTier: string;
+  rewardXp: number;
+  rewardDracmas: number;
+  justification: string;
+}
+
+/**
+ * Conselheiro propõe uma missão nacional financiada pelo Pote. O recurso é
+ * pré-alocado imediatamente (soma em `national_pots/{cc}.reserved`, travando
+ * a mesma verba pra não ser prometida duas vezes em propostas concorrentes) —
+ * a emissão de fato (o "Mint") só acontece se o Representante aprovar.
+ */
+export async function proposeNationalMintRequest(input: ProposeInput): Promise<string> {
+  if (!Number.isInteger(input.rewardDracmas) || input.rewardDracmas <= 0) {
+    throw new Error('A recompensa em Dracmas deve ser um valor inteiro maior que zero.');
+  }
+  if (!input.justification.trim()) {
+    throw new Error('Toda solicitação de mint nacional exige justificativa econômica.');
+  }
+
+  const potRef = doc(db, 'national_pots', input.countryCode);
+  const requestRef = doc(collection(db, 'national_mint_requests'));
+
+  await runTransaction(db, async (transaction) => {
+    const potSnap = await transaction.get(potRef);
+    const balance = (potSnap.data()?.balance as number | undefined) ?? 0;
+    const reserved = (potSnap.data()?.reserved as number | undefined) ?? 0;
+
+    if (balance - reserved < input.rewardDracmas) {
+      throw new Error(
+        `Saldo disponível insuficiente no Pote Nacional (disponível: ${(balance - reserved).toLocaleString('pt-BR')} Ð).`
+      );
+    }
+
+    transaction.set(
+      potRef,
+      { countryCode: input.countryCode, reserved: increment(input.rewardDracmas) },
+      { merge: true }
+    );
+
+    transaction.set(requestRef, {
+      countryCode: input.countryCode,
+      proposedByUid: input.proposedByUid,
+      proposedByName: input.proposedByName,
+      missionTitle: input.missionTitle,
+      missionDescription: input.missionDescription,
+      category: input.category,
+      minTier: input.minTier,
+      rewardXp: input.rewardXp,
+      rewardDracmas: input.rewardDracmas,
+      justification: input.justification,
+      status: 'pending_approval',
+      createdAt: serverTimestamp(),
+    });
+  });
+
+  const representativeUids = await findDominatiumUid(input.countryCode);
+  if (representativeUids.length > 0) {
+    await createNotificationsForUsers(representativeUids, {
+      title: 'Solicitação de Mint Nacional pendente',
+      message: `${input.proposedByName} propôs a missão "${input.missionTitle}" (${input.rewardDracmas} Ð do Pote). Sua aprovação é necessária.`,
+      type: 'alert',
+    });
+  }
+
+  return requestRef.id;
+}
+
+interface DecisionResult {
+  request: NationalMintRequest;
+}
+
+/**
+ * Aprova a solicitação — o "Mint Nacional" propriamente dito: registra a
+ * autoridade do Representante no Ledger (TRANSFER do Pote pra reserva da
+ * missão, não MINT — o Dracma já existia desde que entrou no Pote; o que
+ * muda de mãos agora é a custódia institucional) e credita o valor de volta
+ * como saída real do Pote. Best-effort: tenta criar a missão de fato no
+ * backend externo (`spendFromNationalPot`) — se isso falhar, a aprovação já
+ * registrada no Ledger permanece válida (a emissão foi autorizada; a criação
+ * técnica da missão pode ser reprocessada depois).
+ */
+export async function approveNationalMintRequest(requestId: string, representativeUid: string): Promise<DecisionResult> {
+  const requestRef = doc(db, 'national_mint_requests', requestId);
+
+  const result = await runTransaction(db, async (transaction) => {
+    const requestSnap = await transaction.get(requestRef);
+    if (!requestSnap.exists()) throw new Error('Solicitação não encontrada.');
+
+    const request = { id: requestSnap.id, ...(requestSnap.data() as Omit<NationalMintRequest, 'id'>) };
+    if (request.status !== 'pending_approval') {
+      throw new Error('Esta solicitação já foi decidida.');
+    }
+
+    const countryPotRef = doc(db, 'national_pots', request.countryCode);
+    const potSnap = await transaction.get(countryPotRef);
+    const balance = (potSnap.data()?.balance as number | undefined) ?? 0;
+    const ledgerMeta = await readLedgerMeta(transaction);
+
+    if (balance < request.rewardDracmas) {
+      throw new Error('Anomalia: saldo do Pote menor que o valor reservado desta solicitação.');
+    }
+
+    writeLedgerEntry(transaction, ledgerMeta, {
+      type: 'TRANSFER',
+      origin: potAccountId(request.countryCode),
+      destination: `MISSION:${requestId}`,
+      amount: request.rewardDracmas,
+      reason: request.justification,
+      authorizedBy: representativeUid,
+      sourceRef: { type: 'mission', id: requestId },
+    });
+
+    transaction.set(
+      countryPotRef,
+      { balance: increment(-request.rewardDracmas), reserved: increment(-request.rewardDracmas) },
+      { merge: true }
+    );
+
+    const ledgerSequence = ledgerMeta.nextSequence;
+    transaction.update(requestRef, {
+      status: 'approved',
+      decidedByUid: representativeUid,
+      decidedAt: serverTimestamp(),
+      ledgerTransactionId: `LDG-${String(ledgerSequence).padStart(9, '0')}`,
+    });
+
+    return { request };
+  });
+
+  try {
+    const missionResult = await spendFromNationalPot(result.request.countryCode, {
+      title: result.request.missionTitle,
+      description: result.request.missionDescription,
+      category: result.request.category,
+      minTier: result.request.minTier,
+      rewardXp: result.request.rewardXp,
+      rewardDracmas: result.request.rewardDracmas,
+    });
+    await runTransaction(db, async (transaction) => {
+      transaction.update(requestRef, { missionId: missionResult.missionId });
+    });
+  } catch (missionCreationError) {
+    console.error(
+      'Aprovação registrada no Ledger, mas a criação da missão no backend falhou:',
+      missionCreationError
+    );
+  }
+
+  await createNotificationsForUsers([result.request.proposedByUid], {
+    title: 'Mint Nacional aprovado',
+    message: `Sua missão "${result.request.missionTitle}" foi aprovada pelo Representante do Dominatium.`,
+    type: 'success',
+  });
+
+  const otherRepresentatives = (await getDocs(query(collection(db, 'users'), where('dominatium', '==', true))))
+    .docs.map((d) => d.id)
+    .filter((uid) => uid !== representativeUid);
+
+  if (otherRepresentatives.length > 0) {
+    await createNotificationsForUsers(otherRepresentatives, {
+      title: 'Nova Emissão Global',
+      message: `${result.request.countryCode} emitiu ${result.request.rewardDracmas} Ð do Pote Nacional — "${result.request.missionTitle}".`,
+      type: 'info',
+    });
+  }
+
+  return result;
+}
+
+export async function vetoNationalMintRequest(
+  requestId: string,
+  representativeUid: string,
+  vetoReason: string
+): Promise<DecisionResult> {
+  if (!vetoReason.trim()) {
+    throw new Error('Todo veto exige justificativa.');
+  }
+
+  const requestRef = doc(db, 'national_mint_requests', requestId);
+
+  const result = await runTransaction(db, async (transaction) => {
+    const requestSnap = await transaction.get(requestRef);
+    if (!requestSnap.exists()) throw new Error('Solicitação não encontrada.');
+
+    const request = { id: requestSnap.id, ...(requestSnap.data() as Omit<NationalMintRequest, 'id'>) };
+    if (request.status !== 'pending_approval') {
+      throw new Error('Esta solicitação já foi decidida.');
+    }
+
+    const potRef = doc(db, 'national_pots', request.countryCode);
+    transaction.set(potRef, { reserved: increment(-request.rewardDracmas) }, { merge: true });
+
+    transaction.update(requestRef, {
+      status: 'vetoed',
+      decidedByUid: representativeUid,
+      decidedAt: serverTimestamp(),
+      vetoReason,
+    });
+
+    return { request };
+  });
+
+  await createNotificationsForUsers([result.request.proposedByUid], {
+    title: 'Mint Nacional vetado',
+    message: `Sua missão "${result.request.missionTitle}" foi vetada pelo Representante: "${vetoReason}"`,
+    type: 'alert',
+  });
+
+  return result;
+}

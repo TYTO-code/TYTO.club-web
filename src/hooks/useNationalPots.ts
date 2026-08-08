@@ -15,6 +15,7 @@ export function useNationalPots() {
           snapshot.docs.map((docSnap) => ({
             countryCode: docSnap.id,
             balance: (docSnap.data().balance as number | undefined) ?? 0,
+            reserved: (docSnap.data().reserved as number | undefined) ?? 0,
             updatedAt: docSnap.data().updatedAt,
           }))
         );

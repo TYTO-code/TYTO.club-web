@@ -10,6 +10,7 @@ export async function getNationalPot(countryCode: string): Promise<NationalPot> 
   return {
     countryCode,
     balance: (snap.data()?.balance as number | undefined) ?? 0,
+    reserved: (snap.data()?.reserved as number | undefined) ?? 0,
     updatedAt: snap.data()?.updatedAt,
   };
 }

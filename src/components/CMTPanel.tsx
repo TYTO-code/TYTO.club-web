@@ -7,7 +7,8 @@ import { useCountryMemberCounts } from '../hooks/useCountryMemberCounts';
 import { useNationalPots } from '../hooks/useNationalPots';
 import { usePendingMentoriaPayouts } from '../hooks/usePendingMentoriaPayouts';
 import { useLedgerEntries } from '../hooks/useLedgerEntries';
-import { mintToNationalPot, spendFromNationalPot } from '../services/nationalPotService';
+import { mintToNationalPot } from '../services/nationalPotService';
+import { proposeNationalMintRequest } from '../services/nationalMintRequestService';
 import { approveMentoriaPayout } from '../services/duxMentoriaService';
 import { reconstructBalance } from '../services/ledgerService';
 import { SYSTEM_BURN, SYSTEM_MINT, type LedgerEntryType } from '../types/ledger';
@@ -60,6 +61,7 @@ export default function CMTPanel() {
     countryCode: 'BR',
     title: '',
     description: '',
+    justification: '',
     rewardXp: 0,
     rewardDracmas: 0,
     category: 'Web',
@@ -146,34 +148,41 @@ export default function CMTPanel() {
     event.preventDefault();
     const title = nationalMission.title.trim();
     const description = nationalMission.description.trim();
+    const justification = nationalMission.justification.trim();
 
     if (!title || !description) {
       showAlert('Preencha título e descrição da missão nacional.', { type: 'warning' });
+      return;
+    }
+    if (!justification) {
+      showAlert('Toda solicitação de Mint Nacional exige justificativa econômica.', { type: 'warning' });
       return;
     }
     if (!Number.isInteger(nationalMission.rewardDracmas) || nationalMission.rewardDracmas < 1) {
       showAlert('A recompensa em Dracmas deve ser maior que zero.', { type: 'warning' });
       return;
     }
+    if (!auth.currentUser) return;
 
     setIsCreatingNationalMission(true);
     try {
-      const result = await spendFromNationalPot(nationalMission.countryCode, {
-        title,
-        description,
+      await proposeNationalMintRequest({
+        countryCode: nationalMission.countryCode,
+        proposedByUid: auth.currentUser.uid,
+        proposedByName: auth.currentUser.displayName || 'Conselheiro',
+        missionTitle: title,
+        missionDescription: description,
         category: nationalMission.category,
         minTier: 'Neófito',
         rewardXp: nationalMission.rewardXp,
         rewardDracmas: nationalMission.rewardDracmas,
+        justification,
       });
-      showAlert(`Missão nacional criada! Saldo restante do Pote: ${result.remainingPotBalance}`, { type: 'success' });
-      setNationalMission((current) => ({ ...current, title: '', description: '', rewardXp: 0, rewardDracmas: 0 }));
+      showAlert('Solicitação enviada — aguardando aprovação do Representante do Dominatium.', { type: 'success' });
+      setNationalMission((current) => ({ ...current, title: '', description: '', justification: '', rewardXp: 0, rewardDracmas: 0 }));
     } catch (error) {
-      console.error('Erro ao criar missão nacional:', error);
-      showAlert(
-        error instanceof Error ? error.message : 'Falha ao criar missão nacional — backend indisponível.',
-        { type: 'error' }
-      );
+      console.error('Erro ao propor missão nacional:', error);
+      showAlert(error instanceof Error ? error.message : 'Falha ao propor missão nacional.', { type: 'error' });
     } finally {
       setIsCreatingNationalMission(false);
     }
@@ -305,13 +314,12 @@ export default function CMTPanel() {
       <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
         <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
           <Landmark className="w-4 h-4 text-red-400" />
-          Nova Missão Nacional (gasta do Pote)
+          Propor Missão Nacional (Mint Nacional)
         </h4>
         <p className="text-xs text-slate-500 mb-4">
           Ao contrário de uma missão comum, a recompensa sai do Pote do país, não da carteira de
-          quem cria. Este formulário chama um endpoint do backend externo
-          (<code>POST /api/national-pots/:countryCode/missions</code>) que ainda não existe neste
-          repositório — front-end pronto, aguardando a implementação do lado do servidor.
+          quem cria — e fica em <code>PENDING_APPROVAL</code> até o Representante do país no
+          Dominatium aprovar (dispara o registro no Ledger) ou vetar na Central do Dominatium.
         </p>
         <form onSubmit={handleCreateNationalMission} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <select
@@ -348,6 +356,13 @@ export default function CMTPanel() {
             disabled={isCreatingNationalMission}
             onChange={(e) => setNationalMission((c) => ({ ...c, description: e.target.value }))}
             className="bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-white p-3 outline-none transition-all sm:col-span-2 min-h-[80px] disabled:opacity-50"
+          />
+          <textarea
+            placeholder="Justificativa econômica (obrigatória)"
+            value={nationalMission.justification}
+            disabled={isCreatingNationalMission}
+            onChange={(e) => setNationalMission((c) => ({ ...c, justification: e.target.value }))}
+            className="bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-white p-3 outline-none transition-all sm:col-span-2 min-h-[60px] disabled:opacity-50"
           />
           <input
             type="number"
