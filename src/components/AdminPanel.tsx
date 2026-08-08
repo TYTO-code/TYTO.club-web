@@ -16,6 +16,8 @@ import { doc, updateDoc, collection, query, where, onSnapshot, setDoc } from 'fi
 import { auth } from '../services/firebase';
 import { castDisputeVote } from '../services/disputeService';
 import { useMyDisputes } from '../hooks/useMyDisputes';
+import { useCountryMemberCounts } from '../hooks/useCountryMemberCounts';
+import { calculateCouncilSeats } from '../utils/councilFormulas';
 
 export default function AdminPanel() {
   const { showAlert, showConfirm } = useAlertModal();
@@ -29,6 +31,7 @@ export default function AdminPanel() {
   const [isSavingCountry, setIsSavingCountry] = useState(false);
   const { disputes: pendingDisputes, loading: disputesLoading } = useMyDisputes(activeTab === 'council' ? auth.currentUser?.uid : undefined);
   const [votingDisputeId, setVotingDisputeId] = useState<string | null>(null);
+  const { counts: countryMemberCounts, loading: loadingCountryCounts } = useCountryMemberCounts();
 
   React.useEffect(() => {
     if (activeTab !== 'suspended') return;
@@ -596,6 +599,43 @@ export default function AdminPanel() {
 
       {activeTab === 'council' && (
         <div className="flex flex-col gap-6">
+          <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+            <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+              <Globe className="w-4 h-4 text-red-400" />
+              Composição do Conselho Nacional (Art. III)
+            </h4>
+            {loadingCountryCounts ? (
+              <p className="text-sm text-slate-500 font-mono">Carregando...</p>
+            ) : Object.keys(countryMemberCounts).length === 0 ? (
+              <p className="text-sm text-slate-500 font-mono">Nenhum membro com país definido ainda.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-[10px] uppercase tracking-widest text-slate-500 border-b border-white/10">
+                      <th className="py-2 pr-4 font-bold">País</th>
+                      <th className="py-2 pr-4 font-bold">Membros ativos</th>
+                      <th className="py-2 pr-4 font-bold">Assentos (⌈membros ÷ 10⌉)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Object.entries(countryMemberCounts)
+                      .sort(([, a], [, b]) => b - a)
+                      .map(([code, count]) => (
+                        <tr key={code} className="border-b border-white/5 last:border-0">
+                          <td className="py-2 pr-4 text-slate-200 font-bold">
+                            {COUNTRY_OPTIONS.find((option) => option.code === code)?.label ?? code}
+                          </td>
+                          <td className="py-2 pr-4 font-mono text-slate-300">{count}</td>
+                          <td className="py-2 pr-4 font-mono text-red-400 font-bold">{calculateCouncilSeats(count)}</td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
           <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
             <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
               <Globe className="w-4 h-4 text-red-400" />
