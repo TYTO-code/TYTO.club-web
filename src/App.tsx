@@ -33,6 +33,7 @@ import StudyDashboard from './pages/StudyDashboard';
 import DeveloperTools from './pages/DeveloperTools';
 import TeamsPage from './pages/Teams';
 import VagasPage from './pages/Vagas';
+import DominatiumCentral from './pages/DominatiumCentral';
 
 
 /**
@@ -268,6 +269,18 @@ const App = () => {
             user ? (
               <RequireMemberAccount userData={userData}>
                 <VagasPage />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/dominatium"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <DominatiumCentral userData={userData} />
               </RequireMemberAccount>
             ) : (
               <Navigate to="/login" />

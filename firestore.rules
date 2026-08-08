@@ -69,7 +69,8 @@ service cloud.firestore {
       return before == after || after == true || isAdmin();
     }
 
-    // `admin`, `conselheiro` (Art. III/IV) e `duxVecturium` (Art. VI) são flags
+    // `admin`, `conselheiro` (Art. III/IV), `duxVecturium` (Art. VI) e
+    // `dominatium` (Art. II — assento de Representante) são flags
     // privilegiadas. Ninguém pode virá-las em si mesmo ou em outra pessoa pelo
     // cliente, exceto um admin existente.
     function restrictedFieldTransitionOk(field) {
@@ -84,7 +85,8 @@ service cloud.firestore {
       allow update: if isAuthenticated() && suspendedTransitionOk() &&
         restrictedFieldTransitionOk('admin') &&
         restrictedFieldTransitionOk('conselheiro') &&
-        restrictedFieldTransitionOk('duxVecturium');
+        restrictedFieldTransitionOk('duxVecturium') &&
+        restrictedFieldTransitionOk('dominatium');
       allow delete: if false;
     }
 
@@ -209,6 +211,48 @@ service cloud.firestore {
     match /national_pots/{countryCode} {
       allow read: if isAuthenticated();
       allow write: if isAdmin();
+    }
+
+    // Solicitação de Mint Nacional (Art. II/III) — um Conselheiro propõe uma
+    // missão financiada pelo Pote do país; fica em PENDING_APPROVAL até o
+    // Representante do Dominatium aprovar ou vetar. Criação e decisão exigem
+    // admin (Conselheiro/Representante são sempre admin — ver conselhoService.ts);
+    // leitura aberta pela mesma lógica de transparência do Ledger/Pote.
+    match /national_mint_requests/{requestId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.proposedByUid == request.auth.uid &&
+        request.resource.data.missionTitle is string &&
+        request.resource.data.missionDescription is string &&
+        request.resource.data.justification is string &&
+        request.resource.data.justification.size() > 0 &&
+        request.resource.data.rewardDracmas is number &&
+        request.resource.data.rewardDracmas > 0 &&
+        request.resource.data.status == 'pending_approval';
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Disputa Econômica (Art. II, direito de contestação) — um Representante
+    // contesta uma emissão de OUTRO país perante o plenário do Dominatium.
+    // Leitura restrita a quem tem parte no processo (mesmo padrão de
+    // `disputes`); voto (update) só por quem foi de fato convocado.
+    match /economic_disputes/{disputeId} {
+      allow read: if isAuthenticated() &&
+        (isAdmin() ||
+         resource.data.raisedByUid == request.auth.uid ||
+         request.auth.uid in resource.data.notifiedRepresentativeUids);
+      allow create: if isAdmin() &&
+        request.resource.data.raisedByUid == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.targetCountryCode is string &&
+        request.resource.data.disputeReason is string &&
+        request.resource.data.disputeReason.size() > 0 &&
+        request.resource.data.notifiedRepresentativeUids is list;
+      allow update: if isAdmin() &&
+        request.auth.uid in resource.data.notifiedRepresentativeUids;
+      allow delete: if false;
     }
 
     match /transactions/{transactionId} {
