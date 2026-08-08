@@ -81,34 +81,48 @@ export default function MintApprovalQueue({ countryCode, representativeUid, pot,
       ) : (
         <div className="space-y-3">
           {requests.map((request) => {
-            const exceedsXpCap = request.rewardXp > MAX_MISSION_REWARD_XP;
+            const isMarketplacePurchase = request.kind === 'marketplace_purchase';
+            const exceedsXpCap = !isMarketplacePurchase && request.rewardXp > MAX_MISSION_REWARD_XP;
             const hasBalance = pot ? pot.balance >= request.rewardDracmas : false;
 
             return (
               <div key={request.id} className="p-4 bg-black/30 border border-white/5 rounded-lg">
                 <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
                   <div>
-                    <p className="text-sm font-bold text-white">{request.missionTitle}</p>
-                    <p className="text-xs text-slate-400">Proponente: {request.proposedByName}</p>
+                    <div className="flex items-center gap-2 mb-0.5">
+                      {isMarketplacePurchase && (
+                        <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded border border-cyan-500/30 text-cyan-400 bg-cyan-500/10">
+                          Marketplace
+                        </span>
+                      )}
+                      <p className="text-sm font-bold text-white">{request.missionTitle}</p>
+                    </div>
+                    <p className="text-xs text-slate-400">
+                      {isMarketplacePurchase ? `Comprador: ${request.proposedByName} · Vendedor: ${request.sellerName}` : `Proponente: ${request.proposedByName}`}
+                    </p>
                   </div>
                   <div className="text-right shrink-0">
                     <p className="font-mono font-black text-emerald-400">{request.rewardDracmas.toLocaleString('pt-BR')} Ð</p>
-                    <p className="font-mono text-xs text-cyan-400">+{request.rewardXp.toLocaleString('pt-BR')} XP</p>
+                    {!isMarketplacePurchase && (
+                      <p className="font-mono text-xs text-cyan-400">+{request.rewardXp.toLocaleString('pt-BR')} XP</p>
+                    )}
                   </div>
                 </div>
 
                 <p className="text-xs text-slate-300 italic mb-3">"{request.justification}"</p>
 
                 <div className="flex flex-wrap gap-2 mb-3">
-                  <span
-                    className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded-md border ${
-                      exceedsXpCap
-                        ? 'text-amber-400 bg-amber-500/10 border-amber-500/20'
-                        : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
-                    }`}
-                  >
-                    {exceedsXpCap ? `Acima do teto de XP (${MAX_MISSION_REWARD_XP.toLocaleString('pt-BR')})` : 'Dentro do teto de XP global'}
-                  </span>
+                  {!isMarketplacePurchase && (
+                    <span
+                      className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded-md border ${
+                        exceedsXpCap
+                          ? 'text-amber-400 bg-amber-500/10 border-amber-500/20'
+                          : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
+                      }`}
+                    >
+                      {exceedsXpCap ? `Acima do teto de XP (${MAX_MISSION_REWARD_XP.toLocaleString('pt-BR')})` : 'Dentro do teto de XP global'}
+                    </span>
+                  )}
                   <span
                     className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded-md border ${
                       hasBalance
@@ -158,7 +172,7 @@ export default function MintApprovalQueue({ countryCode, representativeUid, pot,
                       className="flex-1 flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 py-2 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors"
                     >
                       {decidingId === request.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
-                      Aprovar Emissão (Mint)
+                      {isMarketplacePurchase ? 'Aprovar Compra' : 'Aprovar Emissão (Mint)'}
                     </button>
                     <button
                       type="button"

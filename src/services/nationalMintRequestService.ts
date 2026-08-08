@@ -99,19 +99,107 @@ export async function proposeNationalMintRequest(input: ProposeInput): Promise<s
   return requestRef.id;
 }
 
+interface ProposeMarketplacePurchaseInput {
+  countryCode: string;
+  proposedByUid: string;
+  proposedByName: string;
+  listingId: string;
+  listingName: string;
+  listingDescription: string;
+  sellerId: string;
+  sellerName: string;
+  amount: number;
+  justification: string;
+}
+
+/**
+ * Conselheiro propõe pagar uma compra do Marketplace com o Pote Nacional em
+ * vez da carteira pessoal — mesmo mecanismo de reserva de
+ * `proposeNationalMintRequest`, reaproveitando o mesmo schema
+ * (`missionTitle`/`missionDescription` viram o nome/descrição do item), só
+ * marcado com `kind: 'marketplace_purchase'` pra `approveNationalMintRequest`
+ * saber que o destino do Ledger é o vendedor, não uma missão nova.
+ */
+export async function proposeNationalMarketplacePurchase(input: ProposeMarketplacePurchaseInput): Promise<string> {
+  if (!Number.isInteger(input.amount) || input.amount <= 0) {
+    throw new Error('O valor da compra deve ser um valor inteiro maior que zero.');
+  }
+  if (!input.justification.trim()) {
+    throw new Error('Toda solicitação de compra via Pote Nacional exige justificativa econômica.');
+  }
+
+  const potRef = doc(db, 'national_pots', input.countryCode);
+  const requestRef = doc(collection(db, 'national_mint_requests'));
+
+  await runTransaction(db, async (transaction) => {
+    const potSnap = await transaction.get(potRef);
+    const balance = (potSnap.data()?.balance as number | undefined) ?? 0;
+    const reserved = (potSnap.data()?.reserved as number | undefined) ?? 0;
+
+    if (balance - reserved < input.amount) {
+      throw new Error(
+        `Saldo disponível insuficiente no Pote Nacional (disponível: ${(balance - reserved).toLocaleString('pt-BR')} Ð).`
+      );
+    }
+
+    transaction.set(
+      potRef,
+      { countryCode: input.countryCode, reserved: increment(input.amount) },
+      { merge: true }
+    );
+
+    transaction.set(requestRef, {
+      kind: 'marketplace_purchase',
+      countryCode: input.countryCode,
+      proposedByUid: input.proposedByUid,
+      proposedByName: input.proposedByName,
+      missionTitle: input.listingName,
+      missionDescription: input.listingDescription,
+      category: 'Marketplace',
+      minTier: 'Neófito',
+      rewardXp: 0,
+      rewardDracmas: input.amount,
+      justification: input.justification,
+      listingId: input.listingId,
+      sellerId: input.sellerId,
+      sellerName: input.sellerName,
+      status: 'pending_approval',
+      createdAt: serverTimestamp(),
+    });
+  });
+
+  const representativeUids = await findDominatiumUid(input.countryCode);
+  if (representativeUids.length > 0) {
+    await createNotificationsForUsers(representativeUids, {
+      title: 'Solicitação de compra via Pote Nacional pendente',
+      message: `${input.proposedByName} propôs comprar "${input.listingName}" (${input.amount} Ð do Pote) de ${input.sellerName}. Sua aprovação é necessária.`,
+      type: 'alert',
+    });
+  }
+
+  return requestRef.id;
+}
+
 interface DecisionResult {
   request: NationalMintRequest;
 }
 
 /**
  * Aprova a solicitação — o "Mint Nacional" propriamente dito: registra a
- * autoridade do Representante no Ledger (TRANSFER do Pote pra reserva da
- * missão, não MINT — o Dracma já existia desde que entrou no Pote; o que
- * muda de mãos agora é a custódia institucional) e credita o valor de volta
- * como saída real do Pote. Best-effort: tenta criar a missão de fato no
- * backend externo (`spendFromNationalPot`) — se isso falhar, a aprovação já
- * registrada no Ledger permanece válida (a emissão foi autorizada; a criação
- * técnica da missão pode ser reprocessada depois).
+ * autoridade do Representante no Ledger (TRANSFER do Pote, não MINT — o
+ * Dracma já existia desde que entrou no Pote; o que muda de mãos agora é a
+ * custódia institucional) e credita o valor de volta como saída real do
+ * Pote. Ramifica por `kind`:
+ * - `'mission'` (padrão): destino do Ledger é o sentinela `MISSION:{id}`;
+ *   best-effort tenta criar a missão de fato no backend externo
+ *   (`spendFromNationalPot`) — se isso falhar, a aprovação já registrada no
+ *   Ledger permanece válida (a emissão foi autorizada; a criação técnica da
+ *   missão pode ser reprocessada depois).
+ * - `'marketplace_purchase'`: destino do Ledger é o uid real do vendedor, e
+ *   `users/{sellerId}.dracmas` é creditado na MESMA transação — mesmo padrão
+ *   já usado por `disputeService.ts`/`duxMentoriaService.ts` pra
+ *   penalidade/bônus sob autoridade de admin. Não depende de nenhum
+ *   endpoint de backend.
  */
 export async function approveNationalMintRequest(requestId: string, representativeUid: string): Promise<DecisionResult> {
   const requestRef = doc(db, 'national_mint_requests', requestId);
@@ -124,6 +212,8 @@ export async function approveNationalMintRequest(requestId: string, representati
     if (request.status !== 'pending_approval') {
       throw new Error('Esta solicitação já foi decidida.');
     }
+    const kind = request.kind ?? 'mission';
+    const isMarketplacePurchase = kind === 'marketplace_purchase' && Boolean(request.sellerId);
 
     const countryPotRef = doc(db, 'national_pots', request.countryCode);
     const potSnap = await transaction.get(countryPotRef);
@@ -137,12 +227,18 @@ export async function approveNationalMintRequest(requestId: string, representati
     writeLedgerEntry(transaction, ledgerMeta, {
       type: 'TRANSFER',
       origin: potAccountId(request.countryCode),
-      destination: `MISSION:${requestId}`,
+      destination: isMarketplacePurchase ? (request.sellerId as string) : `MISSION:${requestId}`,
       amount: request.rewardDracmas,
       reason: request.justification,
       authorizedBy: representativeUid,
-      sourceRef: { type: 'mission', id: requestId },
+      sourceRef: { type: isMarketplacePurchase ? 'marketplace' : 'mission', id: requestId },
     });
+
+    if (isMarketplacePurchase) {
+      transaction.update(doc(db, 'users', request.sellerId as string), {
+        dracmas: increment(request.rewardDracmas),
+      });
+    }
 
     transaction.set(
       countryPotRef,
@@ -158,33 +254,47 @@ export async function approveNationalMintRequest(requestId: string, representati
       ledgerTransactionId: `LDG-${String(ledgerSequence).padStart(9, '0')}`,
     });
 
-    return { request };
+    return { request: { ...request, kind } };
   });
 
-  try {
-    const missionResult = await spendFromNationalPot(result.request.countryCode, {
-      title: result.request.missionTitle,
-      description: result.request.missionDescription,
-      category: result.request.category,
-      minTier: result.request.minTier,
-      rewardXp: result.request.rewardXp,
-      rewardDracmas: result.request.rewardDracmas,
-    });
-    await runTransaction(db, async (transaction) => {
-      transaction.update(requestRef, { missionId: missionResult.missionId });
-    });
-  } catch (missionCreationError) {
-    console.error(
-      'Aprovação registrada no Ledger, mas a criação da missão no backend falhou:',
-      missionCreationError
-    );
+  const isMarketplacePurchase = result.request.kind === 'marketplace_purchase';
+
+  if (!isMarketplacePurchase) {
+    try {
+      const missionResult = await spendFromNationalPot(result.request.countryCode, {
+        title: result.request.missionTitle,
+        description: result.request.missionDescription,
+        category: result.request.category,
+        minTier: result.request.minTier,
+        rewardXp: result.request.rewardXp,
+        rewardDracmas: result.request.rewardDracmas,
+      });
+      await runTransaction(db, async (transaction) => {
+        transaction.update(requestRef, { missionId: missionResult.missionId });
+      });
+    } catch (missionCreationError) {
+      console.error(
+        'Aprovação registrada no Ledger, mas a criação da missão no backend falhou:',
+        missionCreationError
+      );
+    }
   }
 
   await createNotificationsForUsers([result.request.proposedByUid], {
-    title: 'Mint Nacional aprovado',
-    message: `Sua missão "${result.request.missionTitle}" foi aprovada pelo Representante do Dominatium.`,
+    title: isMarketplacePurchase ? 'Compra no Marketplace aprovada' : 'Mint Nacional aprovado',
+    message: isMarketplacePurchase
+      ? `Sua compra de "${result.request.missionTitle}" foi aprovada pelo Representante do Dominatium.`
+      : `Sua missão "${result.request.missionTitle}" foi aprovada pelo Representante do Dominatium.`,
     type: 'success',
   });
+
+  if (isMarketplacePurchase && result.request.sellerId) {
+    await createNotificationsForUsers([result.request.sellerId], {
+      title: 'Pagamento recebido via Pote Nacional',
+      message: `Você recebeu ${result.request.rewardDracmas.toLocaleString('pt-BR')} Ð do Pote Nacional de ${result.request.countryCode} por "${result.request.missionTitle}".`,
+      type: 'success',
+    });
+  }
 
   const otherRepresentatives = (await getDocs(query(collection(db, 'users'), where('dominatium', '==', true))))
     .docs.map((d) => d.id)

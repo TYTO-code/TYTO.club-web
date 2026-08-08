@@ -14,7 +14,7 @@ export function potAccountId(countryCode: string): string {
  * para auditar" do Extrato do membro. Opcional: nem toda entrada tem uma
  * origem auditável (ex.: doações não apontam pra nada além de si mesmas). */
 export interface LedgerSourceRef {
-  type: 'mission' | 'dispute';
+  type: 'mission' | 'dispute' | 'marketplace';
   id: string;
 }
 
