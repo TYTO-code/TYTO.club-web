@@ -42,7 +42,8 @@ export const translations = {
       editProfile: 'Editar',
       logout: 'Sair',
       rankProgress: 'Progresso de Rank',
-      operator: 'Operador'
+      operator: 'Operador',
+      vagas: 'Vagas'
     },
     login: {
       restrictedAccess: 'Acesso Restrito',
@@ -103,6 +104,24 @@ export const translations = {
       completedToggle: 'Concluídas',
       beginner: 'Iniciante',
       allSubcategories: 'Todas as subcategorias'
+    },
+    vagas: {
+      title: 'Vagas Abertas',
+      subtitle: 'Oportunidades atualizadas constantemente pelo time da TYTO.code.',
+      loading: 'Carregando vagas...',
+      empty: 'Nenhuma vaga aberta no momento.',
+      error: 'Não foi possível carregar as vagas.',
+      tryAgain: 'Tentar novamente',
+      department: 'Área',
+      level: 'Nível',
+      location: 'Local',
+      type: 'Tipo',
+      requirements: 'Requisitos',
+      benefits: 'Benefícios',
+      apply: 'Candidatar-se',
+      contact: 'Contato',
+      closed: 'Encerrada',
+      open: 'Aberta'
     },
     projects: {
       title: 'Projetos TYTO',
@@ -503,7 +522,8 @@ export const translations = {
       editProfile: 'Edit',
       logout: 'Sign out',
       rankProgress: 'Rank Progress',
-      operator: 'Operator'
+      operator: 'Operator',
+      vagas: 'Openings'
     },
     login: {
       restrictedAccess: 'Restricted Access',
@@ -564,6 +584,24 @@ export const translations = {
       completedToggle: 'Completed',
       beginner: 'Beginner',
       allSubcategories: 'All subcategories'
+    },
+    vagas: {
+      title: 'Open Positions',
+      subtitle: 'Opportunities updated constantly by the TYTO.code team.',
+      loading: 'Loading openings...',
+      empty: 'No open positions right now.',
+      error: 'Unable to load openings.',
+      tryAgain: 'Try again',
+      department: 'Department',
+      level: 'Level',
+      location: 'Location',
+      type: 'Type',
+      requirements: 'Requirements',
+      benefits: 'Benefits',
+      apply: 'Apply',
+      contact: 'Contact',
+      closed: 'Closed',
+      open: 'Open'
     },
     projects: {
       title: 'TYTO Projects',
@@ -964,7 +1002,8 @@ export const translations = {
       editProfile: 'Editar',
       logout: 'Cerrar sesión',
       rankProgress: 'Progreso de Rango',
-      operator: 'Operador'
+      operator: 'Operador',
+      vagas: 'Vacantes'
     },
     login: {
       restrictedAccess: 'Acceso Restringido',
@@ -1025,6 +1064,24 @@ export const translations = {
       completedToggle: 'Completadas',
       beginner: 'Principiante',
       allSubcategories: 'Todas las subcategorías'
+    },
+    vagas: {
+      title: 'Vacantes Abiertas',
+      subtitle: 'Oportunidades actualizadas constantemente por el equipo de TYTO.code.',
+      loading: 'Cargando vacantes...',
+      empty: 'No hay vacantes abiertas en este momento.',
+      error: 'No se pudieron cargar las vacantes.',
+      tryAgain: 'Intentar de nuevo',
+      department: 'Área',
+      level: 'Nivel',
+      location: 'Ubicación',
+      type: 'Tipo',
+      requirements: 'Requisitos',
+      benefits: 'Beneficios',
+      apply: 'Postularse',
+      contact: 'Contacto',
+      closed: 'Cerrada',
+      open: 'Abierta'
     },
     projects: {
       title: 'Proyectos TYTO',

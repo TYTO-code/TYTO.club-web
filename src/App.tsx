@@ -32,6 +32,7 @@ import ProjectDashboard from './pages/ProjectDashboard';
 import StudyDashboard from './pages/StudyDashboard';
 import DeveloperTools from './pages/DeveloperTools';
 import TeamsPage from './pages/Teams';
+import VagasPage from './pages/Vagas';
 
 
 const App = () => {
@@ -229,6 +230,18 @@ const App = () => {
             user ? (
               <RequireMemberAccount userData={userData}>
                 <Marketplace />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/vagas"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <VagasPage />
               </RequireMemberAccount>
             ) : (
               <Navigate to="/login" />
