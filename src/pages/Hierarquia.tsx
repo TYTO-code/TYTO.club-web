@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import Footer from "../components/Footer";
+import SnowEffect from "../components/SnowEffect";
 import { Badge } from '../components/ui/badge';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../hooks/useTranslation';
@@ -147,6 +148,8 @@ export default function HierarquiaPage() {
 
   return (
     <main className="min-h-screen bg-[#020617] text-slate-50">
+      <SnowEffect />
+
       <header className='relative z-10 flex items-center justify-between px-6 py-6'>
         <div className='flex items-center gap-4'>
           <div className='w-px h-4 bg-white/10'></div>

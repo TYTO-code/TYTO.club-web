@@ -23,6 +23,7 @@ import { auth, db } from '../services/firebase';
 import { bootstrapUser } from '../services/userService';
 import { useTranslation } from '../hooks/useTranslation';
 import { getSeasonBackground } from '../utils/season';
+import SnowEffect from '../components/SnowEffect';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -157,6 +158,9 @@ export default function Login() {
           }}
         />
       </div>
+
+      {/* Neve caindo */}
+      <SnowEffect />
 
       {/* Cabeçalho */}
       <header className="relative z-10 flex items-center justify-between px-6 py-6">

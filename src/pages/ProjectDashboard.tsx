@@ -337,6 +337,7 @@ export default function ProjectDashboard() {
         segment: '',
         budget: '',
       });
+      await refreshProjects();
       showAlert('Cliente cadastrado com sucesso.', { type: 'success' });
     } catch (error) {
       console.error('Erro ao cadastrar cliente:', error);
