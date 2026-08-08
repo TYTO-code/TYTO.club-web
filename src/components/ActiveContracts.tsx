@@ -24,6 +24,7 @@ import { createNotificationsForUsers } from "../services/notificationService";
 import { useAlertModal } from "./AlertModalProvider";
 
 import LevelUpModal from "./LevelUpModal";
+import MissionDetailModal from "./MissionDetailModal";
 
 interface ActiveContractsProps {
   userId: string;
@@ -49,6 +50,11 @@ export default function ActiveContracts({
     levelUpTier,
     setLevelUpTier,
   ] = useState<string | null>(null);
+
+  const [
+    selectedContract,
+    setSelectedContract,
+  ] = useState<UserMission | null>(null);
 
   const handleComplete = async (
     contract: UserMission
@@ -164,7 +170,8 @@ export default function ActiveContracts({
             return (
               <div
                 key={contract.id}
-                className="relative overflow-hidden bg-gradient-to-r from-[#0b0e17] to-slate-900 border border-cyan-500/30 rounded-xl p-5 shadow-[0_0_15px_rgba(6,182,212,0.1)]"
+                onClick={() => setSelectedContract(contract)}
+                className="relative overflow-hidden bg-gradient-to-r from-[#0b0e17] to-slate-900 border border-cyan-500/30 rounded-xl p-5 shadow-[0_0_15px_rgba(6,182,212,0.1)] cursor-pointer"
               >
                 <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/5 rounded-full blur-2xl -mr-10 -mt-10" />
 
@@ -206,11 +213,12 @@ export default function ActiveContracts({
                   <div className="flex items-center gap-3 shrink-0 mt-4 md:mt-0">
                     <button
                       type="button"
-                      onClick={() =>
+                      onClick={(event) => {
+                        event.stopPropagation();
                         void handleComplete(
                           contract
-                        )
-                      }
+                        );
+                      }}
                       disabled={
                         completingContractId !==
                         null
@@ -240,6 +248,29 @@ export default function ActiveContracts({
           }
         />
       )}
+
+      <MissionDetailModal
+        mission={selectedContract}
+        onClose={() => setSelectedContract(null)}
+        footer={
+          selectedContract && (
+            <button
+              type="button"
+              onClick={() => {
+                const contract = selectedContract;
+                setSelectedContract(null);
+                void handleComplete(contract);
+              }}
+              disabled={completingContractId !== null}
+              className="w-full py-4 bg-cyan-600 hover:bg-cyan-500 text-white font-black uppercase tracking-widest rounded-xl transition-all transform hover:scale-[1.02] active:scale-95 shadow-[0_0_20px_rgba(8,145,178,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {completingContractId === selectedContract.id
+                ? "FINALIZANDO..."
+                : "FINALIZAR CONTRATO"}
+            </button>
+          )
+        }
+      />
     </>
   );
 }

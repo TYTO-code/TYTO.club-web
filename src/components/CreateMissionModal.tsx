@@ -88,6 +88,22 @@ export default function CreateMissionModal({
     );
   }, [isOpen, leaderProjects]);
 
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const originalOverflow =
+      document.body.style.overflow;
+
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow =
+        originalOverflow;
+    };
+  }, [isOpen]);
+
   const resetForm = () => {
     setTitle('');
     setDescription('');
@@ -240,7 +256,7 @@ export default function CreateMissionModal({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="w-full max-w-xl rounded-2xl border border-cyan-500/20 bg-[#08101f] shadow-[0_0_50px_rgba(6,182,212,0.15)]">
+      <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-cyan-500/20 bg-[#08101f] shadow-[0_0_50px_rgba(6,182,212,0.15)]">
         <div className="flex items-center justify-between border-b border-white/10 p-5">
           <div>
             <h2 className="text-lg font-black uppercase tracking-wider text-white">

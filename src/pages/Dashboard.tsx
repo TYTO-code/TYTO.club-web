@@ -11,6 +11,7 @@ import EconomyPanel from "../components/EconomyPanel";
 import { useTranslation } from '../hooks/useTranslation';
 import AchievementsPanel from "../components/AchievementsPanel";
 import CustomSidebar from "../components/CustomSidebar";
+import MissionDetailModal from "../components/MissionDetailModal";
 
 
 interface DashboardProps {
@@ -33,6 +34,7 @@ export default function Dashboard({ userData }: DashboardProps) {
 
   const [completedMissions, setCompletedMissions] = useState<MissionDetails[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedMission, setSelectedMission] = useState<MissionDetails | null>(null);
 
   // Efeito corrigido para garantir que o índice 0 e todos os outros sejam varridos sem perdas
   useEffect(() => {
@@ -154,9 +156,10 @@ export default function Dashboard({ userData }: DashboardProps) {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {completedMissions.map((mission) => (
-                  <div 
+                  <div
                     key={mission.id}
-                    className="p-5 rounded-xl bg-slate-900/50 border border-emerald-500/10 hover:border-emerald-500/30 flex flex-col justify-between gap-4 relative overflow-hidden group transition-all"
+                    onClick={() => setSelectedMission(mission)}
+                    className="p-5 rounded-xl bg-slate-900/50 border border-emerald-500/10 hover:border-emerald-500/30 flex flex-col justify-between gap-4 relative overflow-hidden group transition-all cursor-pointer"
                   >
                     {/* Brilho sutil no hover */}
                     <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-500/[0.02] group-hover:bg-emerald-500/[0.05] rounded-full blur-xl pointer-events-none transition-all" />
@@ -191,6 +194,17 @@ export default function Dashboard({ userData }: DashboardProps) {
           </div>
         </div>
       </main>
+
+      <MissionDetailModal
+        mission={selectedMission}
+        completed
+        onClose={() => setSelectedMission(null)}
+        footer={
+          <div className="w-full py-4 bg-emerald-500/10 text-emerald-400 font-bold text-center rounded-xl border border-emerald-500/20 uppercase text-xs">
+            Missão concluída
+          </div>
+        }
+      />
     </div>
   );
 }
