@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import { ShieldAlert } from 'lucide-react';
-import { doc, updateDoc, arrayUnion, serverTimestamp, deleteField } from 'firebase/firestore';
+import { doc, updateDoc, arrayUnion, deleteField } from 'firebase/firestore';
 import { useUserData } from '../hooks/useUserData';
 import { useUserProfile } from '../hooks/useUserProfile';
 import { useUsers } from '../hooks/useUsers';
@@ -326,7 +326,7 @@ export default function ProjectDashboard() {
           segment: clientForm.segment.trim() || 'Não informado',
           budget,
           status: 'Prospect',
-          createdAt: serverTimestamp(),
+          createdAt: new Date().toISOString(),
         }),
       });
 

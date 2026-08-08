@@ -3,9 +3,45 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { doc, updateDoc } from 'firebase/firestore';
-import { db } from '../services/firebase';
-import { X, GitBranch, Camera, Link2, Upload, Activity, Globe, Code2, Plus } from 'lucide-react'; // Importado o Globe
+import {
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updateEmail,
+  updatePassword,
+} from 'firebase/auth';
+import { auth, db } from '../services/firebase';
+import { X, GitBranch, Camera, Link2, Upload, Activity, Globe, Code2, Plus, Kanban, Mail, KeyRound, ShieldCheck, Lock } from 'lucide-react'; // Importado o Globe
 import { useAlertModal } from './AlertModalProvider';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isValidEmail(email: string): boolean {
+  return EMAIL_REGEX.test(email.trim());
+}
+
+function getAuthErrorMessage(err: unknown): string {
+  if (typeof err === 'object' && err !== null && 'code' in err) {
+    const code = String((err as { code: string }).code);
+
+    switch (code) {
+      case 'auth/wrong-password':
+      case 'auth/invalid-credential':
+        return 'Senha atual incorreta.';
+      case 'auth/requires-recent-login':
+        return 'Por segurança, saia e faça login novamente antes de alterar isso.';
+      case 'auth/email-already-in-use':
+        return 'Este e-mail já está em uso por outra conta.';
+      case 'auth/invalid-email':
+        return 'Informe um endereço de e-mail válido.';
+      case 'auth/weak-password':
+        return 'A nova senha deve ter pelo menos 6 caracteres.';
+      case 'auth/too-many-requests':
+        return 'Muitas tentativas. Tente novamente mais tarde.';
+    }
+  }
+
+  return err instanceof Error ? err.message : 'Não foi possível concluir a operação.';
+}
 
 export default function EditProfileModal({ isOpen, onClose, userData, userId }: any) {
   const { showAlert } = useAlertModal();
@@ -15,11 +51,23 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
   const [linkedinUrl, setLinkedinUrl] = useState(userData?.linkedinUrl || '');
   const [status, setStatus] = useState(userData?.status || 'Available');
   const [websiteUrl, setWebsiteUrl] = useState(userData?.websiteUrl || ''); // Novo Estado para o Website
+  const [clickupEmail, setClickupEmail] = useState(userData?.clickupEmail || '');
   const [techStack, setTechStack] = useState<string[]>(userData?.techStack || []);
   const [techInput, setTechInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [showUrlInput, setShowUrlInput] = useState(false);
+
+  const clickupEmailError =
+    clickupEmail.trim().length > 0 && !isValidEmail(clickupEmail) ? 'Informe um e-mail válido.' : '';
+
+  // Estados da seção "Segurança da Conta" (troca de e-mail de login e senha)
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newLoginEmail, setNewLoginEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [updatingEmail, setUpdatingEmail] = useState(false);
+  const [updatingPassword, setUpdatingPassword] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -60,6 +108,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
       setLinkedinUrl(userData.linkedinUrl || '');
       setStatus(userData.status || 'Available');
       setWebsiteUrl(userData.websiteUrl || ''); // Sincroniza o website vindo do banco
+      setClickupEmail(userData.clickupEmail || '');
       setTechStack(userData.techStack || []);
     }
   }, [userData]);
@@ -86,11 +135,16 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!userId) return;
-    
+
+    if (clickupEmailError) {
+      showAlert(clickupEmailError, { type: 'warning' });
+      return;
+    }
+
     setLoading(true);
     try {
       const userRef = doc(db, 'users', userId);
-      
+
       // Atualiza no documento principal do usuário incluindo o website
       await updateDoc(userRef, {
         name,
@@ -99,6 +153,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
         linkedinUrl: linkedinUrl.trim(),
         status: status,
         websiteUrl: websiteUrl.trim(), // Salvando o website no Firestore
+        clickupEmail: clickupEmail.trim(),
         techStack
       });
 
@@ -119,6 +174,78 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
       console.error("Erro ao atualizar perfil:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleUpdateLoginEmail = async () => {
+    const currentUser = auth.currentUser;
+    const trimmedEmail = newLoginEmail.trim();
+
+    if (!currentUser || !currentUser.email) return;
+
+    if (!isValidEmail(trimmedEmail)) {
+      showAlert('Informe um e-mail válido.', { type: 'warning' });
+      return;
+    }
+    if (!currentPassword) {
+      showAlert('Informe sua senha atual para confirmar a alteração.', { type: 'warning' });
+      return;
+    }
+
+    setUpdatingEmail(true);
+    try {
+      const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
+      await reauthenticateWithCredential(currentUser, credential);
+      await updateEmail(currentUser, trimmedEmail);
+
+      if (userId) {
+        await updateDoc(doc(db, 'users', userId), { email: trimmedEmail });
+      }
+
+      setNewLoginEmail('');
+      setCurrentPassword('');
+      showAlert('E-mail de login atualizado com sucesso.', { type: 'success' });
+    } catch (error) {
+      console.error('Erro ao atualizar e-mail de login:', error);
+      showAlert(getAuthErrorMessage(error), { type: 'error' });
+    } finally {
+      setUpdatingEmail(false);
+    }
+  };
+
+  const handleUpdateLoginPassword = async () => {
+    const currentUser = auth.currentUser;
+
+    if (!currentUser || !currentUser.email) return;
+
+    if (newPassword.length < 6) {
+      showAlert('A nova senha deve ter pelo menos 6 caracteres.', { type: 'warning' });
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      showAlert('As senhas não coincidem.', { type: 'warning' });
+      return;
+    }
+    if (!currentPassword) {
+      showAlert('Informe sua senha atual para confirmar a alteração.', { type: 'warning' });
+      return;
+    }
+
+    setUpdatingPassword(true);
+    try {
+      const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
+      await reauthenticateWithCredential(currentUser, credential);
+      await updatePassword(currentUser, newPassword);
+
+      setNewPassword('');
+      setConfirmNewPassword('');
+      setCurrentPassword('');
+      showAlert('Senha atualizada com sucesso.', { type: 'success' });
+    } catch (error) {
+      console.error('Erro ao atualizar senha:', error);
+      showAlert(getAuthErrorMessage(error), { type: 'error' });
+    } finally {
+      setUpdatingPassword(false);
     }
   };
 
@@ -260,6 +387,27 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
             </div>
           </div>
 
+          {/* Email do ClickUp */}
+          <div>
+            <label className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block mb-1 ml-0.5">E-mail do ClickUp</label>
+            <div className="relative flex items-center">
+              <Kanban size={16} className="absolute left-3 text-slate-500 pointer-events-none" />
+              <input
+                type="email"
+                placeholder="seu-email@exemplo.com"
+                value={clickupEmail}
+                onChange={(e) => setClickupEmail(e.target.value)}
+                className={`w-full bg-black/40 border rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono ${
+                  clickupEmailError ? 'border-rose-500/60 focus:border-rose-500' : 'border-white/5 focus:border-purple-500/50'
+                }`}
+              />
+            </div>
+            {clickupEmailError && (
+              <p className="mt-1 text-[10px] text-rose-400 ml-0.5">{clickupEmailError}</p>
+            )}
+            <p className="mt-1 text-[10px] text-slate-500 ml-0.5">Usado para identificar suas demandas no ClickUp.</p>
+          </div>
+
           {/* GitHub Username */}
           <div>
             <label className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block mb-1 ml-0.5">Username do GitHub</label>
@@ -343,13 +491,92 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
           </div>
         </div>
 
-        <button 
+        <button
           type="submit"
           disabled={loading || !name.trim()}
           className="mt-6 w-full py-3 bg-gradient-to-r from-purple-600 to-[#00e5ff] hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg font-black uppercase tracking-widest text-xs shadow-[0_0_15px_rgba(147,51,234,0.3)] transition-all duration-300"
         >
           {loading ? 'Salvando Sincronização...' : 'Salvar Alterações'}
         </button>
+
+        {/* Segurança da Conta: troca de e-mail de login e senha */}
+        <div className="mt-6 pt-5 border-t border-white/10 space-y-4">
+          <h4 className="flex items-center gap-1.5 text-[11px] uppercase tracking-widest font-bold text-slate-300">
+            <ShieldCheck size={13} className="text-purple-400" /> Segurança da Conta
+          </h4>
+
+          <div>
+            <label className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block mb-1 ml-0.5">Senha Atual</label>
+            <div className="relative flex items-center">
+              <KeyRound size={16} className="absolute left-3 text-slate-500 pointer-events-none" />
+              <input
+                type="password"
+                autoComplete="current-password"
+                placeholder="Necessária para confirmar as alterações abaixo"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+              />
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-white/5 p-3 space-y-2">
+            <label className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block ml-0.5">Novo E-mail de Login</label>
+            <div className="relative flex items-center">
+              <Mail size={16} className="absolute left-3 text-slate-500 pointer-events-none" />
+              <input
+                type="email"
+                autoComplete="email"
+                placeholder="novo-email@exemplo.com"
+                value={newLoginEmail}
+                onChange={(e) => setNewLoginEmail(e.target.value)}
+                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={handleUpdateLoginEmail}
+              disabled={updatingEmail || !newLoginEmail.trim() || !currentPassword}
+              className="w-full py-2 bg-white/5 hover:bg-white/10 border border-white/10 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 rounded-lg font-bold uppercase tracking-widest text-[10px] transition-colors"
+            >
+              {updatingEmail ? 'Atualizando...' : 'Atualizar E-mail'}
+            </button>
+          </div>
+
+          <div className="rounded-lg border border-white/5 p-3 space-y-2">
+            <label className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block ml-0.5">Nova Senha</label>
+            <div className="relative flex items-center">
+              <Lock size={16} className="absolute left-3 text-slate-500 pointer-events-none" />
+              <input
+                type="password"
+                autoComplete="new-password"
+                placeholder="Mínimo de 6 caracteres"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+              />
+            </div>
+            <div className="relative flex items-center">
+              <Lock size={16} className="absolute left-3 text-slate-500 pointer-events-none" />
+              <input
+                type="password"
+                autoComplete="new-password"
+                placeholder="Confirme a nova senha"
+                value={confirmNewPassword}
+                onChange={(e) => setConfirmNewPassword(e.target.value)}
+                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={handleUpdateLoginPassword}
+              disabled={updatingPassword || !newPassword || !confirmNewPassword || !currentPassword}
+              className="w-full py-2 bg-white/5 hover:bg-white/10 border border-white/10 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 rounded-lg font-bold uppercase tracking-widest text-[10px] transition-colors"
+            >
+              {updatingPassword ? 'Atualizando...' : 'Atualizar Senha'}
+            </button>
+          </div>
+        </div>
       </form>
     </div>,
     document.body

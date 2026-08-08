@@ -10,5 +10,6 @@ export interface UserProfile {
   githubUrl?: string;
   photoUrl?: string;
   locale?: string;
+  clickupEmail?: string;
   [key: string]: string | number | boolean | undefined | null | unknown;
 }
