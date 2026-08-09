@@ -6,29 +6,43 @@ import {
   createMissionWithRewardPool,
   type CreateMissionInput,
 } from '../services/missionService';
-import { Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus, Globe, Store, Ban, Gavel } from 'lucide-react';
+import { Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus, Globe, Store, Ban, Gavel, Building2, Coins, LineChart } from 'lucide-react';
 import CreateProjectModal from './CreateProjectModal';
+import CMTPanel from './CMTPanel';
+import CMTVisibilityDashboard from './cmt-dashboard/CMTVisibilityDashboard';
 import { MISSION_CATEGORIES_LIST } from '../constants/registry';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 import { useAlertModal } from './AlertModalProvider';
 import { db } from '../services/firebase';
-import { doc, updateDoc, collection, query, where, onSnapshot, setDoc } from 'firebase/firestore';
+import { doc, updateDoc, collection, query, where, onSnapshot, getDoc, getDocs } from 'firebase/firestore';
 import { auth } from '../services/firebase';
 import { castDisputeVote } from '../services/disputeService';
 import { useMyDisputes } from '../hooks/useMyDisputes';
+import { useCountryMemberCounts } from '../hooks/useCountryMemberCounts';
+import { calculateCouncilSeats } from '../utils/councilFormulas';
+import { usePolisList } from '../hooks/usePolisList';
+import { createPolis } from '../services/polisService';
+import { revokeLegacyAdmin } from '../services/conselhoService';
 
 export default function AdminPanel() {
   const { showAlert, showConfirm } = useAlertModal();
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'missions' | 'users' | 'projects' | 'suspended' | 'council'>('missions');
+  const [activeTab, setActiveTab] = useState<'missions' | 'users' | 'projects' | 'suspended' | 'council' | 'cmt' | 'cmt-dashboard'>('missions');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCreateProjectModalOpen, setIsCreateProjectModalOpen] = useState(false);
 
   const [suspendedUsers, setSuspendedUsers] = useState<Array<{ id: string; name?: string; email?: string; dracmas?: number }>>([]);
-  const [myCountryCode, setMyCountryCode] = useState('GLOBAL');
-  const [isSavingCountry, setIsSavingCountry] = useState(false);
   const { disputes: pendingDisputes, loading: disputesLoading } = useMyDisputes(activeTab === 'council' ? auth.currentUser?.uid : undefined);
   const [votingDisputeId, setVotingDisputeId] = useState<string | null>(null);
+  const { counts: countryMemberCounts, loading: loadingCountryCounts } = useCountryMemberCounts();
+  const { polisList, loading: loadingPolis } = usePolisList();
+  const [newPolisName, setNewPolisName] = useState('');
+  const [newPolisCountry, setNewPolisCountry] = useState('BR');
+  const [isCreatingPolis, setIsCreatingPolis] = useState(false);
+  const [myConselheiroStatus, setMyConselheiroStatus] = useState<{ conselheiro: boolean; countryCode?: string } | null>(null);
+  const [legacyAdmins, setLegacyAdmins] = useState<Array<{ id: string; name?: string; email?: string }>>([]);
+  const [loadingLegacyAdmins, setLoadingLegacyAdmins] = useState(false);
+  const [revokingLegacyId, setRevokingLegacyId] = useState<string | null>(null);
 
   React.useEffect(() => {
     if (activeTab !== 'suspended') return;
@@ -39,6 +53,52 @@ export default function AdminPanel() {
     });
 
     return () => unsubscribe();
+  }, [activeTab]);
+
+  React.useEffect(() => {
+    if (activeTab !== 'council' || !auth.currentUser) return;
+
+    let cancelled = false;
+    const currentUid = auth.currentUser.uid;
+
+    getDoc(doc(db, 'users', currentUid)).then((snap) => {
+      if (cancelled) return;
+      setMyConselheiroStatus({
+        conselheiro: snap.data()?.conselheiro === true,
+        countryCode: snap.data()?.countryCode,
+      });
+    });
+
+    setLoadingLegacyAdmins(true);
+    (async () => {
+      try {
+        const [adminsSnap, conselheirosSnap] = await Promise.all([
+          getDocs(query(collection(db, 'users'), where('admin', '==', true))),
+          getDocs(query(collection(db, 'users'), where('conselheiro', '==', true))),
+        ]);
+
+        const conselheiroUids = new Set(conselheirosSnap.docs.map((d) => d.id));
+        const legacyDocs = adminsSnap.docs.filter((d) => !conselheiroUids.has(d.id));
+
+        if (!cancelled) {
+          setLegacyAdmins(
+            legacyDocs.map((docSnap) => ({
+              id: docSnap.id,
+              name: docSnap.data()?.name,
+              email: docSnap.data()?.email,
+            }))
+          );
+        }
+      } catch (error) {
+        console.error('Erro ao auditar admins sem vínculo de Conselheiro:', error);
+      } finally {
+        if (!cancelled) setLoadingLegacyAdmins(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [activeTab]);
 
   const [newMission, setNewMission] = useState({
@@ -196,11 +256,11 @@ export default function AdminPanel() {
             Terminal de Comando
           </h3>
 
-          <div className="flex gap-1 bg-black/40 p-1 rounded-lg border border-white/5 w-full sm:w-auto justify-start">
+          <div className="flex gap-1 bg-black/40 p-1 rounded-lg border border-white/5 w-full sm:w-auto overflow-x-auto">
             <button
               type="button"
               onClick={() => setActiveTab('missions')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
                 activeTab === 'missions'
                   ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                   : 'text-slate-400 hover:text-slate-200'
@@ -212,7 +272,7 @@ export default function AdminPanel() {
             <button
               type="button"
               onClick={() => setActiveTab('users')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
                 activeTab === 'users'
                   ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                   : 'text-slate-400 hover:text-slate-200'
@@ -224,7 +284,7 @@ export default function AdminPanel() {
             <button
               type="button"
               onClick={() => setActiveTab('projects')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
                 activeTab === 'projects'
                   ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                   : 'text-slate-400 hover:text-slate-200'
@@ -236,7 +296,7 @@ export default function AdminPanel() {
             <button
               type="button"
               onClick={() => setActiveTab('suspended')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
                 activeTab === 'suspended'
                   ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                   : 'text-slate-400 hover:text-slate-200'
@@ -248,7 +308,7 @@ export default function AdminPanel() {
             <button
               type="button"
               onClick={() => setActiveTab('council')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
                 activeTab === 'council'
                   ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                   : 'text-slate-400 hover:text-slate-200'
@@ -257,13 +317,37 @@ export default function AdminPanel() {
               <Gavel className="w-3.5 h-3.5" />
               Conselho
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('cmt')}
+              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
+                activeTab === 'cmt'
+                  ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Coins className="w-3.5 h-3.5" />
+              CMT
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('cmt-dashboard')}
+              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
+                activeTab === 'cmt-dashboard'
+                  ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <LineChart className="w-3.5 h-3.5" />
+              Visibilidade
+            </button>
           </div>
         </div>
 
         <button
           type="button"
           onClick={() => setIsOpen(false)}
-          className="text-slate-500 hover:text-white text-xs font-mono self-end sm:self-auto"
+          className="text-slate-500 hover:text-white text-xs font-mono self-end sm:self-auto shrink-0"
         >
           Fechar
         </button>
@@ -599,39 +683,208 @@ export default function AdminPanel() {
           <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
             <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
               <Globe className="w-4 h-4 text-red-400" />
-              Meu Escopo de País
+              Composição do Conselho Nacional (Art. III)
             </h4>
-            <div className="flex gap-3">
+            {loadingCountryCounts ? (
+              <p className="text-sm text-slate-500 font-mono">Carregando...</p>
+            ) : Object.keys(countryMemberCounts).length === 0 ? (
+              <p className="text-sm text-slate-500 font-mono">Nenhum membro com país definido ainda.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-[10px] uppercase tracking-widest text-slate-500 border-b border-white/10">
+                      <th className="py-2 pr-4 font-bold">País</th>
+                      <th className="py-2 pr-4 font-bold">Membros ativos</th>
+                      <th className="py-2 pr-4 font-bold">Assentos (⌈membros ÷ 10⌉)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Object.entries(countryMemberCounts)
+                      .sort(([, a], [, b]) => b - a)
+                      .map(([code, count]) => (
+                        <tr key={code} className="border-b border-white/5 last:border-0">
+                          <td className="py-2 pr-4 text-slate-200 font-bold">
+                            {COUNTRY_OPTIONS.find((option) => option.code === code)?.label ?? code}
+                          </td>
+                          <td className="py-2 pr-4 font-mono text-slate-300">{count}</td>
+                          <td className="py-2 pr-4 font-mono text-red-400 font-bold">{calculateCouncilSeats(count)}</td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+            <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-red-400" />
+              Polis (Art. I / Art. V)
+            </h4>
+            <p className="text-xs text-slate-500 mb-4">
+              Cidades dentro de um país. Até o motor de eleição de Tribuno existir, a criação fica
+              restrita a admins e nenhuma Polis tem Tribuno atribuído.
+            </p>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const name = newPolisName.trim();
+                if (!name) {
+                  showAlert('Informe o nome da Polis.', { type: 'warning' });
+                  return;
+                }
+
+                setIsCreatingPolis(true);
+                try {
+                  await createPolis(name, newPolisCountry);
+                  setNewPolisName('');
+                  showAlert('Polis criada com sucesso.', { type: 'success' });
+                } catch (error) {
+                  console.error('Erro ao criar Polis:', error);
+                  showAlert('Não foi possível criar a Polis.', { type: 'error' });
+                } finally {
+                  setIsCreatingPolis(false);
+                }
+              }}
+              className="flex flex-col sm:flex-row gap-3 mb-5"
+            >
+              <input
+                type="text"
+                placeholder="Nome da Polis (ex: São Paulo)"
+                value={newPolisName}
+                onChange={(e) => setNewPolisName(e.target.value)}
+                disabled={isCreatingPolis}
+                className="flex-1 bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-white h-11 px-3 outline-none transition-all disabled:opacity-50"
+              />
               <select
-                value={myCountryCode}
-                onChange={(e) => setMyCountryCode(e.target.value)}
-                className="flex-1 bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-slate-200 h-11 px-3 outline-none transition-all cursor-pointer"
+                value={newPolisCountry}
+                onChange={(e) => setNewPolisCountry(e.target.value)}
+                disabled={isCreatingPolis}
+                className="bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-slate-200 h-11 px-3 outline-none transition-all cursor-pointer disabled:opacity-50"
               >
-                {COUNTRY_OPTIONS.map((option) => (
+                {COUNTRY_OPTIONS.filter((option) => option.code !== 'GLOBAL').map((option) => (
                   <option key={option.code} value={option.code}>{option.label}</option>
                 ))}
               </select>
               <button
-                type="button"
-                disabled={isSavingCountry}
-                onClick={async () => {
-                  if (!auth.currentUser) return;
-                  setIsSavingCountry(true);
-                  try {
-                    await setDoc(doc(db, 'admins', auth.currentUser.uid), { countryCode: myCountryCode }, { merge: true });
-                    showAlert('Escopo de país salvo.', { type: 'success' });
-                  } catch (error) {
-                    console.error('Erro ao salvar escopo de país:', error);
-                    showAlert('Não foi possível salvar o escopo de país.', { type: 'error' });
-                  } finally {
-                    setIsSavingCountry(false);
-                  }
-                }}
-                className="bg-red-600 hover:bg-red-500 disabled:opacity-50 px-4 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors"
+                type="submit"
+                disabled={isCreatingPolis}
+                className="bg-red-600 hover:bg-red-500 disabled:opacity-50 px-5 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors flex items-center justify-center gap-2"
               >
-                {isSavingCountry ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Salvar'}
+                {isCreatingPolis ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Criar'}
               </button>
-            </div>
+            </form>
+
+            {loadingPolis ? (
+              <p className="text-sm text-slate-500 font-mono">Carregando...</p>
+            ) : polisList.length === 0 ? (
+              <p className="text-sm text-slate-500 font-mono">Nenhuma Polis cadastrada ainda.</p>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {COUNTRY_OPTIONS.filter((option) => option.code !== 'GLOBAL').map((country) => {
+                  const countryPolis = polisList.filter((polis) => polis.countryCode === country.code);
+                  if (countryPolis.length === 0) return null;
+
+                  return (
+                    <div key={country.code} className="bg-black/20 border border-white/5 rounded-lg p-3">
+                      <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-2">{country.label}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {countryPolis.map((polis) => (
+                          <span
+                            key={polis.id}
+                            className="text-xs font-bold text-slate-200 bg-slate-800/60 px-3 py-1.5 rounded-full border border-white/10"
+                          >
+                            {polis.name}
+                            {!polis.tribunoUid && (
+                              <span className="text-slate-500 font-normal"> · sem Tribuno</span>
+                            )}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+            <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+              <Globe className="w-4 h-4 text-red-400" />
+              Meu Status de Conselheiro
+            </h4>
+            <p className="text-xs text-slate-500 mb-3">
+              Não é mais autoatribuível — só vira Conselheiro (e, com isso, admin) quem for
+              concedido por um admin existente em Membros, Art. III.
+            </p>
+            {myConselheiroStatus === null ? (
+              <p className="text-sm text-slate-500 font-mono">Carregando...</p>
+            ) : myConselheiroStatus.conselheiro ? (
+              <p className="text-sm text-emerald-400 font-mono">
+                Você é Conselheiro — país: {COUNTRY_OPTIONS.find((o) => o.code === myConselheiroStatus.countryCode)?.label ?? myConselheiroStatus.countryCode ?? '—'}
+              </p>
+            ) : (
+              <p className="text-sm text-slate-500 font-mono">Você não é Conselheiro.</p>
+            )}
+          </div>
+
+          <div className="bg-black/40 border border-amber-500/20 p-4 rounded-lg">
+            <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+              <Ban className="w-4 h-4 text-amber-400" />
+              Admins sem vínculo de Conselheiro
+            </h4>
+            <p className="text-xs text-slate-500 mb-4">
+              Contas com acesso de admin de antes desta regra existir, sem `conselheiro == true`
+              correspondente. Revise e revogue as que não deveriam mais ter acesso.
+            </p>
+            {loadingLegacyAdmins ? (
+              <p className="text-sm text-slate-500 font-mono">Carregando...</p>
+            ) : legacyAdmins.length === 0 ? (
+              <p className="text-sm text-emerald-400 font-mono">Nenhuma — todos os admins atuais são Conselheiros.</p>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {legacyAdmins.map((admin) => {
+                  const isSelf = admin.id === auth.currentUser?.uid;
+                  return (
+                    <div key={admin.id} className="flex items-center justify-between gap-3 bg-black/30 border border-white/5 rounded-lg p-3">
+                      <p className="text-sm text-slate-200 truncate">
+                        {admin.name || admin.email || admin.id}
+                        {isSelf && <span className="text-slate-500"> (você)</span>}
+                      </p>
+                      <button
+                        type="button"
+                        disabled={revokingLegacyId === admin.id || isSelf}
+                        title={isSelf ? 'Conceda Conselheiro a outra pessoa antes de revogar seu próprio acesso.' : undefined}
+                        onClick={async () => {
+                          const confirmed = await showConfirm(
+                            `Revogar o acesso de admin de ${admin.name || admin.email || admin.id}?`,
+                            { confirmLabel: 'Revogar', tone: 'danger' }
+                          );
+                          if (!confirmed) return;
+
+                          setRevokingLegacyId(admin.id);
+                          try {
+                            await revokeLegacyAdmin(admin.id);
+                            setLegacyAdmins((current) => current.filter((item) => item.id !== admin.id));
+                            showAlert('Acesso de admin revogado.', { type: 'success' });
+                          } catch (error) {
+                            console.error('Erro ao revogar admin legado:', error);
+                            showAlert('Não foi possível revogar o acesso.', { type: 'error' });
+                          } finally {
+                            setRevokingLegacyId(null);
+                          }
+                        }}
+                        className="shrink-0 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors"
+                      >
+                        Revogar
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div>
@@ -708,6 +961,9 @@ export default function AdminPanel() {
           </div>
         </div>
       )}
+
+      {activeTab === 'cmt' && <CMTPanel />}
+      {activeTab === 'cmt-dashboard' && <CMTVisibilityDashboard />}
 
       <CreateProjectModal
         isOpen={isCreateProjectModalOpen}

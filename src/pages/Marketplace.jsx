@@ -14,8 +14,13 @@ import {
 import { Shield, User, Users, Coins, Sparkles, ShoppingCart, PlusCircle, X, Loader2, Search, Repeat, Store, Handshake } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import { useUserData } from '../hooks/useUserData';
+import { useNationalPots } from '../hooks/useNationalPots';
 import { transferDracmas } from '../services/economyService';
+import { createNotificationsForUsers } from '../services/notificationService';
+import { proposeNationalMarketplacePurchase } from '../services/nationalMintRequestService';
 import { useAlertModal } from '../components/AlertModalProvider';
+import CreateListingModal from '../components/marketplace/CreateListingModal';
+import CheckoutModal from '../components/marketplace/CheckoutModal';
 
 const REQUEST_STATUS_LABELS = {
   OPEN: 'Aguardando vendedor',
@@ -35,12 +40,22 @@ const SCOPE_LABELS = {
   TEAM: 'Equipe',
 };
 
+const RESOURCE_KIND_LABELS = {
+  service: 'Serviço',
+  digital_product: 'Produto Digital',
+  license: 'Licenciamento',
+};
+
+const RESOURCE_KIND_FILTER_OPTIONS = ['ALL', 'service', 'digital_product', 'license'];
+
 const CATEGORY_OPTIONS = ['Infraestrutura', 'Suporte', 'Ferramenta', 'Customização', 'Outro'];
 
 const BILLING_LABELS = {
   once: 'Pagamento único',
   monthly: 'Mensal',
 };
+
+const resourceKindOf = (item) => item?.resourceKind || 'service';
 
 const formatDate = (timestamp) => {
   if (!timestamp) return '—';
@@ -77,16 +92,19 @@ export default function Marketplace() {
   const [listings, setListings] = useState([]);
   const [myPurchases, setMyPurchases] = useState([]);
   const [scopeFilter, setScopeFilter] = useState('ALL');
+  const [resourceKindFilter, setResourceKindFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [onlyMine, setOnlyMine] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState('');
   const [loadingListings, setLoadingListings] = useState(true);
   const [processingId, setProcessingId] = useState(null);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+  const [checkout, setCheckout] = useState(null);
   const [form, setForm] = useState({
     name: '',
     description: '',
     scope: 'PERSONAL',
+    resourceKind: 'service',
     category: CATEGORY_OPTIONS[0],
     price: '',
     billingCadence: 'once',
@@ -94,9 +112,12 @@ export default function Marketplace() {
   const [isSubmittingForm, setIsSubmittingForm] = useState(false);
 
   const { userData, loading: loadingUserData } = useUserData();
+  const { pots } = useNationalPots();
   const { showAlert } = useAlertModal();
   const userBalance = userData?.dracmas ?? 0;
   const currentUser = auth.currentUser;
+  const isConselheiro = userData?.conselheiro === true;
+  const myPot = pots.find((pot) => pot.countryCode === userData?.countryCode) ?? null;
 
   const statusLabels = listingTab === 'REQUEST' ? REQUEST_STATUS_LABELS : OFFER_STATUS_LABELS;
   const statusOptions = ['ALL', ...Object.keys(statusLabels)];
@@ -151,12 +172,18 @@ export default function Marketplace() {
     return map;
   }, [myPurchases]);
 
+  const activeSubscriptions = useMemo(
+    () => myPurchases.filter((purchase) => purchase.billingCadence === 'monthly' && purchase.status === 'active'),
+    [myPurchases]
+  );
+
   const normalizedSearch = searchKeyword.trim().toLowerCase();
 
   const filteredListings = useMemo(
     () =>
       listings.filter((item) => {
         const byScope = scopeFilter === 'ALL' || item.resourceScope === scopeFilter;
+        const byResourceKind = resourceKindFilter === 'ALL' || resourceKindOf(item) === resourceKindFilter;
         const byStatus = statusFilter === 'ALL' || item.status === statusFilter;
         const bySearch =
           !normalizedSearch ||
@@ -172,9 +199,9 @@ export default function Marketplace() {
             ? item.requesterId === currentUser.uid || item.sellerId === currentUser.uid
             : item.offererId === currentUser.uid || Boolean(purchaseByListingId[item.id]);
 
-        return byScope && byStatus && bySearch && byMine;
+        return byScope && byResourceKind && byStatus && bySearch && byMine;
       }),
-    [listings, scopeFilter, statusFilter, normalizedSearch, onlyMine, currentUser, listingTab, purchaseByListingId]
+    [listings, scopeFilter, resourceKindFilter, statusFilter, normalizedSearch, onlyMine, currentUser, listingTab, purchaseByListingId]
   );
 
   const summary = useMemo(() => {
@@ -201,13 +228,17 @@ export default function Marketplace() {
       showAlert('Você precisa estar logado para usar o marketplace.', { type: 'warning' });
       return;
     }
-    setForm({ name: '', description: '', scope: 'PERSONAL', category: CATEGORY_OPTIONS[0], price: '', billingCadence: 'once' });
+    setForm({ name: '', description: '', scope: 'PERSONAL', resourceKind: 'service', category: CATEGORY_OPTIONS[0], price: '', billingCadence: 'once' });
     setIsFormModalOpen(true);
   };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleFieldChange = (field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleCreateListing = async (e) => {
@@ -231,6 +262,7 @@ export default function Marketplace() {
         resourceName,
         resourceDescription,
         resourceScope: form.scope,
+        resourceKind: form.resourceKind,
         resourceCategory,
         priceInDracmas: price,
         billingCadence: form.billingCadence,
@@ -300,33 +332,6 @@ export default function Marketplace() {
     }
   };
 
-  const handlePayForRequest = async (listing) => {
-    if (!currentUser) return;
-    if (userBalance < listing.priceInDracmas) {
-      showAlert('Você não possui Dracmas suficientes para este pagamento.', { type: 'warning' });
-      return;
-    }
-
-    setProcessingId(listing.id);
-    try {
-      await transferDracmas(listing.sellerId, listing.priceInDracmas);
-
-      const cadence = listing.billingCadence || 'once';
-      await updateDoc(doc(db, 'marketplaceListings', listing.id), {
-        status: 'COMPLETED',
-        lastPaymentAt: serverTimestamp(),
-        paidUntil: cadence === 'monthly' ? Timestamp.fromDate(addMonths(new Date(), 1)) : null,
-      });
-
-      showAlert('Pagamento confirmado!', { type: 'success' });
-    } catch (error) {
-      console.error(error);
-      showAlert(error instanceof Error ? error.message : 'Erro ao confirmar o pagamento.', { type: 'error' });
-    } finally {
-      setProcessingId(null);
-    }
-  };
-
   const handleToggleOfferStatus = async (listing) => {
     if (currentUser?.uid !== listing.offererId) return;
     setProcessingId(listing.id);
@@ -341,50 +346,93 @@ export default function Marketplace() {
     }
   };
 
-  const handlePurchaseOffer = async (listing) => {
-    if (!currentUser) return showAlert('Você precisa estar logado para comprar um recurso.', { type: 'warning' });
-    if (currentUser.uid === listing.offererId) return showAlert('Você não pode comprar sua própria oferta.', { type: 'warning' });
-    if (userBalance < listing.priceInDracmas) {
-      showAlert('Você não possui Dracmas suficientes para este pagamento.', { type: 'warning' });
-      return;
-    }
+  // --- Checkout: pagamento da carteira pessoal (chamado pelo CheckoutModal) ---
 
+  const payForRequestListing = async (listing) => {
+    const result = await transferDracmas(listing.sellerId, listing.priceInDracmas);
+    const cadence = listing.billingCadence || 'once';
+
+    await updateDoc(doc(db, 'marketplaceListings', listing.id), {
+      status: 'COMPLETED',
+      lastPaymentAt: serverTimestamp(),
+      paidUntil: cadence === 'monthly' ? Timestamp.fromDate(addMonths(new Date(), 1)) : null,
+      transactionId: result.transactionId,
+    });
+
+    await createNotificationsForUsers([listing.sellerId], {
+      title: 'Venda no Marketplace',
+      message: `${userData?.name || 'Um membro'} pagou "${listing.resourceName}" — +${listing.priceInDracmas.toLocaleString('pt-BR')} Ð`,
+      type: 'success',
+    });
+
+    return {
+      transactionId: result.transactionId,
+      originName: userData?.name || 'Você',
+      destinationName: listing.sellerName || 'Vendedor',
+      reason: listing.resourceName,
+      amount: listing.priceInDracmas,
+    };
+  };
+
+  const purchaseOfferListing = async (listing) => {
     const existingPurchase = purchaseByListingId[listing.id];
+    const result = await transferDracmas(listing.offererId, listing.priceInDracmas);
+    const paidUntil = listing.billingCadence === 'monthly' ? Timestamp.fromDate(addMonths(new Date(), 1)) : null;
 
-    setProcessingId(listing.id);
-    try {
-      await transferDracmas(listing.offererId, listing.priceInDracmas);
-
-      const paidUntil = listing.billingCadence === 'monthly' ? Timestamp.fromDate(addMonths(new Date(), 1)) : null;
-
-      if (existingPurchase) {
-        await updateDoc(doc(db, 'marketplacePurchases', existingPurchase.id), {
-          lastPaymentAt: serverTimestamp(),
-          paidUntil,
-          status: 'active',
-        });
-      } else {
-        await addDoc(collection(db, 'marketplacePurchases'), {
-          listingId: listing.id,
-          buyerId: currentUser.uid,
-          buyerName: currentUser.displayName || userData?.name || 'Membro',
-          offererId: listing.offererId,
-          billingCadence: listing.billingCadence,
-          amount: listing.priceInDracmas,
-          purchasedAt: serverTimestamp(),
-          lastPaymentAt: serverTimestamp(),
-          paidUntil,
-          status: 'active',
-        });
-      }
-
-      showAlert(listing.billingCadence === 'monthly' ? 'Assinatura confirmada!' : 'Compra confirmada!', { type: 'success' });
-    } catch (error) {
-      console.error(error);
-      showAlert(error instanceof Error ? error.message : 'Erro ao processar a compra.', { type: 'error' });
-    } finally {
-      setProcessingId(null);
+    if (existingPurchase) {
+      await updateDoc(doc(db, 'marketplacePurchases', existingPurchase.id), {
+        lastPaymentAt: serverTimestamp(),
+        paidUntil,
+        status: 'active',
+        transactionId: result.transactionId,
+      });
+    } else {
+      await addDoc(collection(db, 'marketplacePurchases'), {
+        listingId: listing.id,
+        listingName: listing.resourceName,
+        buyerId: currentUser.uid,
+        buyerName: currentUser.displayName || userData?.name || 'Membro',
+        offererId: listing.offererId,
+        billingCadence: listing.billingCadence,
+        amount: listing.priceInDracmas,
+        purchasedAt: serverTimestamp(),
+        lastPaymentAt: serverTimestamp(),
+        paidUntil,
+        status: 'active',
+        transactionId: result.transactionId,
+      });
     }
+
+    await createNotificationsForUsers([listing.offererId], {
+      title: 'Venda no Marketplace',
+      message: `${userData?.name || 'Um membro'} comprou "${listing.resourceName}" — +${listing.priceInDracmas.toLocaleString('pt-BR')} Ð`,
+      type: 'success',
+    });
+
+    return {
+      transactionId: result.transactionId,
+      originName: userData?.name || 'Você',
+      destinationName: listing.offererName || 'Vendedor',
+      reason: listing.resourceName,
+      amount: listing.priceInDracmas,
+    };
+  };
+
+  // --- Checkout: proposta de pagamento via Pote Nacional (exige aprovação do Representante) ---
+
+  const payListingWithNationalPot = async (listing, sellerId, sellerName) => {
+    await proposeNationalMarketplacePurchase({
+      countryCode: userData.countryCode,
+      proposedByUid: currentUser.uid,
+      proposedByName: userData?.name || 'Conselheiro',
+      listingId: listing.id,
+      listingName: listing.resourceName,
+      listingDescription: listing.resourceDescription,
+      sellerId,
+      sellerName: sellerName || 'Vendedor',
+      amount: listing.priceInDracmas,
+      justification: `Compra no Marketplace: ${listing.resourceName}`,
+    });
   };
 
   const renderRequestCard = (item) => {
@@ -398,10 +446,15 @@ export default function Marketplace() {
     return (
       <div key={item.id} className="p-5 rounded-xl border border-white/10 bg-white/5 hover:border-cyan-500/50 hover:bg-white/[0.07] transition-all flex flex-col justify-between gap-5">
         <div>
-          <div className="flex justify-between items-center gap-3 mb-4">
-            <span className="flex items-center gap-1 text-[10px] uppercase font-black tracking-widest px-2 py-1 rounded-md bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-              <Sparkles className="h-3 w-3" /> Pedido
-            </span>
+          <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="flex items-center gap-1 text-[10px] uppercase font-black tracking-widest px-2 py-1 rounded-md bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                <Sparkles className="h-3 w-3" /> Pedido
+              </span>
+              <span className="text-[10px] font-mono uppercase px-2 py-1 rounded-md bg-white/5 text-slate-400 border border-white/10">
+                {RESOURCE_KIND_LABELS[resourceKindOf(item)]}
+              </span>
+            </div>
             <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-md ${
               item.status === 'COMPLETED' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
               item.status === 'PENDING_PAYMENT' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
@@ -450,7 +503,7 @@ export default function Marketplace() {
 
           {item.billingCadence === 'monthly' && item.status === 'COMPLETED' && (
             <p className="mt-2 text-[10px] font-mono text-slate-500 px-1">
-              {renewalDue ? 'Renovação pendente' : `Pago até ${formatShortDate(item.paidUntil)}`}
+              {renewalDue ? 'Renovação pendente' : `Próxima cobrança: ${formatShortDate(item.paidUntil)}`}
             </p>
           )}
 
@@ -478,11 +531,10 @@ export default function Marketplace() {
             )}
             {canPay && (
               <button
-                onClick={() => handlePayForRequest(item)}
-                disabled={processingId === item.id}
-                className="flex items-center gap-1.5 bg-cyan-600 hover:bg-cyan-500 transition text-white px-3 py-2 rounded-xl text-xs font-bold uppercase disabled:opacity-50"
+                onClick={() => setCheckout({ mode: 'pay_request', listing: item })}
+                className="flex items-center gap-1.5 bg-cyan-600 hover:bg-cyan-500 transition text-white px-3 py-2 rounded-xl text-xs font-bold uppercase"
               >
-                {processingId === item.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Coins className="h-3 w-3" />}
+                <Coins className="h-3 w-3" />
                 {renewalDue ? 'Renovar' : 'Pagar'}
               </button>
             )}
@@ -511,10 +563,15 @@ export default function Marketplace() {
     return (
       <div key={item.id} className="p-5 rounded-xl border border-white/10 bg-white/5 hover:border-emerald-500/50 hover:bg-white/[0.07] transition-all flex flex-col justify-between gap-5">
         <div>
-          <div className="flex justify-between items-center gap-3 mb-4">
-            <span className="flex items-center gap-1 text-[10px] uppercase font-black tracking-widest px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <Store className="h-3 w-3" /> Oferta
-            </span>
+          <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="flex items-center gap-1 text-[10px] uppercase font-black tracking-widest px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <Store className="h-3 w-3" /> Oferta
+              </span>
+              <span className="text-[10px] font-mono uppercase px-2 py-1 rounded-md bg-white/5 text-slate-400 border border-white/10">
+                {RESOURCE_KIND_LABELS[resourceKindOf(item)]}
+              </span>
+            </div>
             <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-md ${
               item.status === 'ACTIVE' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'
             }`}>
@@ -567,7 +624,7 @@ export default function Marketplace() {
 
         <div className="border-t border-white/10 pt-4 flex items-center justify-between gap-2">
           <div className="text-[11px] text-slate-500 italic">
-            {isOfferer ? 'Sua oferta.' : purchase ? (isMonthly ? (renewalDue ? 'Assinatura vencida.' : `Ativa até ${formatShortDate(purchase.paidUntil)}`) : 'Você já adquiriu.') : 'Disponível.'}
+            {isOfferer ? 'Sua oferta.' : purchase ? (isMonthly ? (renewalDue ? 'Assinatura vencida.' : `Próxima cobrança: ${formatShortDate(purchase.paidUntil)}`) : 'Você já adquiriu.') : 'Disponível.'}
           </div>
 
           <div className="flex gap-2">
@@ -587,11 +644,10 @@ export default function Marketplace() {
             )}
             {canBuy && (
               <button
-                onClick={() => handlePurchaseOffer(item)}
-                disabled={processingId === item.id}
-                className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 transition text-white px-3 py-2 rounded-xl text-xs font-bold uppercase disabled:opacity-50"
+                onClick={() => setCheckout({ mode: 'buy_offer', listing: item })}
+                className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 transition text-white px-3 py-2 rounded-xl text-xs font-bold uppercase"
               >
-                {processingId === item.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <ShoppingCart className="h-3 w-3" />}
+                <ShoppingCart className="h-3 w-3" />
                 {renewalDue ? 'Renovar' : isMonthly ? 'Assinar' : 'Comprar'}
               </button>
             )}
@@ -684,6 +740,30 @@ export default function Marketplace() {
             </article>
           </section>
 
+          {/* Minhas Assinaturas */}
+          {activeSubscriptions.length > 0 && (
+            <section className="rounded-xl bg-slate-900/50 border border-white/5 p-5">
+              <p className="text-xs uppercase tracking-widest text-slate-500 font-mono mb-3 flex items-center gap-2">
+                <Repeat className="h-3.5 w-3.5" /> Minhas Assinaturas
+              </p>
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {activeSubscriptions.map((purchase) => (
+                  <div key={purchase.id} className="flex items-center justify-between gap-3 bg-black/20 border border-white/5 rounded-lg p-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-white truncate">{purchase.listingName || 'Assinatura'}</p>
+                      <p className="text-[10px] text-slate-500 font-mono">{purchase.amount?.toLocaleString('pt-BR')} Ð/mês</p>
+                    </div>
+                    <span className="text-[10px] font-mono text-cyan-400 shrink-0 text-right">
+                      Próxima cobrança
+                      <br />
+                      {formatShortDate(purchase.paidUntil)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Filtros e Busca */}
           <section className="flex flex-col lg:flex-row gap-4 bg-white/5 border border-white/10 p-4 rounded-xl items-stretch lg:items-center justify-between">
             <div className="flex flex-wrap items-center gap-3">
@@ -698,6 +778,21 @@ export default function Marketplace() {
                     }`}
                   >
                     {SCOPE_LABELS[scope]}
+                  </button>
+                ))}
+              </div>
+
+              {/* Tipo de recurso */}
+              <div className="flex flex-wrap bg-black/20 p-1 rounded-lg border border-white/10 shrink-0">
+                {RESOURCE_KIND_FILTER_OPTIONS.map((kind) => (
+                  <button
+                    key={kind}
+                    onClick={() => setResourceKindFilter(kind)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-bold uppercase transition whitespace-nowrap ${
+                      resourceKindFilter === kind ? 'bg-white/10 text-cyan-400 border border-cyan-500/30' : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {kind === 'ALL' ? 'Todos os tipos' : RESOURCE_KIND_LABELS[kind]}
                   </button>
                 ))}
               </div>
@@ -761,164 +856,47 @@ export default function Marketplace() {
 
           {/* Modal de Criação */}
           {isFormModalOpen && (
-            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-              <div className="w-full max-w-xl rounded-2xl border border-cyan-500/20 bg-[#08101f] shadow-[0_0_50px_rgba(6,182,212,0.15)]">
-                <div className="flex items-center justify-between border-b border-white/10 p-5">
-                  <div className="flex gap-3 items-center">
-                    <div className="bg-cyan-500/10 p-2.5 rounded-xl border border-cyan-500/20">
-                      {listingTab === 'REQUEST' ? <Sparkles className="h-6 w-6 text-cyan-400" /> : <Store className="h-6 w-6 text-emerald-400" />}
-                    </div>
-                    <div>
-                      <h2 className="text-lg font-black uppercase tracking-wider text-white">
-                        {listingTab === 'REQUEST' ? 'Pedir recurso especial' : 'Oferecer um recurso'}
-                      </h2>
-                      <p className="text-slate-400 text-xs mt-0.5">
-                        {listingTab === 'REQUEST'
-                          ? 'Ex.: servidor, consultoria ou infraestrutura extra.'
-                          : 'Ex.: hospedagem no seu servidor, customização de itens digitais...'}
-                      </p>
-                    </div>
-                  </div>
+            <CreateListingModal
+              listingTab={listingTab}
+              form={form}
+              categoryOptions={CATEGORY_OPTIONS}
+              billingLabels={BILLING_LABELS}
+              isSubmitting={isSubmittingForm}
+              onInputChange={handleInputChange}
+              onFieldChange={handleFieldChange}
+              onSubmit={handleCreateListing}
+              onClose={() => setIsFormModalOpen(false)}
+            />
+          )}
 
-                  <button
-                    type="button"
-                    onClick={() => setIsFormModalOpen(false)}
-                    disabled={isSubmittingForm}
-                    aria-label="Fechar modal"
-                    className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-white/5 hover:text-white disabled:opacity-50"
-                  >
-                    <X className="h-5 w-5" />
-                  </button>
-                </div>
-
-                <form onSubmit={handleCreateListing} className="space-y-5 p-5">
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                      {listingTab === 'REQUEST' ? 'Recurso desejado' : 'Recurso oferecido'}
-                    </label>
-                    <input
-                      type="text"
-                      name="name"
-                      value={form.name}
-                      onChange={handleInputChange}
-                      placeholder={listingTab === 'REQUEST' ? 'Ex: Servidor para reunião da equipe' : 'Ex: Hospedagem de sites no meu servidor'}
-                      required
-                      className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none transition-colors focus:border-cyan-500/50 placeholder-slate-600"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Descrição</label>
-                    <textarea
-                      name="description"
-                      value={form.description}
-                      onChange={handleInputChange}
-                      placeholder="Descreva os detalhes, condições e o que está incluso..."
-                      required
-                      rows="3"
-                      className="w-full resize-none rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none transition-colors focus:border-cyan-500/50 placeholder-slate-600"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Escopo</label>
-                      <div className="flex bg-black/30 p-1 rounded-lg border border-white/10">
-                        {['PERSONAL', 'TEAM'].map((scopeOption) => (
-                          <button
-                            type="button"
-                            key={scopeOption}
-                            onClick={() => setForm((prev) => ({ ...prev, scope: scopeOption }))}
-                            className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-md text-[11px] font-bold uppercase transition ${
-                              form.scope === scopeOption ? 'bg-cyan-500 text-slate-950' : 'text-slate-400 hover:text-slate-200'
-                            }`}
-                          >
-                            {scopeOption === 'TEAM' ? <Users className="h-3 w-3" /> : <User className="h-3 w-3" />}
-                            {scopeOption === 'PERSONAL' ? 'Pessoal' : 'Equipe'}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Categoria</label>
-                      <select
-                        name="category"
-                        value={form.category}
-                        onChange={handleInputChange}
-                        className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50"
-                      >
-                        {CATEGORY_OPTIONS.map((option) => (
-                          <option key={option} value={option}>{option}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Cobrança</label>
-                      <div className="flex bg-black/30 p-1 rounded-lg border border-white/10">
-                        {['once', 'monthly'].map((cadenceOption) => (
-                          <button
-                            type="button"
-                            key={cadenceOption}
-                            onClick={() => setForm((prev) => ({ ...prev, billingCadence: cadenceOption }))}
-                            className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-md text-[11px] font-bold uppercase transition ${
-                              form.billingCadence === cadenceOption ? 'bg-cyan-500 text-slate-950' : 'text-slate-400 hover:text-slate-200'
-                            }`}
-                          >
-                            {cadenceOption === 'monthly' ? <Repeat className="h-3 w-3" /> : <Coins className="h-3 w-3" />}
-                            {BILLING_LABELS[cadenceOption]}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                        Preço (Dracmas{form.billingCadence === 'monthly' ? '/mês' : ''})
-                      </label>
-                      <div className="relative">
-                        <Coins className="absolute left-3 top-1/2 -translate-y-1/2 text-yellow-500 h-4 w-4" />
-                        <input
-                          type="number"
-                          name="price"
-                          value={form.price}
-                          onChange={handleInputChange}
-                          placeholder="500"
-                          min="1"
-                          required
-                          className="w-full pl-9 pr-3 rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 placeholder-slate-600"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col-reverse gap-3 border-t border-white/10 pt-5 sm:flex-row sm:justify-end">
-                    <button
-                      type="button"
-                      onClick={() => setIsFormModalOpen(false)}
-                      disabled={isSubmittingForm}
-                      className="rounded-lg border border-white/10 px-5 py-3 text-xs font-bold uppercase text-slate-400 transition-colors hover:bg-white/5 hover:text-white disabled:opacity-50"
-                    >
-                      Cancelar
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={isSubmittingForm}
-                      className="flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-3 text-xs font-black uppercase text-slate-950 transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {isSubmittingForm ? (
-                        <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Enviando...</>
-                      ) : (
-                        listingTab === 'REQUEST' ? 'Criar pedido' : 'Publicar oferta'
-                      )}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
+          {/* Checkout */}
+          {checkout && (
+            <CheckoutModal
+              itemName={checkout.listing.resourceName}
+              amount={checkout.listing.priceInDracmas}
+              billingCadence={checkout.listing.billingCadence || 'once'}
+              destinationName={
+                checkout.mode === 'pay_request'
+                  ? checkout.listing.sellerName || 'Vendedor'
+                  : checkout.listing.offererName || 'Vendedor'
+              }
+              buyerBalance={userBalance}
+              isConselheiro={isConselheiro}
+              pot={myPot}
+              onClose={() => setCheckout(null)}
+              payNow={() =>
+                checkout.mode === 'pay_request'
+                  ? payForRequestListing(checkout.listing)
+                  : purchaseOfferListing(checkout.listing)
+              }
+              payWithNationalPot={() =>
+                payListingWithNationalPot(
+                  checkout.listing,
+                  checkout.mode === 'pay_request' ? checkout.listing.sellerId : checkout.listing.offererId,
+                  checkout.mode === 'pay_request' ? checkout.listing.sellerName : checkout.listing.offererName
+                )
+              }
+            />
           )}
 
         </div>

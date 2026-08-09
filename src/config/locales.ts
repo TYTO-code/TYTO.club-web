@@ -43,7 +43,9 @@ export const translations = {
       logout: 'Sair',
       rankProgress: 'Progresso de Rank',
       operator: 'Operador',
-      vagas: 'Vagas'
+      vagas: 'Vagas',
+      dominatium: 'Dominatium',
+      credito: 'Crédito'
     },
     login: {
       restrictedAccess: 'Acesso Restrito',
@@ -523,7 +525,9 @@ export const translations = {
       logout: 'Sign out',
       rankProgress: 'Rank Progress',
       operator: 'Operator',
-      vagas: 'Openings'
+      vagas: 'Openings',
+      dominatium: 'Dominatium',
+      credito: 'Credit'
     },
     login: {
       restrictedAccess: 'Restricted Access',
@@ -1003,7 +1007,9 @@ export const translations = {
       logout: 'Cerrar sesión',
       rankProgress: 'Progreso de Rango',
       operator: 'Operador',
-      vagas: 'Vacantes'
+      vagas: 'Vacantes',
+      dominatium: 'Dominatium',
+      credito: 'Crédito'
     },
     login: {
       restrictedAccess: 'Acceso Restringido',

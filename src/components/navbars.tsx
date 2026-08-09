@@ -10,7 +10,8 @@ import {
   Home,
   Menu,
   X,
-  BriefcaseBusiness
+  Landmark,
+  ShieldCheck
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
@@ -239,10 +240,17 @@ const Navbars = () => {
               </a>
             </button>
 
-            <a href="/vagas" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
-              <BriefcaseBusiness size={16} />
-              <span>{t.nav.vagas}</span>
+            <a href="/credito" className="flex items-center gap-2 text-slate-400 hover:text-emerald-400 transition-colors text-xs font-bold uppercase tracking-widest">
+              <ShieldCheck size={16} />
+              <span>{t.nav.credito}</span>
             </a>
+
+            {userData?.dominatium === true && (
+              <a href="/dominatium" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
+                <Landmark size={16} />
+                <span>{t.nav.dominatium}</span>
+              </a>
+            )}
           </>
         )}
 
@@ -422,13 +430,23 @@ const Navbars = () => {
                   <span>{t.nav.projects}</span>
                 </a>
                 <a
-                  href="/vagas"
+                  href="/credito"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                  className="flex items-center gap-3 text-slate-300 hover:text-emerald-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                 >
-                  <BriefcaseBusiness size={16} />
-                  <span>{t.nav.vagas}</span>
+                  <ShieldCheck size={16} />
+                  <span>{t.nav.credito}</span>
                 </a>
+                {userData?.dominatium === true && (
+                  <a
+                    href="/dominatium"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                  >
+                    <Landmark size={16} />
+                    <span>{t.nav.dominatium}</span>
+                  </a>
+                )}
               </>
             )}
             <a

@@ -1,12 +1,18 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Navbars from '../components/navbars.tsx';
-import { Users, User, Search, Shield, Zap, Briefcase, Loader2, Code2, GitBranch, Network, Globe, X, Check } from 'lucide-react';
+import { Users, User, Search, Shield, Zap, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check } from 'lucide-react';
 // MODIFICADO: Importado o 'auth' do seu serviço Firebase
 import { db, auth } from '../services/firebase'; 
 import { onAuthStateChanged } from 'firebase/auth';
 import { collection, onSnapshot, doc, updateDoc, getDoc } from 'firebase/firestore';
 import { useTranslation } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
+import { usePolisList } from '../hooks/usePolisList';
+import DuxMentorshipModal from '../components/modals/DuxMentorshipModal';
+import { grantConselheiro, revokeConselheiro } from '../services/conselhoService';
+import { checkAccess } from '../utils/tierValidation';
+
+const CONSELHEIRO_MIN_TIER = 'Comandante';
 
 interface Member {
   id: string;
@@ -23,6 +29,9 @@ interface Member {
   websiteUrl?: string;
   nationality?: string;
   countryCode?: string;
+  polisId?: string;
+  duxVecturium?: boolean;
+  conselheiro?: boolean;
 }
 
 export default function MembersPage() {
@@ -37,32 +46,40 @@ export default function MembersPage() {
 
   // ADICIONADO: Estado para controlar se o usuário logado é Administrador
   const [isAdmin, setIsAdmin] = useState(false);
+  const [currentUserUid, setCurrentUserUid] = useState<string | null>(null);
+  const [isDuxVecturium, setIsDuxVecturium] = useState(false);
 
   // Estados para controle do Modal Regional
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [nationalityInput, setNationalityInput] = useState('');
   const [countryCodeInput, setCountryCodeInput] = useState('');
+  const [polisIdInput, setPolisIdInput] = useState('');
+  const [duxVecturiumInput, setDuxVecturiumInput] = useState(false);
+  const [conselheiroInput, setConselheiroInput] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const { polisList } = usePolisList();
+  const [mentorshipTarget, setMentorshipTarget] = useState<Member | null>(null);
 
   // ADICIONADO: useEffect para escutar o estado de autenticação e validar cargo de Admin
   useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
+      setCurrentUserUid(user?.uid ?? null);
+
       if (user) {
         try {
           const userDocRef = doc(db, 'users', user.uid);
           const userDocSnap = await getDoc(userDocRef);
-          
-          if (userDocSnap.exists() && userDocSnap.data()?.admin === true) {
-            setIsAdmin(true);
-          } else {
-            setIsAdmin(false);
-          }
+
+          setIsAdmin(userDocSnap.exists() && userDocSnap.data()?.admin === true);
+          setIsDuxVecturium(userDocSnap.exists() && userDocSnap.data()?.duxVecturium === true);
         } catch (error) {
           console.error("Erro ao validar permissões de administrador:", error);
           setIsAdmin(false);
+          setIsDuxVecturium(false);
         }
       } else {
         setIsAdmin(false);
+        setIsDuxVecturium(false);
       }
     });
 
@@ -118,13 +135,37 @@ export default function MembersPage() {
     e.preventDefault();
     if (!selectedMember || !isAdmin) return;
 
+    const normalizedCountryCode = countryCodeInput.trim().toUpperCase();
+    const wasConselheiro = selectedMember.conselheiro || false;
+
+    if (conselheiroInput && !checkAccess(selectedMember.tier, CONSELHEIRO_MIN_TIER)) {
+      showAlert(`Só membros de patente ${CONSELHEIRO_MIN_TIER} ou superior podem ser Conselheiros (Art. III).`, { type: 'warning' });
+      return;
+    }
+
+    if (conselheiroInput && !normalizedCountryCode) {
+      showAlert('Defina o país do membro antes de concedê-lo Conselheiro.', { type: 'warning' });
+      return;
+    }
+
     setIsSaving(true);
     try {
       const userDocRef = doc(db, 'users', selectedMember.id);
       await updateDoc(userDocRef, {
         nationality: nationalityInput.trim(),
-        countryCode: countryCodeInput.trim().toUpperCase()
+        countryCode: normalizedCountryCode,
+        polisId: polisIdInput || null,
+        duxVecturium: duxVecturiumInput
       });
+
+      if (conselheiroInput !== wasConselheiro) {
+        if (conselheiroInput) {
+          await grantConselheiro(selectedMember.id, normalizedCountryCode);
+        } else {
+          await revokeConselheiro(selectedMember.id);
+        }
+      }
+
       setSelectedMember(null);
     } catch (error) {
       console.error("Erro ao salvar dados regionais:", error);
@@ -139,6 +180,9 @@ export default function MembersPage() {
     setSelectedMember(member);
     setNationalityInput(member.nationality || '');
     setCountryCodeInput(member.countryCode || '');
+    setPolisIdInput(member.polisId || '');
+    setDuxVecturiumInput(member.duxVecturium || false);
+    setConselheiroInput(member.conselheiro || false);
   };
 
   const getStatusColor = (status: string) => {
@@ -252,6 +296,13 @@ export default function MembersPage() {
                 >
                   <Briefcase className="w-4 h-4 text-violet-300" />
                   {t.members.projects}
+                </a>
+                <a
+                  href="/vagas"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
+                >
+                  <BriefcaseBusiness className="w-4 h-4 text-violet-300" />
+                  {t.nav.vagas}
                 </a>
               </div>
             </div>
@@ -411,16 +462,35 @@ export default function MembersPage() {
                         <div className="flex items-center gap-1.5 mt-1 text-[10px] font-mono text-slate-400">
                           <Globe className="w-3 h-3 text-slate-500 shrink-0" />
                           <span className="truncate max-w-[150px]">
-                            {member.nationality 
-                              ? `${member.nationality} [${member.countryCode || '??'}]` 
+                            {member.nationality
+                              ? `${member.nationality} [${member.countryCode || '??'}]`
                               : t.members.notSpecified}
                           </span>
                         </div>
+                        {member.polisId && (
+                          <p className="text-[10px] font-mono text-slate-500 mt-0.5 truncate max-w-[150px]">
+                            Polis: {polisList.find((polis) => polis.id === member.polisId)?.name ?? '—'}
+                          </p>
+                        )}
                       </div>
                     </div>
-                    <span className={`text-[9px] font-mono uppercase font-black tracking-widest px-2.5 py-1 rounded-md border shrink-0 ${getStatusColor(member.status)}`}>
-                      {member.status}
-                    </span>
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      <span className={`text-[9px] font-mono uppercase font-black tracking-widest px-2.5 py-1 rounded-md border ${getStatusColor(member.status)}`}>
+                        {member.status}
+                      </span>
+                      {isDuxVecturium && currentUserUid !== member.id && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setMentorshipTarget(member);
+                          }}
+                          className="text-[9px] font-mono uppercase font-black tracking-widest px-2.5 py-1 rounded-md border border-cyan-500/30 text-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20 transition-colors"
+                        >
+                          Mentorar
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 mb-6 bg-black/20 p-3 rounded-lg border border-white/5">
@@ -563,6 +633,53 @@ export default function MembersPage() {
 
               </div>
 
+              <div className="flex flex-col gap-2">
+                <label htmlFor="polisId" className="text-xs uppercase tracking-[0.25em] text-slate-500 font-mono">
+                  Polis
+                </label>
+                <select
+                  id="polisId"
+                  value={polisIdInput}
+                  onChange={(e) => setPolisIdInput(e.target.value)}
+                  disabled={isSaving}
+                  className="w-full bg-slate-900/80 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all font-mono disabled:opacity-50"
+                >
+                  <option value="">Sem Polis definida</option>
+                  {polisList
+                    .filter((polis) => polis.countryCode === countryCodeInput.trim().toUpperCase())
+                    .map((polis) => (
+                      <option key={polis.id} value={polis.id}>{polis.name}</option>
+                    ))}
+                </select>
+              </div>
+
+              <label className="flex items-center gap-2.5 text-xs text-slate-300 font-mono cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={duxVecturiumInput}
+                  onChange={(e) => setDuxVecturiumInput(e.target.checked)}
+                  disabled={isSaving}
+                  className="w-4 h-4 rounded border-white/20 bg-slate-900/80 accent-cyan-500"
+                />
+                Dux Vecturium (pode registrar mentorias, Art. VI)
+              </label>
+
+              <label className="flex items-center gap-2.5 text-xs text-slate-300 font-mono cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={conselheiroInput}
+                  onChange={(e) => setConselheiroInput(e.target.checked)}
+                  disabled={isSaving || (!conselheiroInput && !checkAccess(selectedMember.tier, CONSELHEIRO_MIN_TIER))}
+                  className="w-4 h-4 rounded border-white/20 bg-slate-900/80 accent-red-500"
+                />
+                Conselheiro (concede admin, Art. III)
+              </label>
+              {!checkAccess(selectedMember.tier, CONSELHEIRO_MIN_TIER) && !conselheiroInput && (
+                <p className="text-[10px] text-slate-500 -mt-2">
+                  Só elegível a partir da patente {CONSELHEIRO_MIN_TIER} (atual: {selectedMember.tier || 'desconhecida'}).
+                </p>
+              )}
+
               <div className="flex items-center gap-3 justify-end pt-2">
                 <button
                   type="button"
@@ -593,6 +710,14 @@ export default function MembersPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {mentorshipTarget && currentUserUid && (
+        <DuxMentorshipModal
+          dux={{ uid: currentUserUid, name: members.find((m) => m.id === currentUserUid)?.name || 'Dux Vecturium' }}
+          mentee={{ uid: mentorshipTarget.id, name: mentorshipTarget.name }}
+          onClose={() => setMentorshipTarget(null)}
+        />
       )}
     </div>
   );

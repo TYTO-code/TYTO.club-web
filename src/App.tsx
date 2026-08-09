@@ -12,11 +12,11 @@ import {
   updateDoc,
   serverTimestamp,
 } from "firebase/firestore";
-import { Toaster } from "react-hot-toast";
-
+import toast, { Toaster } from "react-hot-toast";
 import { auth, db } from "./services/firebase";
-import { applyMonthlyFee } from "./services/economyService";
+import { applyMonthlyFee, type MonthlyFeeResult } from "./services/economyService";
 import { useAchievementEngine } from "./hooks/useAchievementEngine";
+import { useDuxMentorshipPayout } from "./hooks/useDuxMentorshipPayout";
 import RequireMemberAccount from "./components/RequireMemberAccount";
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -33,7 +33,32 @@ import StudyDashboard from './pages/StudyDashboard';
 import DeveloperTools from './pages/DeveloperTools';
 import TeamsPage from './pages/Teams';
 import VagasPage from './pages/Vagas';
+import DominatiumCentral from './pages/DominatiumCentral';
+import CreditoPage from './pages/CreditoPage';
 
+
+/**
+ * `applyMonthlyFee()` sempre retornou um campo `reason`, mas nunca foi lido —
+ * o membro nunca soube se a taxa foi cobrada de fato, se era o primeiro mês,
+ * ou se falhou por saldo insuficiente (ver docs/DRACMAS.md seção 1). Fica
+ * silencioso pros casos de baixo valor informativo (ainda não é dia de
+ * cobrar, ou já cobrou este mês) pra não repetir o mesmo toast todo login.
+ */
+function announceMonthlyFeeResult(result: MonthlyFeeResult): void {
+  if (result.charged) {
+    toast.success(`Taxa mensal cobrada: -${result.amount} Ð`);
+    return;
+  }
+
+  if (result.reason === "zero_balance") {
+    toast.error("Taxa mensal não pôde ser cobrada — saldo insuficiente. Isso pode levar à suspensão automática.");
+    return;
+  }
+
+  if (result.reason === "first_month") {
+    toast("Primeiro mês na TYTO — sem cobrança de taxa mensal ainda.");
+  }
+}
 
 const App = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -105,12 +130,14 @@ const App = () => {
           }
         );
 
-        void applyMonthlyFee().catch((error) => {
-          console.error(
-            "Erro ao aplicar taxa mensal:",
-            error
-          );
-        });
+        void applyMonthlyFee()
+          .then(announceMonthlyFeeResult)
+          .catch((error) => {
+            console.error(
+              "Erro ao aplicar taxa mensal:",
+              error
+            );
+          });
       }
     );
 
@@ -124,6 +151,7 @@ const App = () => {
   }, []);
 
   useAchievementEngine(user, userData);
+  useDuxMentorshipPayout(userData);
 
   if (loading) {
     return (
@@ -242,6 +270,30 @@ const App = () => {
             user ? (
               <RequireMemberAccount userData={userData}>
                 <VagasPage />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/dominatium"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <DominatiumCentral userData={userData} />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/credito"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <CreditoPage />
               </RequireMemberAccount>
             ) : (
               <Navigate to="/login" />
