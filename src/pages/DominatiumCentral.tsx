@@ -3,6 +3,7 @@ import { Landmark } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import MandateHeader from '../components/dominatium/MandateHeader';
 import MintApprovalQueue from '../components/dominatium/MintApprovalQueue';
+import LoanApprovalQueue from '../components/dominatium/LoanApprovalQueue';
 import GlobalMintFeed from '../components/dominatium/GlobalMintFeed';
 import InstitutionalAlerts from '../components/dominatium/InstitutionalAlerts';
 import LedgerEntryDetailModal from '../components/modals/LedgerEntryDetailModal';
@@ -62,6 +63,10 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
             onAuditLedger={setAuditTransactionId}
           />
           <InstitutionalAlerts countryCode={countryCode} representativeUid={uid} supply={supply} />
+        </div>
+
+        <div className="mb-6">
+          <LoanApprovalQueue countryCode={countryCode} representativeUid={uid} onAuditLedger={setAuditTransactionId} />
         </div>
 
         <GlobalMintFeed

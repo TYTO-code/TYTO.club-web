@@ -1,4 +1,4 @@
-import { Award, ArrowLeftRight, Receipt, Flame, Sparkles, RotateCcw, SearchCheck } from 'lucide-react';
+import { Award, ArrowLeftRight, Receipt, Flame, Sparkles, RotateCcw, SearchCheck, Landmark } from 'lucide-react';
 import type { StatementEntry, StatementVisualType } from '../../types/statement';
 
 const TYPE_ICONS: Record<StatementVisualType, typeof Award> = {
@@ -8,6 +8,7 @@ const TYPE_ICONS: Record<StatementVisualType, typeof Award> = {
   BURN: Flame,
   MINT: Sparkles,
   REFUND: RotateCcw,
+  GRANT: Landmark,
 };
 
 const TYPE_STYLES: Record<StatementVisualType, string> = {
@@ -17,6 +18,7 @@ const TYPE_STYLES: Record<StatementVisualType, string> = {
   BURN: 'text-rose-400 bg-rose-500/10 border-rose-500/20',
   MINT: 'text-violet-400 bg-violet-500/10 border-violet-500/20',
   REFUND: 'text-slate-300 bg-slate-500/10 border-slate-500/20',
+  GRANT: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
 };
 
 const CATEGORY_LABELS = {

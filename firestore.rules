@@ -187,7 +187,7 @@ service cloud.firestore {
     match /ledger/{transactionId} {
       allow read: if isAuthenticated();
       allow create: if isAdmin() &&
-        request.resource.data.type in ['MINT', 'BURN', 'TRANSFER', 'REWARD', 'TAX', 'REFUND'] &&
+        request.resource.data.type in ['MINT', 'BURN', 'TRANSFER', 'REWARD', 'TAX', 'REFUND', 'GRANT'] &&
         request.resource.data.origin is string &&
         request.resource.data.destination is string &&
         request.resource.data.amount is number &&
@@ -252,6 +252,37 @@ service cloud.firestore {
         request.resource.data.notifiedRepresentativeUids is list;
       allow update: if isAdmin() &&
         request.auth.uid in resource.data.notifiedRepresentativeUids;
+      allow delete: if false;
+    }
+
+    // Simulador de Crédito Nacional — o Pote Nacional como credor exclusivo
+    // (Crédito de Proteção contra suspensão; Financiamento de Projeto com
+    // juros). Ao contrário de `national_mint_requests` (só Conselheiro
+    // propõe, já é admin), aqui é o PRÓPRIO membro (não-admin) quem propõe —
+    // por isso a criação não exige `isAdmin()`, só que o `borrowerUid` seja
+    // o próprio chamador. O Pote só é tocado na aprovação (sempre admin, em
+    // `nationalLoanService.ts`), nunca na proposta.
+    match /national_loans/{loanId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.borrowerUid == request.auth.uid &&
+        request.resource.data.kind in ['protection', 'project'] &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.principal is number &&
+        request.resource.data.principal > 0 &&
+        request.resource.data.interestRatePercent is number &&
+        request.resource.data.interestRatePercent >= 0 &&
+        request.resource.data.totalDue is number &&
+        request.resource.data.justification is string &&
+        request.resource.data.justification.size() > 0 &&
+        request.resource.data.status == 'pending_approval';
+      // Aprovação/veto/repagamento (mexe no Pote/Ledger/saldo) exige admin;
+      // o próprio tomador só pode sinalizar "já tenho o valor" no campo
+      // `repaymentRequestedAt`, nada mais.
+      allow update: if isAdmin() ||
+        (resource.data.borrowerUid == request.auth.uid &&
+         resource.data.status == 'active' &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['repaymentRequestedAt']));
       allow delete: if false;
     }
 

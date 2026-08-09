@@ -256,11 +256,11 @@ export default function AdminPanel() {
             Terminal de Comando
           </h3>
 
-          <div className="flex gap-1 bg-black/40 p-1 rounded-lg border border-white/5 w-full sm:w-auto justify-start">
+          <div className="flex gap-1 bg-black/40 p-1 rounded-lg border border-white/5 w-full sm:w-auto overflow-x-auto">
             <button
               type="button"
               onClick={() => setActiveTab('missions')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
                 activeTab === 'missions'
                   ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                   : 'text-slate-400 hover:text-slate-200'
@@ -272,7 +272,7 @@ export default function AdminPanel() {
             <button
               type="button"
               onClick={() => setActiveTab('users')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
                 activeTab === 'users'
                   ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                   : 'text-slate-400 hover:text-slate-200'
@@ -284,7 +284,7 @@ export default function AdminPanel() {
             <button
               type="button"
               onClick={() => setActiveTab('projects')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
                 activeTab === 'projects'
                   ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                   : 'text-slate-400 hover:text-slate-200'
@@ -296,7 +296,7 @@ export default function AdminPanel() {
             <button
               type="button"
               onClick={() => setActiveTab('suspended')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
                 activeTab === 'suspended'
                   ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                   : 'text-slate-400 hover:text-slate-200'
@@ -308,7 +308,7 @@ export default function AdminPanel() {
             <button
               type="button"
               onClick={() => setActiveTab('council')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
                 activeTab === 'council'
                   ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                   : 'text-slate-400 hover:text-slate-200'
@@ -320,7 +320,7 @@ export default function AdminPanel() {
             <button
               type="button"
               onClick={() => setActiveTab('cmt')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
                 activeTab === 'cmt'
                   ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                   : 'text-slate-400 hover:text-slate-200'
@@ -332,7 +332,7 @@ export default function AdminPanel() {
             <button
               type="button"
               onClick={() => setActiveTab('cmt-dashboard')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
                 activeTab === 'cmt-dashboard'
                   ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                   : 'text-slate-400 hover:text-slate-200'
@@ -347,7 +347,7 @@ export default function AdminPanel() {
         <button
           type="button"
           onClick={() => setIsOpen(false)}
-          className="text-slate-500 hover:text-white text-xs font-mono self-end sm:self-auto"
+          className="text-slate-500 hover:text-white text-xs font-mono self-end sm:self-auto shrink-0"
         >
           Fechar
         </button>

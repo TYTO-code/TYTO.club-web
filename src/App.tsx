@@ -34,6 +34,7 @@ import DeveloperTools from './pages/DeveloperTools';
 import TeamsPage from './pages/Teams';
 import VagasPage from './pages/Vagas';
 import DominatiumCentral from './pages/DominatiumCentral';
+import CreditoPage from './pages/CreditoPage';
 
 
 /**
@@ -281,6 +282,18 @@ const App = () => {
             user ? (
               <RequireMemberAccount userData={userData}>
                 <DominatiumCentral userData={userData} />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/credito"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <CreditoPage />
               </RequireMemberAccount>
             ) : (
               <Navigate to="/login" />

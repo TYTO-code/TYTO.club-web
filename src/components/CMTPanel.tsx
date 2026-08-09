@@ -1,15 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
-import { Coins, Landmark, Flame, AlertTriangle, Loader2, Search, CheckCircle2, ScrollText } from 'lucide-react';
+import { Coins, Landmark, Flame, AlertTriangle, Loader2, Search, CheckCircle2, XCircle, ScrollText, ShieldCheck } from 'lucide-react';
 import { db, auth } from '../services/firebase';
 import { useAlertModal } from './AlertModalProvider';
 import { useCountryMemberCounts } from '../hooks/useCountryMemberCounts';
 import { useNationalPots } from '../hooks/useNationalPots';
 import { usePendingMentoriaPayouts } from '../hooks/usePendingMentoriaPayouts';
 import { useLedgerEntries } from '../hooks/useLedgerEntries';
+import { usePendingProtectionCredits, useLoansAwaitingRepayment } from '../hooks/useNationalLoans';
 import { mintToNationalPot } from '../services/nationalPotService';
 import { proposeNationalMintRequest } from '../services/nationalMintRequestService';
 import { approveMentoriaPayout } from '../services/duxMentoriaService';
+import { approveLoan, vetoLoan, repayLoan } from '../services/nationalLoanService';
 import { reconstructBalance } from '../services/ledgerService';
 import { SYSTEM_BURN, SYSTEM_MINT, type LedgerEntryType } from '../types/ledger';
 import { calculateTerritorialBalance } from '../utils/economicIndex';
@@ -25,6 +27,7 @@ const TYPE_COLORS: Record<LedgerEntryType, string> = {
   REWARD: 'text-violet-400 bg-violet-500/10 border-violet-500/20',
   TAX: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
   REFUND: 'text-slate-300 bg-slate-500/10 border-slate-500/20',
+  GRANT: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
 };
 
 function formatLedgerParty(id: string): string {
@@ -43,6 +46,8 @@ export default function CMTPanel() {
   const { pots } = useNationalPots();
   const { pending: pendingPayouts, loading: loadingPayouts } = usePendingMentoriaPayouts();
   const { entries, supply, loading: loadingLedger } = useLedgerEntries();
+  const { loans: pendingProtectionCredits, loading: loadingProtectionCredits } = usePendingProtectionCredits();
+  const { loans: loansAwaitingRepayment, loading: loadingRepayments } = useLoansAwaitingRepayment();
 
   const [mintCountry, setMintCountry] = useState('BR');
   const [mintAmount, setMintAmount] = useState('');
@@ -68,6 +73,11 @@ export default function CMTPanel() {
     category: 'Web',
   });
   const [isCreatingNationalMission, setIsCreatingNationalMission] = useState(false);
+
+  const [decidingLoanId, setDecidingLoanId] = useState<string | null>(null);
+  const [vetoingLoanId, setVetoingLoanId] = useState<string | null>(null);
+  const [loanVetoReason, setLoanVetoReason] = useState('');
+  const [repayingLoanId, setRepayingLoanId] = useState<string | null>(null);
 
   const supplyRatio = supply.cap > 0 ? supply.totalIssued / supply.cap : 0;
   const supplyColor = supplyRatio >= 0.9 ? 'bg-rose-500' : supplyRatio >= 0.7 ? 'bg-amber-500' : 'bg-emerald-500';
@@ -136,6 +146,65 @@ export default function CMTPanel() {
       showAlert('Não foi possível reconstruir o saldo.', { type: 'error' });
     } finally {
       setIsReconciling(false);
+    }
+  };
+
+  const handleApproveLoan = async (loanId: string) => {
+    if (!auth.currentUser) return;
+    const confirmed = await showConfirm('Aprovar este Crédito de Proteção? O valor é creditado imediatamente.', {
+      confirmLabel: 'Aprovar',
+    });
+    if (!confirmed) return;
+
+    setDecidingLoanId(loanId);
+    try {
+      await approveLoan(loanId, auth.currentUser.uid);
+      showAlert('Crédito de Proteção aprovado e registrado no Ledger.', { type: 'success' });
+    } catch (error) {
+      console.error('Erro ao aprovar Crédito de Proteção:', error);
+      showAlert(error instanceof Error ? error.message : 'Não foi possível aprovar.', { type: 'error' });
+    } finally {
+      setDecidingLoanId(null);
+    }
+  };
+
+  const handleVetoLoan = async (loanId: string) => {
+    if (!auth.currentUser) return;
+    if (!loanVetoReason.trim()) {
+      showAlert('Um veto exige justificativa.', { type: 'warning' });
+      return;
+    }
+
+    setDecidingLoanId(loanId);
+    try {
+      await vetoLoan(loanId, auth.currentUser.uid, loanVetoReason.trim());
+      setVetoingLoanId(null);
+      setLoanVetoReason('');
+      showAlert('Solicitação vetada.', { type: 'info' });
+    } catch (error) {
+      console.error('Erro ao vetar Crédito de Proteção:', error);
+      showAlert(error instanceof Error ? error.message : 'Não foi possível vetar.', { type: 'error' });
+    } finally {
+      setDecidingLoanId(null);
+    }
+  };
+
+  const handleRepayLoan = async (loanId: string) => {
+    if (!auth.currentUser) return;
+    const confirmed = await showConfirm('Confirmar o repagamento? O total (principal + juros) sai do saldo do tomador e volta pro Pote.', {
+      confirmLabel: 'Confirmar Repagamento',
+    });
+    if (!confirmed) return;
+
+    setRepayingLoanId(loanId);
+    try {
+      await repayLoan(loanId, auth.currentUser.uid);
+      showAlert('Empréstimo quitado — Pote atualizado.', { type: 'success' });
+    } catch (error) {
+      console.error('Erro ao confirmar repagamento:', error);
+      showAlert(error instanceof Error ? error.message : 'Não foi possível confirmar o repagamento.', { type: 'error' });
+    } finally {
+      setRepayingLoanId(null);
     }
   };
 
@@ -416,6 +485,132 @@ export default function CMTPanel() {
                 >
                   {approvingId === mentoria.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
                   Aprovar
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+        <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-red-400" />
+          Créditos de Proteção Pendentes
+        </h4>
+        <p className="text-xs text-slate-500 mb-4">
+          Urgente — o membro está prestes a ser suspenso por saldo negativo. Isento de juros, sempre
+          cobre a taxa mensal (ver Simulador de Crédito Nacional, <code>/credito</code>).
+        </p>
+        {loadingProtectionCredits ? (
+          <p className="text-sm text-slate-500 font-mono text-center py-6">Carregando...</p>
+        ) : pendingProtectionCredits.length === 0 ? (
+          <p className="text-sm text-slate-500 font-mono text-center py-6">Nenhum Crédito de Proteção pendente.</p>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {pendingProtectionCredits.map((loan) => (
+              <div key={loan.id} className="bg-black/30 border border-white/5 rounded-lg p-3">
+                <div className="flex items-center justify-between gap-3 mb-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-white truncate">{loan.borrowerName}</p>
+                    <p className="text-xs text-slate-400">
+                      {COUNTRY_OPTIONS.find((option) => option.code === loan.countryCode)?.label ?? loan.countryCode} · {loan.totalDue.toLocaleString('pt-BR')} Ð
+                    </p>
+                  </div>
+                  {vetoingLoanId !== loan.id && (
+                    <div className="flex gap-2 shrink-0">
+                      <button
+                        type="button"
+                        disabled={decidingLoanId === loan.id}
+                        onClick={() => void handleApproveLoan(loan.id)}
+                        className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-3 py-2 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors"
+                      >
+                        {decidingLoanId === loan.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                        Aprovar
+                      </button>
+                      <button
+                        type="button"
+                        disabled={decidingLoanId === loan.id}
+                        onClick={() => setVetoingLoanId(loan.id)}
+                        className="flex items-center gap-1.5 bg-white/5 hover:bg-white/10 disabled:opacity-50 border border-white/10 px-3 py-2 rounded-lg font-bold uppercase tracking-widest text-slate-200 text-xs transition-colors"
+                      >
+                        <XCircle className="w-3.5 h-3.5" />
+                        Vetar
+                      </button>
+                    </div>
+                  )}
+                </div>
+                {vetoingLoanId === loan.id && (
+                  <div className="space-y-2">
+                    <input
+                      type="text"
+                      value={loanVetoReason}
+                      onChange={(e) => setLoanVetoReason(e.target.value)}
+                      placeholder="Justifique o veto..."
+                      className={`${inputClass} w-full`}
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={decidingLoanId === loan.id}
+                        onClick={() => void handleVetoLoan(loan.id)}
+                        className="flex-1 bg-rose-600 hover:bg-rose-500 disabled:opacity-50 py-2 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors"
+                      >
+                        {decidingLoanId === loan.id ? <Loader2 className="w-3.5 h-3.5 animate-spin mx-auto" /> : 'Confirmar Veto'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVetoingLoanId(null);
+                          setLoanVetoReason('');
+                        }}
+                        className="px-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-xs font-bold uppercase tracking-widest text-slate-300 transition-colors"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+        <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+          <Landmark className="w-4 h-4 text-red-400" />
+          Repagamentos a Confirmar
+        </h4>
+        <p className="text-xs text-slate-500 mb-4">
+          Empréstimos ativos do Pote (Proteção ou Financiamento de Projeto). Confirme quando o tomador
+          já tiver o valor — o total (principal + juros) sai do saldo dele e volta pro Pote na mesma
+          transação.
+        </p>
+        {loadingRepayments ? (
+          <p className="text-sm text-slate-500 font-mono text-center py-6">Carregando...</p>
+        ) : loansAwaitingRepayment.length === 0 ? (
+          <p className="text-sm text-slate-500 font-mono text-center py-6">Nenhum empréstimo ativo no momento.</p>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {loansAwaitingRepayment.map((loan) => (
+              <div key={loan.id} className="flex items-center justify-between gap-3 bg-black/30 border border-white/5 rounded-lg p-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-white truncate">
+                    {loan.borrowerName} <span className="text-slate-500 font-normal">· {loan.kind === 'protection' ? 'Proteção' : loan.projectName}</span>
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    Devido: {loan.totalDue.toLocaleString('pt-BR')} Ð
+                    {loan.repaymentRequestedAt && <span className="text-emerald-400"> · sinalizado pelo tomador</span>}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={repayingLoanId === loan.id}
+                  onClick={() => void handleRepayLoan(loan.id)}
+                  className="shrink-0 flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-4 py-2 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors"
+                >
+                  {repayingLoanId === loan.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                  Confirmar
                 </button>
               </div>
             ))}

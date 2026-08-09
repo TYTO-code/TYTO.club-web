@@ -1,4 +1,4 @@
-export type LedgerEntryType = 'MINT' | 'BURN' | 'TRANSFER' | 'REWARD' | 'TAX' | 'REFUND';
+export type LedgerEntryType = 'MINT' | 'BURN' | 'TRANSFER' | 'REWARD' | 'TAX' | 'REFUND' | 'GRANT';
 
 /** Sentinela de origem: a entrada cria Dracmas novos (aumenta a oferta total). */
 export const SYSTEM_MINT = 'SYSTEM:MINT';
@@ -14,7 +14,7 @@ export function potAccountId(countryCode: string): string {
  * para auditar" do Extrato do membro. Opcional: nem toda entrada tem uma
  * origem auditável (ex.: doações não apontam pra nada além de si mesmas). */
 export interface LedgerSourceRef {
-  type: 'mission' | 'dispute' | 'marketplace';
+  type: 'mission' | 'dispute' | 'marketplace' | 'loan';
   id: string;
 }
 
