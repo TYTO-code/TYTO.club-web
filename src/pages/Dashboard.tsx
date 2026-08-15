@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Loader2, BookmarkCheck, ShieldAlert, TerminalSquare } from 'lucide-react';
+import { CheckCircle2, Loader2, BookmarkCheck, ShieldAlert, TerminalSquare, FlaskConical, Wallet, ArrowRight } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import Navbars from '../components/navbars.tsx';
@@ -13,7 +13,6 @@ import AchievementsPanel from "../components/AchievementsPanel";
 import CustomSidebar from "../components/CustomSidebar";
 import MissionDetailModal from "../components/MissionDetailModal";
 import MentoriasPanel from "../components/MentoriasPanel";
-import StatementPanel from "../components/StatementPanel";
 
 
 interface DashboardProps {
@@ -111,6 +110,10 @@ export default function Dashboard({ userData }: DashboardProps) {
                 <TerminalSquare size={16} />
                 <span>Developer Tools</span>
               </a>
+              <a href="/research-lab" className="flex items-center gap-2 text-violet-300 bg-violet-500/10 border border-violet-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-violet-500/15">
+                <FlaskConical size={16} />
+                <span>Lab</span>
+              </a>
             </div>
             <div className="text-sm text-slate-400 font-mono">
               {t.dashboard.welcome}, <span className="font-bold text-slate-100">{userData?.displayName || userData?.name || t.common.user}</span>!
@@ -195,11 +198,22 @@ export default function Dashboard({ userData }: DashboardProps) {
             )}
           </div>
 
-          <StatementPanel
-            uid={userData?.uid}
-            dracmas={userData?.dracmas ?? 0}
-            suspended={userData?.suspended}
-          />
+          <a
+            href="/carteira"
+            className="w-full flex items-center justify-between gap-4 p-5 sm:p-6 rounded-xl bg-white/[0.03] border border-white/10 hover:border-amber-500/30 transition-colors group"
+          >
+            <div className="flex items-center gap-3">
+              <Wallet className="w-6 h-6 text-amber-400 shrink-0" />
+              <div>
+                <p className="text-sm font-bold text-white">Carteira de Dracmas</p>
+                <p className="text-xs text-slate-500">
+                  Saldo: <span className="text-amber-400 font-mono font-bold">{(userData?.dracmas ?? 0).toLocaleString('pt-BR')} Ð</span>
+                  {' '}· extrato, propensão futura e crédito nacional
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-amber-400 transition-colors shrink-0" />
+          </a>
 
           </div>
         </div>

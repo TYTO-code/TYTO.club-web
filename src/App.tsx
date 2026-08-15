@@ -37,6 +37,7 @@ import VagasPage from './pages/Vagas';
 import DominatiumCentral from './pages/DominatiumCentral';
 import CreditoPage from './pages/CreditoPage';
 import EleicoesPage from './pages/Eleicoes';
+import CarteiraDracmasPage from './pages/CarteiraDracmas';
 import SalesHub from './pages/SalesHub';
 import ResearchLab from './pages/ResearchLab';
 
@@ -291,6 +292,18 @@ const App = () => {
             user ? (
               <RequireMemberAccount userData={userData}>
                 <CreditoPage />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/carteira"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <CarteiraDracmasPage userData={userData} />
               </RequireMemberAccount>
             ) : (
               <Navigate to="/login" />

@@ -15,7 +15,6 @@ import {
   Sparkles,
   Handshake,
   HandCoins,
-  FlaskConical,
   Vote
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
@@ -238,9 +237,9 @@ const Navbars = () => {
               </a>
             </button>
 
-            <a href="/credito" className="flex items-center gap-2 text-slate-400 hover:text-emerald-400 transition-colors text-xs font-bold uppercase tracking-widest">
+            <a href="/carteira" className="flex items-center gap-2 text-slate-400 hover:text-amber-400 transition-colors text-xs font-bold uppercase tracking-widest">
               <HandCoins size={16} />
-              <span>{t.nav.credito}</span>
+              <span>{t.nav.carteira}</span>
             </a>
 
             <a href="/eleicoes" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
@@ -270,11 +269,6 @@ const Navbars = () => {
             <span>Sales</span>
           </a>
         )}
-
-        <a href="/research-lab" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
-          <FlaskConical size={16} />
-          <span>Lab</span>
-        </a>
 
         <div className="h-4 w-px bg-white/10 mx-2" />
         
@@ -444,12 +438,12 @@ const Navbars = () => {
                   <span>{t.nav.missions}</span>
                 </a>
                 <a
-                  href="/credito"
+                  href="/carteira"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3 text-slate-300 hover:text-emerald-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                  className="flex items-center gap-3 text-slate-300 hover:text-amber-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                 >
                   <ShieldCheck size={16} />
-                  <span>{t.nav.credito}</span>
+                  <span>{t.nav.carteira}</span>
                 </a>
                 <a
                   href="/eleicoes"
@@ -490,14 +484,6 @@ const Navbars = () => {
                 <span>Sales Hub</span>
               </a>
             )}
-            <a
-              href="/research-lab"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
-            >
-              <FlaskConical size={16} />
-              <span>Research Lab</span>
-            </a>
             <a
               href={resolvedGithubUrl}
               target="_blank"

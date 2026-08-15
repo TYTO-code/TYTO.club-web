@@ -45,7 +45,7 @@ export const translations = {
       operator: 'Operador',
       vagas: 'Vagas',
       dominatium: 'Dominatium',
-      credito: 'Crédito',
+      carteira: 'Carteira',
       eleicoes: 'Eleições'
     },
     login: {
@@ -528,7 +528,7 @@ export const translations = {
       operator: 'Operator',
       vagas: 'Openings',
       dominatium: 'Dominatium',
-      credito: 'Credit',
+      carteira: 'Wallet',
       eleicoes: 'Elections'
     },
     login: {
@@ -1011,7 +1011,7 @@ export const translations = {
       operator: 'Operador',
       vagas: 'Vacantes',
       dominatium: 'Dominatium',
-      credito: 'Crédito',
+      carteira: 'Carteira',
       eleicoes: 'Eleições'
     },
     login: {

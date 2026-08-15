@@ -3,13 +3,17 @@ import { doc, getDoc } from 'firebase/firestore';
 import { ScrollText, Lock, Loader2 } from 'lucide-react';
 import { db } from '../services/firebase';
 import { useMemberStatement } from '../hooks/useMemberStatement';
+import { usePagination } from '../hooks/usePagination';
 import StatementEntryCard from './statement/StatementEntryCard';
 import StatementFilters, { type StatementFilterValue } from './statement/StatementFilters';
 import BalanceEvolutionChart from './statement/BalanceEvolutionChart';
 import SuspensionRiskBanner from './statement/SuspensionRiskBanner';
+import PaginationControls from './PaginationControls';
 import DisputeDetailModal from './modals/DisputeDetailModal';
 import MissionDetailModal, { type MissionDetailModalMission } from './MissionDetailModal';
 import type { StatementEntry } from '../types/statement';
+
+const STATEMENT_PAGE_SIZE = 10;
 
 interface StatementPanelProps {
   uid?: string;
@@ -36,6 +40,12 @@ export default function StatementPanel({ uid, dracmas, suspended }: StatementPan
     () => (filter === 'todas' ? entries : entries.filter((entry) => entry.category === filter)),
     [entries, filter]
   );
+  const { page, totalPages, pageItems, goNext, goPrev, resetPage } = usePagination(filteredEntries, STATEMENT_PAGE_SIZE);
+
+  const handleFilterChange = (value: StatementFilterValue) => {
+    setFilter(value);
+    resetPage();
+  };
 
   const handleAudit = async (entry: StatementEntry) => {
     if (!entry.auditLink) return;
@@ -93,7 +103,7 @@ export default function StatementPanel({ uid, dracmas, suspended }: StatementPan
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <StatementFilters value={filter} onChange={setFilter} counts={counts} />
+        <StatementFilters value={filter} onChange={handleFilterChange} counts={counts} />
       </div>
 
       {loading ? (
@@ -106,13 +116,14 @@ export default function StatementPanel({ uid, dracmas, suspended }: StatementPan
         </div>
       ) : (
         <div className="space-y-3">
-          {filteredEntries.map((entry) => (
+          {pageItems.map((entry) => (
             <StatementEntryCard
               key={entry.id}
               entry={entry}
               onAudit={auditingMissionId === entry.auditLink?.id ? undefined : handleAudit}
             />
           ))}
+          <PaginationControls page={page} totalPages={totalPages} onPrev={goPrev} onNext={goNext} />
         </div>
       )}
 

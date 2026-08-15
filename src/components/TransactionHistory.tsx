@@ -7,6 +7,10 @@ import {
 import type {
   EconomyTransaction,
 } from "../services/economyService";
+import { usePagination } from "../hooks/usePagination";
+import PaginationControls from "./PaginationControls";
+
+const TRANSACTION_HISTORY_PAGE_SIZE = 5;
 
 interface TransactionHistoryProps {
   transactions: EconomyTransaction[];
@@ -43,6 +47,11 @@ export default function TransactionHistory({
   currentUserId,
   loading = false,
 }: TransactionHistoryProps) {
+  const sortedTransactions = [...transactions].sort(
+    (first, second) => getTransactionTime(second) - getTransactionTime(first)
+  );
+  const { page, totalPages, pageItems, goNext, goPrev } = usePagination(sortedTransactions, TRANSACTION_HISTORY_PAGE_SIZE);
+
   if (loading) {
     return (
       <p className="text-xs text-slate-500">
@@ -51,22 +60,15 @@ export default function TransactionHistory({
     );
   }
 
-  const recentTransactions = [...transactions]
-    .sort(
-      (first, second) =>
-        getTransactionTime(second) -
-        getTransactionTime(first)
-    )
-    .slice(0, 4);
-
   return (
     <div className="space-y-2">
-      {recentTransactions.length === 0 ? (
+      {sortedTransactions.length === 0 ? (
         <p className="text-xs text-slate-500">
           Nenhuma transação encontrada.
         </p>
       ) : (
-        recentTransactions.map((transaction) => {
+        <>
+        {pageItems.map((transaction) => {
           const isSent =
             transaction.fromId === currentUserId;
 
@@ -119,7 +121,9 @@ export default function TransactionHistory({
               </span>
             </div>
           );
-        })
+        })}
+        <PaginationControls page={page} totalPages={totalPages} onPrev={goPrev} onNext={goNext} />
+        </>
       )}
     </div>
   );
