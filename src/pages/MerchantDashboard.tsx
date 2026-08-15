@@ -3,6 +3,7 @@
 import React from 'react';
 import Navbars from '../components/navbars.tsx';
 import EconomyPanel from '../components/EconomyPanel';
+import MerchantAchievementsPanel from '../components/MerchantAchievementsPanel';
 import MerchantSalesPanel from '../components/MerchantSalesPanel';
 import ProjectSellerLinkPanel from '../components/ProjectSellerLinkPanel';
 
@@ -31,13 +32,14 @@ export default function MerchantDashboard({ userData }: MerchantDashboardProps) 
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <section className="lg:col-span-1">
+            <section className="lg:col-span-1 space-y-8">
               <EconomyPanel
                 dracmas={userData?.dracmas ?? 0}
                 lastMonthlyFee={userData?.lastMonthlyFee}
                 userId={uid}
                 userName={userData?.displayName || userData?.name}
               />
+              <MerchantAchievementsPanel unlockedMerchantAchievements={userData?.unlockedMerchantAchievements} />
             </section>
 
             <section className="lg:col-span-2 space-y-8">

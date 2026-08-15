@@ -16,6 +16,7 @@ import toast, { Toaster } from "react-hot-toast";
 import { auth, db } from "./services/firebase";
 import { applyMonthlyFee, type MonthlyFeeResult } from "./services/economyService";
 import { useAchievementEngine } from "./hooks/useAchievementEngine";
+import { useMerchantAchievementEngine } from "./hooks/useMerchantAchievementEngine";
 import { useDuxMentorshipPayout } from "./hooks/useDuxMentorshipPayout";
 import RequireMemberAccount from "./components/RequireMemberAccount";
 import Login from './pages/Login';
@@ -152,6 +153,7 @@ const App = () => {
   }, []);
 
   useAchievementEngine(user, userData);
+  useMerchantAchievementEngine(user, userData);
   useDuxMentorshipPayout(userData);
 
   if (loading) {
@@ -255,15 +257,7 @@ const App = () => {
         />
         <Route
           path="/marketplace"
-          element={
-            user ? (
-              <RequireMemberAccount userData={userData}>
-                <Marketplace />
-              </RequireMemberAccount>
-            ) : (
-              <Navigate to="/login" />
-            )
-          }
+          element={user ? <Marketplace /> : <Navigate to="/login" />}
         />
         <Route
           path="/vagas"

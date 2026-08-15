@@ -234,13 +234,6 @@ const Navbars = () => {
               </a>
             </button>
 
-            <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-               <a href="/marketplace" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
-                <Briefcase size={16} />
-                <span>{t.nav.marketplace}</span>
-              </a>
-            </button>
-
             <a href="/credito" className="flex items-center gap-2 text-slate-400 hover:text-emerald-400 transition-colors text-xs font-bold uppercase tracking-widest">
               <ShieldCheck size={16} />
               <span>{t.nav.credito}</span>
@@ -254,6 +247,14 @@ const Navbars = () => {
             )}
           </>
         )}
+
+        {/* Mercadores também têm acesso ao Marketplace, então este link fica fora do bloco `!isMerchant`. */}
+        <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
+          <a href="/marketplace" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+            <Briefcase size={16} />
+            <span>{t.nav.marketplace}</span>
+          </a>
+        </button>
 
         {(isMerchant || userData?.admin === true) && (
           <a href="/sales-hub" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
@@ -430,14 +431,6 @@ const Navbars = () => {
                   <span>{t.nav.missions}</span>
                 </a>
                 <a
-                  href="/marketplace"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
-                >
-                  <Briefcase size={16} />
-                  <span>{t.nav.projects}</span>
-                </a>
-                <a
                   href="/credito"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="flex items-center gap-3 text-slate-300 hover:text-emerald-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
@@ -457,6 +450,15 @@ const Navbars = () => {
                 )}
               </>
             )}
+            {/* Mercadores também têm acesso ao Marketplace, então este link fica fora do bloco `!isMerchant`. */}
+            <a
+              href="/marketplace"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+            >
+              <Briefcase size={16} />
+              <span>{t.nav.projects}</span>
+            </a>
             {(isMerchant || userData?.admin === true) && (
               <a
                 href="/sales-hub"
