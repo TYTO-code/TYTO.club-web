@@ -11,7 +11,8 @@ import {
   Menu,
   X,
   Landmark,
-  ShieldCheck
+  ShieldCheck,
+  Sparkles
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
@@ -254,6 +255,13 @@ const Navbars = () => {
           </>
         )}
 
+        {(isMerchant || userData?.admin === true) && (
+          <a href="/sales-hub" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
+            <Sparkles size={16} />
+            <span>Sales Hub</span>
+          </a>
+        )}
+
         <div className="h-4 w-px bg-white/10 mx-2" />
         
         <a 
@@ -449,8 +457,18 @@ const Navbars = () => {
                 )}
               </>
             )}
+            {(isMerchant || userData?.admin === true) && (
+              <a
+                href="/sales-hub"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+              >
+                <Sparkles size={16} />
+                <span>Sales Hub</span>
+              </a>
+            )}
             <a
-              href={resolvedGithubUrl} 
+              href={resolvedGithubUrl}
               target="_blank" 
               rel="noopener noreferrer"
               onClick={() => setIsMobileMenuOpen(false)}
