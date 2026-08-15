@@ -45,7 +45,8 @@ export const translations = {
       operator: 'Operador',
       vagas: 'Vagas',
       dominatium: 'Dominatium',
-      credito: 'Crédito'
+      credito: 'Crédito',
+      eleicoes: 'Eleições'
     },
     login: {
       restrictedAccess: 'Acesso Restrito',
@@ -527,7 +528,8 @@ export const translations = {
       operator: 'Operator',
       vagas: 'Openings',
       dominatium: 'Dominatium',
-      credito: 'Credit'
+      credito: 'Credit',
+      eleicoes: 'Elections'
     },
     login: {
       restrictedAccess: 'Restricted Access',
@@ -1009,7 +1011,8 @@ export const translations = {
       operator: 'Operador',
       vagas: 'Vacantes',
       dominatium: 'Dominatium',
-      credito: 'Crédito'
+      credito: 'Crédito',
+      eleicoes: 'Eleições'
     },
     login: {
       restrictedAccess: 'Acceso Restringido',

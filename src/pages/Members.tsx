@@ -11,10 +11,8 @@ import { usePolisList } from '../hooks/usePolisList';
 import DuxMentorshipModal from '../components/modals/DuxMentorshipModal';
 import MemberDetailModal from '../components/modals/MemberDetailModal';
 import { grantConselheiro, revokeConselheiro } from '../services/conselhoService';
-import { checkAccess } from '../utils/tierValidation';
+import { checkAccess, CONSELHO_MIN_TIER as CONSELHEIRO_MIN_TIER } from '../utils/tierValidation';
 import { RESEARCH_FIELDS, getResearchField } from '../config/researchFields';
-
-const CONSELHEIRO_MIN_TIER = 'Comandante';
 
 interface Member {
   id: string;

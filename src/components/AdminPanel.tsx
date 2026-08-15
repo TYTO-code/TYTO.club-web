@@ -23,6 +23,7 @@ import { calculateCouncilSeats } from '../utils/councilFormulas';
 import { usePolisList } from '../hooks/usePolisList';
 import { createPolis } from '../services/polisService';
 import { revokeLegacyAdmin } from '../services/conselhoService';
+import { openConselhoElection, openTribunoElection } from '../services/electionService';
 
 export default function AdminPanel() {
   const { showAlert, showConfirm } = useAlertModal();
@@ -43,6 +44,8 @@ export default function AdminPanel() {
   const [legacyAdmins, setLegacyAdmins] = useState<Array<{ id: string; name?: string; email?: string }>>([]);
   const [loadingLegacyAdmins, setLoadingLegacyAdmins] = useState(false);
   const [revokingLegacyId, setRevokingLegacyId] = useState<string | null>(null);
+  const [conselheiroCounts, setConselheiroCounts] = useState<Record<string, number>>({});
+  const [openingElectionId, setOpeningElectionId] = useState<string | null>(null);
 
   React.useEffect(() => {
     if (activeTab !== 'suspended') return;
@@ -80,6 +83,12 @@ export default function AdminPanel() {
         const conselheiroUids = new Set(conselheirosSnap.docs.map((d) => d.id));
         const legacyDocs = adminsSnap.docs.filter((d) => !conselheiroUids.has(d.id));
 
+        const counts: Record<string, number> = {};
+        conselheirosSnap.docs.forEach((d) => {
+          const cc = d.data()?.countryCode;
+          if (cc) counts[cc] = (counts[cc] ?? 0) + 1;
+        });
+
         if (!cancelled) {
           setLegacyAdmins(
             legacyDocs.map((docSnap) => ({
@@ -88,6 +97,7 @@ export default function AdminPanel() {
               email: docSnap.data()?.email,
             }))
           );
+          setConselheiroCounts(counts);
         }
       } catch (error) {
         console.error('Erro ao auditar admins sem vínculo de Conselheiro:', error);
@@ -697,20 +707,56 @@ export default function AdminPanel() {
                       <th className="py-2 pr-4 font-bold">País</th>
                       <th className="py-2 pr-4 font-bold">Membros ativos</th>
                       <th className="py-2 pr-4 font-bold">Assentos (⌈membros ÷ 10⌉)</th>
+                      <th className="py-2 pr-4 font-bold">Conselheiros assentados</th>
+                      <th className="py-2 pr-4 font-bold">Ação</th>
                     </tr>
                   </thead>
                   <tbody>
                     {Object.entries(countryMemberCounts)
                       .sort(([, a], [, b]) => b - a)
-                      .map(([code, count]) => (
-                        <tr key={code} className="border-b border-white/5 last:border-0">
-                          <td className="py-2 pr-4 text-slate-200 font-bold">
-                            {COUNTRY_OPTIONS.find((option) => option.code === code)?.label ?? code}
-                          </td>
-                          <td className="py-2 pr-4 font-mono text-slate-300">{count}</td>
-                          <td className="py-2 pr-4 font-mono text-red-400 font-bold">{calculateCouncilSeats(count)}</td>
-                        </tr>
-                      ))}
+                      .map(([code, count]) => {
+                        const seats = calculateCouncilSeats(count);
+                        const seated = conselheiroCounts[code] ?? 0;
+                        const hasVacancy = seats > seated;
+                        return (
+                          <tr key={code} className="border-b border-white/5 last:border-0">
+                            <td className="py-2 pr-4 text-slate-200 font-bold">
+                              {COUNTRY_OPTIONS.find((option) => option.code === code)?.label ?? code}
+                            </td>
+                            <td className="py-2 pr-4 font-mono text-slate-300">{count}</td>
+                            <td className="py-2 pr-4 font-mono text-red-400 font-bold">{seats}</td>
+                            <td className="py-2 pr-4 font-mono text-slate-300">{seated}</td>
+                            <td className="py-2 pr-4">
+                              {hasVacancy && (
+                                <button
+                                  type="button"
+                                  disabled={openingElectionId === `conselho-${code}`}
+                                  onClick={async () => {
+                                    if (!auth.currentUser) return;
+                                    setOpeningElectionId(`conselho-${code}`);
+                                    try {
+                                      const meSnap = await getDoc(doc(db, 'users', auth.currentUser.uid));
+                                      await openConselhoElection({
+                                        countryCode: code,
+                                        openedByUid: auth.currentUser.uid,
+                                        openedByName: meSnap.data()?.name ?? 'Conselheiro',
+                                      });
+                                      showAlert('Eleição de Conselheiro aberta.', { type: 'success' });
+                                    } catch (error) {
+                                      showAlert(error instanceof Error ? error.message : 'Não foi possível abrir a eleição.', { type: 'error' });
+                                    } finally {
+                                      setOpeningElectionId(null);
+                                    }
+                                  }}
+                                  className="bg-red-600 hover:bg-red-500 disabled:opacity-50 px-3 py-1 rounded-md font-bold uppercase tracking-widest text-white text-[10px] transition-colors"
+                                >
+                                  Abrir eleição
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
                   </tbody>
                 </table>
               </div>
@@ -723,8 +769,9 @@ export default function AdminPanel() {
               Polis (Art. I / Art. V)
             </h4>
             <p className="text-xs text-slate-500 mb-4">
-              Cidades dentro de um país. Até o motor de eleição de Tribuno existir, a criação fica
-              restrita a admins e nenhuma Polis tem Tribuno atribuído.
+              Cidades dentro de um país. A criação continua restrita a admins; o Tribuno de cada uma é
+              decidido por eleição dos Conselheiros do país (Art. V) — ver "abrir eleição" abaixo, ou a
+              página Eleições.
             </p>
 
             <form
@@ -794,11 +841,36 @@ export default function AdminPanel() {
                         {countryPolis.map((polis) => (
                           <span
                             key={polis.id}
-                            className="text-xs font-bold text-slate-200 bg-slate-800/60 px-3 py-1.5 rounded-full border border-white/10"
+                            className="flex items-center gap-2 text-xs font-bold text-slate-200 bg-slate-800/60 px-3 py-1.5 rounded-full border border-white/10"
                           >
                             {polis.name}
                             {!polis.tribunoUid && (
-                              <span className="text-slate-500 font-normal"> · sem Tribuno</span>
+                              <button
+                                type="button"
+                                disabled={openingElectionId === `tribuno-${polis.id}`}
+                                onClick={async () => {
+                                  if (!auth.currentUser) return;
+                                  setOpeningElectionId(`tribuno-${polis.id}`);
+                                  try {
+                                    const meSnap = await getDoc(doc(db, 'users', auth.currentUser.uid));
+                                    await openTribunoElection({
+                                      polisId: polis.id,
+                                      polisName: polis.name,
+                                      countryCode: polis.countryCode,
+                                      openedByUid: auth.currentUser.uid,
+                                      openedByName: meSnap.data()?.name ?? 'Conselheiro',
+                                    });
+                                    showAlert('Eleição de Tribuno aberta.', { type: 'success' });
+                                  } catch (error) {
+                                    showAlert(error instanceof Error ? error.message : 'Não foi possível abrir a eleição.', { type: 'error' });
+                                  } finally {
+                                    setOpeningElectionId(null);
+                                  }
+                                }}
+                                className="text-red-400 font-normal underline decoration-dotted hover:text-red-300 disabled:opacity-50"
+                              >
+                                sem Tribuno · abrir eleição
+                              </button>
                             )}
                           </span>
                         ))}

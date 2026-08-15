@@ -36,6 +36,7 @@ import TeamsPage from './pages/Teams';
 import VagasPage from './pages/Vagas';
 import DominatiumCentral from './pages/DominatiumCentral';
 import CreditoPage from './pages/CreditoPage';
+import EleicoesPage from './pages/Eleicoes';
 import SalesHub from './pages/SalesHub';
 import ResearchLab from './pages/ResearchLab';
 
@@ -290,6 +291,18 @@ const App = () => {
             user ? (
               <RequireMemberAccount userData={userData}>
                 <CreditoPage />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/eleicoes"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <EleicoesPage userData={userData} />
               </RequireMemberAccount>
             ) : (
               <Navigate to="/login" />

@@ -15,6 +15,10 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.countryCode;
     }
 
+    function getUserPolisId() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.polisId;
+    }
+
     function getProjectData(projectId) {
       return get(/databases/$(database)/documents/project_stats/$(projectId)).data;
     }
@@ -196,6 +200,193 @@ service cloud.firestore {
     match /ledger_meta/{docId} {
       allow read: if isAuthenticated();
       allow write: if isAdmin();
+    }
+
+    function isDominatiumFor(countryCode) {
+      return isAuthenticated() &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.dominatium == true &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.countryCode == countryCode;
+    }
+
+    /** Elegibilidade mínima por patente (Carta Institucional, Art. III/V) — regras não importam `tierValidation.ts`, então a escada é repetida aqui (mesmo padrão já usado por `marketplace_services` abaixo). */
+    function tribunoEligibleTiers() {
+      return ['Centurião', 'Comandante de Linha', 'Elite', 'Barão', 'Senhor da Guerra', 'Suserano', 'Monarca', 'Dominador'];
+    }
+
+    function conselhoEligibleTiers() {
+      return ['Comandante de Linha', 'Elite', 'Barão', 'Senhor da Guerra', 'Suserano', 'Monarca', 'Dominador'];
+    }
+
+    // Pote Nacional — tesouro em Dracmas de cada país, alimentado pelo MINT
+    // da CMT (ver `national_pots.balance` em `nationalPotService.ts`) e
+    // debitado pelo backend externo ao financiar missões nacionais. Leitura
+    // aberta (transparência). Escrita: admin (MINT da CMT, auditado via
+    // `ledger` acima na mesma transação) ou o Representante/Dominatium do
+    // próprio país (reserva/aprovação/veto de `national_mint_requests`
+    // abaixo).
+    match /national_pots/{countryCode} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin() || isDominatiumFor(countryCode);
+    }
+
+    // Solicitações de Mint Nacional propostas por um Conselheiro (hoje só
+    // acessível via CMT, portanto admin) e decididas pelo Representante do
+    // Dominatium do mesmo país (ver `MintApprovalQueue.tsx`) — ou por admin.
+    match /national_mint_requests/{requestId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() &&
+        request.resource.data.proposedByUid == request.auth.uid &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.status == 'pending_approval';
+      allow update: if isAdmin() || isDominatiumFor(resource.data.countryCode);
+      allow delete: if false;
+    }
+
+    // Simulador de Crédito Nacional — o Pote Nacional como credor exclusivo
+    // (Crédito de Proteção contra suspensão; Financiamento de Projeto com
+    // juros). Ao contrário de `national_mint_requests` (só Conselheiro
+    // propõe, já é admin), aqui é o PRÓPRIO membro (não-admin) quem propõe —
+    // por isso a criação não exige `isAdmin()`, só que o `borrowerUid` seja
+    // o próprio chamador. O Pote só é tocado na aprovação (sempre admin, em
+    // `nationalLoanService.ts`), nunca na proposta.
+    match /national_loans/{loanId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.borrowerUid == request.auth.uid &&
+        request.resource.data.kind in ['protection', 'project'] &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.principal is number &&
+        request.resource.data.principal > 0 &&
+        request.resource.data.interestRatePercent is number &&
+        request.resource.data.interestRatePercent >= 0 &&
+        request.resource.data.totalDue is number &&
+        request.resource.data.justification is string &&
+        request.resource.data.justification.size() > 0 &&
+        request.resource.data.status == 'pending_approval';
+      // Aprovação/veto/repagamento (mexe no Pote/Ledger/saldo) exige admin;
+      // o próprio tomador só pode sinalizar "já tenho o valor" no campo
+      // `repaymentRequestedAt`, nada mais.
+      allow update: if isAdmin() ||
+        (resource.data.borrowerUid == request.auth.uid &&
+         resource.data.status == 'active' &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['repaymentRequestedAt']));
+      allow delete: if false;
+    }
+
+    // Eleições genéricas (Carta Institucional, Art. IV/V) — candidatura +
+    // votação secreta-na-interface pra vaga de Tribuno ou vaga de
+    // Conselheiro. Um único documento por eleição; `candidates`/
+    // `votesRound1`/`votesRound2` são mapas keyed por uid pra que cada ator
+    // só possa escrever a PRÓPRIA chave (via diff de mapa), nunca sobrescrever
+    // a de outro. `eligibleVoterUids` é congelado na abertura — é ao mesmo
+    // tempo o roster de votantes e parte da ACL de voto, mesmo idioma de
+    // `disputes.notifiedCouncilorUids`.
+    //
+    // A transição "resolver por prazo vencido" e o sorteio público de empate
+    // são restritos a admin: a apuração roda 100% no cliente (não há Cloud
+    // Function pra validar o resultado contra os votos brutos), então o
+    // único controle real que dá pra aplicar aqui é QUEM pode gravar essa
+    // transição e QUANDO (nunca antes de `closesAt`, via `request.time`, que
+    // não é forjável pelo cliente) — se um candidato comum disparasse essa
+    // escrita, a eleição ficaria travada sem ninguém com permissão de
+    // aplicar o vencedor a `polis.tribunoUid`/`users.conselheiro`.
+    match /eleicoes/{electionId} {
+      allow read: if isAuthenticated() &&
+        (
+          isAdmin() ||
+          request.auth.uid in resource.data.eligibleVoterUids ||
+          request.auth.uid in resource.data.candidates ||
+          (resource.data.type == 'tribuno' && resource.data.polisId == getUserPolisId()) ||
+          (resource.data.type == 'conselho' && resource.data.countryCode == getUserCountryCode())
+        );
+
+      // Abertura: só admin (Conselheiro em exercício), a partir da vaga
+      // detectada em AdminPanel (Polis sem Tribuno / assentos > Conselheiros
+      // assentados). Nasce sempre em 1º turno, sem candidatos/votos.
+      allow create: if isAdmin() &&
+        request.resource.data.type in ['tribuno', 'conselho'] &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.status == 'candidatura_votacao' &&
+        request.resource.data.round == 1 &&
+        request.resource.data.openedByUid == request.auth.uid &&
+        request.resource.data.eligibleVoterUids is list &&
+        request.resource.data.candidates.size() == 0 &&
+        request.resource.data.votesRound1.size() == 0 &&
+        request.resource.data.closesAt is timestamp &&
+        (request.resource.data.type != 'tribuno' || request.resource.data.polisId is string);
+
+      // (1) Candidatura — autocandidatura OU indicação (só Tribuno). Cada
+      // escrita adiciona exatamente UMA chave nova ao mapa `candidates`;
+      // nunca sobrescreve uma chave já existente (candidatura é definitiva).
+      allow update: if isAuthenticated() &&
+        resource.data.status == 'candidatura_votacao' &&
+        request.time < resource.data.closesAt &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['candidates']) &&
+        request.resource.data.candidates.diff(resource.data.candidates).affectedKeys().size() == 1 &&
+        !(request.resource.data.candidates.diff(resource.data.candidates).affectedKeys().hasAny(resource.data.candidates.keys())) &&
+        (
+          (
+            request.resource.data.candidates.diff(resource.data.candidates).affectedKeys().hasOnly([request.auth.uid]) &&
+            (
+              (resource.data.type == 'tribuno' &&
+               getUserPolisId() == resource.data.polisId &&
+               get(/databases/$(database)/documents/users/$(request.auth.uid)).data.tier in tribunoEligibleTiers()) ||
+              (resource.data.type == 'conselho' &&
+               getUserCountryCode() == resource.data.countryCode &&
+               get(/databases/$(database)/documents/users/$(request.auth.uid)).data.tier in conselhoEligibleTiers())
+            )
+          ) ||
+          (
+            resource.data.type == 'tribuno' &&
+            request.auth.uid in resource.data.eligibleVoterUids
+          )
+        );
+
+      // (2) Voto — cédula "secreta na interface" (sigilo real exigiria
+      // apuração fora do alcance do cliente, ver
+      // FEATURES_CARTA_INSTITUCIONAL.md §3, que este repo não tem).
+      // Impedimento (Art. IV/V) bloqueia quem é candidato. `castVote` pode
+      // resolver a eleição na MESMA transação em que o voto é lançado
+      // (maioria absoluta batida antecipadamente) — por isso esta regra não
+      // restringe a chave do mapa como a candidatura faz (não dá pra exigir
+      // "só a própria chave" E "status/resolution também" no mesmo diff);
+      // em vez disso, confia no ator autorizado (Conselheiro votante, sempre
+      // admin nesta base — mesmo modelo já usado em `disputes` acima) pra só
+      // gravar o que a transação realmente decidiu.
+      allow update: if isAdmin() &&
+        request.auth.uid in resource.data.eligibleVoterUids &&
+        !(request.auth.uid in resource.data.candidates) &&
+        resource.data.status in ['candidatura_votacao', 'segundo_turno'] &&
+        request.time < resource.data.closesAt &&
+        (
+          (resource.data.round == 1 && !(request.auth.uid in resource.data.votesRound1)) ||
+          (resource.data.round == 2 && !(request.auth.uid in resource.data.votesRound2))
+        ) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+          ['votesRound1', 'votesRound2', 'status', 'resolution', 'resolvedAt', 'resolvedByUid']
+        );
+
+      // (3) Resolução por prazo vencido / avanço de turno — só admin, só
+      // depois de `closesAt` (tempo do servidor, não forjável pelo cliente).
+      // A apuração em si não é re-validada aqui (ver comentário do match) —
+      // só QUEM e QUANDO.
+      allow update: if isAdmin() &&
+        resource.data.status in ['candidatura_votacao', 'segundo_turno'] &&
+        request.time > resource.data.closesAt &&
+        request.resource.data.status in ['segundo_turno', 'resolvida', 'empate_pendente_sorteio'] &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+          ['status', 'round', 'resolution', 'resolvedAt', 'resolvedByUid', 'closesAt', 'round2CandidateUids', 'votesRound2', 'tiedCandidateUids']
+        );
+
+      // (4) Sorteio público (empate persistente no 2º turno) — só admin.
+      allow update: if isAdmin() &&
+        resource.data.status == 'empate_pendente_sorteio' &&
+        request.resource.data.status == 'resolvida' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+          ['status', 'resolution', 'resolvedAt', 'resolvedByUid', 'drawnBy', 'drawnAt', 'drawSeed']
+        );
+
+      allow delete: if false;
     }
 
     match /notifications/{notificationId} {

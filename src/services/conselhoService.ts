@@ -1,5 +1,11 @@
-import { doc, updateDoc } from 'firebase/firestore';
+import { collection, doc, getDocs, query, updateDoc, where } from 'firebase/firestore';
 import { db } from './firebase';
+
+/** Conselheiros de fato de um país — mesma query já usada em `disputeService.ts`/`nationalLoanService.ts`. */
+export async function findSittingConselheiros(countryCode: string): Promise<string[]> {
+  const snap = await getDocs(query(collection(db, 'users'), where('conselheiro', '==', true), where('countryCode', '==', countryCode)));
+  return snap.docs.map((d) => d.id);
+}
 
 /**
  * Concede a cadeira de Conselheiro (Carta Institucional, Art. III) a um membro.

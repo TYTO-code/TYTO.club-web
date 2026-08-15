@@ -15,7 +15,8 @@ import {
   Sparkles,
   Handshake,
   HandCoins,
-  FlaskConical
+  FlaskConical,
+  Vote
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
@@ -242,6 +243,11 @@ const Navbars = () => {
               <span>{t.nav.credito}</span>
             </a>
 
+            <a href="/eleicoes" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
+              <Vote size={16} />
+              <span>{t.nav.eleicoes}</span>
+            </a>
+
             {userData?.dominatium === true && (
               <a href="/dominatium" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
                 <Landmark size={16} />
@@ -444,6 +450,14 @@ const Navbars = () => {
                 >
                   <ShieldCheck size={16} />
                   <span>{t.nav.credito}</span>
+                </a>
+                <a
+                  href="/eleicoes"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                >
+                  <Vote size={16} />
+                  <span>{t.nav.eleicoes}</span>
                 </a>
                 {userData?.dominatium === true && (
                   <a
