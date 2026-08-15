@@ -19,6 +19,7 @@
     "express": "^5.2.1",
     "firebase": "^12.11.0",
     "firebase-admin": "^13.10.0",
+    "katex": "^0.18.4",
     "lucide-react": "^1.7.0",
     "node-sql-parser": "^5.4.0",
     "react": "^19.2.0",

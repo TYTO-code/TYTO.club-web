@@ -12,7 +12,10 @@ import {
   X,
   Landmark,
   ShieldCheck,
-  Sparkles
+  Sparkles,
+  Handshake,
+  HandCoins,
+  FlaskConical
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
@@ -235,7 +238,7 @@ const Navbars = () => {
             </button>
 
             <a href="/credito" className="flex items-center gap-2 text-slate-400 hover:text-emerald-400 transition-colors text-xs font-bold uppercase tracking-widest">
-              <ShieldCheck size={16} />
+              <HandCoins size={16} />
               <span>{t.nav.credito}</span>
             </a>
 
@@ -248,20 +251,24 @@ const Navbars = () => {
           </>
         )}
 
-        {/* Mercadores também têm acesso ao Marketplace, então este link fica fora do bloco `!isMerchant`. */}
         <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
           <a href="/marketplace" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
-            <Briefcase size={16} />
+            <Handshake size={16} />
             <span>{t.nav.marketplace}</span>
           </a>
         </button>
 
         {(isMerchant || userData?.admin === true) && (
           <a href="/sales-hub" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
-            <Sparkles size={16} />
-            <span>Sales Hub</span>
+            <Briefcase size={16} />
+            <span>Sales</span>
           </a>
         )}
+
+        <a href="/research-lab" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
+          <FlaskConical size={16} />
+          <span>Lab</span>
+        </a>
 
         <div className="h-4 w-px bg-white/10 mx-2" />
         
@@ -470,8 +477,16 @@ const Navbars = () => {
               </a>
             )}
             <a
+              href="/research-lab"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+            >
+              <FlaskConical size={16} />
+              <span>Research Lab</span>
+            </a>
+            <a
               href={resolvedGithubUrl}
-              target="_blank" 
+              target="_blank"
               rel="noopener noreferrer"
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 text-slate-300 hover:text-green-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
