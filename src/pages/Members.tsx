@@ -1,16 +1,18 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Navbars from '../components/navbars.tsx';
-import { Users, User, Search, Shield, Zap, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check } from 'lucide-react';
+import { Users, User, Search, Shield, Zap, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check, Settings } from 'lucide-react';
 // MODIFICADO: Importado o 'auth' do seu serviço Firebase
-import { db, auth } from '../services/firebase'; 
+import { db, auth } from '../services/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { collection, onSnapshot, doc, updateDoc, getDoc } from 'firebase/firestore';
 import { useTranslation } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
 import { usePolisList } from '../hooks/usePolisList';
 import DuxMentorshipModal from '../components/modals/DuxMentorshipModal';
+import MemberDetailModal from '../components/modals/MemberDetailModal';
 import { grantConselheiro, revokeConselheiro } from '../services/conselhoService';
 import { checkAccess } from '../utils/tierValidation';
+import { RESEARCH_FIELDS, getResearchField } from '../config/researchFields';
 
 const CONSELHEIRO_MIN_TIER = 'Comandante';
 
@@ -32,6 +34,7 @@ interface Member {
   polisId?: string;
   duxVecturium?: boolean;
   conselheiro?: boolean;
+  researchField?: string | null;
 }
 
 export default function MembersPage() {
@@ -56,9 +59,11 @@ export default function MembersPage() {
   const [polisIdInput, setPolisIdInput] = useState('');
   const [duxVecturiumInput, setDuxVecturiumInput] = useState(false);
   const [conselheiroInput, setConselheiroInput] = useState(false);
+  const [researchFieldInput, setResearchFieldInput] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const { polisList } = usePolisList();
   const [mentorshipTarget, setMentorshipTarget] = useState<Member | null>(null);
+  const [detailMember, setDetailMember] = useState<Member | null>(null);
 
   // ADICIONADO: useEffect para escutar o estado de autenticação e validar cargo de Admin
   useEffect(() => {
@@ -155,7 +160,8 @@ export default function MembersPage() {
         nationality: nationalityInput.trim(),
         countryCode: normalizedCountryCode,
         polisId: polisIdInput || null,
-        duxVecturium: duxVecturiumInput
+        duxVecturium: duxVecturiumInput,
+        researchField: researchFieldInput || null,
       });
 
       if (conselheiroInput !== wasConselheiro) {
@@ -177,12 +183,14 @@ export default function MembersPage() {
 
   const handleOpenModal = (member: Member) => {
     if (!isAdmin) return;
+    setDetailMember(null);
     setSelectedMember(member);
     setNationalityInput(member.nationality || '');
     setCountryCodeInput(member.countryCode || '');
     setPolisIdInput(member.polisId || '');
     setDuxVecturiumInput(member.duxVecturium || false);
     setConselheiroInput(member.conselheiro || false);
+    setResearchFieldInput(member.researchField || '');
   };
 
   const getStatusColor = (status: string) => {
@@ -388,16 +396,12 @@ export default function MembersPage() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 w-full">
               {filteredMembers.map((member) => (
-                <div 
+                <div
                   key={member.id}
-                  onClick={isAdmin ? () => handleOpenModal(member) : undefined}
-                  className={`p-6 rounded-xl bg-slate-900/40 border border-white/5 transition-all duration-300 group flex flex-col relative overflow-hidden backdrop-blur-sm select-none ${
-                    isAdmin ? 'cursor-pointer hover:border-cyan-500/30 hover:bg-slate-900/60' : 'cursor-default'
-                  }`}
+                  onClick={() => setDetailMember(member)}
+                  className="p-6 rounded-xl bg-slate-900/40 border border-white/5 transition-all duration-300 group flex flex-col relative overflow-hidden backdrop-blur-sm select-none cursor-pointer hover:border-cyan-500/30 hover:bg-slate-900/60"
                 >
-                  {isAdmin && (
-                    <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyan-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                  )}
+                  <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyan-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
                   <div className="flex justify-between items-start gap-4 mb-6">
                     <div className="flex items-center gap-4">
@@ -458,7 +462,14 @@ export default function MembersPage() {
 
                         </div>
                         <p className="text-xs font-mono text-cyan-500/80 mt-0.5">{member.role}</p>
-                        
+
+                        {getResearchField(member.researchField) && (
+                          <span className={`inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-wider ${getResearchField(member.researchField)!.badgeClass}`}>
+                            <span>{getResearchField(member.researchField)!.icon}</span>
+                            {getResearchField(member.researchField)!.label}
+                          </span>
+                        )}
+
                         <div className="flex items-center gap-1.5 mt-1 text-[10px] font-mono text-slate-400">
                           <Globe className="w-3 h-3 text-slate-500 shrink-0" />
                           <span className="truncate max-w-[150px]">
@@ -475,6 +486,16 @@ export default function MembersPage() {
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-2 shrink-0">
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); handleOpenModal(member); }}
+                          title={t.members.clusterSettings}
+                          className="p-1.5 rounded-lg border border-white/5 text-slate-500 hover:text-cyan-300 hover:border-cyan-500/30 hover:bg-cyan-500/10 transition-all"
+                        >
+                          <Settings size={14} />
+                        </button>
+                      )}
                       <span className={`text-[9px] font-mono uppercase font-black tracking-widest px-2.5 py-1 rounded-md border ${getStatusColor(member.status)}`}>
                         {member.status}
                       </span>
@@ -653,6 +674,24 @@ export default function MembersPage() {
                 </select>
               </div>
 
+              <div className="flex flex-col gap-2">
+                <label htmlFor="researchField" className="text-xs uppercase tracking-[0.25em] text-slate-500 font-mono">
+                  Área de Pesquisa
+                </label>
+                <select
+                  id="researchField"
+                  value={researchFieldInput}
+                  onChange={(e) => setResearchFieldInput(e.target.value)}
+                  disabled={isSaving}
+                  className="w-full bg-slate-900/80 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all font-mono disabled:opacity-50"
+                >
+                  <option value="">Nenhuma área definida</option>
+                  {RESEARCH_FIELDS.map((field) => (
+                    <option key={field.id} value={field.id}>{field.icon} {field.label}</option>
+                  ))}
+                </select>
+              </div>
+
               <label className="flex items-center gap-2.5 text-xs text-slate-300 font-mono cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -717,6 +756,20 @@ export default function MembersPage() {
           dux={{ uid: currentUserUid, name: members.find((m) => m.id === currentUserUid)?.name || 'Dux Vecturium' }}
           mentee={{ uid: mentorshipTarget.id, name: mentorshipTarget.name }}
           onClose={() => setMentorshipTarget(null)}
+        />
+      )}
+
+      {detailMember && (
+        <MemberDetailModal
+          member={detailMember}
+          polisName={polisList.find((polis) => polis.id === detailMember.polisId)?.name}
+          projects={memberProjects[detailMember.id] || (detailMember.activeProject ? [detailMember.activeProject] : [])}
+          canManageResearchField={isAdmin}
+          onManageResearchField={() => handleOpenModal(detailMember)}
+          onClose={() => setDetailMember(null)}
+          getGithubHref={getGithubHref}
+          getLinkedinHref={getLinkedinHref}
+          getWebsiteHref={getWebsiteHref}
         />
       )}
     </div>
