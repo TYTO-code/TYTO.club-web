@@ -1,132 +1,452 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Helper function to check if user is a global admin
-    function isGlobalAdmin() {
-      return request.auth != null && 
-             exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+
+    function isAuthenticated() {
+      return request.auth != null;
     }
 
-    function getUserProfile() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    function isAdmin() {
+      return isAuthenticated() &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.admin == true;
     }
 
     function getUserCountryCode() {
-      let userDoc = getUserProfile();
-      return userDoc != null && userDoc.data.countryCode is string ? userDoc.data.countryCode : '';
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.countryCode;
     }
-    
-    // Helper function to check if user is a leader or partner in the project
-    function isProjectMember(projectId) {
-      let projectDoc = get(/databases/$(database)/documents/projects/$(projectId));
-      return projectDoc != null &&
-             (projectDoc.data.members[request.auth.uid] == 'leader' ||
-              projectDoc.data.members[request.auth.uid] == 'partner');
+
+    function getUserPolisId() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.polisId;
     }
-    
-    // Helper function to check if user is a project leader
-    function isProjectLeader(projectId) {
-      let projectDoc = get(/databases/$(database)/documents/projects/$(projectId));
-      return projectDoc != null &&
-             projectDoc.data.members[request.auth.uid] == 'leader';
+
+    function getProjectData(projectId) {
+      return get(/databases/$(database)/documents/project_stats/$(projectId)).data;
     }
-    
-    // --- MARKETPLACE / ECONOMY ---
-    match /marketplaceListings/{listingId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null;
-      allow update: if request.auth != null;
-      allow delete: if false;
+
+    function getProjectRole(projectData) {
+      return (isAuthenticated() && projectData != null && projectData.members != null)
+             ? projectData.members[request.auth.uid]
+             : null;
+    }
+
+
+    function isNotModifyingSensitiveFields() {
+      let sensitiveFields = ['admin', 'tier', 'role', 'saldo', 'dracmas', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium'];
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(sensitiveFields);
+    }
+
+    function hasNoSensitiveFieldsOnCreate() {
+      let data = request.resource.data;
+      return !(data.keys().hasAny(['admin', 'tier', 'role', 'saldo', 'dracmas', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium'])) ||
+             (data.get('admin', false) == false && data.get('tier', 'Iniciante') == 'Iniciante');
+    }
+
+    function suspendedTransitionOk() {
+      return !(resource.data.suspended == true && request.resource.data.suspended != true);
+    }
+
+    match /missions/{missionId} {
+      allow read: if isAuthenticated() &&
+        (
+          isAdmin() ||
+          (
+            resource.data.targetCountries.hasAny([getUserCountryCode(), 'GLOBAL'])
+            &&
+            (
+              resource.data.projectId == null ||
+              resource.data.isPublic == true ||
+              getProjectRole(getProjectData(resource.data.projectId)) != null
+            )
+          )
+        );
+
+      allow create: if isAdmin() ||
+        (
+          request.resource.data.projectId != null &&
+          getProjectRole(getProjectData(request.resource.data.projectId)) == 'leader'
+        );
+
+      allow update, delete: if isAdmin() ||
+        (
+          resource.data.projectId != null &&
+          getProjectRole(getProjectData(resource.data.projectId)) == 'leader'
+        );
+    }
+
+    match /user_missions/{docId} {
+      allow read: if isAuthenticated();
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+    }
+
+    match /missionWatchers/{missionId} {
+      allow read, write: if isAuthenticated();
     }
 
     match /users/{userId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null && request.auth.uid == userId;
-      allow update: if request.auth != null;
-      allow delete: if false;
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() || (isAuthenticated() && request.auth.uid == userId && hasNoSensitiveFieldsOnCreate());
+      allow update: if isAdmin() || (isAuthenticated() && request.auth.uid == userId && isNotModifyingSensitiveFields() && suspendedTransitionOk());
+      allow delete: if isAdmin();
+    }
+
+    match /public_users/{userId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated() && request.auth.uid == userId;
     }
 
     match /transactions/{transactionId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null;
-      allow update: if request.auth != null;
+      allow read: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    match /marketplace_services/{serviceId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        (
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.tier in ['Veterano', 'Elite', 'Comandante', 'Oficial', 'Centurião', 'Dom', 'Lorde'] ||
+          isAdmin()
+        );
+      allow update: if isAdmin() ||
+                    (isAuthenticated() && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == request.auth.uid);
+      allow delete: if isAdmin() || (isAuthenticated() && resource.data.ownerId == request.auth.uid);
+    }
+
+    match /marketplaceListings/{listingId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAdmin() || isAuthenticated();
       allow delete: if false;
     }
 
-    // Default deny all
-    match /{document=**} {
-      allow read, write: false;
-    }
-    
-    // --- PROJECTS COLLECTION ---
-    // Only global admins or project members (leader/partner) can read projects
-    match /projects/{projectId} {
-      allow read: if isGlobalAdmin() || isProjectMember(projectId);
-      
-      // Only leaders or global admins can write/update
-      allow write: if (isGlobalAdmin() || isProjectLeader(projectId)) &&
-                       validateProjectData(request.resource.data);
-      
-      allow delete: if isGlobalAdmin();
+    match /marketplacePurchases/{purchaseId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && request.resource.data.buyerId == request.auth.uid;
+      allow update: if isAdmin() || (isAuthenticated() && resource.data.buyerId == request.auth.uid);
+      allow delete: if false;
     }
 
-    match /project_stats/{projectId} {
-      allow read: if isGlobalAdmin() || isProjectMemberStats(projectId);
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.leader && validateProjectData(request.resource.data);
-      allow update: if isGlobalAdmin() || isProjectLeaderStats(projectId) && validateProjectData(request.resource.data);
-      allow delete: if isGlobalAdmin();
+    match /project_stats/{statsId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() || getProjectRole(request.resource.data) == 'leader';
+      allow update: if isAdmin() || getProjectRole(resource.data) == 'leader';
+      allow delete: if isAdmin();
     }
 
-    // Validate project data structure
-    function validateProjectData(data) {
-      return data.title is string &&
-             data.projectType in ['Startup', 'Enterprise', 'Internal Tool', 'Research'] &&
-             data.leader is string &&
-             data.status in ['Active', 'Development', 'Research', 'On Hold'] &&
-             data.description is string &&
-             (data.clickupListId == null || data.clickupListId is string) &&
-             (data.members == null || data.members is map);
+    // Solicitação de um membro comum pra se vincular a um projeto como
+    // vendedor — ganha Dracmas por venda aprovada, ver `project_sales`
+    // abaixo. Self-service: qualquer autenticado propõe pra si mesmo; só o
+    // líder do projeto (ou admin) decide, porque aprovar só grava
+    // `project_stats.members` (não toca em `users.dracmas`).
+    match /project_seller_requests/{requestId} {
+      allow read: if isAuthenticated() &&
+        (isAdmin() ||
+         resource.data.sellerUid == request.auth.uid ||
+         getProjectRole(getProjectData(resource.data.projectId)) == 'leader');
+      allow create: if isAuthenticated() &&
+        request.resource.data.sellerUid == request.auth.uid &&
+        request.resource.data.projectId is string &&
+        request.resource.data.projectTitle is string &&
+        request.resource.data.sellerName is string &&
+        request.resource.data.status == 'pending_approval';
+      allow update: if isAuthenticated() &&
+        (isAdmin() || getProjectRole(getProjectData(resource.data.projectId)) == 'leader');
+      allow delete: if false;
     }
 
-    function isProjectMemberStats(projectId) {
-      let projectDoc = get(/databases/$(database)/documents/project_stats/$(projectId));
-      return projectDoc != null &&
-             (projectDoc.data.members[request.auth.uid] == 'leader' ||
-              projectDoc.data.members[request.auth.uid] == 'partner');
+    // Venda auto-declarada por um vendedor já aprovado
+    // (`project_stats.members[uid] == 'seller'`) de um projeto. O valor em
+    // Dracmas é proposto pelo próprio vendedor e só é efetivamente creditado
+    // quando aprovado — ver `approveSale` em `projectSaleService.ts`. A
+    // aprovação exige admin (não líder): ela credita `users.dracmas`, e a
+    // regra de `users` acima só permite isso com `isAdmin()`.
+    match /project_sales/{saleId} {
+      allow read: if isAuthenticated() &&
+        (isAdmin() ||
+         resource.data.sellerUid == request.auth.uid ||
+         getProjectRole(getProjectData(resource.data.projectId)) == 'leader');
+      allow create: if isAuthenticated() &&
+        request.resource.data.sellerUid == request.auth.uid &&
+        request.resource.data.projectId is string &&
+        request.resource.data.clientName is string &&
+        request.resource.data.amount is number && request.resource.data.amount > 0 &&
+        request.resource.data.rewardDracmas is number && request.resource.data.rewardDracmas > 0 &&
+        request.resource.data.status == 'pending_approval' &&
+        getProjectRole(getProjectData(request.resource.data.projectId)) == 'seller';
+      allow update: if isAdmin();
+      allow delete: if false;
     }
 
-    function isProjectLeaderStats(projectId) {
-      let projectDoc = get(/databases/$(database)/documents/project_stats/$(projectId));
-      return projectDoc != null &&
-             projectDoc.data.members[request.auth.uid] == 'leader';
-    }
-    
-    // --- MISSIONS COLLECTION ---
-    // Project-scoped missions are region locked to the user's country or GLOBAL visibility.
-    match /projects/{projectId}/missions/{missionId} {
-      allow read: if request.auth != null && (isGlobalAdmin() || isProjectMember(projectId)) &&
-        resource.data.targetCountries.hasAny([getUserCountryCode(), 'GLOBAL']);
-      allow write: if isGlobalAdmin();
+    // Ledger da CMT — registro imutável usado por `project_sales` (e por
+    // `dux_mentorias`/pagamento de mentoria) pra creditar Dracmas de forma
+    // auditável. Só admin grava; leitura aberta (transparência).
+    match /ledger/{transactionId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() &&
+        request.resource.data.type in ['MINT', 'BURN', 'TRANSFER', 'REWARD', 'TAX', 'REFUND', 'GRANT'] &&
+        request.resource.data.origin is string &&
+        request.resource.data.destination is string &&
+        request.resource.data.amount is number &&
+        request.resource.data.amount > 0 &&
+        request.resource.data.reason is string &&
+        request.resource.data.reason.size() > 0 &&
+        request.resource.data.authorizedBy is string;
+      allow update, delete: if false;
     }
 
-    // Legacy top-level missions collection remains restricted to admins.
-    match /missions/{missionId} {
-      allow read: if false;
-      allow write: if isGlobalAdmin();
+    // Contadores agregados do Ledger (sequência + oferta total emitida).
+    match /ledger_meta/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
     }
-    
-    // --- ADMINS COLLECTION (Access Control) ---
-    // Only admins can read/write, used for role verification
-    match /admins/{adminId} {
-      allow read: if request.auth != null && request.auth.uid == adminId;
-      allow write: if isGlobalAdmin();
+
+    function isDominatiumFor(countryCode) {
+      return isAuthenticated() &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.dominatium == true &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.countryCode == countryCode;
     }
-    
-    // --- TRANSACTIONS / AUDIT LOG ---
-    match /transactions/{transactionId} {
-      allow read: if request.auth != null;
-      allow write: if isGlobalAdmin();
+
+    /** Elegibilidade mínima por patente (Carta Institucional, Art. III/V) — regras não importam `tierValidation.ts`, então a escada é repetida aqui (mesmo padrão já usado por `marketplace_services` abaixo). */
+    function tribunoEligibleTiers() {
+      return ['Centurião', 'Comandante de Linha', 'Elite', 'Barão', 'Senhor da Guerra', 'Suserano', 'Monarca', 'Dominador'];
+    }
+
+    function conselhoEligibleTiers() {
+      return ['Comandante de Linha', 'Elite', 'Barão', 'Senhor da Guerra', 'Suserano', 'Monarca', 'Dominador'];
+    }
+
+    // Pote Nacional — tesouro em Dracmas de cada país, alimentado pelo MINT
+    // da CMT (ver `national_pots.balance` em `nationalPotService.ts`) e
+    // debitado pelo backend externo ao financiar missões nacionais. Leitura
+    // aberta (transparência). Escrita: admin (MINT da CMT, auditado via
+    // `ledger` acima na mesma transação) ou o Representante/Dominatium do
+    // próprio país (reserva/aprovação/veto de `national_mint_requests`
+    // abaixo).
+    match /national_pots/{countryCode} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin() || isDominatiumFor(countryCode);
+    }
+
+    // Solicitações de Mint Nacional propostas por um Conselheiro (hoje só
+    // acessível via CMT, portanto admin) e decididas pelo Representante do
+    // Dominatium do mesmo país (ver `MintApprovalQueue.tsx`) — ou por admin.
+    match /national_mint_requests/{requestId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() &&
+        request.resource.data.proposedByUid == request.auth.uid &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.status == 'pending_approval';
+      allow update: if isAdmin() || isDominatiumFor(resource.data.countryCode);
+      allow delete: if false;
+    }
+
+    // Simulador de Crédito Nacional — o Pote Nacional como credor exclusivo
+    // (Crédito de Proteção contra suspensão; Financiamento de Projeto com
+    // juros). Ao contrário de `national_mint_requests` (só Conselheiro
+    // propõe, já é admin), aqui é o PRÓPRIO membro (não-admin) quem propõe —
+    // por isso a criação não exige `isAdmin()`, só que o `borrowerUid` seja
+    // o próprio chamador. O Pote só é tocado na aprovação (sempre admin, em
+    // `nationalLoanService.ts`), nunca na proposta.
+    match /national_loans/{loanId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.borrowerUid == request.auth.uid &&
+        request.resource.data.kind in ['protection', 'project'] &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.principal is number &&
+        request.resource.data.principal > 0 &&
+        request.resource.data.interestRatePercent is number &&
+        request.resource.data.interestRatePercent >= 0 &&
+        request.resource.data.totalDue is number &&
+        request.resource.data.justification is string &&
+        request.resource.data.justification.size() > 0 &&
+        request.resource.data.status == 'pending_approval';
+      // Aprovação/veto/repagamento (mexe no Pote/Ledger/saldo) exige admin;
+      // o próprio tomador só pode sinalizar "já tenho o valor" no campo
+      // `repaymentRequestedAt`, nada mais.
+      allow update: if isAdmin() ||
+        (resource.data.borrowerUid == request.auth.uid &&
+         resource.data.status == 'active' &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['repaymentRequestedAt']));
+      allow delete: if false;
+    }
+
+    // Eleições genéricas (Carta Institucional, Art. IV/V) — candidatura +
+    // votação secreta-na-interface pra vaga de Tribuno ou vaga de
+    // Conselheiro. Um único documento por eleição; `candidates`/
+    // `votesRound1`/`votesRound2` são mapas keyed por uid pra que cada ator
+    // só possa escrever a PRÓPRIA chave (via diff de mapa), nunca sobrescrever
+    // a de outro. `eligibleVoterUids` é congelado na abertura — é ao mesmo
+    // tempo o roster de votantes e parte da ACL de voto, mesmo idioma de
+    // `disputes.notifiedCouncilorUids`.
+    //
+    // A transição "resolver por prazo vencido" e o sorteio público de empate
+    // são restritos a admin: a apuração roda 100% no cliente (não há Cloud
+    // Function pra validar o resultado contra os votos brutos), então o
+    // único controle real que dá pra aplicar aqui é QUEM pode gravar essa
+    // transição e QUANDO (nunca antes de `closesAt`, via `request.time`, que
+    // não é forjável pelo cliente) — se um candidato comum disparasse essa
+    // escrita, a eleição ficaria travada sem ninguém com permissão de
+    // aplicar o vencedor a `polis.tribunoUid`/`users.conselheiro`.
+    match /eleicoes/{electionId} {
+      allow read: if isAuthenticated() &&
+        (
+          isAdmin() ||
+          request.auth.uid in resource.data.eligibleVoterUids ||
+          request.auth.uid in resource.data.candidates ||
+          (resource.data.type == 'tribuno' && resource.data.polisId == getUserPolisId()) ||
+          (resource.data.type == 'conselho' && resource.data.countryCode == getUserCountryCode())
+        );
+
+      // Abertura: só admin (Conselheiro em exercício), a partir da vaga
+      // detectada em AdminPanel (Polis sem Tribuno / assentos > Conselheiros
+      // assentados). Nasce sempre em 1º turno, sem candidatos/votos.
+      allow create: if isAdmin() &&
+        request.resource.data.type in ['tribuno', 'conselho'] &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.status == 'candidatura_votacao' &&
+        request.resource.data.round == 1 &&
+        request.resource.data.openedByUid == request.auth.uid &&
+        request.resource.data.eligibleVoterUids is list &&
+        request.resource.data.candidates.size() == 0 &&
+        request.resource.data.votesRound1.size() == 0 &&
+        request.resource.data.closesAt is timestamp &&
+        (request.resource.data.type != 'tribuno' || request.resource.data.polisId is string);
+
+      // (1) Candidatura — autocandidatura OU indicação (só Tribuno). Cada
+      // escrita adiciona exatamente UMA chave nova ao mapa `candidates`;
+      // nunca sobrescreve uma chave já existente (candidatura é definitiva).
+      allow update: if isAuthenticated() &&
+        resource.data.status == 'candidatura_votacao' &&
+        request.time < resource.data.closesAt &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['candidates']) &&
+        request.resource.data.candidates.diff(resource.data.candidates).affectedKeys().size() == 1 &&
+        !(request.resource.data.candidates.diff(resource.data.candidates).affectedKeys().hasAny(resource.data.candidates.keys())) &&
+        (
+          (
+            request.resource.data.candidates.diff(resource.data.candidates).affectedKeys().hasOnly([request.auth.uid]) &&
+            (
+              (resource.data.type == 'tribuno' &&
+               getUserPolisId() == resource.data.polisId &&
+               get(/databases/$(database)/documents/users/$(request.auth.uid)).data.tier in tribunoEligibleTiers()) ||
+              (resource.data.type == 'conselho' &&
+               getUserCountryCode() == resource.data.countryCode &&
+               get(/databases/$(database)/documents/users/$(request.auth.uid)).data.tier in conselhoEligibleTiers())
+            )
+          ) ||
+          (
+            resource.data.type == 'tribuno' &&
+            request.auth.uid in resource.data.eligibleVoterUids
+          )
+        );
+
+      // (2) Voto — cédula "secreta na interface" (sigilo real exigiria
+      // apuração fora do alcance do cliente, ver
+      // FEATURES_CARTA_INSTITUCIONAL.md §3, que este repo não tem).
+      // Impedimento (Art. IV/V) bloqueia quem é candidato. `castVote` pode
+      // resolver a eleição na MESMA transação em que o voto é lançado
+      // (maioria absoluta batida antecipadamente) — por isso esta regra não
+      // restringe a chave do mapa como a candidatura faz (não dá pra exigir
+      // "só a própria chave" E "status/resolution também" no mesmo diff);
+      // em vez disso, confia no ator autorizado (Conselheiro votante, sempre
+      // admin nesta base — mesmo modelo já usado em `disputes` acima) pra só
+      // gravar o que a transação realmente decidiu.
+      allow update: if isAdmin() &&
+        request.auth.uid in resource.data.eligibleVoterUids &&
+        !(request.auth.uid in resource.data.candidates) &&
+        resource.data.status in ['candidatura_votacao', 'segundo_turno'] &&
+        request.time < resource.data.closesAt &&
+        (
+          (resource.data.round == 1 && !(request.auth.uid in resource.data.votesRound1)) ||
+          (resource.data.round == 2 && !(request.auth.uid in resource.data.votesRound2))
+        ) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+          ['votesRound1', 'votesRound2', 'status', 'resolution', 'resolvedAt', 'resolvedByUid']
+        );
+
+      // (3) Resolução por prazo vencido / avanço de turno — só admin, só
+      // depois de `closesAt` (tempo do servidor, não forjável pelo cliente).
+      // A apuração em si não é re-validada aqui (ver comentário do match) —
+      // só QUEM e QUANDO.
+      allow update: if isAdmin() &&
+        resource.data.status in ['candidatura_votacao', 'segundo_turno'] &&
+        request.time > resource.data.closesAt &&
+        request.resource.data.status in ['segundo_turno', 'resolvida', 'empate_pendente_sorteio'] &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+          ['status', 'round', 'resolution', 'resolvedAt', 'resolvedByUid', 'closesAt', 'round2CandidateUids', 'votesRound2', 'tiedCandidateUids']
+        );
+
+      // (4) Sorteio público (empate persistente no 2º turno) — só admin.
+      allow update: if isAdmin() &&
+        resource.data.status == 'empate_pendente_sorteio' &&
+        request.resource.data.status == 'resolvida' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+          ['status', 'resolution', 'resolvedAt', 'resolvedByUid', 'drawnBy', 'drawnAt', 'drawSeed']
+        );
+
+      allow delete: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.userId == request.auth.uid || resource.data.userId == 'all' || isAdmin());
+      allow update: if isAuthenticated() &&
+        (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() &&
+        request.resource.data.userId is string &&
+        request.resource.data.title is string &&
+        request.resource.data.message is string;
+    }
+
+
+    match /polis/{polisId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /disputes/{disputeId} {
+      allow read: if isAuthenticated() &&
+        (isAdmin() ||
+         resource.data.raisedByUid == request.auth.uid ||
+         resource.data.accusedUid == request.auth.uid ||
+         request.auth.uid in resource.data.notifiedCouncilorUids);
+      allow create: if isAuthenticated() &&
+        request.resource.data.raisedByUid == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.accusedUid is string &&
+        request.resource.data.missionId is string &&
+        request.resource.data.notifiedCouncilorUids is list;
+      allow update: if isAdmin() && request.auth.uid in resource.data.notifiedCouncilorUids;
+      allow delete: if false;
+    }
+
+    match /dux_mentorias/{mentoriaId} {
+      allow read: if isAuthenticated() &&
+        (isAdmin() ||
+         request.auth.uid == resource.data.duxUid ||
+         request.auth.uid == resource.data.mentoradoUid);
+      allow create: if isAuthenticated() &&
+        request.resource.data.duxUid == request.auth.uid &&
+        request.resource.data.mentoradoUid != request.auth.uid &&
+        request.resource.data.status == 'pendente_confirmacao' &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.duxVecturium == true;
+      allow update: if isAdmin() ||
+        request.auth.uid == resource.data.duxUid ||
+        request.auth.uid == resource.data.mentoradoUid;
+      allow delete: if false;
+    }
+
+    match /merchantSales/{saleId} {
+      allow read: if isAuthenticated() &&
+        (isAdmin() || resource.data.merchantUid == request.auth.uid);
+      allow create: if isAuthenticated() && request.resource.data.merchantUid == request.auth.uid;
+      allow update: if isAuthenticated() &&
+        (isAdmin() || resource.data.merchantUid == request.auth.uid);
+      allow delete: if false;
     }
   }
 }

@@ -10,6 +10,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
+import toast from 'react-hot-toast';
 import { db } from '../services/firebase';
 
 export type NotificationType = 'info' | 'alert' | 'success' | 'critical';
@@ -42,9 +43,21 @@ export function useNotifications(userId?: string | null) {
       orderBy('createdAt', 'desc')
     );
 
+    let isInitialSnapshot = true;
+
     const unsubscribe = onSnapshot(
       notificationsQuery,
       (snapshot) => {
+        if (!isInitialSnapshot) {
+          snapshot.docChanges().forEach((change) => {
+            if (change.type === 'added') {
+              const data = change.doc.data() as Omit<AppNotification, 'id'>;
+              toast(data.title || data.message);
+            }
+          });
+        }
+        isInitialSnapshot = false;
+
         const nextNotifications = snapshot.docs.map((item) => ({
           id: item.id,
           ...(item.data() as Omit<AppNotification, 'id'>),

@@ -4,10 +4,8 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
   signInWithPopup,
   GoogleAuthProvider,
-  updateProfile,
 } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import {
@@ -18,26 +16,25 @@ import {
   Loader2,
   Mail,
   Lock,
-  User,
   Users,
 } from 'lucide-react';
 
 import { auth, db } from '../services/firebase';
 import { bootstrapUser } from '../services/userService';
 import { useTranslation } from '../hooks/useTranslation';
+import { getSeasonBackground } from '../utils/season';
+import SnowEffect from '../components/SnowEffect';
 
 export default function Login() {
   const navigate = useNavigate();
   const { t, locale } = useTranslation();
 
-  const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [error, setError] = useState('');
 
   const [formData, setFormData] = useState({
-    name: '',
     email: '',
     password: '',
   });
@@ -52,23 +49,17 @@ export default function Login() {
         case 'auth/user-not-found':
           return t.login.invalidCredentials || 'E-mail ou senha incorretos.';
 
-        case 'auth/email-already-in-use':
-          return t.login.emailInUse || 'Este e-mail já está em uso.';
-
-        case 'auth/weak-password':
-          return 'A senha deve possuir pelo menos 6 caracteres.';
-
         case 'auth/invalid-email':
-          return 'Informe um endereço de e-mail válido.';
+          return t.login.invalidEmail;
 
         case 'auth/popup-closed-by-user':
-          return 'A janela de autenticação foi fechada.';
+          return t.login.popupClosed;
 
         case 'auth/popup-blocked':
-          return 'O navegador bloqueou a janela de autenticação.';
+          return t.login.popupBlocked;
 
         case 'auth/network-request-failed':
-          return 'Não foi possível conectar ao serviço de autenticação.';
+          return t.login.networkError;
       }
     }
 
@@ -128,47 +119,14 @@ export default function Login() {
     setError('');
 
     try {
-      if (isLogin) {
-        const credential = await signInWithEmailAndPassword(
-          auth,
-          formData.email.trim(),
-          formData.password
-        );
+      const credential = await signInWithEmailAndPassword(
+        auth,
+        formData.email.trim(),
+        formData.password
+      );
 
-        await bootstrapUser(credential.user.displayName || undefined);
-        navigate('/dashboard');
-      } else {
-        const userCredential = await createUserWithEmailAndPassword(
-          auth,
-          formData.email.trim(),
-          formData.password
-        );
-        const user = userCredential.user;
-
-        await updateProfile(user, { displayName: formData.name });
-
-        await setDoc(doc(db, 'users', user.uid), {
-          uid: user.uid,
-          name: formData.name,
-          email: formData.email,
-          xp: 0,
-          tier: 'Neófito',
-          dracmas: 50,
-          locale,
-          createdAt: new Date().toISOString(),
-        });
-
-        await setDoc(doc(db, 'public_users', user.uid), {
-          uid: user.uid,
-          name: formData.name,
-          tier: 'Neófito',
-          dracmas: 50,
-          locale,
-        });
-
-        await bootstrapUser(formData.name);
-        navigate('/dashboard');
-      }
+      await bootstrapUser(credential.user.displayName || undefined);
+      navigate('/dashboard');
     } catch (err) {
       console.error('Erro de autenticação:', err);
       setError(getErrorMessage(err));
@@ -179,11 +137,11 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-[#06080f] flex flex-col relative overflow-hidden font-sans text-slate-200">
-      {/* Imagem de fundo */}
+      {/* Imagem de fundo (varia conforme a estação do ano atual) */}
       <div
         className="absolute inset-0 bg-cover bg-center scale-110 pointer-events-none blur-sm brightness-[0.4]"
         style={{
-          backgroundImage: "url('/octum.png')",
+          backgroundImage: `url('${getSeasonBackground()}')`,
         }}
       />
 
@@ -200,6 +158,9 @@ export default function Login() {
           }}
         />
       </div>
+
+      {/* Neve caindo */}
+      <SnowEffect />
 
       {/* Cabeçalho */}
       <header className="relative z-10 flex items-center justify-between px-6 py-6">
@@ -223,7 +184,7 @@ export default function Login() {
             className="flex items-center gap-2 text-sm text-slate-400 hover:text-[#00e5ff] transition-colors group"
           >
             <Users className="h-4 w-4 group-hover:scale-110 transition-transform" />
-            Ver Hierarquia
+            {t.login.viewHierarchy}
           </button>
         </div>
 
@@ -260,13 +221,9 @@ export default function Login() {
             </div>
 
             <h1 className="text-3xl font-black text-white tracking-tighter uppercase">
-              {isLogin
-                ? t.login.memberArea || 'Área do '
-                : t.login.recruitArea || 'Recrutamento '}
+              {t.login.memberArea || 'Área do '}{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-[#00e5ff]">
-                {isLogin
-                  ? t.login.memberLabel || 'Membro'
-                  : t.login.recruitLabel || 'Recruta'}
+                {t.login.memberLabel || ' Membro'}
               </span>
             </h1>
           </div>
@@ -283,36 +240,6 @@ export default function Login() {
                     className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs text-center"
                   >
                     {error}
-                  </div>
-                )}
-
-                {/* Nome (apenas Cadastro) */}
-                {!isLogin && (
-                  <div className="space-y-2">
-                    <label
-                      htmlFor="login-name"
-                      className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1"
-                    >
-                      {t.login.identification || 'Nome / Codinome'}
-                    </label>
-                    <div className="relative">
-                      <User
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600"
-                        size={18}
-                      />
-                      <input
-                        id="login-name"
-                        type="text"
-                        placeholder={t.login.yourName || 'Seu nome'}
-                        value={formData.name}
-                        onChange={(e) =>
-                          setFormData({ ...formData, name: e.target.value })
-                        }
-                        disabled={isLoading || isGoogleLoading}
-                        required
-                        className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg text-white h-12 pl-10 pr-3 outline-none transition-all disabled:opacity-50"
-                      />
-                    </div>
                   </div>
                 )}
 
@@ -365,9 +292,7 @@ export default function Login() {
                       onChange={(e) =>
                         setFormData({ ...formData, password: e.target.value })
                       }
-                      autoComplete={
-                        isLogin ? 'current-password' : 'new-password'
-                      }
+                      autoComplete="current-password"
                       minLength={6}
                       disabled={isLoading || isGoogleLoading}
                       required
@@ -378,7 +303,7 @@ export default function Login() {
                       onClick={() => setShowPassword((prev) => !prev)}
                       disabled={isLoading || isGoogleLoading}
                       aria-label={
-                        showPassword ? 'Ocultar senha' : 'Mostrar senha'
+                        showPassword ? t.login.hidePassword : t.login.showPassword
                       }
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-purple-400 transition-colors disabled:opacity-50"
                     >
@@ -401,35 +326,16 @@ export default function Login() {
                   <span className="relative z-10">
                     {isLoading ? (
                       <Loader2 className="h-5 w-5 animate-spin" />
-                    ) : isLogin ? (
-                      t.login.enter || 'Entrar'
                     ) : (
-                      t.login.finishRegister || 'Finalizar Cadastro'
+                      t.login.enter || 'Entrar'
                     )}
                   </span>
                 </button>
               </form>
 
-              {/* Botão para alternar entre Login e Cadastro */}
-              <div className="mt-6 text-center">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsLogin((prev) => !prev);
-                    setError('');
-                  }}
-                  className="text-xs text-slate-400 hover:text-purple-400 transition-colors underline underline-offset-4"
-                >
-                  {isLogin
-                    ? 'Ainda não tem conta? Recrute-se'
-                    : 'Já é um membro? Fazer login'}
-                </button>
-              </div>
-
               <div className="mt-6 pt-6 border-t border-white/5 text-center">
                 <p className="text-[11px] text-slate-500">
-                  Dúvidas sobre o acesso? Entre em contato com um administrador
-                  do Conselho.
+                  {t.login.helpContact}
                 </p>
               </div>
             </div>

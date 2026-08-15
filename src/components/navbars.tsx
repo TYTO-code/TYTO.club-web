@@ -1,21 +1,30 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  User, 
-  Users, 
-  LogOut, 
-  Target, 
-  Briefcase, 
-  GitBranch, 
-  CheckSquare, 
+import {
+  User,
+  Users,
+  LogOut,
+  Target,
+  Briefcase,
+  GitBranch,
+  CheckSquare,
   Home,
   Menu,
-  X 
+  X,
+  Landmark,
+  ShieldCheck,
+  Sparkles,
+  Handshake,
+  HandCoins,
+  Vote
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
+import { useNotifications } from '../hooks/useNotifications';
+import { useHasActionableEleicoes } from '../hooks/useHasActionableEleicoes';
 import { useTranslation } from '../hooks/useTranslation';
 import { signOut } from 'firebase/auth';
 import { auth } from '../services/firebase';
 import EditProfileModal from './EditProfileModal';
+import NotificationsPanel from './NotificationsPanel';
 
 interface Rank {
   name: string;
@@ -130,8 +139,16 @@ const getDynamicProgress = (userXp: number) => {
 const Navbars = () => {
   const { userData, loading } = useUserData();
   const { t } = useTranslation();
-  const [isModalOpen, setIsModalOpen] = useState(false);  
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const { notifications, markAllAsRead, clearNotification, removeNotification } = useNotifications(userData?.uid);
+  const hasActionableEleicoes = useHasActionableEleicoes(userData);
+  // Em dev, o link sempre aparece pra facilitar testar o fluxo de eleições
+  // sem precisar seedar uma eleição aberta pra este usuário — mas o brilho
+  // continua só ligado quando há algo de fato acionável, então o "chamar
+  // atenção" nunca falsifica o estado real dos dados.
+  const showEleicoesLink = import.meta.env.DEV || hasActionableEleicoes;
 
   useEffect(() => {
     if (isMobileMenuOpen) {
@@ -154,8 +171,9 @@ const Navbars = () => {
   }
 
   const userXp = userData?.xp || 0;
+  const isMerchant = userData?.accountType === 'merchant';
 
-  const { 
+  const {
     currentRank, 
     nextRank, 
     nextLevelXp, 
@@ -177,6 +195,10 @@ const Navbars = () => {
         @keyframes pulse-line {
           0%, 100% { opacity: 0.3; width: 40%; }
           50% { opacity: 0.8; width: 75%; }
+        }
+        @keyframes eleicoes-glow {
+          0%, 100% { box-shadow: 0 0 6px 1px rgba(167,139,250,0.35); }
+          50% { box-shadow: 0 0 16px 5px rgba(167,139,250,0.85); }
         }
       `}} />
 
@@ -211,26 +233,63 @@ const Navbars = () => {
           <Home size={16} />
           <span>{t.nav.domus}</span>
         </a>
+        {!isMerchant && (
+          <>
+            <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
+              <a href="/members" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+                <Users size={16} />
+                <span>{t.nav.members}</span>
+              </a>
+            </button>
+            <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
+              <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+                <Target size={16} />
+                <span>{t.nav.missions}</span>
+              </a>
+            </button>
+
+            <a href="/carteira" className="flex items-center gap-2 text-slate-400 hover:text-amber-400 transition-colors text-xs font-bold uppercase tracking-widest">
+              <HandCoins size={16} />
+              <span>{t.nav.carteira}</span>
+            </a>
+
+            {showEleicoesLink && (
+              <a
+                href="/eleicoes"
+                className="relative flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest rounded-md px-1"
+                style={hasActionableEleicoes ? { animation: 'eleicoes-glow 2s ease-in-out infinite' } : undefined}
+              >
+                <Vote size={16} />
+                <span>{t.nav.eleicoes}</span>
+                {hasActionableEleicoes && (
+                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-violet-400 animate-pulse" />
+                )}
+              </a>
+            )}
+
+            {userData?.dominatium === true && (
+              <a href="/dominatium" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
+                <Landmark size={16} />
+                <span>{t.nav.dominatium}</span>
+              </a>
+            )}
+          </>
+        )}
+
         <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-          <a href="/members" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
-            <Users size={16} />
-            <span>{t.nav.members}</span>
-          </a>
-        </button>
-        <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-          <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
-            <Target size={16} />
-            <span>{t.nav.missions}</span>
-          </a>
-        </button>
-        
-        <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-           <a href="/marketplace" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
-            <Briefcase size={16} />
+          <a href="/marketplace" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+            <Handshake size={16} />
             <span>{t.nav.marketplace}</span>
           </a>
         </button>
-        
+
+        {(isMerchant || userData?.admin === true) && (
+          <a href="/sales-hub" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
+            <Briefcase size={16} />
+            <span>Sales</span>
+          </a>
+        )}
+
         <div className="h-4 w-px bg-white/10 mx-2" />
         
         <a 
@@ -249,7 +308,17 @@ const Navbars = () => {
       </div>
 
       <div className="flex items-center justify-end gap-3 sm:gap-4 flex-1 md:flex-initial">
-        
+
+        <NotificationsPanel
+          notifications={notifications}
+          isOpen={isNotificationsOpen}
+          onToggle={() => setIsNotificationsOpen((prev) => !prev)}
+          onMarkAllAsRead={markAllAsRead}
+          onClearNotification={clearNotification}
+          onRemoveNotification={removeNotification}
+          unreadCount={notifications.length}
+        />
+
         <div className="hidden md:flex items-center gap-3 pl-6 border-l border-white/10">
           <div 
             className="text-right cursor-pointer hover:opacity-80 transition-opacity"
@@ -370,33 +439,80 @@ const Navbars = () => {
               <Home size={16} />
               <span>{t.nav.domus}</span>
             </a>
-            <a 
-              href="/members" 
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
-            >
-              <Users size={16} />
-              <span>{t.nav.members}</span>
-            </a>
-            <a 
-              href="/missions" 
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
-            >
-              <Target size={16} />
-              <span>{t.nav.missions}</span>
-            </a>
-            <a 
-              href="/marketplace" 
+            {!isMerchant && (
+              <>
+                <a
+                  href="/members"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                >
+                  <Users size={16} />
+                  <span>{t.nav.members}</span>
+                </a>
+                <a
+                  href="/missions"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                >
+                  <Target size={16} />
+                  <span>{t.nav.missions}</span>
+                </a>
+                <a
+                  href="/carteira"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-3 text-slate-300 hover:text-amber-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                >
+                  <ShieldCheck size={16} />
+                  <span>{t.nav.carteira}</span>
+                </a>
+                {showEleicoesLink && (
+                  <a
+                    href="/eleicoes"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="relative flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                    style={hasActionableEleicoes ? { animation: 'eleicoes-glow 2s ease-in-out infinite' } : undefined}
+                  >
+                    <Vote size={16} />
+                    <span>{t.nav.eleicoes}</span>
+                    {hasActionableEleicoes && (
+                      <span className="absolute right-2 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-violet-400 animate-pulse" />
+                    )}
+                  </a>
+                )}
+                {userData?.dominatium === true && (
+                  <a
+                    href="/dominatium"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                  >
+                    <Landmark size={16} />
+                    <span>{t.nav.dominatium}</span>
+                  </a>
+                )}
+              </>
+            )}
+            {/* Mercadores também têm acesso ao Marketplace, então este link fica fora do bloco `!isMerchant`. */}
+            <a
+              href="/marketplace"
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
             >
               <Briefcase size={16} />
               <span>{t.nav.projects}</span>
             </a>
-            <a 
-              href={resolvedGithubUrl} 
-              target="_blank" 
+            {(isMerchant || userData?.admin === true) && (
+              <a
+                href="/sales-hub"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+              >
+                <Sparkles size={16} />
+                <span>Sales Hub</span>
+              </a>
+            )}
+            <a
+              href={resolvedGithubUrl}
+              target="_blank"
               rel="noopener noreferrer"
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 text-slate-300 hover:text-green-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"

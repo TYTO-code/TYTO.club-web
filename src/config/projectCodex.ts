@@ -49,7 +49,12 @@ export interface ProjectStats {
   startDate: string;             // ISO date
   estimatedCompletion?: string;  // ISO date
   description: string;
-  
+
+  // Business metrics used by the IPT (Índice de Progresso do Projeto) ranking
+  cac?: number; // Customer Acquisition Cost
+  ltv?: number; // Customer Lifetime Value
+  roi?: number; // Return on Investment (%)
+
   // ClickUp integration for Demand Tracker
   clickupWorkspaceId?: string;        // ClickUp Workspace ID (team_id) for fetching all tasks
   

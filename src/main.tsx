@@ -4,13 +4,16 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App.tsx'
 import './index.css'
 import { LanguageProvider } from './hooks/useTranslation'
+import { AlertModalProvider } from './components/AlertModalProvider'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <LanguageProvider>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <AlertModalProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </AlertModalProvider>
     </LanguageProvider>
   </StrictMode>,
 )

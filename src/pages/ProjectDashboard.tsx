@@ -2,9 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import { ShieldAlert } from 'lucide-react';
-import { doc, updateDoc, arrayUnion, serverTimestamp } from 'firebase/firestore';
-import { useNotifications } from '../hooks/useNotifications';
-import NotificationsPanel from '../components/NotificationsPanel';
+import { doc, updateDoc, arrayUnion, deleteField, onSnapshot } from 'firebase/firestore';
 import { useUserData } from '../hooks/useUserData';
 import { useUserProfile } from '../hooks/useUserProfile';
 import { useUsers } from '../hooks/useUsers';
@@ -14,11 +12,13 @@ import { useProjectStats } from '../hooks/useProjectStats';
 import { useProjectTeamMembers } from '../hooks/useProjectTeamMembers';
 import type { ProjectStats } from '../config/projectCodex';
 import { db } from '../services/firebase';
+import Navbars from '../components/navbars.tsx';
 import ProjectDashboardSidebar from '../components/project-dashboard/ProjectDashboardSidebar';
 import ProjectDashboardHeader from '../components/project-dashboard/ProjectDashboardHeader';
 import ProjectDashboardOverview from '../components/project-dashboard/ProjectDashboardOverview';
 import ProjectDashboardTabs from '../components/project-dashboard/ProjectDashboardTabs';
 import { useTranslation } from '../hooks/useTranslation';
+import { useAlertModal } from '../components/AlertModalProvider';
 
 export interface ProjectStatsWithId extends ProjectStats {
   id: string;
@@ -39,6 +39,7 @@ interface ProjectClient {
 
 export default function ProjectDashboard() {
   const { t, locale } = useTranslation();
+  const { showAlert } = useAlertModal();
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
@@ -51,21 +52,30 @@ export default function ProjectDashboard() {
     budget: '',
   });
   const [isSavingClient, setIsSavingClient] = useState(false);
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [newMemberId, setNewMemberId] = useState('');
+  const [newMemberRole, setNewMemberRole] = useState<'partner' | 'contributor'>('contributor');
+  const [isAddingMember, setIsAddingMember] = useState(false);
+  const [removingMemberId, setRemovingMemberId] = useState<string | null>(null);
+  const [memberActionError, setMemberActionError] = useState<string | null>(null);
 
   // --- HOOKS DE CONEXÃO REAL COM O FIREBASE ---
   const { userData, loading: userDataLoading } = useUserData();
   const { profile: userProfile, loading: userProfileLoading, error: userProfileError } = useUserProfile();
   const { users, loading: usersLoading } = useUsers(userData?.uid);
-  const { projects, loading: projectsLoading } = useProjectStats();
-  const availableProjects = projects || [];
-  const { teamMembers: projectTeamMembers, loading: projectTeamLoading } = useProjectTeamMembers(selectedProjectId);
+  const { projects, loading: projectsLoading, refreshProjects } = useProjectStats();
+  const isAdmin = userData?.admin === true;
+  const availableProjects = useMemo(() => {
+    const allProjects = projects || [];
+    if (isAdmin) return allProjects;
+    if (!userData?.uid) return [];
+    return allProjects.filter((project) => Boolean(project.members?.[userData.uid]));
+  }, [projects, isAdmin, userData?.uid]);
+  const { teamMembers: projectTeamMembers, loading: projectTeamLoading, refreshTeamMembers } = useProjectTeamMembers(selectedProjectId);
   const { missions, loading: missionsLoading } = useMissions(
     selectedProjectId || null,
     userProfile?.countryCode || userData?.countryCode || ''
   );
   const { activeContracts, loading: contractsLoading } = useActiveContracts(userData?.uid);
-  const { notifications, loading: notificationsLoading, markAllAsRead, clearNotification, removeNotification } = useNotifications(userData?.uid);
 
   useEffect(() => {
     if (availableProjects.length === 0) return;
@@ -81,7 +91,7 @@ export default function ProjectDashboard() {
     day: 'numeric'
   });
 
-  const isLoading = userDataLoading || userProfileLoading || usersLoading || projectsLoading || projectTeamLoading || missionsLoading || contractsLoading || notificationsLoading;
+  const isLoading = userDataLoading || userProfileLoading || usersLoading || projectsLoading || projectTeamLoading || missionsLoading || contractsLoading;
 
   // Filtro puro do projeto ativo
   const activeProject = useMemo(() => {
@@ -94,20 +104,59 @@ export default function ProjectDashboard() {
     console.log('[Dashboard] Active project changed:', activeProject.title);
   }, [activeProject]);
 
+  // `activeProject` vem do backend externo via REST (useProjectStats -> getProjects()),
+  // que não sabe nada sobre escritas feitas direto no Firestore (ex.: cadastro de
+  // clientes, que grava em `project_stats/{id}.clients`). Por isso os dados de
+  // clientes precisam de uma escuta própria e em tempo real no Firestore — sem
+  // isso, o cadastro grava certinho, mas a tela nunca reflete o que foi salvo.
+  const [liveProjectStats, setLiveProjectStats] = useState<Record<string, unknown> | null>(null);
+
+  useEffect(() => {
+    if (!activeProject?.id) {
+      setLiveProjectStats(null);
+      return;
+    }
+
+    const unsubscribe = onSnapshot(
+      doc(db, 'project_stats', activeProject.id),
+      (snapshot) => {
+        setLiveProjectStats(snapshot.exists() ? snapshot.data() : null);
+      },
+      (error) => {
+        console.error('Erro ao sincronizar dados do projeto em tempo real:', error);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [activeProject?.id]);
+
+  // `activeProject` (REST) só tem o snapshot de quando o projeto foi criado —
+  // nenhuma métrica lançada depois (financials, productMetrics, healthScore,
+  // teamSize, devsCount, deliveryHealth, criticalBugsOpen, kanban, alerts,
+  // cursos etc.) passa pelo backend externo, então ficavam sempre zeradas ou
+  // desatualizadas na tela. `liveProjectStats` é o doc real do Firestore, que
+  // é onde essas métricas de fato são gravadas — sobrepomos campo a campo por
+  // cima do REST (mesmo raciocínio que já existia só para `clients`).
+  const effectiveProject = useMemo(() => {
+    if (!activeProject) return null;
+    if (!liveProjectStats) return activeProject;
+    return { ...activeProject, ...liveProjectStats, id: activeProject.id } as DashboardProject;
+  }, [activeProject, liveProjectStats]);
+
   // --- TRATAMENTO E MAPEAMENTO DE DADOS REAIS ---
 
   // 1. Extração Segura de Telemetria Histórica para Gráficos
-  const financialHistory = activeProject?.financialsHistory || [];
-  const productMetricsHistory = activeProject?.productMetricsHistory || [];
+  const financialHistory = (effectiveProject?.financialsHistory || []) as Array<Record<string, unknown>>;
+  const productMetricsHistory = (effectiveProject?.productMetricsHistory || []) as Array<Record<string, unknown>>;
 
   // 2. Pipelines Operacionais (Kanban Tasks) vinculadas ao Projeto Real
-  const kanbanTasks = activeProject?.kanbanTasks || [];
+  const kanbanTasks = (effectiveProject?.kanbanTasks || []) as unknown[];
 
   // 3. Alertas Dinâmicos de Integridade do Cluster
-  const alerts = activeProject?.alerts || [];
+  const alerts = (effectiveProject?.alerts || []) as unknown[];
 
   // 4. Trilhas Acadêmicas ativas no ecossistema
-  const courses = activeProject?.courses || [];
+  const courses = (effectiveProject?.courses || []) as unknown[];
 
   // 5. Agrupamento Inteligente do Hook Real de Missões (`useMissions`)
   const groupedMissions = useMemo(() => {
@@ -159,22 +208,22 @@ export default function ProjectDashboard() {
   );
 
   const dashboardCards = useMemo(() => {
-    const financials = activeProject?.financials || { mrr: 0, arr: 0, growth: 0, burnRate: 0, runwayMonths: 0 };
-    const productMetrics = activeProject?.productMetrics || { dau: 0, mau: 0, retentionRate: 0, churnRate: 0 };
+    const financials = effectiveProject?.financials || { mrr: 0, arr: 0, growth: 0, burnRate: 0, runwayMonths: 0 };
+    const productMetrics = effectiveProject?.productMetrics || { dau: 0, mau: 0, retentionRate: 0, churnRate: 0 };
     const safeUsersCount = users?.length || 0;
     const currency = locale === 'en' ? 'en-US' : 'pt-BR';
 
     return [
       { title: t.projectDashboard.mrr, val: `R$ ${(financials.mrr || 0).toLocaleString(currency)}`, change: financials.growth ? `+${financials.growth}%` : '—', up: (financials.growth || 0) >= 0 },
       { title: t.projectDashboard.arr, val: `R$ ${(financials.arr || 0).toLocaleString(currency)}`, change: t.projectDashboard.annual, up: true },
-      { title: t.projectDashboard.health, val: `${activeProject?.healthScore ?? 0}/100`, change: t.projectDashboard.performance, up: (activeProject?.healthScore ?? 0) >= 70 },
+      { title: t.projectDashboard.health, val: `${effectiveProject?.healthScore ?? 0}/100`, change: t.projectDashboard.performance, up: (effectiveProject?.healthScore ?? 0) >= 70 },
       { title: t.projectDashboard.dau, val: `${productMetrics.dau || 0}`, change: `${t.projectDashboard.retention} ${productMetrics.retentionRate ?? 0}%`, up: (productMetrics.retentionRate ?? 0) >= 70 },
-      { title: t.projectDashboard.team, val: `${activeProject?.teamSize ?? safeUsersCount}`, change: `${activeProject?.devsCount ?? 0} devs`, up: true },
-      { title: t.projectDashboard.delivery, val: `${activeProject?.deliveryHealth ?? 0}/100`, change: locale === 'en' ? 'Delivery' : 'Entrega', up: (activeProject?.deliveryHealth ?? 0) >= 70 },
+      { title: t.projectDashboard.team, val: `${effectiveProject?.teamSize ?? safeUsersCount}`, change: `${effectiveProject?.devsCount ?? 0} devs`, up: true },
+      { title: t.projectDashboard.delivery, val: `${effectiveProject?.deliveryHealth ?? 0}/100`, change: locale === 'en' ? 'Delivery' : 'Entrega', up: (effectiveProject?.deliveryHealth ?? 0) >= 70 },
       { title: t.projectDashboard.burnRate, val: `R$ ${(financials.burnRate || 0).toLocaleString(currency)}`, change: `${financials.runwayMonths ?? 0} ${t.projectDashboard.months}`, up: (financials.burnRate || 0) <= 30000 },
-      { title: t.projectDashboard.criticalBugs, val: `${activeProject?.criticalBugsOpen ?? 0}`, change: t.projectDashboard.active, up: (activeProject?.criticalBugsOpen ?? 0) === 0 }
+      { title: t.projectDashboard.criticalBugs, val: `${effectiveProject?.criticalBugsOpen ?? 0}`, change: t.projectDashboard.active, up: (effectiveProject?.criticalBugsOpen ?? 0) === 0 }
     ];
-  }, [activeProject, users, locale, t]);
+  }, [effectiveProject, users, locale, t]);
 
   const calculatedTytoPowerIndex = useMemo(() => {
     const safeMissionsLength = missions?.length || 0;
@@ -187,37 +236,24 @@ export default function ProjectDashboard() {
     return Math.min(score, 100);
   }, [missionRewardTotal, missions, users, activeContracts]);
 
-  const teamMembers = useMemo(() => {
-    const safeProjectTeam = projectTeamMembers || [];
-    const safeUsers = users || [];
-
-    if (!projectTeamLoading && safeProjectTeam.length > 0) {
-      return safeProjectTeam;
-    }
-
-    return safeUsers.slice(0, 4).map((member, index) => ({
-      id: member.uid || String(index),
-      name: member.name || 'Membro TYTO',
-      role: member.tier || 'Operador',
-      xp: member.dracmas ? Math.round(member.dracmas * 8) : 0,
-      level: Math.floor((member.dracmas || 0) / 1000) + 1,
-      project: activeProject?.title || 'TYTO Core',
-      engagement: Math.min(100, Math.max(45, member.dracmas ? Math.round((member.dracmas / 1000) * 100) : 70)),
-      status: 'optimal' as const
-    }));
-  }, [projectTeamMembers, projectTeamLoading, users, activeProject]);
+  const teamMembers = useMemo(
+    () => projectTeamMembers || [],
+    [projectTeamMembers]
+  );
 
   const isProjectLeader = useMemo(() => {
-    if (!activeProject || !userData) return false;
+    if (!effectiveProject || !userData) return false;
 
-    const memberRole = activeProject.members?.[userData.uid];
-    const leaderName = activeProject.leader;
+    const memberRole = effectiveProject.members?.[userData.uid];
+    const leaderName = effectiveProject.leader;
 
     return memberRole === 'leader' || leaderName === userData.name || leaderName === userData.displayName || leaderName === userData.uid;
-  }, [activeProject, userData]);
+  }, [effectiveProject, userData]);
 
   const clients = useMemo(() => {
-    return ((activeProject?.clients || []) as Array<Record<string, unknown>>).map((client) => ({
+    const rawClients = (effectiveProject?.clients || []) as Array<Record<string, unknown>>;
+
+    return rawClients.map((client) => ({
       name: String(client.name || ''),
       description: String(client.description || ''),
       size: String(client.size || 'SMB'),
@@ -226,7 +262,75 @@ export default function ProjectDashboard() {
       status: String(client.status || 'Prospect'),
       createdAt: client.createdAt,
     })) as ProjectClient[];
-  }, [activeProject]);
+  }, [effectiveProject]);
+
+  const assignableUsers = useMemo(() => {
+    const currentMembers = effectiveProject?.members || {};
+    return (users || []).filter((user) => !currentMembers[user.uid]);
+  }, [users, effectiveProject]);
+
+  const handleAddMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMemberActionError(null);
+
+    if (!activeProject) return;
+    if (!isProjectLeader) {
+      setMemberActionError('Apenas o líder do projeto pode gerenciar membros.');
+      return;
+    }
+    if (!newMemberId) {
+      setMemberActionError('Selecione um membro para adicionar.');
+      return;
+    }
+
+    setIsAddingMember(true);
+
+    try {
+      const projectRef = doc(db, 'project_stats', activeProject.id);
+      await updateDoc(projectRef, {
+        [`members.${newMemberId}`]: newMemberRole,
+      });
+
+      setNewMemberId('');
+      setNewMemberRole('contributor');
+      await Promise.all([refreshProjects(), refreshTeamMembers()]);
+    } catch (error) {
+      console.error('Erro ao adicionar membro:', error);
+      setMemberActionError('Não foi possível adicionar o membro. Tente novamente.');
+    } finally {
+      setIsAddingMember(false);
+    }
+  };
+
+  const handleRemoveMember = async (uid: string) => {
+    setMemberActionError(null);
+
+    if (!activeProject) return;
+    if (!isProjectLeader) {
+      setMemberActionError('Apenas o líder do projeto pode gerenciar membros.');
+      return;
+    }
+    if (uid === userData?.uid) {
+      setMemberActionError('O líder não pode remover a si mesmo do projeto.');
+      return;
+    }
+
+    setRemovingMemberId(uid);
+
+    try {
+      const projectRef = doc(db, 'project_stats', activeProject.id);
+      await updateDoc(projectRef, {
+        [`members.${uid}`]: deleteField(),
+      });
+
+      await Promise.all([refreshProjects(), refreshTeamMembers()]);
+    } catch (error) {
+      console.error('Erro ao remover membro:', error);
+      setMemberActionError('Não foi possível remover o membro. Tente novamente.');
+    } finally {
+      setRemovingMemberId(null);
+    }
+  };
 
   const handleClientFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -238,7 +342,7 @@ export default function ProjectDashboard() {
 
     if (!activeProject) return;
     if (!isProjectLeader) {
-      alert('Apenas o líder do projeto pode cadastrar clientes.');
+      showAlert('Apenas o líder do projeto pode cadastrar clientes.', { type: 'warning' });
       return;
     }
 
@@ -247,7 +351,7 @@ export default function ProjectDashboard() {
     const budget = Number(clientForm.budget);
 
     if (!name || !description || !Number.isFinite(budget) || budget <= 0) {
-      alert('Preencha o nome, descrição e um orçamento válido.');
+      showAlert('Preencha o nome, descrição e um orçamento válido.', { type: 'warning' });
       return;
     }
 
@@ -263,7 +367,7 @@ export default function ProjectDashboard() {
           segment: clientForm.segment.trim() || 'Não informado',
           budget,
           status: 'Prospect',
-          createdAt: serverTimestamp(),
+          createdAt: new Date().toISOString(),
         }),
       });
 
@@ -274,10 +378,11 @@ export default function ProjectDashboard() {
         segment: '',
         budget: '',
       });
-      alert('Cliente cadastrado com sucesso.');
+      await refreshProjects();
+      showAlert('Cliente cadastrado com sucesso.', { type: 'success' });
     } catch (error) {
       console.error('Erro ao cadastrar cliente:', error);
-      alert('Não foi possível salvar o cliente. Tente novamente.');
+      showAlert('Não foi possível salvar o cliente. Tente novamente.', { type: 'error' });
     } finally {
       setIsSavingClient(false);
     }
@@ -285,10 +390,13 @@ export default function ProjectDashboard() {
 
   if (userProfileError) {
     return (
-      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-rose-400 font-black uppercase tracking-[0.35em]">Region profile unavailable</p>
-          <p className="mt-4 text-slate-400">{userProfileError}</p>
+      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex flex-col">
+        <Navbars />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-rose-400 font-black uppercase tracking-[0.35em]">Region profile unavailable</p>
+            <p className="mt-4 text-slate-400">{userProfileError}</p>
+          </div>
         </div>
       </div>
     );
@@ -296,21 +404,27 @@ export default function ProjectDashboard() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-cyan-400 font-black uppercase tracking-[0.35em]">{t.projectDashboard.syncing}</p>
-          <p className="mt-4 text-slate-400">{t.projectDashboard.searchingMicrosservices}</p>
+      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex flex-col">
+        <Navbars />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-cyan-400 font-black uppercase tracking-[0.35em]">{t.projectDashboard.syncing}</p>
+            <p className="mt-4 text-slate-400">{t.projectDashboard.searchingMicrosservices}</p>
+          </div>
         </div>
       </div>
     );
   }
 
-  if (!activeProject) {
+  if (!activeProject || !effectiveProject) {
     return (
-      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-slate-200 font-black uppercase tracking-[0.35em]">{t.projectDashboard.noDocument}</p>
-          <p className="mt-4 text-slate-400">{t.projectDashboard.projectStatsWarning}</p>
+      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex flex-col">
+        <Navbars />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-slate-200 font-black uppercase tracking-[0.35em]">{t.projectDashboard.noDocument}</p>
+            <p className="mt-4 text-slate-400">{t.projectDashboard.projectStatsWarning}</p>
+          </div>
         </div>
       </div>
     );
@@ -320,59 +434,69 @@ export default function ProjectDashboard() {
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-10"></div>
 
-      <div className="flex h-screen overflow-hidden relative z-10">
-        <ProjectDashboardSidebar activeTab={activeTab} onTabChange={setActiveTab} />
+      <div className="flex flex-col h-screen relative z-10">
+        <Navbars />
 
-        <div className="flex-1 flex flex-col overflow-y-auto">
-          <ProjectDashboardHeader
-            activeProject={activeProject}
-            currentDate={currentDate}
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            isProjectDropdownOpen={isProjectDropdownOpen}
-            setIsProjectDropdownOpen={setIsProjectDropdownOpen}
-            availableProjects={availableProjects}
-            selectedProjectId={selectedProjectId}
-            setSelectedProjectId={setSelectedProjectId}
-            calculatedTytoPowerIndex={calculatedTytoPowerIndex}
-            notifications={notifications}
-            isNotificationsOpen={isNotificationsOpen}
-            onToggleNotifications={() => setIsNotificationsOpen((prev) => !prev)}
-            onMarkAllAsRead={markAllAsRead}
-            onClearNotification={clearNotification}
-            onRemoveNotification={removeNotification}
-          />
+        <div className="flex flex-1 overflow-hidden">
+          <ProjectDashboardSidebar activeTab={activeTab} onTabChange={setActiveTab} />
 
-          <main className="flex-1 p-6 space-y-6 max-w-[1600px] w-full mx-auto">
-            {activeTab === 'dashboard' ? (
-              <ProjectDashboardOverview
-                activeProject={activeProject}
-                dashboardCards={dashboardCards}
-                financialHistory={financialHistory}
-                productMetricsHistory={productMetricsHistory}
-                alerts={alerts}
-                teamMembers={teamMembers}
-                users={users}
-                kanbanTasks={kanbanTasks}
-                missions={missions}
-              />
-            ) : (
-              <ProjectDashboardTabs
-                activeTab={activeTab}
-                kanbanTasks={kanbanTasks}
-                teamMembers={teamMembers}
-                users={users}
-                groupedMissions={groupedMissions}
-                courses={courses}
-                clients={clients}
-                isProjectLeader={isProjectLeader}
-                clientForm={clientForm}
-                isSavingClient={isSavingClient}
-                handleCreateClient={handleCreateClient}
-                handleClientFormChange={handleClientFormChange}
-              />
-            )}
-          </main>
+          <div className="flex-1 flex flex-col overflow-y-auto">
+            <ProjectDashboardHeader
+              activeProject={effectiveProject}
+              currentDate={currentDate}
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+              isProjectDropdownOpen={isProjectDropdownOpen}
+              setIsProjectDropdownOpen={setIsProjectDropdownOpen}
+              availableProjects={availableProjects}
+              selectedProjectId={selectedProjectId}
+              setSelectedProjectId={setSelectedProjectId}
+              calculatedTytoPowerIndex={calculatedTytoPowerIndex}
+            />
+
+            <main className="flex-1 p-6 space-y-6 max-w-[1600px] w-full mx-auto">
+              {activeTab === 'dashboard' ? (
+                <ProjectDashboardOverview
+                  activeProject={effectiveProject}
+                  dashboardCards={dashboardCards}
+                  financialHistory={financialHistory}
+                  productMetricsHistory={productMetricsHistory}
+                  alerts={alerts}
+                  teamMembers={teamMembers}
+                  users={users}
+                  kanbanTasks={kanbanTasks}
+                  missions={missions}
+                />
+              ) : (
+                <ProjectDashboardTabs
+                  activeTab={activeTab}
+                  activeProjectId={activeProject.id}
+                  currentUserUid={userData?.uid || ''}
+                  isAdmin={isAdmin}
+                  kanbanTasks={kanbanTasks}
+                  teamMembers={teamMembers}
+                  groupedMissions={groupedMissions}
+                  courses={courses}
+                  clients={clients}
+                  isProjectLeader={isProjectLeader}
+                  clientForm={clientForm}
+                  isSavingClient={isSavingClient}
+                  handleCreateClient={handleCreateClient}
+                  handleClientFormChange={handleClientFormChange}
+                  assignableUsers={assignableUsers}
+                  newMemberId={newMemberId}
+                  setNewMemberId={setNewMemberId}
+                  newMemberRole={newMemberRole}
+                  setNewMemberRole={setNewMemberRole}
+                  isAddingMember={isAddingMember}
+                  handleAddMember={handleAddMember}
+                  removingMemberId={removingMemberId}
+                  handleRemoveMember={handleRemoveMember}
+                  memberActionError={memberActionError}
+                />
+              )}
+            </main>
+          </div>
         </div>
       </div>
     </div>

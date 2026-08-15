@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
 
 interface DialogProps {
@@ -8,6 +8,17 @@ interface DialogProps {
 }
 
 export function Dialog({ open, children }: DialogProps) {
+  useEffect(() => {
+    if (!open) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
@@ -18,7 +29,7 @@ export function Dialog({ open, children }: DialogProps) {
 
 export function DialogContent({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`relative bg-[#0a0a0a] border border-white/10 rounded-2xl p-6 shadow-2xl max-w-lg w-full ${className}`}>
+    <div className={`relative bg-[#0a0a0a] border border-white/10 rounded-2xl p-6 shadow-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto ${className}`}>
       {children}
     </div>
   );

@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Loader2, BookmarkCheck, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, Loader2, BookmarkCheck, ShieldAlert, TerminalSquare, FlaskConical, Wallet, ArrowRight } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import Navbars from '../components/navbars.tsx';
@@ -10,7 +10,14 @@ import ActiveContracts from '../components/ActiveContracts';
 import EconomyPanel from "../components/EconomyPanel";
 import { useTranslation } from '../hooks/useTranslation';
 import AchievementsPanel from "../components/AchievementsPanel";
+import CustomSidebar from "../components/CustomSidebar";
+import MissionDetailModal from "../components/MissionDetailModal";
+import MentoriasPanel from "../components/MentoriasPanel";
+import PaginationControls from "../components/PaginationControls";
+import { usePagination } from "../hooks/usePagination";
 
+
+const COMPLETED_CONTRACTS_PAGE_SIZE = 9;
 
 interface DashboardProps {
   userData: any;
@@ -32,6 +39,9 @@ export default function Dashboard({ userData }: DashboardProps) {
 
   const [completedMissions, setCompletedMissions] = useState<MissionDetails[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedMission, setSelectedMission] = useState<MissionDetails | null>(null);
+  const { page: completedPage, totalPages: completedTotalPages, pageItems: completedPageItems, goNext: completedGoNext, goPrev: completedGoPrev } =
+    usePagination(completedMissions, COMPLETED_CONTRACTS_PAGE_SIZE);
 
   // Efeito corrigido para garantir que o índice 0 e todos os outros sejam varridos sem perdas
   useEffect(() => {
@@ -84,13 +94,16 @@ export default function Dashboard({ userData }: DashboardProps) {
 
       <Navbars />
 
-      <main className="container mx-auto px-4 py-12 flex flex-col items-center">
-        <div className="w-full max-w-6xl space-y-8">
+      <main className="container mx-auto px-4 py-12">
+        <div className="w-full max-w-full mx-auto flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
+          <CustomSidebar userId={userData?.uid} links={userData?.sidebarLinks} />
+
+          <div className="w-full flex-1 min-w-0 space-y-8">
           <div className="text-sm text-slate-400 font-mono flex items-center">
               {isAdmin && <AdminPanel />}
             </div>
           <nav className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
-            <div>
+            <div className="flex flex-wrap items-center gap-3">
               <a href="/project-dashboard" className="flex items-center gap-2 text-cyan-300 bg-cyan-500/10 border border-cyan-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-cyan-500/15">
                 <ShieldAlert size={16} />
                 <span>{t.dashboard.projectDashboard}</span>
@@ -98,6 +111,14 @@ export default function Dashboard({ userData }: DashboardProps) {
               <a href="/study" className="flex items-center gap-2 text-cyan-300 bg-cyan-500/10 border border-cyan-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-cyan-500/15">
                 <ShieldAlert size={16} />
                 <span>Study Workspace</span>
+              </a>
+              <a href="/dev-tools" className="flex items-center gap-2 text-violet-300 bg-violet-500/10 border border-violet-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-violet-500/15">
+                <TerminalSquare size={16} />
+                <span>Developer Tools</span>
+              </a>
+              <a href="/research-lab" className="flex items-center gap-2 text-violet-300 bg-violet-500/10 border border-violet-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-violet-500/15">
+                <FlaskConical size={16} />
+                <span>Lab</span>
               </a>
             </div>
             <div className="text-sm text-slate-400 font-mono">
@@ -112,6 +133,7 @@ export default function Dashboard({ userData }: DashboardProps) {
                   dracmas={userData?.dracmas ?? 0}
                   lastMonthlyFee={userData?.lastMonthlyFee}
                   userId={userData?.uid}
+                  userName={userData?.displayName || userData?.name}
                />
             </section>
 
@@ -120,8 +142,10 @@ export default function Dashboard({ userData }: DashboardProps) {
             </section>
 
             <AchievementsPanel unlockedAchievements={userData?.unlockedAchievements} />
-            
+
           </div>
+
+          <MentoriasPanel userId={userData?.uid || userData?.id} />
 
           <div className="w-full pt-8 border-t border-white/5">
             <div className="flex items-center gap-2 mb-6">
@@ -143,11 +167,13 @@ export default function Dashboard({ userData }: DashboardProps) {
                 {t.dashboard.noCompletedContracts}
               </div>
             ) : (
+              <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {completedMissions.map((mission) => (
-                  <div 
+                {completedPageItems.map((mission) => (
+                  <div
                     key={mission.id}
-                    className="p-5 rounded-xl bg-slate-900/50 border border-emerald-500/10 hover:border-emerald-500/30 flex flex-col justify-between gap-4 relative overflow-hidden group transition-all"
+                    onClick={() => setSelectedMission(mission)}
+                    className="p-5 rounded-xl bg-slate-900/50 border border-emerald-500/10 hover:border-emerald-500/30 flex flex-col justify-between gap-4 relative overflow-hidden group transition-all cursor-pointer"
                   >
                     {/* Brilho sutil no hover */}
                     <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-500/[0.02] group-hover:bg-emerald-500/[0.05] rounded-full blur-xl pointer-events-none transition-all" />
@@ -155,7 +181,7 @@ export default function Dashboard({ userData }: DashboardProps) {
                     <div>
                       <div className="flex justify-between items-center gap-2 mb-2">
                         <span className="text-[9px] font-mono uppercase bg-slate-950 text-slate-400 px-2 py-0.5 rounded border border-white/5 tracking-wider">
-                          {mission.category || 'Geral'}
+                          {mission.category || t.dashboard.general}
                         </span>
                         <span className="text-[10px] font-mono text-emerald-400 font-bold flex items-center gap-1 bg-emerald-500/5 px-2 py-0.5 rounded-md border border-emerald-500/10">
                           <BookmarkCheck className="w-3 h-3" /> {t.dashboard.archived}
@@ -176,11 +202,42 @@ export default function Dashboard({ userData }: DashboardProps) {
                   </div>
                 ))}
               </div>
+              <PaginationControls page={completedPage} totalPages={completedTotalPages} onPrev={completedGoPrev} onNext={completedGoNext} />
+              </>
             )}
           </div>
 
+          <a
+            href="/carteira"
+            className="w-full flex items-center justify-between gap-4 p-5 sm:p-6 rounded-xl bg-white/[0.03] border border-white/10 hover:border-amber-500/30 transition-colors group"
+          >
+            <div className="flex items-center gap-3">
+              <Wallet className="w-6 h-6 text-amber-400 shrink-0" />
+              <div>
+                <p className="text-sm font-bold text-white">Carteira de Dracmas</p>
+                <p className="text-xs text-slate-500">
+                  Saldo: <span className="text-amber-400 font-mono font-bold">{(userData?.dracmas ?? 0).toLocaleString('pt-BR')} Ð</span>
+                  {' '}· extrato, propensão futura e crédito nacional
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-amber-400 transition-colors shrink-0" />
+          </a>
+
+          </div>
         </div>
       </main>
+
+      <MissionDetailModal
+        mission={selectedMission}
+        completed
+        onClose={() => setSelectedMission(null)}
+        footer={
+          <div className="w-full py-4 bg-emerald-500/10 text-emerald-400 font-bold text-center rounded-xl border border-emerald-500/20 uppercase text-xs">
+            {t.dashboard.missionCompleted}
+          </div>
+        }
+      />
     </div>
   );
 }

@@ -13,6 +13,8 @@ import {
   createMissionWithRewardPool,
   type CreateMissionInput,
 } from '../services/missionService';
+import { MISSION_CATEGORIES_LIST } from '../constants/registry';
+import { useAlertModal } from './AlertModalProvider';
 
 interface LeaderProject {
   id: string;
@@ -26,22 +28,14 @@ interface CreateMissionModalProps {
   onMissionCreated?: () => void | Promise<void>;
 }
 
-const CATEGORIES = [
-  'Infra',
-  'Backend',
-  'IA',
-  'Frontend',
-  'Comercial',
-  'Arquitetura',
-  'Segurança',
-];
-
 export default function CreateMissionModal({
   isOpen,
   onClose,
   leaderProjects,
   onMissionCreated,
 }: CreateMissionModalProps) {
+  const { showAlert } = useAlertModal();
+
   const [title, setTitle] =
     useState('');
 
@@ -49,7 +43,10 @@ export default function CreateMissionModal({
     useState('');
 
   const [category, setCategory] =
-    useState('Infra');
+    useState('Web');
+
+  const [subcategory, setSubcategory] =
+    useState('');
 
   const [isPublic, setIsPublic] =
     useState(true);
@@ -66,6 +63,8 @@ export default function CreateMissionModal({
     rewardDracmas,
     setRewardDracmas,
   ] = useState(50);
+
+  const [targetCountry, setTargetCountry] = useState('BR');
 
   const [minTier, setMinTier] =
     useState('Neófito');
@@ -89,10 +88,27 @@ export default function CreateMissionModal({
     );
   }, [isOpen, leaderProjects]);
 
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const originalOverflow =
+      document.body.style.overflow;
+
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow =
+        originalOverflow;
+    };
+  }, [isOpen]);
+
   const resetForm = () => {
     setTitle('');
     setDescription('');
-    setCategory('Infra');
+    setCategory('Web');
+    setSubcategory('');
     setIsPublic(true);
     setSelectedProject(
       leaderProjects[0]?.id ?? ''
@@ -170,25 +186,28 @@ export default function CreateMissionModal({
       return;
     }
 
-    const missionData:
-      CreateMissionInput = {
-        title: normalizedTitle,
-        description:
-          normalizedDescription,
-        category,
-        rewardXp,
-        rewardDracmas,
-        minTier,
-        scope: isPublic
-          ? 'public'
-          : 'project',
-        ...(isPublic
-          ? {}
-          : {
-              projectId:
-                selectedProject,
-            }),
-      };
+    const missionData: CreateMissionInput = {
+      title: normalizedTitle,
+      description: normalizedDescription,
+      category,
+      ...(subcategory ? { subcategory } : {}),
+      rewardXp,
+      rewardDracmas,
+      minTier,
+      scope: isPublic ? 'public' : 'project',
+
+      targetCountry,
+      targetCountries:
+        targetCountry === 'GLOBAL'
+          ? ['GLOBAL']
+          : [targetCountry],
+
+      ...(isPublic
+        ? {}
+        : {
+            projectId: selectedProject,
+          }),
+    };
 
     setSubmitting(true);
 
@@ -199,8 +218,9 @@ export default function CreateMissionModal({
 
       await onMissionCreated?.();
 
-      alert(
-        'Missão criada com sucesso! Os Dracmas foram reservados no pool de recompensa.'
+      showAlert(
+        'Missão criada com sucesso! Os Dracmas foram reservados no pool de recompensa.',
+        { type: 'success' }
       );
 
       resetForm();
@@ -229,9 +249,14 @@ export default function CreateMissionModal({
   const hasLeaderProjects =
     leaderProjects.length > 0;
 
+  const activeCategorySubcategories =
+    MISSION_CATEGORIES_LIST.find(
+      (option) => option.id === category
+    )?.subcategories ?? [];
+
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="w-full max-w-xl rounded-2xl border border-cyan-500/20 bg-[#08101f] shadow-[0_0_50px_rgba(6,182,212,0.15)]">
+      <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-cyan-500/20 bg-[#08101f] shadow-[0_0_50px_rgba(6,182,212,0.15)]">
         <div className="flex items-center justify-between border-b border-white/10 p-5">
           <div>
             <h2 className="text-lg font-black uppercase tracking-wider text-white">
@@ -329,25 +354,54 @@ export default function CreateMissionModal({
               <select
                 id="mission-category"
                 value={category}
-                onChange={(event) =>
+                onChange={(event) => {
                   setCategory(
                     event.target.value
-                  )
-                }
+                  );
+                  setSubcategory('');
+                }}
                 disabled={submitting}
                 className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50"
               >
-                {CATEGORIES.map(
+                {MISSION_CATEGORIES_LIST.map(
                   (option) => (
                     <option
-                      key={option}
-                      value={option}
+                      key={option.id}
+                      value={option.id}
                     >
-                      {option}
+                      {option.label}
                     </option>
                   )
                 )}
               </select>
+
+              {activeCategorySubcategories.length > 0 && (
+                <select
+                  id="mission-subcategory"
+                  value={subcategory}
+                  onChange={(event) =>
+                    setSubcategory(
+                      event.target.value
+                    )
+                  }
+                  disabled={submitting}
+                  className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50"
+                >
+                  <option value="">
+                    Subcategoria (opcional)
+                  </option>
+                  {activeCategorySubcategories.map(
+                    (option) => (
+                      <option
+                        key={option.id}
+                        value={option.id}
+                      >
+                        {option.label}
+                      </option>
+                    )
+                  )}
+                </select>
+              )}
             </div>
 
             <div className="space-y-2">

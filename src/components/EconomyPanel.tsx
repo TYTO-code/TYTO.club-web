@@ -8,12 +8,14 @@ interface EconomyPanelProps {
   dracmas: number;
   lastMonthlyFee?: string;
   userId: string;
+  userName?: string;
 }
 
 export default function EconomyPanel({
   dracmas,
   lastMonthlyFee,
   userId,
+  userName,
 }: EconomyPanelProps) {
   const { transactions, loading, error, refreshTransactions } = useTransactions();
 
@@ -47,8 +49,8 @@ export default function EconomyPanel({
     : "Nenhuma";
 
   return (
-    <section className="bg-slate-900/40 p-6 rounded-xl border border-white/5">
-      <div className="flex items-center gap-2 mb-6">
+    <section className="bg-slate-900/40 p-6 rounded-xl border border-white/5 h-[600px] flex flex-col">
+      <div className="flex items-center gap-2 mb-6 shrink-0">
         <Coins className="text-yellow-500 w-5 h-5" />
 
         <h3 className="text-sm font-bold text-yellow-500/80 uppercase tracking-widest">
@@ -56,9 +58,9 @@ export default function EconomyPanel({
         </h3>
       </div>
 
-      <div className="space-y-4">
+      <div className="shrink-0 space-y-4">
         <div>
-          <p className="text-xs text-slate-400 uppercase">
+          <p className="text-xs text-slate-400 uppercase tracking-widest">
             Saldo Atual
           </p>
 
@@ -69,24 +71,25 @@ export default function EconomyPanel({
 
         <DonateModal
           currentUserId={userId}
+          currentUserName={userName}
           currentBalance={dracmas}
           onDonationSuccess={refreshTransactions}
         />
 
-        <div className="border-t border-white/5 pt-4 space-y-2 text-sm">
-          <div className="flex justify-between">
-            <span>Taxa Mensal</span>
-            <span>{MONTHLY_FEE} Ð</span>
+        <div className="border-t border-white/5 pt-4 space-y-2.5 text-sm">
+          <div className="flex justify-between items-center">
+            <span className="text-xs uppercase tracking-wide text-slate-400">Taxa Mensal</span>
+            <span className="font-bold text-slate-200">{MONTHLY_FEE} Ð</span>
           </div>
 
-          <div className="flex justify-between">
-            <span>Última Cobrança</span>
-            <span>{formattedLastFee}</span>
+          <div className="flex justify-between items-center">
+            <span className="text-xs uppercase tracking-wide text-slate-400">Última Cobrança</span>
+            <span className="font-bold text-slate-200">{formattedLastFee}</span>
           </div>
 
-          <div className="flex justify-between">
-            <span>Próxima Cobrança</span>
-            <span>
+          <div className="flex justify-between items-center">
+            <span className="text-xs uppercase tracking-wide text-slate-400">Próxima Cobrança</span>
+            <span className="font-bold text-slate-200">
               {nextCharge.toLocaleDateString("pt-BR", {
                 day: "2-digit",
                 month: "long",
@@ -95,27 +98,29 @@ export default function EconomyPanel({
             </span>
           </div>
 
-          <div className="border-t border-white/5 pt-4 mt-4">
-            <h4 className="text-xs uppercase tracking-widest text-slate-400 mb-3">
-              Histórico Recente
-            </h4>
-
-            <TransactionHistory
-              transactions={transactions}
-              currentUserId={userId}
-              loading={loading}
-            />
-            {error && (
-              <p className="mt-2 text-xs text-red-400">
-                {error}
-              </p>
-            )}
+          <div className="flex justify-between items-center">
+            <span className="text-xs uppercase tracking-wide text-slate-400">Tempo Restante</span>
+            <span className="font-bold text-cyan-400">{daysRemaining} dias</span>
           </div>
+        </div>
+      </div>
 
-          <div className="flex justify-between text-cyan-400">
-            <span>Tempo Restante</span>
-            <span>{daysRemaining} dias</span>
-          </div>
+      <div className="border-t border-white/5 pt-4 mt-4 flex-1 min-h-0 flex flex-col">
+        <h4 className="text-xs uppercase tracking-widest text-slate-400 mb-3 shrink-0">
+          Histórico Recente
+        </h4>
+
+        <div className="overflow-y-auto flex-1 pr-1 -mr-1">
+          <TransactionHistory
+            transactions={transactions}
+            currentUserId={userId}
+            loading={loading}
+          />
+          {error && (
+            <p className="mt-2 text-xs text-red-400">
+              {error}
+            </p>
+          )}
         </div>
       </div>
     </section>

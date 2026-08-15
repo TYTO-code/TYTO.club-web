@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { doc, updateDoc } from 'firebase/firestore';
 
 import Navbars from '../components/navbars.tsx';
 import {
@@ -12,6 +13,7 @@ import {
   Pencil,
   Save,
   ArrowLeft,
+  TrendingUp,
 } from 'lucide-react';
 
 import {
@@ -20,11 +22,13 @@ import {
   type ProjectStatsWithId,
   type UpdateProjectInput,
 } from '../services/projectService';
+import { db } from '../services/firebase';
 
 import { useTranslation } from '../hooks/useTranslation';
 
 interface Project extends ProjectStatsWithId {
   techStack: string[];
+  clickupListId?: string;
 }
 
 interface ProjectsPageProps {
@@ -35,7 +39,7 @@ interface ProjectsPageProps {
 }
 
 export default function ProjectsPage({ user }: ProjectsPageProps) {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -50,6 +54,17 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
 
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const [editArr, setEditArr] = useState('');
+  const [editGrowth, setEditGrowth] = useState('');
+  const [editRetentionRate, setEditRetentionRate] = useState('');
+  const [editRoi, setEditRoi] = useState('');
+  const [editCac, setEditCac] = useState('');
+  const [editLtv, setEditLtv] = useState('');
+  const [editBurnRate, setEditBurnRate] = useState('');
+  const [editRunwayMonths, setEditRunwayMonths] = useState('');
+  const [iptSaveError, setIptSaveError] = useState<string | null>(null);
+  const [savingIpt, setSavingIpt] = useState(false);
 
   const loadProjects = async () => {
     setLoading(true);
@@ -83,11 +98,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
     } catch (err) {
       console.error('[Projects] Error fetching projects:', err);
       setError(
-        err instanceof Error
-          ? err.message
-          : locale === 'en'
-          ? 'Failed to load projects'
-          : 'Falha ao carregar projetos'
+        err instanceof Error ? err.message : t.projects.failedToLoad
       );
     } finally {
       setLoading(false);
@@ -105,6 +116,15 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
       setEditDescription('');
       setEditClickupWorkspaceId('');
       setSaveError(null);
+      setEditArr('');
+      setEditGrowth('');
+      setEditRetentionRate('');
+      setEditRoi('');
+      setEditCac('');
+      setEditLtv('');
+      setEditBurnRate('');
+      setEditRunwayMonths('');
+      setIptSaveError(null);
       return;
     }
 
@@ -114,6 +134,16 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
       selectedProject.clickupWorkspaceId ?? selectedProject.clickupListId ?? ''
     );
     setSaveError(null);
+
+    setEditArr(String(selectedProject.financials?.arr ?? ''));
+    setEditGrowth(String(selectedProject.financials?.growth ?? ''));
+    setEditRetentionRate(String(selectedProject.productMetrics?.retentionRate ?? ''));
+    setEditRoi(String(selectedProject.roi ?? ''));
+    setEditCac(String(selectedProject.cac ?? ''));
+    setEditLtv(String(selectedProject.ltv ?? ''));
+    setEditBurnRate(String(selectedProject.financials?.burnRate ?? ''));
+    setEditRunwayMonths(String(selectedProject.financials?.runwayMonths ?? ''));
+    setIptSaveError(null);
   }, [selectedProject]);
 
   const getStatusStyle = (status: string) => {
@@ -136,13 +166,13 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
   const translateStatus = (status: string) => {
     switch (status) {
       case 'Active':
-        return locale === 'en' ? 'Active' : 'Ativo';
+        return t.projects.statusActive;
       case 'Development':
-        return locale === 'en' ? 'In Development' : 'Em Desenvolvimento';
+        return t.projects.statusDevelopment;
       case 'Research':
-        return locale === 'en' ? 'Research' : 'Pesquisa';
+        return t.projects.statusResearch;
       case 'On Hold':
-        return locale === 'en' ? 'On Hold' : 'Em Espera';
+        return t.projects.statusOnHold;
       default:
         return status;
     }
@@ -182,11 +212,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
     const normalizedClickupWorkspaceId = editClickupWorkspaceId.trim();
 
     if (!normalizedTitle) {
-      setSaveError(
-        locale === 'en'
-          ? 'Project title is required.'
-          : 'O título do projeto é obrigatório.'
-      );
+      setSaveError(t.projects.titleRequired);
       return;
     }
 
@@ -225,21 +251,88 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
       console.error('[Projects] Error saving project:', err);
 
       setSaveError(
-        err instanceof Error
-          ? err.message
-          : locale === 'en'
-          ? 'Failed to save changes'
-          : 'Falha ao salvar alterações'
+        err instanceof Error ? err.message : t.projects.failedToSave
       );
     } finally {
       setSaving(false);
     }
   };
 
+  const handleSaveIptMetrics = async () => {
+    if (!selectedProject || !canEditProject) {
+      return;
+    }
+
+    setIptSaveError(null);
+
+    const parseNumber = (value: string): number => {
+      const parsed = Number(value.replace(',', '.'));
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
+
+    const arr = parseNumber(editArr);
+    const growth = parseNumber(editGrowth);
+    const retentionRate = parseNumber(editRetentionRate);
+    const roi = parseNumber(editRoi);
+    const cac = parseNumber(editCac);
+    const ltv = parseNumber(editLtv);
+    const burnRate = parseNumber(editBurnRate);
+    const runwayMonths = parseNumber(editRunwayMonths);
+
+    setSavingIpt(true);
+
+    try {
+      await updateDoc(doc(db, 'projects', selectedProject.id), {
+        'financials.arr': arr,
+        'financials.growth': growth,
+        'financials.burnRate': burnRate,
+        'financials.runwayMonths': runwayMonths,
+        'productMetrics.retentionRate': retentionRate,
+        roi,
+        cac,
+        ltv,
+      });
+
+      const normalizedProject: Project = {
+        ...selectedProject,
+        roi,
+        cac,
+        ltv,
+        financials: {
+          ...selectedProject.financials,
+          arr,
+          growth,
+          burnRate,
+          runwayMonths,
+        },
+        productMetrics: {
+          ...selectedProject.productMetrics,
+          retentionRate,
+        },
+      };
+
+      setSelectedProject(normalizedProject);
+
+      setProjects((currentProjects) =>
+        currentProjects.map((project) =>
+          project.id === normalizedProject.id ? normalizedProject : project
+        )
+      );
+    } catch (err) {
+      console.error('[Projects] Error saving IPT metrics:', err);
+
+      setIptSaveError(
+        err instanceof Error ? err.message : t.projects.failedToSaveMetrics
+      );
+    } finally {
+      setSavingIpt(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p>{locale === 'en' ? 'Loading projects...' : 'Carregando projetos...'}</p>
+        <p>{t.projects.loading}</p>
       </div>
     );
   }
@@ -253,7 +346,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
             onClick={loadProjects}
             className="px-4 py-2 bg-cyan-500 text-slate-950 rounded-xl font-bold uppercase text-xs"
           >
-            {locale === 'en' ? 'Try again' : 'Tentar novamente'}
+            {t.projects.tryAgain}
           </button>
         </div>
       </div>
@@ -406,7 +499,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
                       onClick={() => setEditMode(true)}
                       className="inline-flex items-center gap-2 rounded-2xl bg-cyan-500 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition hover:bg-cyan-400"
                     >
-                      <Pencil className="w-4 h-4" /> Editar projeto
+                      <Pencil className="w-4 h-4" /> {t.projects.editProject}
                     </button>
                   )}
                 </div>
@@ -418,7 +511,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
               <div>
                 <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-500/80 mb-2 flex items-center gap-2">
                   <Activity className="w-3.5 h-3.5" />
-                  Especificação Técnica e Escopo
+                  {t.projects.technicalSpec}
                 </h4>
                 {canEditProject && editMode ? (
                   <textarea
@@ -430,7 +523,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
                 ) : (
                   <p className="text-slate-300 leading-relaxed font-light text-sm bg-slate-900/40 p-4 rounded-xl border border-white/5">
                     {selectedProject.description ||
-                      'Sem descrição disponível para este projeto.'}
+                      t.projects.noProjectDescription}
                   </p>
                 )}
 
@@ -442,16 +535,112 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
                     <input
                       value={editClickupWorkspaceId}
                       onChange={(e) => setEditClickupWorkspaceId(e.target.value)}
-                      placeholder="Ex: 12345abcde"
+                      placeholder={t.projects.clickupPlaceholder}
                       className="mt-2 w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
                     />
                     <p className="mt-3 text-xs text-slate-500">
-                      Atualize o ClickUp Workspace ID (team_id) para que o
-                      rastreador de demandas conecte ao Workspace inteiro.
+                      {t.projects.clickupHelp}
                     </p>
                     {saveError && (
                       <p className="mt-3 text-sm text-rose-300">{saveError}</p>
                     )}
+                  </div>
+                )}
+
+                {canEditProject && editMode && (
+                  <div className="mt-5 rounded-2xl border border-white/10 bg-slate-900/80 p-4">
+                    <h4 className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-4 flex items-center gap-2">
+                      <TrendingUp className="w-3.5 h-3.5 text-cyan-400" />
+                      {t.projects.iptMetricsTitle}
+                    </h4>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      <div>
+                        <label className="text-[9px] font-mono uppercase text-slate-500 block mb-1">ARR (R$)</label>
+                        <input
+                          type="number"
+                          value={editArr}
+                          onChange={(e) => setEditArr(e.target.value)}
+                          className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[9px] font-mono uppercase text-slate-500 block mb-1">Growth (%)</label>
+                        <input
+                          type="number"
+                          value={editGrowth}
+                          onChange={(e) => setEditGrowth(e.target.value)}
+                          className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[9px] font-mono uppercase text-slate-500 block mb-1">{t.projects.retentionLabel}</label>
+                        <input
+                          type="number"
+                          value={editRetentionRate}
+                          onChange={(e) => setEditRetentionRate(e.target.value)}
+                          className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[9px] font-mono uppercase text-slate-500 block mb-1">ROI (%)</label>
+                        <input
+                          type="number"
+                          value={editRoi}
+                          onChange={(e) => setEditRoi(e.target.value)}
+                          className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[9px] font-mono uppercase text-slate-500 block mb-1">CAC (R$)</label>
+                        <input
+                          type="number"
+                          value={editCac}
+                          onChange={(e) => setEditCac(e.target.value)}
+                          className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[9px] font-mono uppercase text-slate-500 block mb-1">LTV (R$)</label>
+                        <input
+                          type="number"
+                          value={editLtv}
+                          onChange={(e) => setEditLtv(e.target.value)}
+                          className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[9px] font-mono uppercase text-slate-500 block mb-1">Burn Rate (R$)</label>
+                        <input
+                          type="number"
+                          value={editBurnRate}
+                          onChange={(e) => setEditBurnRate(e.target.value)}
+                          className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[9px] font-mono uppercase text-slate-500 block mb-1">{t.projects.runwayLabel}</label>
+                        <input
+                          type="number"
+                          value={editRunwayMonths}
+                          onChange={(e) => setEditRunwayMonths(e.target.value)}
+                          className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
+                        />
+                      </div>
+                    </div>
+
+                    {iptSaveError && (
+                      <p className="mt-3 text-sm text-rose-300">{iptSaveError}</p>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleSaveIptMetrics}
+                      disabled={savingIpt}
+                      className="mt-4 inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-xs font-black uppercase tracking-wider text-slate-950 transition hover:bg-cyan-400 disabled:opacity-40"
+                    >
+                      <Save className="w-3.5 h-3.5" /> {savingIpt ? t.projects.saving : t.projects.saveMetrics}
+                    </button>
                   </div>
                 )}
               </div>
@@ -460,7 +649,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
                 {/* Container do Líder */}
                 <div className="bg-slate-900/20 p-4 rounded-xl border border-white/5 flex flex-col justify-center">
                   <h4 className="text-[9px] font-mono font-bold uppercase tracking-widest text-slate-500 mb-2.5">
-                    Liderança Operacional
+                    {t.projects.operationalLeadership}
                   </h4>
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-full bg-purple-500/10 flex items-center justify-center border border-purple-500/20">
@@ -475,8 +664,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
                 {/* Container da Stack */}
                 <div className="bg-slate-900/20 p-4 rounded-xl border border-white/5">
                   <h4 className="text-[9px] font-mono font-bold uppercase tracking-widest text-slate-500 mb-2 flex items-center gap-1.5">
-                    <Code2 className="w-3 h-3 text-cyan-400" /> Infraestrutura /
-                    Stack
+                    <Code2 className="w-3 h-3 text-cyan-400" /> {t.projects.infrastructureStack}
                   </h4>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {(selectedProject.techStack ?? []).map((tech, idx) => (

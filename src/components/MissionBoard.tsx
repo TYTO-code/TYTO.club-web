@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from "react";
-import { collection, onSnapshot, query, where } from "firebase/firestore";
+import React, { useMemo, useState } from "react";
 import {
   Star,
   Coins,
@@ -7,22 +6,46 @@ import {
   Server,
   BrainCircuit,
   Layout,
+  Layers,
+  ShieldCheck,
+  Briefcase,
+  Newspaper,
+  BookOpen,
   X,
+  Users,
+  User,
 } from "lucide-react";
 
-import { db } from "../services/firebase";
+import { doc, setDoc, arrayUnion } from "firebase/firestore";
 import { checkAccess } from "../utils/tierValidation";
-import { acceptMission, type Mission } from "../services/missionService";
+import {
+  acceptMission,
+  type Mission,
+} from "../services/missionService";
 import { useUserData } from "../hooks/useUserData";
-import { useUserProfile } from "../hooks/useUserProfile";
+import { useMissionParticipants } from "../hooks/useMissionParticipants";
+import { auth, db } from "../services/firebase";
+import { useAlertModal } from "./AlertModalProvider";
+import {
+  MISSION_CATEGORIES,
+  resolveMissionCategory,
+  resolveMissionSubcategory,
+} from "../constants/registry";
+import { createDispute } from "../services/disputeService";
+import DisputeMissionModal from "./modals/DisputeMissionModal";
+
+interface MissionBoardUser {
+  tier?: string;
+}
 
 interface MissionBoardProps {
-  user: any;
+  user: MissionBoardUser | null;
   missions: Mission[];
   loading: boolean;
   error: string | null;
   refreshMissions: () => Promise<void>;
   filterCategory: string;
+  filterSubcategory?: string;
   searchQuery: string;
   missionScope: "all" | "public" | "team";
   selectedProject: string;
@@ -30,132 +53,249 @@ interface MissionBoardProps {
     id: string;
     title?: string;
   }[];
+  showCompleted: boolean;
+}
+
+function isMissionCompleted(mission: Mission): boolean {
+  return (
+    mission.status === "completed" ||
+    Boolean(mission.completedBy)
+  );
 }
 
 export default function MissionBoard({
   user,
-  missions: initialMissions,
-  loading: initialLoading,
+  missions,
+  loading,
   error,
   refreshMissions,
   filterCategory,
+  filterSubcategory,
   searchQuery,
   missionScope,
   selectedProject,
   userProjects,
+  showCompleted,
 }: MissionBoardProps) {
-  const [missionsList, setMissionsList] = useState<Mission[]>(initialMissions);
-  const [isLoading, setIsLoading] = useState<boolean>(initialLoading);
-  const [selectedMission, setSelectedMission] = useState<Mission | null>(null);
-  const [acceptingMissionId, setAcceptingMissionId] = useState<string | null>(null);
+  const [selectedMission, setSelectedMission] =
+    useState<Mission | null>(null);
+
+  const { participants: missionParticipants, loading: loadingParticipants } =
+    useMissionParticipants(
+      selectedMission && !isMissionCompleted(selectedMission) ? selectedMission.id : null
+    );
+
+  const [
+    acceptingMissionId,
+    setAcceptingMissionId,
+  ] = useState<string | null>(null);
+
+  const [isDisputeModalOpen, setIsDisputeModalOpen] = useState(false);
+  const [isSubmittingDispute, setIsSubmittingDispute] = useState(false);
 
   const { userData } = useUserData();
-  const { profile: userProfile } = useUserProfile();
+  const { showAlert } = useAlertModal();
 
-  const userCountry = (
-    userProfile?.countryCode ||
-    userData?.countryCode ||
-    user?.countryCode ||
-    "BR"
-  )
-    .trim()
-    .toUpperCase();
+  const handleSubmitDispute = async (mission: Mission, reason: string) => {
+    if (!reason) {
+      showAlert("Explique por que você está contestando esta missão.", { type: "warning" });
+      return;
+    }
 
-  const categoryIcons: Record<string, React.ElementType> = {
-    Infra: Terminal,
-    Infrastructure: Terminal,
-    Backend: Server,
-    IA: BrainCircuit,
-    AI: BrainCircuit,
-    Frontend: Layout,
+    const currentUserUid = auth.currentUser?.uid;
+
+    if (!currentUserUid) {
+      showAlert("Você precisa estar logado para contestar uma missão.", { type: "warning" });
+      return;
+    }
+
+    setIsSubmittingDispute(true);
+
+    try {
+      await createDispute(mission, reason, {
+        uid: currentUserUid,
+        name: userData?.name || userData?.displayName || auth.currentUser?.displayName || "Membro",
+      });
+      showAlert("Contestação enviada! Os Conselheiros do país da missão foram notificados.", { type: "success" });
+      setIsDisputeModalOpen(false);
+      setSelectedMission(null);
+    } catch (disputeError) {
+      const message = disputeError instanceof Error ? disputeError.message : "Erro ao contestar missão.";
+      showAlert(message, { type: "error" });
+      console.error("Erro ao contestar missão:", disputeError);
+    } finally {
+      setIsSubmittingDispute(false);
+    }
   };
 
-  const userProjectIds = userProjects?.map((project) => project.id) ?? [];
-  const normalizedSearch = searchQuery.trim().toLowerCase();
+  const categoryIcons: Record<
+    string,
+    React.ElementType
+  > = {
+    // Categorias atuais
+    Web: Layout,
+    Infra: Terminal,
+    IA: BrainCircuit,
+    Arquitetura: Layers,
+    Segurança: ShieldCheck,
+    Comercial: Briefcase,
+    Midia: Newspaper,
+    Pesquisa: BookOpen,
+    // Valores legados salvos antes das subcategorias
+    Infrastructure: Terminal,
+    Backend: Server,
+    AI: BrainCircuit,
+    Frontend: Layout,
+    Mídias: Newspaper,
+    "Pesquisa Academica": BookOpen,
+  };
 
-  // Escuta no Firestore para buscar missões dinâmicas filtradas por região
-  useEffect(() => {
-    const missionsRef = collection(db, "missions");
-    const q = query(
-      missionsRef,
-      where("targetCountries", "array-contains-any", [userCountry, "GLOBAL"])
-    );
+  const userProjectIds = useMemo(
+    () =>
+      new Set(
+        userProjects.map(
+          (project) => project.id
+        )
+      ),
+    [userProjects]
+  );
 
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
-        const data = snapshot.docs.map((docSnapshot) => {
-          const docData = docSnapshot.data() as any;
+  const normalizedSearch =
+    searchQuery.trim().toLowerCase();
 
-          return {
-            id: docSnapshot.id,
-            ...docData,
-            rewardXp: docData.rewardXp ?? docData.reward ?? 0,
-            rewardDracmas:
-              docData.rewardDracmas ??
-              Math.floor((docData.reward ?? 0) * 0.5) ??
-              0,
-            minTier: docData.minTier ?? docData.tier ?? "1",
-          } as Mission;
-        });
+  const filteredMissions = useMemo(
+    () =>
+      missions.filter((mission) => {
+        /*
+         * Missões canceladas não pertencem ao mural.
+         * Missões concluídas continuam visíveis como histórico.
+         */
+        if (mission.status === "cancelled") {
+          return false;
+        }
 
-        const sortedData = data.sort((a: any, b: any) => {
-          const timeA = a.createdAt?.seconds || 0;
-          const timeB = b.createdAt?.seconds || 0;
-          return timeB - timeA;
-        });
+        if (!showCompleted && isMissionCompleted(mission)) {
+          return false;
+        }
 
-        setMissionsList(sortedData);
-        setIsLoading(false);
-      },
-      (err) => {
-        console.error("Erro ao carregar missões globais/regionais:", err);
-        setMissionsList(initialMissions);
-        setIsLoading(false);
-      }
-    );
+        const missionCategory =
+          resolveMissionCategory(mission.category);
 
-    return () => unsubscribe();
-  }, [userCountry, initialMissions]);
-
-  const filteredMissions = missionsList.filter((mission) => {
-    const matchesCategory =
-      filterCategory === "All" || mission.category === filterCategory;
-
-    const titleMatch =
-      mission.title?.toLowerCase().includes(normalizedSearch) ?? false;
-
-    const descriptionMatch =
-      mission.description?.toLowerCase().includes(normalizedSearch) ?? false;
-
-    const missionProjectId = mission.projectId ?? null;
-    const isPublicMission = mission.scope === "public" || mission.isPublic !== false;
-
-    const visibleToUser =
-      missionScope === "public"
-        ? isPublicMission
-        : missionScope === "team"
-        ? Boolean(
-            missionProjectId && missionProjectId === selectedProject
-          )
-        : isPublicMission ||
-          Boolean(
-            missionProjectId && userProjectIds.includes(missionProjectId)
+        const missionSubcategory =
+          resolveMissionSubcategory(
+            mission.category,
+            mission.subcategory
           );
 
-    return matchesCategory && (titleMatch || descriptionMatch) && visibleToUser;
-  });
+        const matchesCategory =
+          filterCategory === "All" ||
+          missionCategory === filterCategory;
 
-  const handleAcceptMission = async (mission: Mission) => {
-    if (acceptingMissionId) return;
+        const matchesSubcategory =
+          !filterSubcategory ||
+          filterSubcategory === "All" ||
+          missionSubcategory === filterSubcategory;
+
+        const titleMatch =
+          mission.title
+            ?.toLowerCase()
+            .includes(normalizedSearch) ??
+          false;
+
+        const descriptionMatch =
+          mission.description
+            ?.toLowerCase()
+            .includes(normalizedSearch) ??
+          false;
+
+        const missionProjectId =
+          mission.projectId ?? null;
+
+        /*
+         * O backend já normaliza documentos antigos.
+         * Por isso, scope é a fonte oficial para definir
+         * se a missão é pública ou de projeto.
+         */
+        const isPublicMission =
+          mission.scope === "public";
+
+        const belongsToUserProject =
+          Boolean(
+            missionProjectId &&
+              userProjectIds.has(
+                missionProjectId
+              )
+          );
+
+        const visibleToUser =
+          missionScope === "public"
+            ? isPublicMission
+            : missionScope === "team"
+              ? Boolean(
+                  missionProjectId &&
+                    missionProjectId ===
+                      selectedProject &&
+                    belongsToUserProject
+                )
+              : isPublicMission ||
+                belongsToUserProject;
+
+        return (
+          matchesCategory &&
+          matchesSubcategory &&
+          (titleMatch ||
+            descriptionMatch) &&
+          visibleToUser
+        );
+      }),
+    [
+      missions,
+      filterCategory,
+      filterSubcategory,
+      normalizedSearch,
+      missionScope,
+      selectedProject,
+      userProjectIds,
+      showCompleted,
+    ]
+  );
+
+  const handleAcceptMission = async (
+    mission: Mission
+  ) => {
+    if (
+      acceptingMissionId ||
+      isMissionCompleted(mission)
+    ) {
+      return;
+    }
 
     setAcceptingMissionId(mission.id);
 
     try {
       await acceptMission(mission.id);
 
-      alert(
-        "Contrato aceito! Vá para 'Missões Ativas' para tentar concluí-lo primeiro."
+      // Usa auth.currentUser (sessão do Firebase Auth, disponível na hora,
+      // sem round-trip de rede) em vez de userData (que vem de uma chamada
+      // REST separada e pode ainda não ter resolvido neste momento) — caso
+      // contrário o próprio uid de quem aceitou pode nunca ser gravado aqui.
+      const acceptingUid = auth.currentUser?.uid;
+
+      if (acceptingUid) {
+        try {
+          await setDoc(
+            doc(db, "missionWatchers", mission.id),
+            { uids: arrayUnion(acceptingUid) },
+            { merge: true }
+          );
+        } catch (watcherError) {
+          console.error("Erro ao registrar interesse na missão:", watcherError);
+        }
+      }
+
+      showAlert(
+        "Contrato aceito! Vá para 'Missões Ativas' para tentar concluí-lo primeiro.",
+        { type: "success" }
       );
 
       setSelectedMission(null);
@@ -166,14 +306,17 @@ export default function MissionBoard({
           ? acceptError.message
           : "Erro ao aceitar contrato.";
 
-      alert(message);
-      console.error("Erro ao aceitar contrato:", acceptError);
+      showAlert(message, { type: "error" });
+      console.error(
+        "Erro ao aceitar contrato:",
+        acceptError
+      );
     } finally {
       setAcceptingMissionId(null);
     }
   };
 
-  if (isLoading) {
+  if (loading) {
     return (
       <div className="p-10 text-center animate-pulse text-cyan-500 font-mono">
         PROCURANDO POR CONTRATOS...
@@ -185,9 +328,12 @@ export default function MissionBoard({
     return (
       <div className="p-10 text-center text-red-400 font-mono">
         <p>{error}</p>
+
         <button
           type="button"
-          onClick={() => void refreshMissions()}
+          onClick={() =>
+            void refreshMissions()
+          }
           className="mt-4 rounded-lg border border-red-500/30 px-4 py-2 text-xs font-bold uppercase hover:bg-red-500/10"
         >
           Tentar novamente
@@ -196,7 +342,25 @@ export default function MissionBoard({
     );
   }
 
-  const currentUserTier = userData?.tier || user?.tier || "1";
+  const currentUserTier =
+    userData?.tier ??
+    user?.tier ??
+    "1";
+
+  const selectedMissionCompleted =
+    selectedMission
+      ? isMissionCompleted(
+          selectedMission
+        )
+      : false;
+
+  const selectedMissionUnlocked =
+    selectedMission
+      ? checkAccess(
+          currentUserTier,
+          selectedMission.minTier
+        )
+      : false;
 
   return (
     <div className="w-full space-y-6">
@@ -206,84 +370,118 @@ export default function MissionBoard({
 
       {filteredMissions.length === 0 ? (
         <div className="p-12 text-center rounded-xl border border-dashed border-white/10 text-slate-500 font-mono text-sm">
-          Nenhum contrato disponível para os filtros selecionados.
+          Nenhum contrato disponível para os
+          filtros selecionados.
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredMissions.map((mission) => {
-            const isUnlocked = checkAccess(currentUserTier, mission.minTier);
-            const Icon = categoryIcons[mission.category] || Terminal;
-            const isGloballyCompleted =
-              mission.status === "completed" || Boolean(mission.completedBy);
+          {filteredMissions.map(
+            (mission) => {
+              const isUnlocked =
+                checkAccess(
+                  currentUserTier,
+                  mission.minTier
+                );
 
-            return (
-              <div
-                key={mission.id}
-                onClick={() => setSelectedMission(mission)}
-                className={`p-5 rounded-xl border transition-all group cursor-pointer relative overflow-hidden ${
-                  isGloballyCompleted
-                    ? "bg-yellow-500/5 border-yellow-500/20 opacity-80"
-                    : isUnlocked
-                    ? "bg-white/5 border-white/10 hover:border-cyan-500/50 hover:bg-white/[0.07]"
-                    : "bg-black/20 border-white/5 opacity-60 grayscale"
-                }`}
-              >
-                {isGloballyCompleted && (
-                  <div className="absolute top-0 right-0 bg-yellow-500/20 text-yellow-500 text-[9px] font-black px-3 py-1 rounded-bl-xl uppercase tracking-widest">
-                    Reivindicada
-                  </div>
-                )}
+              const Icon =
+                categoryIcons[
+                  mission.category
+                ] ?? Terminal;
 
-                <div className="flex justify-between items-start mb-4">
-                  <div
-                    className={`p-2 rounded-lg ${
-                      isGloballyCompleted ? "bg-yellow-500/10" : "bg-black/40"
-                    }`}
-                  >
-                    <Icon
-                      className={`w-6 h-6 ${
-                        isGloballyCompleted
-                          ? "text-yellow-500"
-                          : isUnlocked
-                          ? "text-cyan-400"
-                          : "text-slate-600"
+              const completed =
+                isMissionCompleted(
+                  mission
+                );
+
+              return (
+                <div
+                  key={mission.id}
+                  onClick={() =>
+                    setSelectedMission(
+                      mission
+                    )
+                  }
+                  className={`p-5 rounded-xl border transition-all group cursor-pointer relative overflow-hidden ${
+                    completed
+                      ? "bg-yellow-500/5 border-yellow-500/20 opacity-80"
+                      : isUnlocked
+                        ? "bg-white/5 border-white/10 hover:border-cyan-500/50 hover:bg-white/[0.07]"
+                        : "bg-black/20 border-white/5 opacity-60 grayscale"
+                  }`}
+                >
+                  {completed && (
+                    <div className="absolute top-0 right-0 bg-yellow-500/20 text-yellow-500 text-[9px] font-black px-3 py-1 rounded-bl-xl uppercase tracking-widest">
+                      Reivindicada
+                    </div>
+                  )}
+
+                  <div className="flex justify-between items-start mb-4">
+                    <div
+                      className={`p-2 rounded-lg ${
+                        completed
+                          ? "bg-yellow-500/10"
+                          : "bg-black/40"
                       }`}
-                    />
+                    >
+                      <Icon
+                        className={`w-6 h-6 ${
+                          completed
+                            ? "text-yellow-500"
+                            : isUnlocked
+                              ? "text-cyan-400"
+                              : "text-slate-600"
+                        }`}
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <h3 className="text-lg font-bold text-white mb-1 group-hover:text-cyan-400 transition-colors">
-                  {mission.title}
-                </h3>
+                  <h3 className="text-lg font-bold text-white mb-1 group-hover:text-cyan-400 transition-colors">
+                    {mission.title}
+                  </h3>
 
-                <p className="text-xs text-slate-400 line-clamp-2">
-                  {mission.description}
-                </p>
-
-                {isGloballyCompleted && mission.completedBy && (
-                  <p className="mt-3 text-xs text-yellow-500/80 font-mono">
-                    🏆 Concluída por{" "}
-                    <span className="font-bold">{mission.completedBy.name}</span>
+                  <p className="text-xs text-slate-400 line-clamp-2">
+                    {mission.description}
                   </p>
-                )}
-              </div>
-            );
-          })}
+
+                  {completed &&
+                    mission.completedBy && (
+                      <p className="mt-3 text-xs text-yellow-500/80 font-mono">
+                        🏆 Concluída por{" "}
+                        <span className="font-bold">
+                          {
+                            mission
+                              .completedBy
+                              .name
+                          }
+                        </span>
+                      </p>
+                    )}
+                </div>
+              );
+            }
+          )}
         </div>
       )}
 
       {selectedMission && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
-          onClick={() => setSelectedMission(null)}
+          onClick={() =>
+            setSelectedMission(null)
+          }
         >
           <div
             className="relative w-full max-w-lg bg-[#0a0a0a] border border-white/10 rounded-2xl p-8 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            onClick={(event) =>
+              event.stopPropagation()
+            }
           >
             <button
               type="button"
-              onClick={() => setSelectedMission(null)}
+              onClick={() =>
+                setSelectedMission(null)
+              }
+              aria-label="Fechar detalhes da missão"
               className="absolute top-4 right-4 text-slate-500 hover:text-white transition-colors"
             >
               <X className="w-6 h-6" />
@@ -292,16 +490,19 @@ export default function MissionBoard({
             <div className="flex items-center gap-4 mb-6">
               <div
                 className={`p-3 rounded-xl ${
-                  selectedMission.completedBy
+                  selectedMissionCompleted
                     ? "bg-yellow-500/10"
                     : "bg-cyan-500/10"
                 }`}
               >
                 {React.createElement(
-                  categoryIcons[selectedMission.category] || Terminal,
+                  categoryIcons[
+                    selectedMission
+                      .category
+                  ] ?? Terminal,
                   {
                     className: `w-8 h-8 ${
-                      selectedMission.completedBy
+                      selectedMissionCompleted
                         ? "text-yellow-500"
                         : "text-cyan-400"
                     }`,
@@ -312,12 +513,31 @@ export default function MissionBoard({
               <div>
                 <span
                   className={`text-[10px] font-black uppercase tracking-widest ${
-                    selectedMission.completedBy
+                    selectedMissionCompleted
                       ? "text-yellow-500"
                       : "text-cyan-500"
                   }`}
                 >
-                  {selectedMission.category}
+                  {(() => {
+                    const parentCategory =
+                      resolveMissionCategory(
+                        selectedMission.category
+                      );
+
+                    const subcategory =
+                      resolveMissionSubcategory(
+                        selectedMission.category,
+                        selectedMission.subcategory
+                      );
+
+                    const label = parentCategory
+                      ? MISSION_CATEGORIES[parentCategory].label
+                      : selectedMission.category;
+
+                    return subcategory
+                      ? `${label} · ${subcategory}`
+                      : label;
+                  })()}
                 </span>
 
                 <h2 className="text-2xl font-bold text-white leading-tight">
@@ -328,7 +548,9 @@ export default function MissionBoard({
 
             <div className="space-y-4 mb-8">
               <p className="text-slate-300 leading-relaxed font-light whitespace-pre-line">
-                {selectedMission.description}
+                {
+                  selectedMission.description
+                }
               </p>
 
               <div className="flex items-center gap-6 p-4 bg-white/5 rounded-xl border border-white/5">
@@ -336,9 +558,12 @@ export default function MissionBoard({
                   <span className="text-[10px] text-slate-500 uppercase font-bold">
                     Recompensa em XP
                   </span>
+
                   <span className="text-cyan-400 font-black flex items-center gap-1 text-lg">
-                    <Star className="w-4 h-4 fill-cyan-400" />{" "}
-                    {selectedMission.rewardXp}
+                    <Star className="w-4 h-4 fill-cyan-400" />
+                    {
+                      selectedMission.rewardXp
+                    }
                   </span>
                 </div>
 
@@ -346,41 +571,125 @@ export default function MissionBoard({
                   <span className="text-[10px] text-slate-500 uppercase font-bold">
                     Recompensa em Dracmas
                   </span>
+
                   <span className="text-emerald-400 font-black flex items-center gap-1 text-lg">
-                    <Coins className="w-4 h-4" />{" "}
-                    {selectedMission.rewardDracmas}
+                    <Coins className="w-4 h-4" />
+                    {
+                      selectedMission
+                        .rewardDracmas
+                    }
                   </span>
                 </div>
               </div>
+
+              {!selectedMissionCompleted && (
+                <div className="p-4 bg-white/5 rounded-xl border border-white/5">
+                  <span className="flex items-center gap-1.5 text-[10px] text-slate-500 uppercase font-bold mb-3">
+                    <Users className="w-3.5 h-3.5" />
+                    Inscritos {missionParticipants.length > 0 && `(${missionParticipants.length})`}
+                  </span>
+
+                  {loadingParticipants ? (
+                    <p className="text-xs text-slate-500 font-mono">Carregando...</p>
+                  ) : missionParticipants.length === 0 ? (
+                    <p className="text-xs text-slate-500 font-mono">Ninguém se inscreveu ainda.</p>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      {missionParticipants.map((participant) => (
+                        <div
+                          key={participant.uid}
+                          className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-full pl-1 pr-3 py-1"
+                        >
+                          <div className="w-6 h-6 rounded-full bg-purple-600/20 flex items-center justify-center border border-purple-500/30 overflow-hidden shrink-0">
+                            {participant.photoUrl ? (
+                              <img
+                                src={participant.photoUrl}
+                                alt={participant.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <User className="w-3.5 h-3.5 text-purple-400" />
+                            )}
+                          </div>
+                          <span className="text-xs font-bold text-slate-200">{participant.name}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
-            {selectedMission.completedBy ? (
-              <div className="w-full py-4 bg-yellow-500/10 text-yellow-500 font-bold text-center rounded-xl border border-yellow-500/20 flex flex-col items-center justify-center">
-                <span className="uppercase text-[10px] tracking-widest mb-1 opacity-80">
-                  Recompensa resgatada por
-                </span>
-                <span className="text-lg">
-                  {selectedMission.completedBy.name}
-                </span>
+            {selectedMissionCompleted ? (
+              <div className="space-y-3">
+                <div className="w-full py-4 bg-yellow-500/10 text-yellow-500 font-bold text-center rounded-xl border border-yellow-500/20 flex flex-col items-center justify-center">
+                  {selectedMission.completedBy ? (
+                    <>
+                      <span className="uppercase text-[10px] tracking-widest mb-1 opacity-80">
+                        Recompensa resgatada por
+                      </span>
+
+                      <span className="text-lg">
+                        {
+                          selectedMission
+                            .completedBy.name
+                        }
+                      </span>
+                    </>
+                  ) : (
+                    <span className="uppercase text-xs tracking-widest">
+                      Missão concluída
+                    </span>
+                  )}
+                </div>
+
+                {selectedMission.completedBy?.uid &&
+                  selectedMission.completedBy.uid !== auth.currentUser?.uid && (
+                    <button
+                      type="button"
+                      onClick={() => setIsDisputeModalOpen(true)}
+                      className="w-full py-3 bg-white/5 hover:bg-rose-500/10 text-slate-400 hover:text-rose-400 font-bold text-xs uppercase tracking-widest rounded-xl border border-white/10 hover:border-rose-500/30 transition-colors"
+                    >
+                      Contestar conclusão
+                    </button>
+                  )}
               </div>
-            ) : checkAccess(currentUserTier, selectedMission.minTier) ? (
+            ) : selectedMissionUnlocked ? (
               <button
                 type="button"
-                onClick={() => void handleAcceptMission(selectedMission)}
-                disabled={acceptingMissionId !== null}
+                onClick={() =>
+                  void handleAcceptMission(
+                    selectedMission
+                  )
+                }
+                disabled={
+                  acceptingMissionId !==
+                  null
+                }
                 className="w-full py-4 bg-cyan-600 hover:bg-cyan-500 text-white font-black uppercase tracking-widest rounded-xl transition-all transform hover:scale-[1.02] active:scale-95 shadow-[0_0_20px_rgba(8,145,178,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {acceptingMissionId === selectedMission.id
+                {acceptingMissionId ===
+                selectedMission.id
                   ? "ASSINANDO..."
                   : "ASSINAR CONTRATO"}
               </button>
             ) : (
               <div className="w-full py-4 bg-white/5 text-slate-500 font-bold text-center rounded-xl border border-dashed border-white/10 uppercase text-xs">
-                Acesso restrito: requer patente {selectedMission.minTier}
+                Acesso restrito: requer patente{" "}
+                {selectedMission.minTier}
               </div>
             )}
           </div>
         </div>
+      )}
+
+      {isDisputeModalOpen && selectedMission && (
+        <DisputeMissionModal
+          mission={selectedMission}
+          isSubmitting={isSubmittingDispute}
+          onClose={() => setIsDisputeModalOpen(false)}
+          onSubmit={(reason) => void handleSubmitDispute(selectedMission, reason)}
+        />
       )}
     </div>
   );

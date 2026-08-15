@@ -1,4 +1,8 @@
 import { auth } from './firebase';
+import type { Mission } from '../types/mission';
+
+
+export type { Mission };
 
 const API_URL =
   import.meta.env.VITE_API_URL ??
@@ -21,46 +25,20 @@ export interface CreateMissionInput {
   title: string;
   description: string;
   category: string;
+  subcategory?: string;
   minTier: string;
   rewardXp: number;
   rewardDracmas: number;
   scope: MissionScope;
   projectId?: string;
+  targetCountry?: string;
+  targetCountries?: string[];
 }
 
 export interface CreateMissionResult {
   missionId: string;
   rewardDracmas: number;
   remainingBalance: number;
-}
-
-export interface Mission {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  minTier: string;
-  rewardXp: number;
-  rewardDracmas: number;
-  rewardPool?: number;
-
-  scope: MissionScope;
-  projectId?: string;
-
-  status:
-    | 'open'
-    | 'active'
-    | 'completed';
-
-  donatedBy?: string;
-
-  completedBy?: {
-    userId: string;
-    name: string;
-  };
-
-  createdAt?: unknown;
-  completedAt?: unknown;
 }
 
 export interface UserMissionContract {
@@ -99,6 +77,10 @@ async function authenticatedRequest<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
+  if (typeof auth.authStateReady === "function") {
+    await auth.authStateReady();
+  }
+
   const currentUser =
     auth.currentUser;
 

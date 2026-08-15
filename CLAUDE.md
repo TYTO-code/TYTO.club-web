@@ -1,0 +1,63 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+TYTO.club is a community gamification platform (Portuguese-first UI): users hold XP-based ranks, earn "Dracmas" (internal currency) by completing missions, unlock achievements, and can lead/join projects. Frontend is React 19 + TypeScript + Vite + Tailwind CSS, backed by Firebase (Auth + Firestore).
+
+## Commands
+
+```bash
+npm install       # install dependencies
+npm run dev       # start Vite dev server (http://localhost:5173)
+npm run build     # tsc -b (typecheck, no emit) && vite build
+npm run lint      # eslint .
+npm run preview   # preview the production build
+```
+
+There is no test suite in this repo (no test runner configured, no `*.test.*`/`*.spec.*` files).
+
+Required env vars live in `.env` (see `.env.example`): `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_MEASUREMENT_ID`, and `VITE_API_URL` (see below).
+
+## Architecture
+
+### Two separate data-access paths — don't confuse them
+
+- **Direct Firestore (client SDK)**: most reads and some writes (e.g. achievements) go straight from the browser to Firestore via `src/services/firebase.ts` (`db`, `auth`). Realtime data (e.g. the current user's doc) is subscribed with `onSnapshot`.
+- **External REST backend**: `economyService.ts`, `projectService.ts`, `userService.ts`, and `missionService.ts` call HTTP endpoints (`/api/economy/*`, `/api/projects`, `/api/users`, `/api/missions`) at `VITE_API_URL` (defaults to `http://localhost:3001`, see `src/services/api.ts`), authenticated with a Firebase ID token as a Bearer header. **This backend does not live in this repo** — a `server/` Express app existed here previously and was removed in commit `4ec6c6a` ("migração inicial do frontend com API"); `express`/`cors`/`firebase-admin` remain in `package.json` as leftover deps but are unused by the current frontend code. When working on economy/projects/users/missions features, the backend must be running separately (or these calls will fail against `localhost:3001`).
+
+### App bootstrap & routing (`src/App.tsx`)
+
+- Firebase `onAuthStateChanged` drives a single `user` state; while logged in, the user's Firestore doc (`users/{uid}`) is subscribed via `onSnapshot` into `userData`, which is threaded down as a prop to pages (not context).
+- `useAchievementEngine(user, userData)` runs globally on every auth/userData change to grant achievements (see below).
+- `applyMonthlyFee()` fires once per login to charge the recurring Dracma fee via the external backend.
+- All routes except `/login` and `/hierarquia` redirect to `/login` when `user` is null — auth gating is done per-`<Route>` in `App.tsx`, not via a wrapper component.
+
+### Achievements (self-healing, race-safe)
+
+`src/services/achievementService.ts` grants achievements inside a Firestore `runTransaction` (not `arrayUnion`) so concurrent calls — `useAchievementEngine.ts` fires two separate `useEffect`s that both call `checkAndGrantAchievements` — read the committed state instead of stale in-memory `userData`, and it also dedupes/repairs any previously-duplicated `unlockedAchievements` entries on the fly. Achievement definitions + unlock conditions live in `src/constants/achievementsList.ts`.
+
+### Tiers & economy
+
+`src/constants/tiers.ts` defines `CLAN_TIERS`, an ordered XP-threshold ladder (Neófito → Dominador) with `getUserTier`/`getNextTier` helpers. Economy types/config are in `src/constants/economy.ts` and `src/types/economy.ts`; transactions are recorded server-side and read via `economyService.getTransactions()`.
+
+### Projects & access control
+
+Projects have a `members: { [uid]: 'leader' | 'partner' | 'contributor' }` map (see `src/config/projectCodex.ts`). `firestore.rules` derives permissions from this map plus a top-level `admins/{uid}` collection for global admins — project reads require membership or admin, writes require leader/admin, and project-scoped missions are additionally region-locked via `targetCountries` vs. the user's `countryCode`.
+
+### Developer Tools page (`src/pages/DeveloperTools.tsx`)
+
+A generic registry pattern: the `DEV_TOOLS` array (id, name, description, icon, `Component`) drives search, the card grid, and the sidebar — adding a tool means creating a self-contained component in `src/components/dev-tools/` (built from the shared kit in `DevToolsUI.tsx`: `ToolPanel`, `CopyButton`, `ErrorBanner`/`SuccessBanner`/`InfoBanner`, shared input/button class strings) and appending one entry to `DEV_TOOLS`. No routing changes needed per tool.
+
+### i18n
+
+`src/hooks/useTranslation.tsx` provides a `LanguageProvider`/`useTranslation` pair resolving `pt`/`en` from the user's `locale` field (fallback: browser language, default `en`). Strings live in `src/config/locales.ts`.
+
+### Visual style
+
+Dark "cyberpunk" theme used consistently across pages: near-black backgrounds (`#020617`/`#05000d`), semi-transparent bordered cards (`bg-white/[0.03] border-white/10`), violet/cyan/emerald/rose accent colors, uppercase tracked-letter-spacing labels, `font-black` headings.
+
+## Note on root-level docs
+
+There are many pre-existing `*.md` files at the repo root (`DOCUMENTATION.md`, `FLOWS.md`, `ARCHITECTURE_SUMMARY.md`, `HOOKS_GUIDE.md`, etc.). Some describe an earlier/aspirational architecture (e.g. a Next.js `app/api/` layout and a `server/` directory) that no longer matches the current code — verify against actual source before relying on them.

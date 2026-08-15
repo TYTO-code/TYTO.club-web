@@ -1,5 +1,7 @@
 import { API_URL } from "./api";
 import { auth } from "./firebase";
+import { waitForAuthUser } from "../utils/waitForUser";
+
 
 interface ApiResponse<T> {
   success: boolean;
@@ -22,7 +24,7 @@ interface PurchaseResult {
   balance: number;
 }
 
-interface MonthlyFeeResult {
+export interface MonthlyFeeResult {
   success: true;
   charged: boolean;
   amount: number;
@@ -58,13 +60,9 @@ export interface EconomyTransaction {
   };
 }
 
+// CORREÇÃO: Aguarda o Firebase restaurar a sessão antes de checar o usuário
 async function getAuthHeaders(): Promise<HeadersInit> {
-  const user = auth.currentUser;
-
-  if (!user) {
-    throw new Error("Usuário não autenticado.");
-  }
-
+  const user = await waitForAuthUser();
   const token = await user.getIdToken();
 
   return {
@@ -122,6 +120,33 @@ export async function getTransactions(): Promise<EconomyTransaction[]> {
   });
 
   return parseApiResponse<EconomyTransaction[]>(response);
+}
+
+export interface MonetarySnapshot {
+  date: string;
+  totalIssued: number;
+  totalBurned: number;
+  circulating: number;
+  reserveTotal: number;
+  lockedTotal: number;
+  avgMissionRewardDracmas: number;
+  concentrationTop1PctShare: number;
+}
+
+/**
+ * Endpoint pendente do lado do Backend — ver docs/CMT_DASHBOARD.md
+ * ("Pendência de Backend"). Não existe hoje (este repositório não contém o
+ * backend, ver CLAUDE.md); chamado com fallback gracioso pelo Dashboard de
+ * Visibilidade da CMT (`useEconomicHistory`), mesmo padrão já usado pra
+ * `spendFromNationalPot` antes de o contrato existir do lado do servidor.
+ */
+export async function getMonetarySnapshots(days = 90): Promise<MonetarySnapshot[]> {
+  const response = await fetch(`${ECONOMY_API}/monetary-snapshots?days=${days}`, {
+    method: "GET",
+    headers: await getAuthHeaders(),
+  });
+
+  return parseApiResponse<MonetarySnapshot[]>(response);
 }
 
 export async function applyMonthlyFee(): Promise<MonthlyFeeResult> {
