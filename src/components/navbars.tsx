@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
+import { useHasActionableEleicoes } from '../hooks/useHasActionableEleicoes';
 import { useTranslation } from '../hooks/useTranslation';
 import { signOut } from 'firebase/auth';
 import { auth } from '../services/firebase';
@@ -142,6 +143,12 @@ const Navbars = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const { notifications, markAllAsRead, clearNotification, removeNotification } = useNotifications(userData?.uid);
+  const hasActionableEleicoes = useHasActionableEleicoes(userData);
+  // Em dev, o link sempre aparece pra facilitar testar o fluxo de eleições
+  // sem precisar seedar uma eleição aberta pra este usuário — mas o brilho
+  // continua só ligado quando há algo de fato acionável, então o "chamar
+  // atenção" nunca falsifica o estado real dos dados.
+  const showEleicoesLink = import.meta.env.DEV || hasActionableEleicoes;
 
   useEffect(() => {
     if (isMobileMenuOpen) {
@@ -188,6 +195,10 @@ const Navbars = () => {
         @keyframes pulse-line {
           0%, 100% { opacity: 0.3; width: 40%; }
           50% { opacity: 0.8; width: 75%; }
+        }
+        @keyframes eleicoes-glow {
+          0%, 100% { box-shadow: 0 0 6px 1px rgba(167,139,250,0.35); }
+          50% { box-shadow: 0 0 16px 5px rgba(167,139,250,0.85); }
         }
       `}} />
 
@@ -242,10 +253,19 @@ const Navbars = () => {
               <span>{t.nav.carteira}</span>
             </a>
 
-            <a href="/eleicoes" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
-              <Vote size={16} />
-              <span>{t.nav.eleicoes}</span>
-            </a>
+            {showEleicoesLink && (
+              <a
+                href="/eleicoes"
+                className="relative flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest rounded-md px-1"
+                style={hasActionableEleicoes ? { animation: 'eleicoes-glow 2s ease-in-out infinite' } : undefined}
+              >
+                <Vote size={16} />
+                <span>{t.nav.eleicoes}</span>
+                {hasActionableEleicoes && (
+                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-violet-400 animate-pulse" />
+                )}
+              </a>
+            )}
 
             {userData?.dominatium === true && (
               <a href="/dominatium" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
@@ -445,14 +465,20 @@ const Navbars = () => {
                   <ShieldCheck size={16} />
                   <span>{t.nav.carteira}</span>
                 </a>
-                <a
-                  href="/eleicoes"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
-                >
-                  <Vote size={16} />
-                  <span>{t.nav.eleicoes}</span>
-                </a>
+                {showEleicoesLink && (
+                  <a
+                    href="/eleicoes"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="relative flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                    style={hasActionableEleicoes ? { animation: 'eleicoes-glow 2s ease-in-out infinite' } : undefined}
+                  >
+                    <Vote size={16} />
+                    <span>{t.nav.eleicoes}</span>
+                    {hasActionableEleicoes && (
+                      <span className="absolute right-2 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-violet-400 animate-pulse" />
+                    )}
+                  </a>
+                )}
                 {userData?.dominatium === true && (
                   <a
                     href="/dominatium"

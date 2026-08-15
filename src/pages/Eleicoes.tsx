@@ -6,7 +6,8 @@ import { auth, db } from '../services/firebase';
 import { useAlertModal } from '../components/AlertModalProvider';
 import { useEleicoesForCountry } from '../hooks/useEleicoes';
 import { registerCandidacy, castVote, resolveEleicaoIfDue, triggerPublicDraw } from '../services/electionService';
-import { isEligibleForTribuno, isEligibleForConselho } from '../utils/tierValidation';
+import { canSelfCandidateInEleicao, canVoteInEleicao } from '../utils/eleicaoEligibility';
+import { isEligibleForTribuno } from '../utils/tierValidation';
 import { ABSTENCAO } from '../types/eleicao';
 import type { Eleicao, EleicaoCandidate } from '../types/eleicao';
 import type { UserProfile } from '../types/userProfile';
@@ -205,18 +206,8 @@ export default function EleicoesPage({ userData }: EleicoesPageProps) {
     const isCandidate = uid ? Boolean(eleicao.candidates?.[uid]) : false;
     const votesThisRound = (eleicao.round === 1 ? eleicao.votesRound1 : eleicao.votesRound2) ?? {};
     const alreadyVoted = uid ? Boolean(votesThisRound[uid]) : false;
-    const canVote = isVoter && !isCandidate && !alreadyVoted && eleicao.status !== 'empate_pendente_sorteio';
-
-    const alreadyCandidate = uid ? Boolean(eleicao.candidates?.[uid]) : false;
-    const canSelfCandidate =
-      !!userData &&
-      !!uid &&
-      eleicao.status === 'candidatura_votacao' &&
-      !alreadyCandidate &&
-      (eleicao.type === 'tribuno'
-        ? userData.polisId === eleicao.polisId && isEligibleForTribuno(userData.tier ?? '')
-        : userData.countryCode === eleicao.countryCode && userData.conselheiro !== true && isEligibleForConselho(userData.tier ?? ''));
-
+    const canVote = canVoteInEleicao(eleicao, uid);
+    const canSelfCandidate = canSelfCandidateInEleicao(eleicao, userData, uid);
     const canNominate = eleicao.type === 'tribuno' && eleicao.status === 'candidatura_votacao' && isVoter && !isCandidate;
     const closesAtMs = toMillis(eleicao.closesAt);
     const isOverdue = closesAtMs !== null && Date.now() >= closesAtMs && eleicao.status !== 'resolvida';

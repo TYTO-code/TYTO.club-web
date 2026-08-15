@@ -13,7 +13,11 @@ import AchievementsPanel from "../components/AchievementsPanel";
 import CustomSidebar from "../components/CustomSidebar";
 import MissionDetailModal from "../components/MissionDetailModal";
 import MentoriasPanel from "../components/MentoriasPanel";
+import PaginationControls from "../components/PaginationControls";
+import { usePagination } from "../hooks/usePagination";
 
+
+const COMPLETED_CONTRACTS_PAGE_SIZE = 9;
 
 interface DashboardProps {
   userData: any;
@@ -36,6 +40,8 @@ export default function Dashboard({ userData }: DashboardProps) {
   const [completedMissions, setCompletedMissions] = useState<MissionDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedMission, setSelectedMission] = useState<MissionDetails | null>(null);
+  const { page: completedPage, totalPages: completedTotalPages, pageItems: completedPageItems, goNext: completedGoNext, goPrev: completedGoPrev } =
+    usePagination(completedMissions, COMPLETED_CONTRACTS_PAGE_SIZE);
 
   // Efeito corrigido para garantir que o índice 0 e todos os outros sejam varridos sem perdas
   useEffect(() => {
@@ -161,8 +167,9 @@ export default function Dashboard({ userData }: DashboardProps) {
                 {t.dashboard.noCompletedContracts}
               </div>
             ) : (
+              <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {completedMissions.map((mission) => (
+                {completedPageItems.map((mission) => (
                   <div
                     key={mission.id}
                     onClick={() => setSelectedMission(mission)}
@@ -195,6 +202,8 @@ export default function Dashboard({ userData }: DashboardProps) {
                   </div>
                 ))}
               </div>
+              <PaginationControls page={completedPage} totalPages={completedTotalPages} onPrev={completedGoPrev} onNext={completedGoNext} />
+              </>
             )}
           </div>
 
