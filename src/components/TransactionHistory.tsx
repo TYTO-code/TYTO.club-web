@@ -60,69 +60,67 @@ export default function TransactionHistory({
     .slice(0, 4);
 
   return (
-    <div className="border-t border-white/5 pt-4">
-      <div className="space-y-2">
-        {recentTransactions.length === 0 ? (
-          <p className="text-xs text-slate-500">
-            Nenhuma transação encontrada.
-          </p>
-        ) : (
-          recentTransactions.map((transaction) => {
-            const isSent =
-              transaction.fromId === currentUserId;
+    <div className="space-y-2">
+      {recentTransactions.length === 0 ? (
+        <p className="text-xs text-slate-500">
+          Nenhuma transação encontrada.
+        </p>
+      ) : (
+        recentTransactions.map((transaction) => {
+          const isSent =
+            transaction.fromId === currentUserId;
 
-            const isFee =
-              transaction.type ===
-              "maintenance_fee";
+          const isFee =
+            transaction.type ===
+            "maintenance_fee";
 
-            return (
-              <div
-                key={transaction.id}
-                className="flex items-center justify-between text-xs bg-black/20 rounded-lg px-3 py-2"
-              >
-                <div className="flex items-center gap-2">
-                  {isFee ? (
-                    <Receipt className="w-4 h-4 text-red-400" />
-                  ) : isSent ? (
-                    <ArrowUpRight className="w-4 h-4 text-red-400" />
-                  ) : (
-                    <ArrowDownLeft className="w-4 h-4 text-green-400" />
-                  )}
+          return (
+            <div
+              key={transaction.id}
+              className="flex items-center justify-between text-xs bg-black/20 border border-white/5 rounded-lg px-3 py-2"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                {isFee ? (
+                  <Receipt className="w-4 h-4 text-red-400 shrink-0" />
+                ) : isSent ? (
+                  <ArrowUpRight className="w-4 h-4 text-red-400 shrink-0" />
+                ) : (
+                  <ArrowDownLeft className="w-4 h-4 text-green-400 shrink-0" />
+                )}
 
-                  <span>
-                    {isFee
-                      ? "Taxa mensal"
-                      : transaction.type ===
-                          "purchase"
-                        ? "Compra realizada"
-                        : isSent
-                          ? transaction.toName
-                            ? `Transação para ${transaction.toName}`
-                            : "Transação enviada"
-                          : transaction.fromName
-                            ? `Transação de ${transaction.fromName}`
-                            : "Transação recebida"}
-                  </span>
-                </div>
-
-                <span
-                  className={
-                    isFee || isSent
-                      ? "text-red-400 font-bold"
-                      : "text-green-400 font-bold"
-                  }
-                >
-                  {isFee || isSent ? "-" : "+"}
-                  {transaction.amount.toLocaleString(
-                    "pt-BR"
-                  )}{" "}
-                  Ð
+                <span className="text-slate-300 truncate">
+                  {isFee
+                    ? "Taxa mensal"
+                    : transaction.type ===
+                        "purchase"
+                      ? "Compra realizada"
+                      : isSent
+                        ? transaction.toName
+                          ? `Transação para ${transaction.toName}`
+                          : "Transação enviada"
+                        : transaction.fromName
+                          ? `Transação de ${transaction.fromName}`
+                          : "Transação recebida"}
                 </span>
               </div>
-            );
-          })
-        )}
-      </div>
+
+              <span
+                className={
+                  isFee || isSent
+                    ? "text-red-400 font-bold shrink-0 ml-2"
+                    : "text-green-400 font-bold shrink-0 ml-2"
+                }
+              >
+                {isFee || isSent ? "-" : "+"}
+                {transaction.amount.toLocaleString(
+                  "pt-BR"
+                )}{" "}
+                Ð
+              </span>
+            </div>
+          );
+        })
+      )}
     </div>
   );
 }

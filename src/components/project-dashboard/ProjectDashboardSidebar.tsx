@@ -3,10 +3,6 @@ import {
   LayoutDashboard,
   Briefcase,
   Users,
-  Target,
-  GraduationCap,
-  Globe,
-  Building,
   Award,
   Kanban,
   ShoppingCart,
@@ -19,19 +15,6 @@ interface ProjectDashboardSidebarProps {
   onTabChange: (tab: string) => void;
 }
 
-const sidebarItems = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'projects', label: 'Projetos', icon: Kanban },
-  { id: 'team', label: 'Equipe', icon: Users },
-  { id: 'business', label: 'Clientes & Negócios', icon: Briefcase },
-  { id: 'sellers', label: 'Vendedores', icon: ShoppingCart },
-  { id: 'missions', label: 'Missões', icon: Award },
-  //{ id: 'academy', label: 'Academia TYTO', icon: GraduationCap },
-  { id: 'polis', label: 'Pólis', icon: Globe },
-  { id: 'intelligence', label: 'Inteligência', icon: Target },
-  { id: 'council', label: 'Conselho', icon: Building },
-];
-
 export default function ProjectDashboardSidebar({ activeTab, onTabChange }: ProjectDashboardSidebarProps) {
   const { t } = useTranslation();
   const sidebarItemsLocalized = [
@@ -41,9 +24,6 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange }: Proj
     { id: 'business', label: t.projectDashboard.businessAndClients, icon: Briefcase },
     { id: 'sellers', label: 'Vendedores', icon: ShoppingCart },
     { id: 'missions', label: t.common.missions, icon: Award },
-    { id: 'polis', label: 'Pólis', icon: Globe },
-    { id: 'intelligence', label: 'Inteligência', icon: Target },
-    { id: 'council', label: 'Conselho', icon: Building },
   ];
 
   return (

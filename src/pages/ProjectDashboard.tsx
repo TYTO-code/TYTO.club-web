@@ -130,20 +130,33 @@ export default function ProjectDashboard() {
     return () => unsubscribe();
   }, [activeProject?.id]);
 
+  // `activeProject` (REST) só tem o snapshot de quando o projeto foi criado —
+  // nenhuma métrica lançada depois (financials, productMetrics, healthScore,
+  // teamSize, devsCount, deliveryHealth, criticalBugsOpen, kanban, alerts,
+  // cursos etc.) passa pelo backend externo, então ficavam sempre zeradas ou
+  // desatualizadas na tela. `liveProjectStats` é o doc real do Firestore, que
+  // é onde essas métricas de fato são gravadas — sobrepomos campo a campo por
+  // cima do REST (mesmo raciocínio que já existia só para `clients`).
+  const effectiveProject = useMemo(() => {
+    if (!activeProject) return null;
+    if (!liveProjectStats) return activeProject;
+    return { ...activeProject, ...liveProjectStats, id: activeProject.id } as DashboardProject;
+  }, [activeProject, liveProjectStats]);
+
   // --- TRATAMENTO E MAPEAMENTO DE DADOS REAIS ---
 
   // 1. Extração Segura de Telemetria Histórica para Gráficos
-  const financialHistory = activeProject?.financialsHistory || [];
-  const productMetricsHistory = activeProject?.productMetricsHistory || [];
+  const financialHistory = (effectiveProject?.financialsHistory || []) as Array<Record<string, unknown>>;
+  const productMetricsHistory = (effectiveProject?.productMetricsHistory || []) as Array<Record<string, unknown>>;
 
   // 2. Pipelines Operacionais (Kanban Tasks) vinculadas ao Projeto Real
-  const kanbanTasks = activeProject?.kanbanTasks || [];
+  const kanbanTasks = (effectiveProject?.kanbanTasks || []) as unknown[];
 
   // 3. Alertas Dinâmicos de Integridade do Cluster
-  const alerts = activeProject?.alerts || [];
+  const alerts = (effectiveProject?.alerts || []) as unknown[];
 
   // 4. Trilhas Acadêmicas ativas no ecossistema
-  const courses = activeProject?.courses || [];
+  const courses = (effectiveProject?.courses || []) as unknown[];
 
   // 5. Agrupamento Inteligente do Hook Real de Missões (`useMissions`)
   const groupedMissions = useMemo(() => {
@@ -195,22 +208,22 @@ export default function ProjectDashboard() {
   );
 
   const dashboardCards = useMemo(() => {
-    const financials = activeProject?.financials || { mrr: 0, arr: 0, growth: 0, burnRate: 0, runwayMonths: 0 };
-    const productMetrics = activeProject?.productMetrics || { dau: 0, mau: 0, retentionRate: 0, churnRate: 0 };
+    const financials = effectiveProject?.financials || { mrr: 0, arr: 0, growth: 0, burnRate: 0, runwayMonths: 0 };
+    const productMetrics = effectiveProject?.productMetrics || { dau: 0, mau: 0, retentionRate: 0, churnRate: 0 };
     const safeUsersCount = users?.length || 0;
     const currency = locale === 'en' ? 'en-US' : 'pt-BR';
 
     return [
       { title: t.projectDashboard.mrr, val: `R$ ${(financials.mrr || 0).toLocaleString(currency)}`, change: financials.growth ? `+${financials.growth}%` : '—', up: (financials.growth || 0) >= 0 },
       { title: t.projectDashboard.arr, val: `R$ ${(financials.arr || 0).toLocaleString(currency)}`, change: t.projectDashboard.annual, up: true },
-      { title: t.projectDashboard.health, val: `${activeProject?.healthScore ?? 0}/100`, change: t.projectDashboard.performance, up: (activeProject?.healthScore ?? 0) >= 70 },
+      { title: t.projectDashboard.health, val: `${effectiveProject?.healthScore ?? 0}/100`, change: t.projectDashboard.performance, up: (effectiveProject?.healthScore ?? 0) >= 70 },
       { title: t.projectDashboard.dau, val: `${productMetrics.dau || 0}`, change: `${t.projectDashboard.retention} ${productMetrics.retentionRate ?? 0}%`, up: (productMetrics.retentionRate ?? 0) >= 70 },
-      { title: t.projectDashboard.team, val: `${activeProject?.teamSize ?? safeUsersCount}`, change: `${activeProject?.devsCount ?? 0} devs`, up: true },
-      { title: t.projectDashboard.delivery, val: `${activeProject?.deliveryHealth ?? 0}/100`, change: locale === 'en' ? 'Delivery' : 'Entrega', up: (activeProject?.deliveryHealth ?? 0) >= 70 },
+      { title: t.projectDashboard.team, val: `${effectiveProject?.teamSize ?? safeUsersCount}`, change: `${effectiveProject?.devsCount ?? 0} devs`, up: true },
+      { title: t.projectDashboard.delivery, val: `${effectiveProject?.deliveryHealth ?? 0}/100`, change: locale === 'en' ? 'Delivery' : 'Entrega', up: (effectiveProject?.deliveryHealth ?? 0) >= 70 },
       { title: t.projectDashboard.burnRate, val: `R$ ${(financials.burnRate || 0).toLocaleString(currency)}`, change: `${financials.runwayMonths ?? 0} ${t.projectDashboard.months}`, up: (financials.burnRate || 0) <= 30000 },
-      { title: t.projectDashboard.criticalBugs, val: `${activeProject?.criticalBugsOpen ?? 0}`, change: t.projectDashboard.active, up: (activeProject?.criticalBugsOpen ?? 0) === 0 }
+      { title: t.projectDashboard.criticalBugs, val: `${effectiveProject?.criticalBugsOpen ?? 0}`, change: t.projectDashboard.active, up: (effectiveProject?.criticalBugsOpen ?? 0) === 0 }
     ];
-  }, [activeProject, users, locale, t]);
+  }, [effectiveProject, users, locale, t]);
 
   const calculatedTytoPowerIndex = useMemo(() => {
     const safeMissionsLength = missions?.length || 0;
@@ -229,18 +242,16 @@ export default function ProjectDashboard() {
   );
 
   const isProjectLeader = useMemo(() => {
-    if (!activeProject || !userData) return false;
+    if (!effectiveProject || !userData) return false;
 
-    const memberRole = activeProject.members?.[userData.uid];
-    const leaderName = activeProject.leader;
+    const memberRole = effectiveProject.members?.[userData.uid];
+    const leaderName = effectiveProject.leader;
 
     return memberRole === 'leader' || leaderName === userData.name || leaderName === userData.displayName || leaderName === userData.uid;
-  }, [activeProject, userData]);
+  }, [effectiveProject, userData]);
 
   const clients = useMemo(() => {
-    // Firestore é a fonte real (é onde `handleCreateClient` grava); só cai para o
-    // valor vindo da API REST enquanto a escuta em tempo real ainda não carregou.
-    const rawClients = (liveProjectStats?.clients ?? activeProject?.clients ?? []) as Array<Record<string, unknown>>;
+    const rawClients = (effectiveProject?.clients || []) as Array<Record<string, unknown>>;
 
     return rawClients.map((client) => ({
       name: String(client.name || ''),
@@ -251,12 +262,12 @@ export default function ProjectDashboard() {
       status: String(client.status || 'Prospect'),
       createdAt: client.createdAt,
     })) as ProjectClient[];
-  }, [liveProjectStats, activeProject]);
+  }, [effectiveProject]);
 
   const assignableUsers = useMemo(() => {
-    const currentMembers = activeProject?.members || {};
+    const currentMembers = effectiveProject?.members || {};
     return (users || []).filter((user) => !currentMembers[user.uid]);
-  }, [users, activeProject]);
+  }, [users, effectiveProject]);
 
   const handleAddMember = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -405,7 +416,7 @@ export default function ProjectDashboard() {
     );
   }
 
-  if (!activeProject) {
+  if (!activeProject || !effectiveProject) {
     return (
       <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex flex-col">
         <Navbars />
@@ -431,7 +442,7 @@ export default function ProjectDashboard() {
 
           <div className="flex-1 flex flex-col overflow-y-auto">
             <ProjectDashboardHeader
-              activeProject={activeProject}
+              activeProject={effectiveProject}
               currentDate={currentDate}
               searchQuery={searchQuery}
               setSearchQuery={setSearchQuery}
@@ -446,7 +457,7 @@ export default function ProjectDashboard() {
             <main className="flex-1 p-6 space-y-6 max-w-[1600px] w-full mx-auto">
               {activeTab === 'dashboard' ? (
                 <ProjectDashboardOverview
-                  activeProject={activeProject}
+                  activeProject={effectiveProject}
                   dashboardCards={dashboardCards}
                   financialHistory={financialHistory}
                   productMetricsHistory={productMetricsHistory}
