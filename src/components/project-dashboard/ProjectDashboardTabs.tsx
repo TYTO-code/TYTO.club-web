@@ -1,9 +1,13 @@
 import React from 'react';
 import { Plus, Clock, UserMinus } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
+import ProjectSellersPanel from './ProjectSellersPanel';
 
 interface ProjectDashboardTabsProps {
   activeTab: string;
+  activeProjectId: string;
+  currentUserUid: string;
+  isAdmin: boolean;
   kanbanTasks: any[];
   teamMembers: any[];
   groupedMissions: any[];
@@ -41,6 +45,9 @@ interface ProjectDashboardTabsProps {
 
 export default function ProjectDashboardTabs({
   activeTab,
+  activeProjectId,
+  currentUserUid,
+  isAdmin,
   kanbanTasks,
   teamMembers,
   groupedMissions,
@@ -399,6 +406,18 @@ export default function ProjectDashboardTabs({
           </div>
         )}
       </div>
+    );
+  }
+
+  if (activeTab === 'sellers') {
+    return !isProjectLeader ? (
+      <div className="space-y-6">
+        <div className="p-6 rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-200 text-sm font-mono">
+          {t.projectDashboard.businessAccessDenied}
+        </div>
+      </div>
+    ) : (
+      <ProjectSellersPanel projectId={activeProjectId} approverUid={currentUserUid} isAdmin={isAdmin} />
     );
   }
 

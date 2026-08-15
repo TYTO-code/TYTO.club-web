@@ -4,6 +4,7 @@ import React from 'react';
 import Navbars from '../components/navbars.tsx';
 import EconomyPanel from '../components/EconomyPanel';
 import MerchantSalesPanel from '../components/MerchantSalesPanel';
+import ProjectSellerLinkPanel from '../components/ProjectSellerLinkPanel';
 
 interface MerchantDashboardProps {
   userData: any;
@@ -39,8 +40,9 @@ export default function MerchantDashboard({ userData }: MerchantDashboardProps) 
               />
             </section>
 
-            <section className="lg:col-span-2">
+            <section className="lg:col-span-2 space-y-8">
               <MerchantSalesPanel merchantUid={uid} merchantName={userData?.displayName || userData?.name || ''} />
+              <ProjectSellerLinkPanel sellerUid={uid} sellerName={userData?.displayName || userData?.name || ''} />
             </section>
           </div>
         </div>

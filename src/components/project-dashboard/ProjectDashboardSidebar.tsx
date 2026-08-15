@@ -9,6 +9,7 @@ import {
   Building,
   Award,
   Kanban,
+  ShoppingCart,
   Zap,
 } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -23,6 +24,7 @@ const sidebarItems = [
   { id: 'projects', label: 'Projetos', icon: Kanban },
   { id: 'team', label: 'Equipe', icon: Users },
   { id: 'business', label: 'Clientes & Negócios', icon: Briefcase },
+  { id: 'sellers', label: 'Vendedores', icon: ShoppingCart },
   { id: 'missions', label: 'Missões', icon: Award },
   //{ id: 'academy', label: 'Academia TYTO', icon: GraduationCap },
   { id: 'polis', label: 'Pólis', icon: Globe },
@@ -37,6 +39,7 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange }: Proj
     { id: 'projects', label: t.common.projects, icon: Kanban },
     { id: 'team', label: t.common.team, icon: Users },
     { id: 'business', label: t.projectDashboard.businessAndClients, icon: Briefcase },
+    { id: 'sellers', label: 'Vendedores', icon: ShoppingCart },
     { id: 'missions', label: t.common.missions, icon: Award },
     { id: 'polis', label: 'Pólis', icon: Globe },
     { id: 'intelligence', label: 'Inteligência', icon: Target },

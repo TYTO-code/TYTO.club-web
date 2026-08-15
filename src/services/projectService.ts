@@ -57,7 +57,8 @@ export interface ProjectStatsWithId {
 export type ProjectMemberRole =
   | "leader"
   | "partner"
-  | "contributor";
+  | "contributor"
+  | "seller";
 
 export type ProjectMemberStatus =
   | "optimal"
