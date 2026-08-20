@@ -33,19 +33,27 @@ export async function revokeLegacyAdmin(uid: string): Promise<void> {
   await updateDoc(doc(db, 'users', uid), { admin: false });
 }
 
+/** Rex em exercício de um país, se houver — usado antes de conceder um novo mandato (só um assento por país). */
+export async function findSittingRex(countryCode: string): Promise<string | null> {
+  const snap = await getDocs(query(collection(db, 'users'), where('dominatium', '==', true), where('countryCode', '==', countryCode)));
+  return snap.docs[0]?.id ?? null;
+}
+
 /**
- * Concede o mandato de Representante no Dominatium (Art. II) — "obrigatoriamente
- * um dos próprios Conselheiros em exercício". Só um por país: revoga qualquer
- * outro Representante do mesmo país antes de conceder, já que a Carta descreve
- * um único assento por país, e o Firestore não valida essa unicidade sozinho.
+ * Concede o mandato de Rex no Dominatium (Carta Institucional, Art. II — o cargo é chamado "Rex"
+ * na Carta; o campo `users/{uid}.dominatium` é o nome legado do dado, mantido por não valer a pena
+ * uma migração de produção só por nomenclatura) a um membro — "obrigatoriamente um dos próprios
+ * Conselheiros em exercício". Só um por país: revoga qualquer Rex anterior do mesmo país antes de
+ * conceder, já que a Carta descreve um único assento por país, e o Firestore não valida essa
+ * unicidade sozinho.
  */
-export async function grantDominatium(uid: string, countryCode: string, previousRepresentativeUid?: string): Promise<void> {
-  if (previousRepresentativeUid && previousRepresentativeUid !== uid) {
-    await updateDoc(doc(db, 'users', previousRepresentativeUid), { dominatium: false });
+export async function grantRex(uid: string, countryCode: string, previousRexUid?: string): Promise<void> {
+  if (previousRexUid && previousRexUid !== uid) {
+    await updateDoc(doc(db, 'users', previousRexUid), { dominatium: false });
   }
   await updateDoc(doc(db, 'users', uid), { dominatium: true, countryCode });
 }
 
-export async function revokeDominatium(uid: string): Promise<void> {
+export async function revokeRex(uid: string): Promise<void> {
   await updateDoc(doc(db, 'users', uid), { dominatium: false });
 }

@@ -36,6 +36,7 @@ import TeamsPage from './pages/Teams';
 import VagasPage from './pages/Vagas';
 import DominatiumCentral from './pages/DominatiumCentral';
 import TribunoPanel from './pages/TribunoPanel';
+import PolisRankingPage from './pages/PolisRanking';
 import CreditoPage from './pages/CreditoPage';
 import EleicoesPage from './pages/Eleicoes';
 import CarteiraDracmasPage from './pages/CarteiraDracmas';
@@ -293,6 +294,18 @@ const App = () => {
             user ? (
               <RequireMemberAccount userData={userData}>
                 <TribunoPanel userData={userData} />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/polis-ranking"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <PolisRankingPage />
               </RequireMemberAccount>
             ) : (
               <Navigate to="/login" />

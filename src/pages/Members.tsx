@@ -10,7 +10,7 @@ import { useAlertModal } from '../components/AlertModalProvider';
 import { usePolisList } from '../hooks/usePolisList';
 import DuxMentorshipModal from '../components/modals/DuxMentorshipModal';
 import MemberDetailModal from '../components/modals/MemberDetailModal';
-import { grantConselheiro, revokeConselheiro } from '../services/conselhoService';
+import { grantConselheiro, revokeConselheiro, grantRex, revokeRex, findSittingRex } from '../services/conselhoService';
 import { checkAccess, CONSELHO_MIN_TIER as CONSELHEIRO_MIN_TIER } from '../utils/tierValidation';
 import { RESEARCH_FIELDS, getResearchField } from '../config/researchFields';
 
@@ -32,6 +32,7 @@ interface Member {
   polisId?: string;
   duxVecturium?: boolean;
   conselheiro?: boolean;
+  dominatium?: boolean;
   researchField?: string | null;
 }
 
@@ -57,6 +58,7 @@ export default function MembersPage() {
   const [polisIdInput, setPolisIdInput] = useState('');
   const [duxVecturiumInput, setDuxVecturiumInput] = useState(false);
   const [conselheiroInput, setConselheiroInput] = useState(false);
+  const [rexInput, setRexInput] = useState(false);
   const [researchFieldInput, setResearchFieldInput] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const { polisList } = usePolisList();
@@ -140,6 +142,7 @@ export default function MembersPage() {
 
     const normalizedCountryCode = countryCodeInput.trim().toUpperCase();
     const wasConselheiro = selectedMember.conselheiro || false;
+    const wasRex = selectedMember.dominatium || false;
 
     if (conselheiroInput && !checkAccess(selectedMember.tier, CONSELHEIRO_MIN_TIER)) {
       showAlert(`Só membros de patente ${CONSELHEIRO_MIN_TIER} ou superior podem ser Conselheiros (Art. III).`, { type: 'warning' });
@@ -148,6 +151,11 @@ export default function MembersPage() {
 
     if (conselheiroInput && !normalizedCountryCode) {
       showAlert('Defina o país do membro antes de concedê-lo Conselheiro.', { type: 'warning' });
+      return;
+    }
+
+    if (rexInput && !conselheiroInput) {
+      showAlert('Rex precisa ser um Conselheiro em exercício (Art. II).', { type: 'warning' });
       return;
     }
 
@@ -166,7 +174,18 @@ export default function MembersPage() {
         if (conselheiroInput) {
           await grantConselheiro(selectedMember.id, normalizedCountryCode);
         } else {
+          // `revokeConselheiro` já revoga o Rex automaticamente (Art. II — não sobrevive
+          // sozinho à perda do assento que o originou), então não repete a escrita aqui.
           await revokeConselheiro(selectedMember.id);
+        }
+      }
+
+      if (rexInput !== wasRex && !(conselheiroInput !== wasConselheiro && !conselheiroInput)) {
+        if (rexInput) {
+          const previousRexUid = await findSittingRex(normalizedCountryCode);
+          await grantRex(selectedMember.id, normalizedCountryCode, previousRexUid ?? undefined);
+        } else {
+          await revokeRex(selectedMember.id);
         }
       }
 
@@ -188,6 +207,7 @@ export default function MembersPage() {
     setPolisIdInput(member.polisId || '');
     setDuxVecturiumInput(member.duxVecturium || false);
     setConselheiroInput(member.conselheiro || false);
+    setRexInput(member.dominatium || false);
     setResearchFieldInput(member.researchField || '');
   };
 
@@ -714,6 +734,22 @@ export default function MembersPage() {
               {!checkAccess(selectedMember.tier, CONSELHEIRO_MIN_TIER) && !conselheiroInput && (
                 <p className="text-[10px] text-slate-500 -mt-2">
                   Só elegível a partir da patente {CONSELHEIRO_MIN_TIER} (atual: {selectedMember.tier || 'desconhecida'}).
+                </p>
+              )}
+
+              <label className="flex items-center gap-2.5 text-xs text-slate-300 font-mono cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={rexInput}
+                  onChange={(e) => setRexInput(e.target.checked)}
+                  disabled={isSaving || (!rexInput && !conselheiroInput)}
+                  className="w-4 h-4 rounded border-white/20 bg-slate-900/80 accent-amber-500"
+                />
+                Rex — Representante no Dominatium (Art. II)
+              </label>
+              {!conselheiroInput && !rexInput && (
+                <p className="text-[10px] text-slate-500 -mt-2">
+                  Precisa ser Conselheiro primeiro — só um Rex por país, concedê-lo revoga o titular anterior.
                 </p>
               )}
 

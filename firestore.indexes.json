@@ -32,6 +32,14 @@
         { "fieldPath": "polisId", "order": "ASCENDING" },
         { "fieldPath": "createdAt", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "polis_missions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "polisId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

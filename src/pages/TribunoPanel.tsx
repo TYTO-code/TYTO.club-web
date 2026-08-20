@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Coins, Gavel, Loader2, ShieldOff, UserPlus, Users, X } from 'lucide-react';
+import { Coins, Gavel, Loader2, ShieldOff, Trophy, UserPlus, Users, X } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import { useMyPolis } from '../hooks/useMyPolis';
 import { usePolisList } from '../hooks/usePolisList';
@@ -8,6 +8,7 @@ import { usePolisPot } from '../hooks/usePolisPot';
 import { usePolisBudgetRequests } from '../hooks/usePolisBudgetRequests';
 import { usePolisMediations } from '../hooks/usePolisMediations';
 import { usePolisCouncilRequests } from '../hooks/usePolisCouncilRequests';
+import { usePolisMissions } from '../hooks/usePolisMissions';
 import { nominateOperationalRole, removeOperationalRole } from '../services/polisService';
 import { proposePolisBudgetRequest, resolvePolisBudgetRequestIfDue } from '../services/polisPotService';
 import { resolvePolisCouncilRequestIfDue } from '../services/polisCouncilRequestService';
@@ -16,6 +17,8 @@ import { useAlertModal } from '../components/AlertModalProvider';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 import PolisMediationPanel from '../components/tribuno/PolisMediationPanel';
 import PolisCouncilRequestsPanel from '../components/tribuno/PolisCouncilRequestsPanel';
+import PolisLocalMissionsPanel from '../components/tribuno/PolisLocalMissionsPanel';
+import PolisProjectsPanel from '../components/tribuno/PolisProjectsPanel';
 
 interface TribunoPanelProps {
   userData: { uid?: string; id?: string; name?: string; admin?: boolean };
@@ -35,10 +38,8 @@ const REQUEST_STATUS_LABEL: Record<string, string> = {
 };
 
 const PENDING_COMPONENTS = [
-  'Missões e eventos locais pagos pelo orçamento da Polis (Art. 3º)',
   'Reserva de Dinheiro Real (Art. 8º §3º)',
   'Prestação de contas semestral (Art. 7º)',
-  'Índice de Prosperidade da Polis — IPP (Art. 9º)',
   'Fomento à prosperidade empresarial local (Art. 11º)',
 ];
 
@@ -64,6 +65,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
   const { requests: budgetRequests, loading: loadingBudgetRequests } = usePolisBudgetRequests(activePolis?.id);
   const { mediations, loading: loadingMediations } = usePolisMediations(activePolis?.id);
   const { requests: councilRequests, loading: loadingCouncilRequests } = usePolisCouncilRequests(activePolis?.id);
+  const { missions: localMissions, loading: loadingLocalMissions } = usePolisMissions(activePolis?.id);
 
   const [nomineeUid, setNomineeUid] = useState('');
   const [roleInput, setRoleInput] = useState('');
@@ -357,6 +359,17 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
               )}
             </div>
 
+            <PolisLocalMissionsPanel
+              polis={activePolis}
+              pot={pot}
+              missions={localMissions}
+              loading={loadingLocalMissions}
+              currentUid={uid ?? ''}
+              currentName={userData?.name ?? 'Tribuno'}
+            />
+
+            <PolisProjectsPanel polisId={activePolis.id} />
+
             <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
               <h3 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
                 <Users className="w-4 h-4 text-emerald-400" />
@@ -475,6 +488,19 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
               currentUid={uid ?? ''}
               currentName={userData?.name ?? 'Tribuno'}
             />
+
+            <a
+              href="/polis-ranking"
+              className="bg-white/[0.03] border border-white/10 hover:border-amber-500/30 rounded-xl p-6 flex items-center gap-3 transition-colors"
+            >
+              <Trophy className="w-5 h-5 text-amber-400 shrink-0" />
+              <div>
+                <p className="text-sm font-bold text-white">Ranking de Prosperidade (IPP)</p>
+                <p className="text-xs text-slate-500">
+                  Placar parcial — só o sub-índice de Qualidade da Mediação tem dado real hoje (Art. 9º).
+                </p>
+              </div>
+            </a>
 
             <div className="bg-white/[0.02] border border-dashed border-white/10 rounded-xl p-6">
               <h3 className="text-sm font-bold text-slate-400 mb-3">Em construção</h3>
