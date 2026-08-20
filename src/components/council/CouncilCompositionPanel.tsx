@@ -1,0 +1,93 @@
+import { useState } from 'react';
+import { Globe } from 'lucide-react';
+import { doc, getDoc } from 'firebase/firestore';
+import { db, auth } from '../../services/firebase';
+import { useCountryMemberCounts } from '../../hooks/useCountryMemberCounts';
+import { useConselheiroCountsByCountry } from '../../hooks/useConselheiroCountsByCountry';
+import { calculateCouncilSeats } from '../../utils/councilFormulas';
+import { openConselhoElection } from '../../services/electionService';
+import { COUNTRY_OPTIONS } from '../../constants/countries';
+import { useAlertModal } from '../AlertModalProvider';
+
+/** Composição do Conselho Nacional (Art. III) — assentos calculados vs. sentados, com abertura de eleição quando há vaga. */
+export default function CouncilCompositionPanel() {
+  const { showAlert } = useAlertModal();
+  const { counts: countryMemberCounts, loading: loadingCountryCounts } = useCountryMemberCounts();
+  const { counts: conselheiroCounts } = useConselheiroCountsByCountry();
+  const [openingElectionCode, setOpeningElectionCode] = useState<string | null>(null);
+
+  return (
+    <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
+      <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+        <Globe className="w-4 h-4 text-red-400" />
+        Composição do Conselho Nacional (Art. III)
+      </h4>
+      {loadingCountryCounts ? (
+        <p className="text-sm text-slate-500 font-mono">Carregando...</p>
+      ) : Object.keys(countryMemberCounts).length === 0 ? (
+        <p className="text-sm text-slate-500 font-mono">Nenhum membro com país definido ainda.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-[10px] uppercase tracking-widest text-slate-500 border-b border-white/10">
+                <th className="py-2 pr-4 font-bold">País</th>
+                <th className="py-2 pr-4 font-bold">Membros ativos</th>
+                <th className="py-2 pr-4 font-bold">Assentos (⌈membros ÷ 10⌉)</th>
+                <th className="py-2 pr-4 font-bold">Conselheiros assentados</th>
+                <th className="py-2 pr-4 font-bold">Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(countryMemberCounts)
+                .sort(([, a], [, b]) => b - a)
+                .map(([code, count]) => {
+                  const seats = calculateCouncilSeats(count);
+                  const seated = conselheiroCounts[code] ?? 0;
+                  const hasVacancy = seats > seated;
+                  return (
+                    <tr key={code} className="border-b border-white/5 last:border-0">
+                      <td className="py-2 pr-4 text-slate-200 font-bold">
+                        {COUNTRY_OPTIONS.find((option) => option.code === code)?.label ?? code}
+                      </td>
+                      <td className="py-2 pr-4 font-mono text-slate-300">{count}</td>
+                      <td className="py-2 pr-4 font-mono text-red-400 font-bold">{seats}</td>
+                      <td className="py-2 pr-4 font-mono text-slate-300">{seated}</td>
+                      <td className="py-2 pr-4">
+                        {hasVacancy && (
+                          <button
+                            type="button"
+                            disabled={openingElectionCode === code}
+                            onClick={async () => {
+                              if (!auth.currentUser) return;
+                              setOpeningElectionCode(code);
+                              try {
+                                const meSnap = await getDoc(doc(db, 'users', auth.currentUser.uid));
+                                await openConselhoElection({
+                                  countryCode: code,
+                                  openedByUid: auth.currentUser.uid,
+                                  openedByName: meSnap.data()?.name ?? 'Conselheiro',
+                                });
+                                showAlert('Eleição de Conselheiro aberta.', { type: 'success' });
+                              } catch (error) {
+                                showAlert(error instanceof Error ? error.message : 'Não foi possível abrir a eleição.', { type: 'error' });
+                              } finally {
+                                setOpeningElectionCode(null);
+                              }
+                            }}
+                            className="bg-red-600 hover:bg-red-500 disabled:opacity-50 px-3 py-1 rounded-md font-bold uppercase tracking-widest text-white text-[10px] transition-colors"
+                          >
+                            Abrir eleição
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

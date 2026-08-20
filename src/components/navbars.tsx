@@ -16,7 +16,8 @@ import {
   Handshake,
   HandCoins,
   Vote,
-  Gavel
+  Gavel,
+  Building2
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
@@ -151,6 +152,7 @@ const Navbars = () => {
   // admin" dentro do painel), o link sempre aparece — mesmo princípio do
   // link de Eleições acima, sem depender de um `tribunoUid` real.
   const isTribuno = import.meta.env.DEV || userData?.admin === true || !!myTribunoPolis;
+  const isConselheiro = import.meta.env.DEV || userData?.admin === true || userData?.conselheiro === true;
   // Em dev, o link sempre aparece pra facilitar testar o fluxo de eleições
   // sem precisar seedar uma eleição aberta pra este usuário — mas o brilho
   // continua só ligado quando há algo de fato acionável, então o "chamar
@@ -285,6 +287,13 @@ const Navbars = () => {
               <a href="/tribuno" className="flex items-center gap-2 text-slate-400 hover:text-emerald-400 transition-colors text-xs font-bold uppercase tracking-widest">
                 <Gavel size={16} />
                 <span>{t.nav.tribuno}</span>
+              </a>
+            )}
+
+            {isConselheiro && (
+              <a href="/conselho" className="flex items-center gap-2 text-slate-400 hover:text-red-400 transition-colors text-xs font-bold uppercase tracking-widest">
+                <Building2 size={16} />
+                <span>{t.nav.conselho}</span>
               </a>
             )}
           </>
@@ -511,6 +520,16 @@ const Navbars = () => {
                   >
                     <Gavel size={16} />
                     <span>{t.nav.tribuno}</span>
+                  </a>
+                )}
+                {isConselheiro && (
+                  <a
+                    href="/conselho"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-3 text-slate-300 hover:text-red-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                  >
+                    <Building2 size={16} />
+                    <span>{t.nav.conselho}</span>
                   </a>
                 )}
               </>
