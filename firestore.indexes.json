@@ -16,6 +16,22 @@
         { "fieldPath": "polisId", "order": "ASCENDING" },
         { "fieldPath": "createdAt", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "polis_mediations",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "polisId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "polis_council_requests",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "polisId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

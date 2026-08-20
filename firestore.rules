@@ -430,6 +430,61 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Registro de mediação de conflito interno da Polis (`docs/ADMINISTRACAO_POLIS.md`
+    // Art. 4º) — poder exclusivo do Tribuno. Leitura restrita ao Tribuno, às partes
+    // envolvidas e a admin (contém detalhes de conflito pessoal, ao contrário do resto
+    // do painel). Contestação: qualquer parte envolvida pode contestar uma única vez;
+    // a decisão da contestação é sempre de admin.
+    match /polis_mediations/{mediationId} {
+      allow read: if isAuthenticated() &&
+        (isAdmin() ||
+         resource.data.tribunoUid == request.auth.uid ||
+         request.auth.uid in resource.data.partiesUids);
+      allow create: if isAuthenticated() &&
+        request.resource.data.tribunoUid == request.auth.uid &&
+        (isAdmin() ||
+         get(/databases/$(database)/documents/polis/$(request.resource.data.polisId)).data.tribunoUid == request.auth.uid) &&
+        request.resource.data.keys().hasOnly([
+          'polisId', 'polisName', 'countryCode', 'tribunoUid', 'tribunoName',
+          'partiesUids', 'partiesNames', 'summary', 'resolution', 'createdAt'
+        ]) &&
+        request.resource.data.polisId is string &&
+        request.resource.data.partiesUids is list &&
+        request.resource.data.partiesUids.size() > 0 &&
+        request.resource.data.summary is string &&
+        request.resource.data.summary.size() > 0 &&
+        request.resource.data.resolution is string &&
+        request.resource.data.resolution.size() > 0;
+      allow update: if isAdmin() ||
+        (isAuthenticated() &&
+         request.auth.uid in resource.data.partiesUids &&
+         resource.data.contested != true &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['contested', 'contestedByUid', 'contestedByName', 'contestReason', 'contestedAt']) &&
+         request.resource.data.contestedByUid == request.auth.uid &&
+         request.resource.data.contested == true);
+      allow delete: if false;
+    }
+
+    // Solicitação do Tribuno ao Conselho Régio pras três instâncias do Art. 5º além
+    // do recurso de orçamento (que tem coleção própria acima): estrutura
+    // administrativa permanente, decisão que afeta outra Polis/reino, e
+    // acionamento da Guarda Pretoriana. Mesmo padrão de `polis_budget_requests`.
+    match /polis_council_requests/{requestId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.proposedByUid == request.auth.uid &&
+        (isAdmin() ||
+         get(/databases/$(database)/documents/polis/$(request.resource.data.polisId)).data.tribunoUid == request.auth.uid) &&
+        request.resource.data.polisId is string &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.kind in ['estrutura_administrativa', 'afeta_outra_polis', 'aciona_guarda'] &&
+        request.resource.data.description is string &&
+        request.resource.data.description.size() > 0 &&
+        request.resource.data.status == 'pending_approval';
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
     match /polis/{polisId} {
       allow read: if isAuthenticated();
       allow create: if isAdmin();

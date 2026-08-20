@@ -25,6 +25,8 @@ import { createPolis } from '../services/polisService';
 import { revokeLegacyAdmin } from '../services/conselhoService';
 import { openConselhoElection, openTribunoElection } from '../services/electionService';
 import PolisBudgetApprovalQueue from './PolisBudgetApprovalQueue';
+import PolisMediationContestQueue from './PolisMediationContestQueue';
+import PolisCouncilRequestApprovalQueue from './PolisCouncilRequestApprovalQueue';
 
 export default function AdminPanel() {
   const { showAlert, showConfirm } = useAlertModal();
@@ -765,6 +767,8 @@ export default function AdminPanel() {
           </div>
 
           <PolisBudgetApprovalQueue approverUid={auth.currentUser?.uid} />
+          <PolisCouncilRequestApprovalQueue decidedByUid={auth.currentUser?.uid} />
+          <PolisMediationContestQueue decidedByUid={auth.currentUser?.uid} />
 
           <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
             <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">

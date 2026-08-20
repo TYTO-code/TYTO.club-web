@@ -30,7 +30,7 @@ export async function getPolisPot(polisId: string): Promise<PolisPot> {
   };
 }
 
-async function findConselheiroUids(countryCode: string): Promise<string[]> {
+export async function findConselheiroUids(countryCode: string): Promise<string[]> {
   const snap = await getDocs(
     query(collection(db, 'users'), where('conselheiro', '==', true), where('countryCode', '==', countryCode))
   );

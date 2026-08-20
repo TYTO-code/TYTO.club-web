@@ -6,11 +6,16 @@ import { usePolisList } from '../hooks/usePolisList';
 import { usePolisRoster } from '../hooks/usePolisRoster';
 import { usePolisPot } from '../hooks/usePolisPot';
 import { usePolisBudgetRequests } from '../hooks/usePolisBudgetRequests';
+import { usePolisMediations } from '../hooks/usePolisMediations';
+import { usePolisCouncilRequests } from '../hooks/usePolisCouncilRequests';
 import { nominateOperationalRole, removeOperationalRole } from '../services/polisService';
 import { proposePolisBudgetRequest, resolvePolisBudgetRequestIfDue } from '../services/polisPotService';
+import { resolvePolisCouncilRequestIfDue } from '../services/polisCouncilRequestService';
 import { createNotification } from '../services/notificationService';
 import { useAlertModal } from '../components/AlertModalProvider';
 import { COUNTRY_OPTIONS } from '../constants/countries';
+import PolisMediationPanel from '../components/tribuno/PolisMediationPanel';
+import PolisCouncilRequestsPanel from '../components/tribuno/PolisCouncilRequestsPanel';
 
 interface TribunoPanelProps {
   userData: { uid?: string; id?: string; name?: string; admin?: boolean };
@@ -31,8 +36,6 @@ const REQUEST_STATUS_LABEL: Record<string, string> = {
 
 const PENDING_COMPONENTS = [
   'Missões e eventos locais pagos pelo orçamento da Polis (Art. 3º)',
-  'Mediação de conflitos internos (Art. 4º)',
-  'Solicitações ao Conselho Régio (Art. 5º)',
   'Reserva de Dinheiro Real (Art. 8º §3º)',
   'Prestação de contas semestral (Art. 7º)',
   'Índice de Prosperidade da Polis — IPP (Art. 9º)',
@@ -59,6 +62,8 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
   const { roster, loading: loadingRoster } = usePolisRoster(activePolis?.id);
   const { pot, loading: loadingPot } = usePolisPot(activePolis?.id);
   const { requests: budgetRequests, loading: loadingBudgetRequests } = usePolisBudgetRequests(activePolis?.id);
+  const { mediations, loading: loadingMediations } = usePolisMediations(activePolis?.id);
+  const { requests: councilRequests, loading: loadingCouncilRequests } = usePolisCouncilRequests(activePolis?.id);
 
   const [nomineeUid, setNomineeUid] = useState('');
   const [roleInput, setRoleInput] = useState('');
@@ -84,6 +89,21 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAdmin, uid, budgetRequests.map((request) => `${request.id}:${request.status}`).join(',')]);
+
+  // Mesmo mecanismo acima, pra `estrutura_administrativa` (Art. 5º §4º) — as
+  // outras duas naturezas de solicitação nunca resolvem por silêncio (§5º).
+  useEffect(() => {
+    if (!isAdmin || !uid) return;
+    councilRequests.forEach((request) => {
+      const closesAtMs = toMillis(request.closesAt);
+      if (request.status === 'pending_approval' && closesAtMs && Date.now() >= closesAtMs) {
+        resolvePolisCouncilRequestIfDue(request.id, uid).catch((error) =>
+          console.error('Erro ao resolver solicitação ao Conselho vencida:', error)
+        );
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, uid, councilRequests.map((request) => `${request.id}:${request.status}`).join(',')]);
 
   const operationalRoles = useMemo(() => activePolis?.operationalRoles ?? [], [activePolis]);
   const nominatedUids = useMemo(() => new Set(operationalRoles.map((entry) => entry.uid)), [operationalRoles]);
@@ -438,6 +458,23 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                 </div>
               )}
             </div>
+
+            <PolisMediationPanel
+              polis={activePolis}
+              roster={roster}
+              mediations={mediations}
+              loading={loadingMediations}
+              currentUid={uid ?? ''}
+              currentName={userData?.name ?? 'Tribuno'}
+            />
+
+            <PolisCouncilRequestsPanel
+              polis={activePolis}
+              requests={councilRequests}
+              loading={loadingCouncilRequests}
+              currentUid={uid ?? ''}
+              currentName={userData?.name ?? 'Tribuno'}
+            />
 
             <div className="bg-white/[0.02] border border-dashed border-white/10 rounded-xl p-6">
               <h3 className="text-sm font-bold text-slate-400 mb-3">Em construção</h3>
