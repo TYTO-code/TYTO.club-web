@@ -404,7 +404,13 @@ service cloud.firestore {
     match /polis/{polisId} {
       allow read: if isAuthenticated();
       allow create: if isAdmin();
-      allow update: if isAdmin();
+      // O Tribuno em exercício pode nomear/remover responsáveis operacionais locais —
+      // poder exclusivo, sem aprovação do Conselho (docs/ADMINISTRACAO_POLIS.md Art. 2º §2º).
+      // Restrito a esse único campo; tudo o mais (tribunoUid, name, countryCode) fica com o admin.
+      allow update: if isAdmin() ||
+        (isAuthenticated() &&
+         resource.data.tribunoUid == request.auth.uid &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['operationalRoles']));
       allow delete: if false;
     }
 

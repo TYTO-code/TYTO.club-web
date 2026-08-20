@@ -46,7 +46,8 @@ export const translations = {
       vagas: 'Vagas',
       dominatium: 'Dominatium',
       carteira: 'Carteira',
-      eleicoes: 'Eleições'
+      eleicoes: 'Eleições',
+      tribuno: 'Tribuno'
     },
     login: {
       restrictedAccess: 'Acesso Restrito',
@@ -529,7 +530,8 @@ export const translations = {
       vagas: 'Openings',
       dominatium: 'Dominatium',
       carteira: 'Wallet',
-      eleicoes: 'Elections'
+      eleicoes: 'Elections',
+      tribuno: 'Tribune'
     },
     login: {
       restrictedAccess: 'Restricted Access',
@@ -1012,7 +1014,8 @@ export const translations = {
       vagas: 'Vacantes',
       dominatium: 'Dominatium',
       carteira: 'Carteira',
-      eleicoes: 'Eleições'
+      eleicoes: 'Eleições',
+      tribuno: 'Tribuno'
     },
     login: {
       restrictedAccess: 'Acceso Restringido',
