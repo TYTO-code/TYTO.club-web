@@ -147,7 +147,10 @@ const Navbars = () => {
   const { notifications, markAllAsRead, clearNotification, removeNotification } = useNotifications(userData?.uid);
   const hasActionableEleicoes = useHasActionableEleicoes(userData);
   const { myPolis: myTribunoPolis } = useMyPolis(userData?.uid);
-  const isTribuno = !!myTribunoPolis;
+  // Em dev, e pra admins (que podem trabalhar em qualquer Polis em "modo
+  // admin" dentro do painel), o link sempre aparece — mesmo princípio do
+  // link de Eleições acima, sem depender de um `tribunoUid` real.
+  const isTribuno = import.meta.env.DEV || userData?.admin === true || !!myTribunoPolis;
   // Em dev, o link sempre aparece pra facilitar testar o fluxo de eleições
   // sem precisar seedar uma eleição aberta pra este usuário — mas o brilho
   // continua só ligado quando há algo de fato acionável, então o "chamar

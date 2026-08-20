@@ -1,19 +1,35 @@
-import { useMemo, useState } from 'react';
-import { Gavel, Loader2, ShieldOff, UserPlus, Users, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Coins, Gavel, Loader2, ShieldOff, UserPlus, Users, X } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import { useMyPolis } from '../hooks/useMyPolis';
+import { usePolisList } from '../hooks/usePolisList';
 import { usePolisRoster } from '../hooks/usePolisRoster';
+import { usePolisPot } from '../hooks/usePolisPot';
+import { usePolisBudgetRequests } from '../hooks/usePolisBudgetRequests';
 import { nominateOperationalRole, removeOperationalRole } from '../services/polisService';
+import { proposePolisBudgetRequest, resolvePolisBudgetRequestIfDue } from '../services/polisPotService';
 import { createNotification } from '../services/notificationService';
 import { useAlertModal } from '../components/AlertModalProvider';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 
 interface TribunoPanelProps {
-  userData: { uid?: string; id?: string; name?: string };
+  userData: { uid?: string; id?: string; name?: string; admin?: boolean };
 }
 
+function toMillis(value: unknown): number | null {
+  if (value && typeof value === 'object' && 'toMillis' in value) {
+    return (value as { toMillis: () => number }).toMillis();
+  }
+  return null;
+}
+
+const REQUEST_STATUS_LABEL: Record<string, string> = {
+  pending_approval: 'Pendente',
+  approved: 'Aprovado',
+  vetoed: 'Vetado',
+};
+
 const PENDING_COMPONENTS = [
-  'Orçamento — saldo da Polis e solicitação de recurso adicional ao Conselho (Art. 1º)',
   'Missões e eventos locais pagos pelo orçamento da Polis (Art. 3º)',
   'Mediação de conflitos internos (Art. 4º)',
   'Solicitações ao Conselho Régio (Art. 5º)',
@@ -25,29 +41,64 @@ const PENDING_COMPONENTS = [
 
 export default function TribunoPanel({ userData }: TribunoPanelProps) {
   const uid = userData?.uid || userData?.id;
+  const isAdmin = userData?.admin === true;
   const { showAlert } = useAlertModal();
   const { myPolis, loading: loadingPolis } = useMyPolis(uid);
-  const { roster, loading: loadingRoster } = usePolisRoster(myPolis?.id);
+  const { polisList } = usePolisList();
+
+  // Admins não têm `tribunoUid` próprio, então precisam escolher qual Polis
+  // gerenciar pra poder testar/trabalhar nas ferramentas fora do mandato real.
+  const [adminSelectedPolisId, setAdminSelectedPolisId] = useState('');
+  const adminSelectedPolis = useMemo(
+    () => polisList.find((polis) => polis.id === adminSelectedPolisId) ?? null,
+    [polisList, adminSelectedPolisId]
+  );
+  const isAdminMode = !myPolis && isAdmin && !!adminSelectedPolis;
+  const activePolis = myPolis ?? (isAdminMode ? adminSelectedPolis : null);
+
+  const { roster, loading: loadingRoster } = usePolisRoster(activePolis?.id);
+  const { pot, loading: loadingPot } = usePolisPot(activePolis?.id);
+  const { requests: budgetRequests, loading: loadingBudgetRequests } = usePolisBudgetRequests(activePolis?.id);
 
   const [nomineeUid, setNomineeUid] = useState('');
   const [roleInput, setRoleInput] = useState('');
   const [isNominating, setIsNominating] = useState(false);
   const [removingUid, setRemovingUid] = useState<string | null>(null);
 
-  const operationalRoles = useMemo(() => myPolis?.operationalRoles ?? [], [myPolis]);
+  const [requestAmount, setRequestAmount] = useState('');
+  const [requestJustification, setRequestJustification] = useState('');
+  const [isRequestingBudget, setIsRequestingBudget] = useState(false);
+
+  // Não há Cloud Functions neste repo — a aprovação automática por silêncio
+  // (Art. 1º nota¹) só dispara quando um admin passa por aqui, mesmo padrão
+  // já usado em `Eleicoes.tsx` pra `resolveEleicaoIfDue`.
+  useEffect(() => {
+    if (!isAdmin || !uid) return;
+    budgetRequests.forEach((request) => {
+      const closesAtMs = toMillis(request.closesAt);
+      if (request.status === 'pending_approval' && closesAtMs && Date.now() >= closesAtMs) {
+        resolvePolisBudgetRequestIfDue(request.id, uid).catch((error) =>
+          console.error('Erro ao resolver solicitação de orçamento vencida:', error)
+        );
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, uid, budgetRequests.map((request) => `${request.id}:${request.status}`).join(',')]);
+
+  const operationalRoles = useMemo(() => activePolis?.operationalRoles ?? [], [activePolis]);
   const nominatedUids = useMemo(() => new Set(operationalRoles.map((entry) => entry.uid)), [operationalRoles]);
   const availableRoster = useMemo(
     () => roster.filter((member) => !nominatedUids.has(member.uid)),
     [roster, nominatedUids]
   );
 
-  const countryLabel = myPolis
-    ? COUNTRY_OPTIONS.find((option) => option.code === myPolis.countryCode)?.label ?? myPolis.countryCode
+  const countryLabel = activePolis
+    ? COUNTRY_OPTIONS.find((option) => option.code === activePolis.countryCode)?.label ?? activePolis.countryCode
     : null;
 
   async function handleNominate(event: React.FormEvent) {
     event.preventDefault();
-    if (!myPolis) return;
+    if (!activePolis) return;
 
     const member = roster.find((entry) => entry.uid === nomineeUid);
     const role = roleInput.trim();
@@ -58,7 +109,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
 
     setIsNominating(true);
     try {
-      await nominateOperationalRole(myPolis.id, operationalRoles, {
+      await nominateOperationalRole(activePolis.id, operationalRoles, {
         uid: member.uid,
         name: member.name,
         role,
@@ -66,7 +117,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
       await createNotification({
         userId: member.uid,
         title: 'Você foi nomeado responsável operacional',
-        message: `${userData?.name ?? 'O Tribuno'} nomeou você como "${role}" em ${myPolis.name}.`,
+        message: `${userData?.name ?? 'O Tribuno'} nomeou você como "${role}" em ${activePolis.name}.`,
         type: 'info',
       });
       setNomineeUid('');
@@ -80,14 +131,46 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
   }
 
   async function handleRemove(entryUid: string) {
-    if (!myPolis) return;
+    if (!activePolis) return;
     setRemovingUid(entryUid);
     try {
-      await removeOperationalRole(myPolis.id, operationalRoles, entryUid);
+      await removeOperationalRole(activePolis.id, operationalRoles, entryUid);
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível remover a nomeação.', { type: 'error' });
     } finally {
       setRemovingUid(null);
+    }
+  }
+
+  async function handleRequestBudget(event: React.FormEvent) {
+    event.preventDefault();
+    if (!activePolis || !uid) return;
+
+    const amount = Number(requestAmount);
+    const justification = requestJustification.trim();
+    if (!Number.isInteger(amount) || amount <= 0 || !justification) {
+      showAlert('Informe um valor inteiro maior que zero e uma justificativa.', { type: 'warning' });
+      return;
+    }
+
+    setIsRequestingBudget(true);
+    try {
+      await proposePolisBudgetRequest({
+        polisId: activePolis.id,
+        polisName: activePolis.name,
+        countryCode: activePolis.countryCode,
+        proposedByUid: uid,
+        proposedByName: userData?.name ?? 'Tribuno',
+        amount,
+        justification,
+      });
+      setRequestAmount('');
+      setRequestJustification('');
+      showAlert('Solicitação enviada ao Conselho.', { type: 'success' });
+    } catch (error) {
+      showAlert(error instanceof Error ? error.message : 'Não foi possível enviar a solicitação.', { type: 'error' });
+    } finally {
+      setIsRequestingBudget(false);
     }
   }
 
@@ -113,7 +196,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
           <div className="flex items-center gap-2 text-sm text-slate-500 font-mono">
             <Loader2 className="w-4 h-4 animate-spin" /> Carregando...
           </div>
-        ) : !myPolis ? (
+        ) : !activePolis && !isAdmin ? (
           <div className="bg-white/[0.03] border border-white/10 rounded-xl p-8 flex flex-col items-center text-center gap-3">
             <ShieldOff className="w-8 h-8 text-slate-500" />
             <p className="text-sm text-slate-400 max-w-md">
@@ -123,10 +206,135 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
           </div>
         ) : (
           <div className="flex flex-col gap-6">
+            {!myPolis && isAdmin && (
+              <div className="bg-amber-500/[0.06] border border-amber-500/20 rounded-xl p-6">
+                <p className="text-[10px] uppercase tracking-widest text-amber-400 mb-1">Modo admin</p>
+                <p className="text-sm text-slate-300 mb-4">
+                  Você não está em exercício como Tribuno de nenhuma Polis. Como admin, escolha uma Polis
+                  abaixo pra ver e trabalhar nas ferramentas — as escritas continuam registradas
+                  normalmente (regras liberam admin do mesmo jeito que o Tribuno em exercício).
+                </p>
+                <select
+                  value={adminSelectedPolisId}
+                  onChange={(event) => setAdminSelectedPolisId(event.target.value)}
+                  className="w-full sm:w-auto bg-black/50 border border-amber-500/20 focus:border-amber-500/50 rounded-lg text-sm text-slate-200 h-11 px-3 outline-none transition-all cursor-pointer"
+                >
+                  <option value="">Selecione uma Polis...</option>
+                  {polisList.map((polis) => (
+                    <option key={polis.id} value={polis.id}>
+                      {polis.name} ({COUNTRY_OPTIONS.find((option) => option.code === polis.countryCode)?.label ?? polis.countryCode})
+                      {!polis.tribunoUid ? ' — sem Tribuno' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {!activePolis ? null : (
+            <>
             <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
-              <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Polis em exercício</p>
-              <h2 className="text-xl font-black text-white">{myPolis.name}</h2>
+              <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">
+                {isAdminMode ? 'Polis selecionada (modo admin)' : 'Polis em exercício'}
+              </p>
+              <h2 className="text-xl font-black text-white">{activePolis.name}</h2>
               <p className="text-xs text-slate-500 font-mono mt-1">{countryLabel}</p>
+            </div>
+
+            <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
+              <h3 className="text-sm font-bold text-white mb-1 flex items-center gap-2">
+                <Coins className="w-4 h-4 text-emerald-400" />
+                Orçamento da Polis
+              </h3>
+              <p className="text-xs text-slate-500 mb-4">
+                Uso exclusivo do Tribuno; aumento depende de aprovação do Conselho, financiada por
+                transferência do Pote Nacional do país (Art. 1º).
+              </p>
+
+              {loadingPot ? (
+                <p className="text-sm text-slate-500 font-mono mb-4">Carregando...</p>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
+                  <div className="bg-black/30 border border-white/5 rounded-lg p-3">
+                    <p className="text-[10px] uppercase tracking-widest text-slate-500">Saldo</p>
+                    <p className="text-lg font-black text-white font-mono">{(pot?.balance ?? 0).toLocaleString('pt-BR')} Ð</p>
+                  </div>
+                  <div className="bg-black/30 border border-white/5 rounded-lg p-3">
+                    <p className="text-[10px] uppercase tracking-widest text-slate-500">Reservado</p>
+                    <p className="text-lg font-black text-slate-300 font-mono">{(pot?.reserved ?? 0).toLocaleString('pt-BR')} Ð</p>
+                  </div>
+                  <div className="bg-black/30 border border-emerald-500/10 rounded-lg p-3">
+                    <p className="text-[10px] uppercase tracking-widest text-emerald-400">Disponível</p>
+                    <p className="text-lg font-black text-emerald-300 font-mono">
+                      {((pot?.balance ?? 0) - (pot?.reserved ?? 0)).toLocaleString('pt-BR')} Ð
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <form onSubmit={handleRequestBudget} className="flex flex-col sm:flex-row gap-3 mb-5">
+                <input
+                  type="number"
+                  min={1}
+                  step={1}
+                  placeholder="Valor em Dracmas"
+                  value={requestAmount}
+                  onChange={(event) => setRequestAmount(event.target.value)}
+                  disabled={isRequestingBudget}
+                  className="sm:w-40 bg-black/50 border border-white/10 focus:border-emerald-500/50 rounded-lg text-sm text-white h-11 px-3 outline-none transition-all disabled:opacity-50"
+                />
+                <input
+                  type="text"
+                  placeholder="Justificativa pro Conselho"
+                  value={requestJustification}
+                  onChange={(event) => setRequestJustification(event.target.value)}
+                  disabled={isRequestingBudget}
+                  className="flex-1 bg-black/50 border border-white/10 focus:border-emerald-500/50 rounded-lg text-sm text-white h-11 px-3 outline-none transition-all disabled:opacity-50"
+                />
+                <button
+                  type="submit"
+                  disabled={isRequestingBudget || !requestAmount || !requestJustification.trim()}
+                  className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-5 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors flex items-center justify-center gap-2"
+                >
+                  {isRequestingBudget ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Solicitar'}
+                </button>
+              </form>
+
+              {loadingBudgetRequests ? (
+                <p className="text-sm text-slate-500 font-mono">Carregando...</p>
+              ) : budgetRequests.length === 0 ? (
+                <p className="text-sm text-slate-500 font-mono">Nenhuma solicitação de orçamento ainda.</p>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  {budgetRequests.map((request) => (
+                    <div
+                      key={request.id}
+                      className="bg-black/20 border border-white/5 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+                    >
+                      <div>
+                        <p className="text-sm font-bold text-slate-200">
+                          {request.amount.toLocaleString('pt-BR')} Ð
+                          <span className="text-slate-500 font-normal"> — {request.justification}</span>
+                        </p>
+                        {request.status === 'vetoed' && request.vetoReason && (
+                          <p className="text-xs text-red-400 mt-1">Motivo: {request.vetoReason}</p>
+                        )}
+                      </div>
+                      <span
+                        className={`text-[10px] uppercase tracking-widest font-bold px-2 py-1 rounded-md w-fit ${
+                          request.status === 'approved'
+                            ? 'bg-emerald-500/10 text-emerald-400'
+                            : request.status === 'vetoed'
+                            ? 'bg-red-500/10 text-red-400'
+                            : 'bg-amber-500/10 text-amber-400'
+                        }`}
+                      >
+                        {REQUEST_STATUS_LABEL[request.status] ?? request.status}
+                        {request.autoApproved ? ' · por silêncio' : ''}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
@@ -243,6 +451,8 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                 ))}
               </ul>
             </div>
+            </>
+            )}
           </div>
         )}
       </main>

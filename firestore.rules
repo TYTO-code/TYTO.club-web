@@ -401,6 +401,35 @@ service cloud.firestore {
     }
 
 
+    // Orçamento da Polis (`docs/ADMINISTRACAO_POLIS.md` Art. 1º) — saldo/reservado em
+    // Dracmas, alimentado por transferência do Pote Nacional do país na aprovação de
+    // `polis_budget_requests` abaixo. Leitura aberta (transparência); escrita só via
+    // transação de admin (mesmo padrão de `national_pots`, sem representante próprio).
+    match /polis_pots/{polisId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Solicitação do Tribuno de aumento do orçamento da própria Polis — o próprio
+    // titular (não precisa ser admin) propõe, mas só admin (Conselheiro) decide,
+    // mesmo padrão de `national_loans` (proposta) + `national_mint_requests` (decisão).
+    match /polis_budget_requests/{requestId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.proposedByUid == request.auth.uid &&
+        (isAdmin() ||
+         get(/databases/$(database)/documents/polis/$(request.resource.data.polisId)).data.tribunoUid == request.auth.uid) &&
+        request.resource.data.polisId is string &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.amount is number &&
+        request.resource.data.amount > 0 &&
+        request.resource.data.justification is string &&
+        request.resource.data.justification.size() > 0 &&
+        request.resource.data.status == 'pending_approval';
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
     match /polis/{polisId} {
       allow read: if isAuthenticated();
       allow create: if isAdmin();
