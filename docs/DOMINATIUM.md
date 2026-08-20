@@ -1,142 +1,98 @@
-# Dominatium — Central do Representante
+# Dominatium — Regulamento
 
-> Documento de design + implementação (não é aspiracional — tudo aqui existe no código nesta data).
-> Complementa `docs/CARTA_INSTITUCIONAL.md` (o racional institucional, Art. II) e
-> `docs/LEDGER_CMT.md` (o Ledger e o Pote Nacional que o Dominatium fiscaliza).
+> Regulamento complementar a `CARTA_INSTITUCIONAL.md` Art. II, que detalha processos do Dominatium
+> não descritos ali: o fluxo de Mint Régio, o direito de contestação de emissão, os alertas
+> institucionais, e o reconhecimento de Parceria Inter-Reino.
 
-## Por que isto existe
+## Artigo 1 — Fluxo de Mint Régio
 
-A Carta Institucional (Art. II) descreve o Dominatium como o órgão que resolve conflitos entre
-países, fiscaliza emissões nacionais e representa cada país por um peso de voto não-linear. Até
-este retrofit, a única aprovação de gasto do Pote Nacional era `isAdmin()` — **qualquer**
-admin/Conselheiro podia mintar direto pro Pote e criar missões nacionais gastando o Pote, sem
-nenhum fluxo de aprovação. Este trabalho não implementa o motor de votação completo da Carta (não
-há eleição de Representante nem tally automático de maioria de 2/3 para emendas), mas fecha o
-primeiro elo que faltava: **uma missão nacional agora precisa ser proposta e aprovada**, não
-apenas criada e gasta.
+**§1º.** Proposta: qualquer Conselheiro do reino propõe uma missão régia financiada pelo Pote
+Régio, com valor em Dracmas — inteiro e positivo — e justificativa obrigatória.
 
-## 1. Papéis e como se chega a "Representante"
+**§2º.** Ao ser proposta, o valor é reservado no Pote Régio do reino, para impedir que a mesma
+verba seja prometida a duas missões concorrentes ao mesmo tempo. O saldo disponível do Pote passa
+a ser o saldo total menos o total reservado.
 
-- `users/{uid}.conselheiro` — assento no Conselho Nacional do país (Art. III). Concedido junto com
-  `admin` no mesmo ato (`conselhoService.grantConselheiro`).
-- `users/{uid}.dominatium` — assento de **Representante do país no Dominatium** (Art. II). Sempre
-  um Conselheiro em exercício; um único Representante por país
-  (`conselhoService.grantDominatium` revoga o anterior do mesmo país antes de conceder). Revogado
-  automaticamente se o Conselheiro perder o assento (`revokeConselheiro` zera as duas flags).
-- Concessão/revogação das duas flags é feita pelo `AdminPanel` (aba "Conselho") e só é possível por
-  quem já é admin — reforçado em `firestore.rules` (ver seção 4).
+**§3º.** Todos os Rex do reino são notificados da proposta pendente.
 
-## 2. Fluxo de Mint Nacional (proposta → aprovação/veto)
+**§4º.** Aprovação: o Rex do reino aprova a proposta. A aprovação registra, no livro-razão
+do Pote Régio, a transferência de custódia institucional do Pote para a missão, debitando saldo
+e reserva no mesmo valor. Não é uma nova emissão de moeda — o Dracma já existia desde que entrou no
+Pote; a aprovação apenas muda de mãos a custódia institucional dele.
 
-Antes: `CMTPanel` mintava direto pro Pote e criava a missão na hora. Agora, "Nova Missão Nacional"
-**propõe**; o gasto de fato só acontece se o Representante aprovar.
+**§5º.** Veto: o Rex pode vetar a proposta, mediante justificativa obrigatória. O veto
+libera a reserva de volta ao saldo disponível do Pote, sem alterar o saldo total.
 
-`src/services/nationalMintRequestService.ts`:
+**§6º.** O proponente é notificado do resultado — aprovação ou veto — assim que decidido.
 
-1. **`proposeNationalMintRequest(input)`** — qualquer Conselheiro do painel CMT propõe. Numa única
-   transação: valida `rewardDracmas` inteiro > 0 e `justification` não-vazia, confere saldo
-   **disponível** do Pote (`balance - reserved >= rewardDracmas`), soma o valor em
-   `national_pots/{cc}.reserved` (trava a verba pra não ser prometida duas vezes em propostas
-   concorrentes) e cria `national_mint_requests/{id}` com `status: 'pending_approval'`. Notifica
-   todos os Representantes (`dominatium == true`) daquele país.
-2. **`approveNationalMintRequest(requestId, representativeUid)`** — o "Mint Nacional" de fato.
-   Dentro de uma transação: grava uma entrada `TRANSFER` no Ledger
-   (`POT:{cc} → MISSION:{requestId}`, `authorizedBy: representativeUid`) e debita
-   `balance`/`reserved` do Pote no mesmo valor. **Não é um `MINT`** — o Dracma já existia desde que
-   entrou no Pote; o que muda de mãos é a custódia institucional. Fora da transação (best-effort):
-   chama `spendFromNationalPot` no backend externo pra criar a missão real; se isso falhar, a
-   aprovação já registrada no Ledger permanece válida — a emissão foi autorizada, a criação técnica
-   da missão pode ser reprocessada depois. Notifica o proponente e (informativamente) os demais
-   Representantes globais.
-3. **`vetoNationalMintRequest(requestId, representativeUid, vetoReason)`** — exige justificativa;
-   libera a reserva de volta ao Pote (`reserved -= rewardDracmas`, `balance` intocado) e marca
-   `status: 'vetoed'`. Notifica o proponente.
+**§7º.** Se a missão régia for financiada pelo Pote de uma Colônia, "o Rex do reino" ao
+longo deste Artigo é o Rex da sua Metrópole (`docs/COLONIAS_E_METROPOLES.md` Art. 3º
+§7º).
 
-Todas as decisões exigem `representativeUid` — mas note a limitação na seção 5: a regra do
-Firestore hoje confia em `isAdmin()`, não valida que quem decide é o Representante *daquele país
-específico*.
+## Artigo 2 — Direito de Contestação de Emissão
 
-## 3. Peso de voto, disputas econômicas e alertas institucionais
+**§1º.** Qualquer Rex pode abrir, perante o Dominatium, uma disputa contra uma emissão de
+outro reino que julgue arriscar a estabilidade monetária global — inflação ou falta de lastro.
 
-`src/utils/councilFormulas.ts` implementa as fórmulas do Art. II:
+**§2º.** O reino-alvo da disputa e o Rex que a abriu não votam nela, sob o mesmo princípio
+de impedimento do Art. IV da Carta.
 
-- `calculateDominatiumWeights` — peso bruto = √(membros ativos), trava anti-concentração em 49% do
-  total (excedente redistribuído proporcionalmente aos demais países).
-- `calculateDominatiumQuorum` — metade + um dos representantes convocados, por cabeça.
-- `calculateDominatiumWeightThreshold` — maioria simples (`ordinaria`) ou 2/3 (`constitucional`)
-  sobre o **peso**, não por cabeça.
+**§3º.** Cada Rex convocado vota; o peso do voto segue a fórmula de peso do Art. II da
+Carta.
 
-**Direito de contestação** (`src/services/economicDisputeService.ts`): um Representante pode abrir
-uma disputa (`openEconomicDispute`) contra uma emissão de **outro** país que julgue arriscar
-inflação/falta de lastro. O país-alvo e quem abriu não votam. Cada voto
-(`castEconomicDisputeVote`) recalcula o peso acumulado; ao atingir quórum + maioria de peso, a
-disputa resolve como `resolved_uphold` (problema confirmado) ou `resolved_dismiss` (mantida — e é
-o resultado padrão em caso de empate após todos votarem, "status quo prevalece"). Tudo dentro de
-uma `runTransaction`, então votos concorrentes nunca perdem uma escrita.
+**§4º.** A disputa se resolve ao atingir o quórum e a maioria de peso definidos no Art. II da
+Carta: confirmação do problema (a emissão é considerada arriscada) ou manutenção da emissão como
+estava.
 
-`InstitutionalAlerts` também mostra, sem exigir decisão do Representante:
+**§5º.** Em caso de empate após todos os votos convocados terem se manifestado, prevalece a
+manutenção da emissão — mesmo princípio de "o empate mantém o status quo" do Art. II da Carta.
 
-- **Escassez do Ledger** (`scarcityAlertService.checkAndNotifyScarcity`) — notifica todos os
-  Representantes na primeira vez que a oferta cruza 90/95/99% do teto monetário (idempotente via
-  `ledger_meta/scarcityAlerts`, disparado ao vivo por quem abrir a Central, não por um job).
-- **Redimensionamento territorial** (`useTerritorialMismatch`, Art. IV) — compara
-  `assentos(país) = ⌈membros/10⌉` contra o número real de Conselheiros assentados; sinaliza
-  descompasso pra cima (nova eleição) ou pra baixo (votação de exclusão).
+**§6º.** Se a emissão disputada vier do Pote de uma Colônia, o reino-alvo impedido de votar (§2º) é
+a sua Metrópole, cujo Rex aprovou a emissão em nome da Colônia
+(`docs/COLONIAS_E_METROPOLES.md` Art. 3º §7º).
 
-## 4. Onde isto vive na UI
+## Artigo 3 — Alertas Institucionais
 
-| Peça | Arquivo |
-|---|---|
-| Página (rota `/dominatium`) | `src/pages/DominatiumCentral.tsx` |
-| Peso de voto + saldo do Pote do próprio país | `src/components/dominatium/MandateHeader.tsx` |
-| Fila de aprovação/veto do próprio país | `src/components/dominatium/MintApprovalQueue.tsx` |
-| Feed de transparência global + abrir disputa | `src/components/dominatium/GlobalMintFeed.tsx` |
-| Alertas (disputas a votar, escassez, território) | `src/components/dominatium/InstitutionalAlerts.tsx` |
-| Modais de auditoria/disputa | `src/components/modals/LedgerEntryDetailModal.tsx`, `EconomicDisputeModal.tsx` |
-| Propor missão nacional (lado do Conselheiro) | `src/components/CMTPanel.tsx`, aba "CMT" do `AdminPanel.tsx` |
-| Hooks de leitura ao vivo | `useCountryDominatiumWeights`, `useNationalPots`, `useLedgerEntries`, `usePendingMintRequests`, `useGlobalMintFeed`, `useEconomicDisputes`, `useTerritorialMismatch`, `useDominatiumRepresentatives` |
+**§1º.** Escassez do Ledger: todo Rex é notificado na primeira vez que a oferta
+monetária global cruza cada um dos limiares de 90%, 95% e 99% do teto monetário — cada limiar
+notifica uma única vez.
 
-A rota `/dominatium` (`src/App.tsx`) exige apenas autenticação + conta não-Mercador
-(`RequireMemberAccount`), igual às demais páginas internas — não há um gate de rota específico
-para "só quem é Representante". O link na navbar (`src/components/navbars.tsx`) só aparece quando
-`userData.dominatium === true`; qualquer membro que acesse a URL diretamente vê a página (peso de
-voto vazio, Pote do próprio país, feed global), mas não consegue aprovar/vetar/votar porque não
-está em nenhum `notifiedRepresentativeUids` nem tem `representativeUid` populado com um assento
-real — a decisão final de autorização, de qualquer forma, é sempre reforçada em `firestore.rules`.
+**§2º.** Redimensionamento territorial: o número de assentos devido a um reino
+(`⌈membros ativos / 10⌉`, Art. IV da Carta) é comparado ao número de Conselheiros efetivamente
+assentados; um descompasso é sinalizado aos Rex — para cima, indicando que uma nova
+eleição é devida; para baixo, indicando que uma votação de exclusão é devida.
 
-## 5. `firestore.rules`
+**§3º.** Os alertas deste Artigo são informativos: não exigem decisão do Rex nem
+produzem, por si só, qualquer efeito automático sobre o Pote Régio, o Conselho, ou qualquer
+mandato.
 
-- **`users/{userId}`** — `dominatium` foi adicionado a `restrictedFieldTransitionOk`, junto com
-  `admin`/`conselheiro`/`duxVecturium`: ninguém pode virar esse campo em si mesmo ou em outra
-  pessoa pelo cliente, exceto um admin já existente (efeito colateral: como conceder Representante
-  exige ser admin, e o próprio ato de virar `dominatium: true` não concede `admin` sozinho — quem
-  recebe o assento já precisa ser Conselheiro/admin de antemão, reforçando o texto do Art. II).
-- **`national_mint_requests/{requestId}`** — leitura aberta a qualquer autenticado (mesma lógica de
-  transparência do Ledger/Pote); criação exige admin + `proposedByUid == auth.uid` + valores
-  mínimos válidos (`rewardDracmas > 0`, `justification` não-vazia) + `status == 'pending_approval'`;
-  decisão (`update`) exige admin, sem validação de que o decisor é o Representante daquele país
-  específico especificamente — ver limitação abaixo.
-- **`economic_disputes/{disputeId}`** — leitura restrita a quem tem parte no processo (admin, quem
-  abriu, ou quem foi convocado a votar — mesmo padrão de `disputes`); criação exige admin +
-  `raisedByUid == auth.uid` + `status == 'pending'`; voto (`update`) exige admin **e** que o
-  chamador esteja em `notifiedRepresentativeUids` daquele documento.
-- **`national_pots/{countryCode}`** e **`ledger`/`ledger_meta`** — inalterados (já exigiam
-  `isAdmin()`); a proposta de mint escreve em `national_pots/{cc}.reserved` na mesma transação que
-  cria a solicitação, e passa porque quem propõe já é admin.
+## Artigo 4 — Parceria Inter-Reino
 
-## Limitações (leia antes de assumir que o Dominatium é um motor de votação completo)
+**§1º.** Dois Rex podem propor ao Dominatium o reconhecimento formal de uma parceria entre um
+Projeto/empresa de cada um dos seus respectivos reinos (`docs/EMPRESAS.md` Art. 7º) — fornecimento,
+co-missões, uso compartilhado de recursos —, mediante consentimento dos líderes técnicos de ambas as
+empresas e do respectivo Conselho Régio de cada reino. Mesmo espírito da Parceria Reconhecida
+(`docs/ADMINISTRACAO_REINO.md` Art. 7º §12º) e da Parceria Local (`docs/ADMINISTRACAO_POLIS.md` Art.
+11º §4º), aqui na escala em que nenhum Conselho sozinho tem competência — a parceria atravessa a
+fronteira de dois reinos.
 
-1. **Não há eleição de Representante** — a cadeira é concedida manualmente por um admin existente
-   (`AdminPanel`), não escolhida pelo próprio Conselho Nacional como o Art. II descreve.
-2. **`isAdmin()` como stand-in em toda decisão individual** — aprovar/vetar um Mint Nacional exige
-   só ser admin, não especificamente o Representante daquele país. Isto é uma extensão deliberada
-   do mesmo stand-in já documentado em `docs/LEDGER_CMT.md` seção 3 para `mintToNationalPot`.
-3. **Emendas constitucionais (maioria de 2/3) não têm um fluxo próprio** — `castEconomicDisputeVote`
-   já sabe calcular o threshold de `'constitucional'`, mas nenhuma tela hoje cria uma disputa desse
-   `kind`; todo fluxo atual de disputa econômica nasce como `'ordinaria'`.
-4. **Sem paginação/streaming pesado no feed global** — `useGlobalMintFeed` lê as últimas 100
-   entradas do Ledger e filtra client-side por `POT:` — não é "todo mint desde sempre", é "os mints
-   recentes que couberam no lote" (mesma ressalva já no código-fonte do hook).
-5. **`spendFromNationalPot` continua dependendo de um endpoint do backend externo que ainda não
-   existe** (ver `docs/LEDGER_CMT.md`) — a aprovação em si já commita no Ledger; só a criação
-   técnica da missão pode falhar silenciosamente (logada no console, não bloqueia a aprovação).
+**§2º.** A proposta é decidida pelo Dominatium como qualquer outra — quórum e maioria simples do
+Art. II da Carta —, salvo objeção de qualquer outro Rex fundamentada em risco à estabilidade
+monetária global ou conflito com Projeto já existente, caso em que segue o mesmo processo de disputa
+do Art. 2º deste Regulamento.
+
+**§3º.** Reconhecida a parceria, cada Conselho Régio pode financiar missões conjuntas das duas
+empresas com o próprio Pote Régio (`docs/ADMINISTRACAO_REINO.md` Art. 7º §2º, §9º) — cada reino paga
+só a parte que decidir financiar; o Pote de um reino nunca é debitado por decisão do outro.
+
+**§4º.** O desempenho (IPT/ARR) gerado pela parceria conta para o IPR de cada reino separadamente,
+proporcional à atribuição territorial de cada empresa envolvida (`docs/EMPRESAS.md` Art. 7º) — a
+parceria não transfere nem duplica a atribuição de nenhum Projeto a um reino que não é o seu.
+
+**§5º.** Um Conselheiro ou Rex com participação pessoal numa das empresas envolvidas se abstém, sob
+o mesmo impedimento do `docs/ADMINISTRACAO_REINO.md` Art. 7º §4º.
+
+**§6º.** A parceria se encerra por acordo entre os dois Conselhos, ou por decisão unilateral de
+qualquer um deles com aviso prévio — mesmo princípio de "o Conselho facilita e reconhece a parceria,
+mas não pode impor uma sinergia entre empresas que não a queiram" já usado na Parceria Reconhecida e
+na Parceria Local.

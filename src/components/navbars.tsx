@@ -15,11 +15,13 @@ import {
   Sparkles,
   Handshake,
   HandCoins,
-  Vote
+  Vote,
+  Gavel
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
 import { useHasActionableEleicoes } from '../hooks/useHasActionableEleicoes';
+import { useMyPolis } from '../hooks/useMyPolis';
 import { useTranslation } from '../hooks/useTranslation';
 import { signOut } from 'firebase/auth';
 import { auth } from '../services/firebase';
@@ -144,6 +146,8 @@ const Navbars = () => {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const { notifications, markAllAsRead, clearNotification, removeNotification } = useNotifications(userData?.uid);
   const hasActionableEleicoes = useHasActionableEleicoes(userData);
+  const { myPolis: myTribunoPolis } = useMyPolis(userData?.uid);
+  const isTribuno = !!myTribunoPolis;
   // Em dev, o link sempre aparece pra facilitar testar o fluxo de eleições
   // sem precisar seedar uma eleição aberta pra este usuário — mas o brilho
   // continua só ligado quando há algo de fato acionável, então o "chamar
@@ -271,6 +275,13 @@ const Navbars = () => {
               <a href="/dominatium" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
                 <Landmark size={16} />
                 <span>{t.nav.dominatium}</span>
+              </a>
+            )}
+
+            {isTribuno && (
+              <a href="/tribuno" className="flex items-center gap-2 text-slate-400 hover:text-emerald-400 transition-colors text-xs font-bold uppercase tracking-widest">
+                <Gavel size={16} />
+                <span>{t.nav.tribuno}</span>
               </a>
             )}
           </>
@@ -487,6 +498,16 @@ const Navbars = () => {
                   >
                     <Landmark size={16} />
                     <span>{t.nav.dominatium}</span>
+                  </a>
+                )}
+                {isTribuno && (
+                  <a
+                    href="/tribuno"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-3 text-slate-300 hover:text-emerald-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                  >
+                    <Gavel size={16} />
+                    <span>{t.nav.tribuno}</span>
                   </a>
                 )}
               </>

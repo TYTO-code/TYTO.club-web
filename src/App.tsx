@@ -35,6 +35,7 @@ import DeveloperTools from './pages/DeveloperTools';
 import TeamsPage from './pages/Teams';
 import VagasPage from './pages/Vagas';
 import DominatiumCentral from './pages/DominatiumCentral';
+import TribunoPanel from './pages/TribunoPanel';
 import CreditoPage from './pages/CreditoPage';
 import EleicoesPage from './pages/Eleicoes';
 import CarteiraDracmasPage from './pages/CarteiraDracmas';
@@ -280,6 +281,18 @@ const App = () => {
             user ? (
               <RequireMemberAccount userData={userData}>
                 <DominatiumCentral userData={userData} />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/tribuno"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <TribunoPanel userData={userData} />
               </RequireMemberAccount>
             ) : (
               <Navigate to="/login" />
