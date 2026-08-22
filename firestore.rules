@@ -250,6 +250,13 @@ service cloud.firestore {
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.countryCode == countryCode;
     }
 
+    /** Qualquer Rex em exercício, de qualquer país — usado só pra Eventos Globais
+     * (`community_events`), que não têm um "dono" institucional único na Carta. */
+    function isAnyDominatium() {
+      return isAuthenticated() &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.dominatium == true;
+    }
+
     /** Elegibilidade mínima por patente (Carta Institucional, Art. III/V) — regras não importam `tierValidation.ts`, então a escada é repetida aqui (mesmo padrão já usado por `marketplace_services` abaixo). */
     function tribunoEligibleTiers() {
       return ['Centurião', 'Comandante de Linha', 'Elite', 'Barão', 'Senhor da Guerra', 'Suserano', 'Monarca', 'Dominador'];
@@ -844,6 +851,35 @@ service cloud.firestore {
         request.resource.data.countryCode is string &&
         request.resource.data.instruction is string && request.resource.data.instruction.size() > 0;
       allow update, delete: if false;
+    }
+
+    // Evento da comunidade (Torneio de Cibersegurança, Hackathon, e outros tipos futuros — ver
+    // `src/styles/events/registry.ts`) — enquanto está no ar, aplica um tema visual complementar.
+    // Leitura aberta (o overlay de tema precisa ler todos pra saber o que está ativo agora).
+    // Criação: Polis pelo Tribuno da própria Polis (ou admin); Nacional por admin (Conselheiro já é
+    // admin por design nesta Carta); Global por qualquer Rex em exercício (decisão explícita do
+    // dono do produto: sem corpo institucional dono de evento global hoje).
+    match /community_events/{eventId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.createdByUid == request.auth.uid &&
+        request.resource.data.type is string && request.resource.data.type.size() > 0 &&
+        request.resource.data.name is string && request.resource.data.name.size() > 0 &&
+        request.resource.data.startDate is string &&
+        request.resource.data.endDate is string &&
+        (
+          (request.resource.data.scope == 'polis' &&
+           request.resource.data.polisId is string &&
+           (isAdmin() ||
+            get(/databases/$(database)/documents/polis/$(request.resource.data.polisId)).data.tribunoUid == request.auth.uid)) ||
+          (request.resource.data.scope == 'national' && isAdmin()) ||
+          (request.resource.data.scope == 'global' && isAnyDominatium())
+        );
+      // Só quem criou (ou admin) pode corrigir, e só nome/datas — nunca mudar escopo/país/Polis
+      // depois de criado (isso seria trocar quem tinha autoridade pra abrir o evento).
+      allow update: if (isAdmin() || resource.data.createdByUid == request.auth.uid) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'startDate', 'endDate']);
+      allow delete: if false;
     }
 
     match /dux_mentorias/{mentoriaId} {

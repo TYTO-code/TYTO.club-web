@@ -24,6 +24,7 @@ import { useAlertModal } from '../components/AlertModalProvider';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 import { useCountryProjects } from '../hooks/useCountryProjects';
 import { useEnrichedProjectFinancials } from '../hooks/useEnrichedProjectFinancials';
+import CommunityEventPanel from '../components/CommunityEventPanel';
 
 interface ConselheiroPanelProps {
   userData: { uid?: string; id?: string; name?: string; admin?: boolean; conselheiro?: boolean; dominatium?: boolean; countryCode?: string };
@@ -217,6 +218,15 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
             {userData?.countryCode && uid && (
               <ReinoSemesterReportPanel countryCode={userData.countryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
             )}
+            {userData?.countryCode && uid && (
+              <CommunityEventPanel
+                scope="national"
+                countryCode={userData.countryCode}
+                currentUid={uid}
+                currentName={userData?.name ?? 'Conselheiro'}
+              />
+            )}
+
             {uid && <MandateHistoryPanel uid={uid} />}
 
             {isRex && (

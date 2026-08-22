@@ -1,22 +1,50 @@
-export type Season = 'summer' | 'autumn' | 'winter' | 'spring';
+/**
+ * Estação do ano — v1, Hemisfério Sul fixo pra todos os membros (decisão explícita do dono do
+ * produto: plataforma em português, maioria provável de membros no Brasil; não varia por
+ * país/Polis do usuário). Estações meteorológicas (não astronômicas): Verão Dez-Fev, Outono
+ * Mar-Mai, Inverno Jun-Ago, Primavera Set-Nov.
+ */
+export type Season = 'verao' | 'outono' | 'inverno' | 'primavera';
 
-const SEASON_BACKGROUNDS: Record<Season, string> = {
-  summer: '/summer.png',
-  autumn: '/octum.png',
-  winter: '/winter.png',
-  spring: '/summer.png', // ainda não há imagem própria de primavera
-};
+const SEASON_BY_MONTH: Season[] = [
+  'verao', // Jan (0)
+  'verao', // Fev (1)
+  'outono', // Mar (2)
+  'outono', // Abr (3)
+  'outono', // Mai (4)
+  'inverno', // Jun (5)
+  'inverno', // Jul (6)
+  'inverno', // Ago (7)
+  'primavera', // Set (8)
+  'primavera', // Out (9)
+  'primavera', // Nov (10)
+  'verao', // Dez (11)
+];
 
-// Estações meteorológicas do Hemisfério Sul (Brasil)
 export function getCurrentSeason(date: Date = new Date()): Season {
-  const month = date.getMonth(); // 0 (jan) - 11 (dez)
-
-  if (month === 11 || month === 0 || month === 1) return 'summer'; // dez-fev
-  if (month >= 2 && month <= 4) return 'autumn'; // mar-mai
-  if (month >= 5 && month <= 7) return 'winter'; // jun-ago
-  return 'spring'; // set-nov
+  return SEASON_BY_MONTH[date.getMonth()];
 }
 
+export const SEASON_LABEL: Record<Season, string> = {
+  verao: 'Verão',
+  outono: 'Outono',
+  inverno: 'Inverno',
+  primavera: 'Primavera',
+};
+
+/**
+ * Imagem de fundo por estação, usada na tela de login (`Login.tsx`). Só existe arte pronta pra
+ * Verão e Inverno (`public/summer.png`/`public/winter.png`) — Outono e Primavera usam a imagem da
+ * estação vizinha mais próxima (Outono → Inverno, Primavera → Verão) até existir arte própria,
+ * em vez de deixar sem imagem nenhuma.
+ */
+const SEASON_BACKGROUND: Record<Season, string> = {
+  verao: '/summer.png',
+  outono: '/winter.png',
+  inverno: '/winter.png',
+  primavera: '/summer.png',
+};
+
 export function getSeasonBackground(date: Date = new Date()): string {
-  return SEASON_BACKGROUNDS[getCurrentSeason(date)];
+  return SEASON_BACKGROUND[getCurrentSeason(date)];
 }

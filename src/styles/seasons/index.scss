@@ -1,0 +1,8 @@
+// Módulo de estilos por estação do ano — ver `src/hooks/useSeasonTheme.ts` pra como a classe
+// `theme-season-*` chega no `<body>`. Cada arquivo aqui é independente; adicionar/trocar uma
+// estação nunca exige tocar nos outros três.
+@use 'shared';
+@use 'verao';
+@use 'outono';
+@use 'inverno';
+@use 'primavera';

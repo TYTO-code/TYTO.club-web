@@ -22,6 +22,7 @@ import PolisFomentoPanel from '../components/tribuno/PolisFomentoPanel';
 import PolisReservaPanel from '../components/tribuno/PolisReservaPanel';
 import MandateHistoryPanel from '../components/council/MandateHistoryPanel';
 import PolisSemesterReportPanel from '../components/tribuno/PolisSemesterReportPanel';
+import CommunityEventPanel from '../components/CommunityEventPanel';
 
 interface TribunoPanelProps {
   userData: { uid?: string; id?: string; name?: string; admin?: boolean };
@@ -480,6 +481,17 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
               currentUid={uid ?? ''}
               currentName={userData?.name ?? 'Tribuno'}
             />
+
+            {uid && (
+              <CommunityEventPanel
+                scope="polis"
+                countryCode={activePolis.countryCode}
+                polisId={activePolis.id}
+                polisName={activePolis.name}
+                currentUid={uid}
+                currentName={userData?.name ?? 'Tribuno'}
+              />
+            )}
 
             {uid && <MandateHistoryPanel uid={uid} />}
           </div>

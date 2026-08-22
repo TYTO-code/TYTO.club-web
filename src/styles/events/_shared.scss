@@ -1,0 +1,8 @@
+// Bloco compartilhado por todo tema de evento — cada evento ativo vira uma
+// `<div class="event-overlay theme-event-{tipo}">` renderizada pelo `SeasonEventOverlay.tsx`;
+// isto só garante que ela ocupe a tela inteira sem capturar clique.
+.event-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}

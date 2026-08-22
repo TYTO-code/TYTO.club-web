@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Landmark } from 'lucide-react';
+import { Landmark, ShieldOff } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
+import CommunityEventPanel from '../components/CommunityEventPanel';
 import MandateHeader from '../components/dominatium/MandateHeader';
 import MintApprovalQueue from '../components/dominatium/MintApprovalQueue';
 import LoanApprovalQueue from '../components/dominatium/LoanApprovalQueue';
@@ -16,12 +17,15 @@ import { checkAndNotifyScarcity } from '../services/scarcityAlertService';
 import type { LedgerEntry } from '../types/ledger';
 
 interface DominatiumCentralProps {
-  userData: { uid?: string; id?: string; name?: string; countryCode?: string };
+  userData: { uid?: string; id?: string; name?: string; countryCode?: string; dominatium?: boolean };
 }
 
 export default function DominatiumCentral({ userData }: DominatiumCentralProps) {
   const uid = userData?.uid || userData?.id;
   const countryCode = userData?.countryCode;
+  // Só Rex em exercício — a página nunca teve esse controle (só o botão do Navbar ficava
+  // escondido), mesmo classe de bug já corrigida no Tribuno/Conselheiro por pedido explícito.
+  const hasAccess = userData?.dominatium === true;
 
   const weight = useMyDominatiumWeight(countryCode);
   const { pots } = useNationalPots();
@@ -54,31 +58,49 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
           Fluxo de aprovação de recursos e exercício do direito de contestação (Carta Institucional, Art. II).
         </p>
 
-        <MandateHeader countryCode={countryCode} weight={weight} pot={pot} />
+        {!hasAccess ? (
+          <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-8 flex flex-col items-center text-center gap-3">
+            <ShieldOff className="w-8 h-8 text-slate-500" />
+            <p className="text-sm text-slate-400 max-w-md">
+              Esta central é restrita ao Rex em exercício de um país. Você não ocupa essa cadeira no
+              momento.
+            </p>
+          </div>
+        ) : (
+          <>
+            <MandateHeader countryCode={countryCode} weight={weight} pot={pot} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <MintApprovalQueue
-            countryCode={countryCode}
-            representativeUid={uid}
-            pot={pot}
-            onAuditLedger={setAuditTransactionId}
-          />
-          <InstitutionalAlerts countryCode={countryCode} representativeUid={uid} supply={supply} />
-        </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+              <MintApprovalQueue
+                countryCode={countryCode}
+                representativeUid={uid}
+                pot={pot}
+                onAuditLedger={setAuditTransactionId}
+              />
+              <InstitutionalAlerts countryCode={countryCode} representativeUid={uid} supply={supply} />
+            </div>
 
-        <div className="mb-6">
-          <LoanApprovalQueue countryCode={countryCode} representativeUid={uid} onAuditLedger={setAuditTransactionId} />
-        </div>
+            <div className="mb-6">
+              <LoanApprovalQueue countryCode={countryCode} representativeUid={uid} onAuditLedger={setAuditTransactionId} />
+            </div>
 
-        <div className="mb-6">
-          <DominatiumCasesPanel currentUid={uid} currentName={userData?.name} countryCode={countryCode} />
-        </div>
+            <div className="mb-6">
+              <DominatiumCasesPanel currentUid={uid} currentName={userData?.name} countryCode={countryCode} />
+            </div>
 
-        <GlobalMintFeed
-          myCountryCode={countryCode}
-          onOpenDispute={setDisputeTarget}
-          onAuditLedger={setAuditTransactionId}
-        />
+            {uid && (
+              <div className="mb-6">
+                <CommunityEventPanel scope="global" currentUid={uid} currentName={userData?.name ?? 'Rex'} />
+              </div>
+            )}
+
+            <GlobalMintFeed
+              myCountryCode={countryCode}
+              onOpenDispute={setDisputeTarget}
+              onAuditLedger={setAuditTransactionId}
+            />
+          </>
+        )}
       </main>
 
       <LedgerEntryDetailModal transactionId={auditTransactionId} onClose={() => setAuditTransactionId(null)} />

@@ -1,0 +1,17 @@
+// Bloco compartilhado pelos 4 módulos de estação — a animação de deriva das partículas e o
+// posicionamento base do elemento decorativo (`SeasonEventOverlay.tsx` renderiza uma única
+// `<div class="season-particles">` vazia; cada estação só precisa estilizar o `background`).
+@keyframes season-drift {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 220px 420px, -180px 320px;
+  }
+}
+
+.season-particles {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+}

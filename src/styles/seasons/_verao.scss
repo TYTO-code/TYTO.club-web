@@ -1,0 +1,10 @@
+// Verão (Dez-Fev, Hemisfério Sul) — brilho quente de sol, poucas partículas, mais luz que movimento.
+body.theme-season-verao {
+  .season-particles {
+    background:
+      radial-gradient(circle at 12% 8%, rgba(251, 191, 36, 0.1), transparent 42%),
+      radial-gradient(circle, rgba(251, 191, 36, 0.4) 1px, transparent 1.4px);
+    background-size: auto, 160px 160px;
+    animation: season-drift 30s linear infinite;
+  }
+}

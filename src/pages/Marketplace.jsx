@@ -13,6 +13,7 @@ import {
 } from 'firebase/firestore';
 import { Shield, User, Users, Coins, Sparkles, ShoppingCart, PlusCircle, X, Loader2, Search, Repeat, Store, Handshake } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
+import SnowEffect from '../components/SnowEffect';
 import { useUserData } from '../hooks/useUserData';
 import { useNationalPots } from '../hooks/useNationalPots';
 import { transferDracmas } from '../services/economyService';
@@ -660,6 +661,7 @@ export default function Marketplace() {
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20"></div>
+      <SnowEffect />
 
       <Navbars />
 

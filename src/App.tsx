@@ -19,6 +19,7 @@ import { useAchievementEngine } from "./hooks/useAchievementEngine";
 import { useMerchantAchievementEngine } from "./hooks/useMerchantAchievementEngine";
 import { useDuxMentorshipPayout } from "./hooks/useDuxMentorshipPayout";
 import RequireMemberAccount from "./components/RequireMemberAccount";
+import SeasonEventOverlay from "./components/SeasonEventOverlay";
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import MerchantDashboard from './pages/MerchantDashboard';
@@ -176,6 +177,7 @@ const App = () => {
 
   return (
     <>
+      <SeasonEventOverlay userData={userData} />
       <Toaster
         position="top-right"
         toastOptions={{

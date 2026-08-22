@@ -1,0 +1,13 @@
+// Módulo de estilos por tipo de evento — ver `registry.ts` (o `.ts`, não este arquivo) pra como um
+// tipo de evento criado no formulário do Tribuno/Conselheiro/Rex se conecta a um destes arquivos.
+//
+// Pra adicionar um novo tipo de evento:
+// 1. Crie `_seu-tipo.scss` aqui do lado, com as regras escopadas em
+//    `.event-overlay.theme-event-seu-tipo { ... }` (efeito decorativo em tela cheia) e/ou
+//    `body.theme-event-seu-tipo::before { ... }` (glow/vinheta), mesmo padrão dos dois já existentes.
+// 2. Adicione `@use 'seu-tipo';` abaixo.
+// 3. Registre a chave em `registry.ts` (o `.ts` neste mesmo diretório) — é lá que o nome do tipo
+//    aparece no formulário e a `className` liga o evento a este SCSS.
+@use 'shared';
+@use 'torneio-ciberseguranca';
+@use 'hackathon';

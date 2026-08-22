@@ -1,0 +1,10 @@
+// Outono (Mar-Mai, Hemisfério Sul) — folhas caindo, tons de laranja/marrom.
+body.theme-season-outono {
+  .season-particles {
+    background:
+      radial-gradient(circle, rgba(217, 119, 6, 0.55) 2px, transparent 2.4px),
+      radial-gradient(circle, rgba(180, 83, 9, 0.4) 1.5px, transparent 1.8px);
+    background-size: 140px 200px, 90px 150px;
+    animation: season-drift 14s linear infinite;
+  }
+}
