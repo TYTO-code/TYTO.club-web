@@ -12,9 +12,9 @@
 (`src/types/userProfile.ts`) continua com esse nome — renomear o campo em produção é uma migração
 de dado maior do que o pedido justificava —, mas toda UI/código novo escrito a partir de agora usa
 "Rex" (não "Representante do Dominatium"). Ver `src/services/conselhoService.ts` (`grantRex`,
-`revokeRex`, `findSittingRex`) e o toggle em `Members.tsx`. UI antiga (`DominatiumCentral.tsx`,
-título da página, link do Navbar "Dominatium") ainda não foi migrada pro nome novo — não fazia parte
-deste pedido, mas fica registrado aqui pra próxima rodada.
+`revokeRex`, `findSittingRex`) e o toggle em `Members.tsx`. `DominatiumCentral.tsx` já diz "Central
+do Rex" no título. O link do Navbar continua "Dominatium" — correto, é o nome da instituição, não
+do cargo.
 
 ## 🐛 Bug em produção — corrigido
 
@@ -37,118 +37,195 @@ deste pedido, mas fica registrado aqui pra próxima rodada.
 | Alertas institucionais (escassez do Ledger, descompasso territorial) | ✅ Implementado (só o alerta — ver Art. IV abaixo pro descompasso que encolhe) |
 | Contestação de Emissão (disputa econômica) | ✅ Corrigido — regras adicionadas |
 | Eleição de Conselheiro (reino cresce) | ✅ Implementado |
-| Votação de exclusão de Conselheiro (reino encolhe) | 🟡 Detectado/exibido, sem ação |
-| Impeachment de Conselheiro | 🔴 Não implementado |
-| Eleição de Rex | 🔴 Não implementado |
+| Votação de exclusão de Conselheiro (reino encolhe) | ✅ Implementado |
+| Impeachment de Conselheiro | ✅ Implementado (v1 — ver nota) |
+| Eleição de Rex | ✅ Implementado |
 | Concessão de Rex | ✅ Ligado à UI (toggle em `Members.tsx`) |
-| Registro de mandato (Rex e Conselheiro) | 🔴 Não implementado (ambos) |
-| Fomento à prosperidade empresarial do reino | 🟡 Só exibição read-only; nada acionável |
-| IPR — Índice de Prosperidade Régia | 🔴 Não implementado |
-| Relatório de Atividade do Conselho | 🔴 Não implementado |
-| Reserva de Dinheiro Real | 🔴 Não implementado |
-| Guarda Pretoriana | 🔴 Não implementado (só texto decorativo) |
-| Colônias e Metrópoles | 🔴 Não implementado |
+| Registro de mandato (Rex e Conselheiro) | ✅ Implementado (v1 — ver nota) |
+| Renúncia de Conselheiro | ✅ Implementado |
+| Fomento à prosperidade empresarial do reino | 🟡 §9º-§12º implementados; §5º-§8º/§14º bloqueados (IPT/ARR sem histórico) |
+| IPR — Índice de Prosperidade Régia | 🟡 Só ARR agregado (`/polis-ranking`) — IPT sem fórmula no repo |
+| Relatório de Atividade do Conselho | ✅ Implementado |
+| Reserva de Dinheiro Real | ✅ Pronto (v1 — só rastreio, decisão explícita) |
+| Guarda Pretoriana | ✅ Implementado (v1) |
+| Colônias e Metrópoles | ⚪ Deliberadamente fora de escopo (decisão do dono do produto) |
 | Parceria Inter-Reino | 🔴 Não implementado |
 
 ## Rex / Dominatium (Carta Art. II)
 
 - [x] Nomenclatura decidida — ver nota no topo.
 - [x] `grantRex`/`revokeRex`/`findSittingRex` ligados ao `Members.tsx`.
-- [ ] **Construir a Eleição de Rex.** `src/types/eleicao.ts` só tem `EleicaoType = 'tribuno' |
-  'conselho'` — falta o terceiro tipo, descrito na Carta como "a mesma forma que elegeria um
-  Conselheiro para uma cadeira nova", votada internamente pelo próprio Conselho (não pelos membros).
+- [x] **Eleição de Rex.** `openRexElection()` em `electionService.ts`, terceiro `EleicaoType`
+  (`'rex'`), reaproveitando toda a máquina de `eleicoes` já existente (candidatura, cédula secreta,
+  `evaluateConselhoRound1` — vence quem tiver mais votos, sem exigência de maioria, empate →
+  sorteio, exatamente a regra do Art. II). Candidatura restrita a Conselheiros em exercício;
+  votantes = mesmos Conselheiros. Botão "Abrir eleição de Rex" no Painel do Conselheiro. **v1 — não
+  distingue eleição anual obrigatória de reposição por vacância**: toda eleição resolvida abre um
+  mandato novo de 1 ano; o app não rastreia "restante do mandato" pra reposições no meio do ano.
 - [ ] Duração do mandato (1 ano, reeleição obrigatória) — nenhum controle de prazo/expiração existe
   hoje pra nenhum cargo eletivo; decidir se isso é um job agendado (ver
   `docs/BACKEND_REQUEST_LOAN_AUTOCOLLECT.md` pro precedente de "este repo não tem Cloud Functions")
   ou checagem reativa como as demais (`resolveEleicaoIfDue`).
-- [ ] Renúncia do Rex — hoje só existe o `revokeDominatium` genérico (e nem esse está ligado a UI).
-- [ ] Prestação de contas semestral do Rex ao Conselho.
-- [ ] Registro de mandato (`docs/REGISTRO_REX.md`) — nenhuma coleção/histórico guarda posse, fim,
-  motivo, relatórios entregues ou contagem de reeleições. Hoje uma troca de Representante é só um
-  boolean sendo sobrescrito, sem rastro do titular anterior.
-- [ ] Mandato de Voto — mecanismo do Conselho instruir o próprio Representante antes de uma votação
-  do Dominatium. Não existe.
-- [ ] Emenda constitucional (voto 2/3, janela de 30 dias) — não existe fluxo de proposta de emenda
-  em lugar nenhum.
-- [ ] Avocação e julgamento de casos, como mecanismo geral — hoje só existe o caso específico de
-  disputa econômica; não há um "docket" genérico de casos que o Dominatium possa avocar.
-- [ ] Parceria Inter-Reino (`docs/DOMINATIUM.md` Art. 4) — zero ocorrências no código.
+- [x] Renúncia do Rex — botão dedicado no Painel do Conselheiro (ao lado da renúncia de Conselheiro),
+  chama `revokeRex(uid, 'renuncia')`.
+- [x] Prestação de contas semestral do Rex ao Conselho — incorporada ao mesmo
+  `ReinoSemesterReportPanel.tsx`/`reinoSemesterReportService.ts` do Art. 9º: conta quantos mints,
+  disputas econômicas e casos plenários o Rex decidiu/votou no semestre (contagem de volume, não o
+  conteúdo do voto — mesmo princípio de sigilo já usado no Registro de Conselheiro).
+- [x] ~~Registro de mandato~~ — já coberto pela coleção `mandates` unificada (ver "Conselho Régio"
+  abaixo) — este bullet estava desatualizado.
+- [x] **Emenda Constitucional e Avocação de Casos** — `dominatiumCaseService.ts`
+  (`dominatium_cases`) + `DominatiumCasesPanel.tsx` na Central do Rex. Um mecanismo só, dois
+  `kind`: emenda (30 dias, 2/3 do peso) e caso avocado (7 dias, maioria simples do peso) —
+  reaproveita as mesmas fórmulas de peso/quórum já usadas em `economic_disputes`
+  (`calculateDominatiumWeights`/`Quorum`/`WeightThreshold`).
+- [ ] Mandato de Voto — mecanismo do Conselho instruir o próprio Rex antes de uma votação do
+  Dominatium. Ainda não existe — e sem um "voto ordinário do dia a dia" além do que já foi
+  construído (mint, disputa econômica, emenda/caso), o valor prático de instruir com antecedência é
+  baixo por enquanto.
+- [ ] Parceria Inter-Reino (`docs/DOMINATIUM.md` Art. 4) — deliberadamente fora desta rodada: é a
+  cadeia de consentimento mais complexa de tudo que ficou nesta lista (2 Rex co-propõem + 2 líderes
+  técnicos + 2 Conselhos + voto plenário), pra um cenário que hoje provavelmente não tem uso real
+  (poucos reinos cadastrados). `openDominatiumCase`/`castDominatiumCaseVote` já dão a base de voto
+  plenário que essa feature usaria por baixo, se algum dia for construída.
 
 ## Conselho Régio (Carta Art. III/IV)
 
-- [ ] **Votação de exclusão quando o reino encolhe** (Art. IV) — o descompasso já é detectado e
-  exibido (`InstitutionalAlerts.tsx`), mas não existe botão, serviço ou regra que realmente abra
-  essa votação. Hoje só o caso de crescimento (abrir eleição pra cadeira nova) tem ação de verdade
-  no `AdminPanel.tsx`.
-- [ ] **Impeachment de Conselheiro** — não existe em nenhuma camada (tipo, serviço, UI, regra).
-  Inclui a contenção de abuso (3× "Manter" na mesma pessoa escala pro Rex julgar).
-- [ ] Renúncia de Conselheiro como fluxo dele mesmo — hoje só existe `revokeConselheiro`, uma ação
-  de admin via checkbox em `Members.tsx`, não uma auto-renúncia que dispara vacância automaticamente.
-- [ ] Vacância total do Conselho (interinidade do Dominatium + voto popular) — não existe detecção
-  nem fluxo.
-- [ ] Registro de mandato (`docs/REGISTRO_CONSELHEIROS.md`) — mesmo problema do Rex: nenhuma
-  coleção guarda o histórico de mandatos, só o boolean atual.
-- [ ] Contestação de julgamento de disputa perante o Dominatium (2ª instância) — a 1ª instância
-  (Conselho vota disputa de missão) existe (`disputeService.ts`); não existe recurso pro Dominatium.
-- [ ] Resolução de conflito entre duas Polis do mesmo reino (Art. 4º §3º de
-  `docs/ADMINISTRACAO_REINO.md`) — não encontrado implementado.
+- [x] **Votação de exclusão quando o reino encolhe** (Art. IV) — `conselhoExclusionService.ts`
+  (`conselho_exclusion_votes`), botão "Abrir votação de exclusão" em `CouncilCompositionPanel.tsx`
+  ao lado do de eleição, cédula secreta-na-interface em `ExclusionVotingPanel.tsx` no Painel do
+  Conselheiro. Quórum reaproveita `calculateDominatiumQuorum` (metade+um, mesma regra do Art. II/IV).
+  Desempate por "menor tempo de mandato" via novo campo `users.conselheiroSince` (gravado a cada
+  `grantConselheiro`) — Conselheiros concedidos antes desta feature não têm o campo; tratados como o
+  mandato mais antigo possível no desempate (não penalizados pela ausência do dado, documentado no
+  código). Resolve assim que todo o roster vota, ou por prazo de 7 dias (mesmo padrão reativo de
+  `resolveEleicaoIfDue` — sem Cloud Functions, dispara quando um Conselheiro abre a página).
+- [x] **Impeachment de Conselheiro** — `conselhoImpeachmentService.ts` (`conselho_impeachments`),
+  `ImpeachmentPanel.tsx`: proposta com justificativa, impedimento do alvo, cédula secreta de 3 vias
+  (Remover/Manter/Abster), resolução por >50% do roster inteiro assim que cruzado (não só dos votos
+  lançados — regra própria desta votação, diferente da exclusão). Contenção de abuso: 3 "Manter"
+  seguidos contra o mesmo alvo em 5 meses notifica o Rex e bloqueia nova proposta contra ele até
+  decisão. **v1 — o Rex só tem 2 das 5 saídas previstas na Carta** (arquivar / avocar ao Dominatium);
+  advertência formal, suspensão de 3 meses do proponente e remoção do proponente (sujeita a
+  ratificação do Dominatium) ficam pendentes — exigiriam rastrear penalidade por membro, fora do
+  escopo desta rodada.
+- [x] **Renúncia de Conselheiro** — `renounceConselheiro()` em `conselhoService.ts`, botão
+  "Renunciar" no card "Meu status" do Painel do Conselheiro. Efeito imediato, notifica Conselho e
+  Rex.
+- [x] **Vacância total do Conselho** — `openConselhoPopularElection()`/`ratifyPopularElection()`
+  em `electionService.ts`, detectada e acionada em `VacanciaTotalPanel.tsx`. Fica no **AdminPanel**,
+  não no Painel do Conselheiro — por definição, ninguém tem `conselheiro == true` no país afetado
+  pra acessar aquela página. Voto popular reaproveita a mesma coleção `eleicoes` (`type: 'conselho',
+  popularVote: true`), com roster de votantes/candidatos ampliado pra todo membro elegível do país,
+  e um novo status `aguardando_ratificacao` que qualquer admin decide (ratificar/reprovar) antes da
+  posse. **v1 — não implementa "candidato reprovado fica impedido de se candidatar por 3 meses"**
+  (item 4) — reabrir o processo depois de uma reprovação é manual.
+- [x] **Registro de mandato** (`docs/REGISTRO_CONSELHEIROS.md` / `docs/REGISTRO_REX.md`) —
+  coleção `mandates` (`mandateService.ts`), aberta/fechada automaticamente por
+  `grantConselheiro`/`revokeConselheiro`/`grantRex`/`revokeRex`/exclusão/impeachment. Exibido em
+  `MandateHistoryPanel.tsx`, agora também com a contagem de relatórios semestrais entregues dentro
+  da janela de cada mandato (soma `polis_semester_reports`/`reino_semester_reports` por
+  `polisId`/`countryCode` do mandato — mesmo componente cobre Tribuno, Conselheiro e Rex). **v1 —
+  não cobre "participação em votos" nem "acúmulo com outro cargo"** (§ do regulamento) — exigiria
+  instrumentar toda função de voto já existente no app; documentado como lacuna conhecida.
+- [x] **Contestação de julgamento de disputa perante o Dominatium (2ª instância)** — a 1ª instância
+  (Conselho vota disputa de missão) já existia (`disputeService.ts`); reaproveita o mecanismo
+  genérico de `dominatium_cases` (kind `'case'`, `sourceDisputeId` novo campo de rastreio) — a
+  seção "Recurso de disputa de missão" em `DominatiumCasesPanel.tsx` (Central do Rex) lista
+  disputas resolvidas ainda não recorridas, qualquer Rex clica "Contestar" pra abrir o voto
+  plenário (7 dias, maioria simples). A regra "sem quórum → decisão original prevalece" já é o
+  comportamento padrão de `dominatium_cases`. **v1 — não cobre** o rastreio de "Conselho
+  repetidamente revertido é sinalizado para auditoria" (não há contagem/alerta agregado por país).
+- [x] **Resolução de conflito entre duas Polis do mesmo reino** (Art. 4º §3º de
+  `docs/ADMINISTRACAO_REINO.md`) — coleção `reino_polis_conflicts` (`polisConflictService.ts`),
+  registro direto pelo Conselho (sem votação própria — o julgamento já é do Conselho como corpo),
+  imutável (`allow update, delete: if false`). UI em `PolisConflictPanel.tsx` (Painel do
+  Conselheiro): seletor das duas Polis do próprio país (via `usePolisList.ts`, filtrado
+  client-side por `countryCode`), resumo + resolução em texto livre, histórico listado abaixo.
 
 ## Fomento à Prosperidade Empresarial do Reino (Art. 7º)
 
-Tudo abaixo está descrito na Carta e no Art. 7º de `docs/ADMINISTRACAO_REINO.md`, mas só existe
-como número read-only em `cmt-dashboard/ProjectInvestmentPanel.tsx` — nenhuma dessas é uma ação que
-um Conselheiro possa de fato disparar hoje:
+Implementado em `fomentoRegioService.ts` + `FomentoRegioPanel.tsx` (Painel do Conselheiro), com
+território Projeto→País derivado por `useCountryProjects.ts` (mesmo princípio do
+`usePolisProjects.ts` do Tribuno):
 
-- [ ] Investimento Direto do Pote Régio numa empresa (proposta + aprovação + ledger).
-- [ ] Plano de recuperação de projeto malsucedido / substituição de líder técnico.
-- [ ] Mentor Empresarial.
-- [ ] Destaque Régio.
-- [ ] Parceria Reconhecida.
-- [ ] Bônus de Desempenho de Caixa (Art. 7º §14).
+- [x] Investimento Direto (§9º) — proposto pelo Conselho, aprovado/vetado pelo Rex, credita a
+  carteira do líder técnico (Projetos não têm carteira própria neste app), registrado no Ledger.
+- [x] Mentoria Empresarial (§10º) — designação pelo Conselho, exige consentimento do líder técnico,
+  limite de 3 mentorias simultâneas por mentor.
+- [x] Destaque Régio (§11º).
+- [x] Parceria Reconhecida (§12º) — exige consentimento dos dois líderes técnicos.
+- [ ] **Bloqueados — Plano de recuperação/substituição de líder (§5º-§8º) e Bônus de Desempenho de
+  Caixa (§14º)**: ambos dependem de detectar "IPT ou ARR caiu/cresceu por 2 períodos de avaliação
+  consecutivos", que por sua vez depende de ler o histórico (`financialsHistory`/
+  `productMetricsHistory` em `ProjectStatsWithId`) e calcular o IPT (`docs/CMT_DASHBOARD.md`) —
+  nenhum hook deste app lê essas séries históricas hoje. Escopo maior que o resto deste artigo,
+  fora desta rodada.
 
-Nota: **Fomento local da Polis (Art. 11º de `docs/ADMINISTRACAO_POLIS.md`) foi explicitamente
-descrito, no checklist do Tribuno, como espelhando estas mesmas ferramentas em escala menor** — ou
-seja, construir a versão de reino primeiro é o caminho natural antes de tentar a versão de Polis.
+Nota: **Fomento local da Polis (Art. 11º de `docs/ADMINISTRACAO_POLIS.md`) agora tem um padrão
+pronto pra espelhar** — ver checklist do Tribuno.
 
 ## IPR — Índice de Prosperidade Régia (Art. 8º)
 
-- [ ] Não implementado. Mesmo formato do IPP da Polis (`docs/ADMINISTRACAO_POLIS.md` Art. 9º), em
-  escala de reino — compartilha o mesmo bloqueio de fundo já mapeado no checklist do Tribuno
-  (Projeto sem vínculo de território) pro sub-índice de prosperidade empresarial.
-- [ ] Bônus de Desempenho Régio (Art. 8º §6º) e Contador de Emancipação (Art. 8º §5º, depende de
-  Colônias existirem) — dependem do índice existir primeiro.
+- [x] Implementado em `useReinoIPR.ts`, seção "Índice de Prosperidade Régia" na mesma página
+  `/polis-ranking` — mas **v1 muito mais parcial que o IPP**: o oficial é "IPT + ARR agregado" e só
+  o ARR está disponível (campo `financials.arr`, já existente por Projeto). Diferente do IPP (onde
+  faltava só *ler* dados), aqui falta a própria fórmula — `docs/CMT_DASHBOARD.md`, referenciado por
+  toda a Carta como origem do IPT, **não existe neste repositório**. Exibido como comparativo lado a
+  lado (não ranking competitivo, por explícita instrução do Art. 8º §2º).
+- [ ] Alerta de queda por 2 semestres consecutivos (§4º) e Bônus de Desempenho Régio por crescimento
+  (§6º) — ambos exigem comparar IPR semestre a semestre; não implementados nesta rodada (a fórmula
+  do bônus também não foi fixada pelo Dominatium ainda, então não pagaria de qualquer forma, §7º).
+- [ ] Contador de Emancipação (§5º) — depende de Colônias existirem.
 
 ## Relatório de Atividade do Conselho (Art. 9º)
 
-- [ ] Não implementado. Precisa agregar: orçamento usado, missões régias, disputas resolvidas,
-  investimentos, e (quando existir) impeachments/exclusões do período — mesmo princípio da
-  Prestação de Contas já usado no Tribuno.
+- [x] Implementado em `reinoSemesterReportService.ts` + `ReinoSemesterReportPanel.tsx` (Painel do
+  Conselheiro) — agrega por semestre: Tribunos nomeados (via novo campo `mandates.role == 'tribuno'`,
+  aberto por `assignTribuno`), disputas de missão julgadas/revertidas, uso do Pote Régio (Ledger) e
+  mint aprovado. Mesma trava de um-envio-por-período de `polisSemesterReportService.ts`.
+- [ ] **v1 — não cobre "participação de cada Conselheiro em votações"** (§1º) — mesma lacuna já
+  documentada no Registro de Mandato (não instrumenta as funções de voto existentes).
+- [ ] Bônus: como efeito colateral, o Tribuno agora também tem Registro de Mandato
+  (`docs/REGISTRO_TRIBUNOS.md`) — `assignTribuno()` abre o mandato; **não existe ainda nenhum fluxo
+  de destituição/renúncia de Tribuno**, então o registro nunca fecha sozinho.
 
 ## Reserva de Dinheiro Real (Art. 12º)
 
-- [ ] Confirmado: não existe em nenhuma camada do app, nem aqui em escala de reino nem na Polis.
-  Único traço no código inteiro é uma linha de roadmap em `TribunoPanel.tsx`. Ver
-  `docs/checklist/DESBLOQUEIOS_TRIBUNO.md` pro detalhamento — o pedido concreto (decidir onde o
-  dinheiro real vive e como uma aprovação no app dispara um repasse de verdade) é o mesmo nos dois
-  níveis.
+- [x] **Implementado — decisão explícita: só rastreio, sem repasse real.** Um único sistema serve
+  os dois níveis (reino e Polis, já que o pedido da Polis "é o mesmo pedido ao Conselho" por texto
+  do Art. 8º §3º de `docs/ADMINISTRACAO_POLIS.md`): saldo em reais por país
+  (`reserva_dinheiro_real/{countryCode}`), ajustado manualmente por admin; pedidos
+  (`reserva_requests`) com `polisId` opcional pra diferenciar pedido de Polis vs. de reino direto;
+  aprovação/negação pelo Conselho; comprovante de gasto registrado depois do repasse real
+  acontecer fora do app. Ver `docs/checklist/DESBLOQUEIOS_TRIBUNO.md` pro lado do Tribuno.
 
 ## Guarda Pretoriana (Carta Art. VII)
 
-- [ ] Não implementado. O único traço é uma entrada de texto decorativo em
-  `src/types/specialRoles.ts`/`SpecialRoles.tsx` — uma página de vitrine pré-Carta, com conteúdo que
-  nem bate com as regras atuais do Conselho (ex.: descreve "eleição interna bienal" pro Conselheiro
-  Superior, que não existe mais). Falta: registro central de membros da Guarda, fluxo de
-  acionamento (sempre via Conselho, nunca direto do Tribuno — Art. V/VII), e o pagamento em Dracmas
-  do Pote Régio quando acionada.
+- [x] Implementado em `guardaPretorianaService.ts` (`guarda_pretoriana_members` +
+  `guarda_requests`) + `GuardaPretorianaPanel.tsx` no Painel do Conselheiro: indicação pelo
+  Conselho → ratificação do Dominatium (registro administrativo, não votação — §2º); acionamento
+  por incidente ativo (contenção imediata, sem aprovação prévia, Art. 4º §1º/§4º) ou solicitação
+  padrão (exige aprovação); registro de ações tomadas e resultado (§6º).
+- [x] **Ponto de entrada amplo pro acionamento** — botão "Reportar incidente" (`ReportIncidentModal.tsx`)
+  na Navbar, visível a qualquer membro autenticado (não só dentro do Painel do Conselheiro), abrindo
+  incidente ativo (contenção imediata) ou solicitação padrão — as regras do Firestore já permitiam
+  isso (Art. 4º §1º), faltava só a UI.
+- [x] **Custo em Dracmas do Pote Régio (§7º) agora debita de fato** — `resolveGuardaRequest` roda
+  numa transação que verifica saldo disponível e escreve uma entrada `BURN` no Ledger (destrói os
+  Dracmas, não transfere pra ninguém — é o custo da operação), origem `POT:{countryCode}`.
+- [x] A entrada de texto decorativo pré-Carta em `specialRoles.ts` (`howToJoin` do cargo "Conselheiro
+  Superior", que citava "eleição interna bienal", já desatualizada) foi corrigida pra refletir o
+  fluxo real (eleição sem cadência fixa, via Regimento de Eleições).
 
-## Colônias e Metrópoles (Carta Art. I)
+## Colônias e Metrópoles (Carta Art. I) — deliberadamente fora de escopo
 
-- [ ] Não implementado — zero ocorrências no código pro documento inteiro: votação de independência,
-  Dividendo de Emancipação, Contador de Emancipação, marcos de crescimento, separação de Pote entre
-  Colônia e Metrópole.
-- [ ] Pré-requisito de qualquer trabalho aqui: decidir se vale a pena, já que reino/Polis (2 níveis)
-  cobre o uso atual — Colônia é um 3º nível intermediário que hoje não tem nenhuma comunidade grande
-  o suficiente pra precisar dele.
+- [x] **Decisão do dono do produto: não construir agora.** Reino/Polis (2 níveis) cobre o uso atual;
+  Colônia seria um 3º nível intermediário sem nenhuma comunidade grande o suficiente pra precisar
+  dele hoje. Votação de independência, Dividendo de Emancipação, Contador de Emancipação, marcos de
+  crescimento e separação de Pote entre Colônia e Metrópole seguem só como texto institucional em
+  `docs/COLONIAS_E_METROPOLES.md`, sem contrapartida em código — e não deveriam ganhar uma até que
+  exista demanda real.
 
 ## Pergunta em aberto pro dono do produto
 

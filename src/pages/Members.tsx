@@ -172,7 +172,7 @@ export default function MembersPage() {
 
       if (conselheiroInput !== wasConselheiro) {
         if (conselheiroInput) {
-          await grantConselheiro(selectedMember.id, normalizedCountryCode);
+          await grantConselheiro(selectedMember.id, normalizedCountryCode, selectedMember.name, selectedMember.tier);
         } else {
           // `revokeConselheiro` já revoga o Rex automaticamente (Art. II — não sobrevive
           // sozinho à perda do assento que o originou), então não repete a escrita aqui.
@@ -183,7 +183,7 @@ export default function MembersPage() {
       if (rexInput !== wasRex && !(conselheiroInput !== wasConselheiro && !conselheiroInput)) {
         if (rexInput) {
           const previousRexUid = await findSittingRex(normalizedCountryCode);
-          await grantRex(selectedMember.id, normalizedCountryCode, previousRexUid ?? undefined);
+          await grantRex(selectedMember.id, normalizedCountryCode, selectedMember.name, selectedMember.tier, previousRexUid ?? undefined);
         } else {
           await revokeRex(selectedMember.id);
         }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
-import { Vote, Loader2, ShieldCheck, Landmark, Users } from 'lucide-react';
+import { Vote, Loader2, ShieldCheck, Landmark, Crown, Users } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import { auth, db } from '../services/firebase';
 import { useAlertModal } from '../components/AlertModalProvider';
@@ -32,6 +32,7 @@ const STATUS_LABEL: Record<Eleicao['status'], string> = {
   candidatura_votacao: '1º turno — candidatura e votação',
   segundo_turno: '2º turno',
   empate_pendente_sorteio: 'Empate — aguardando sorteio',
+  aguardando_ratificacao: 'Aguardando ratificação do Dominatium',
   resolvida: 'Resolvida',
 };
 
@@ -217,9 +218,15 @@ export default function EleicoesPage({ userData }: EleicoesPageProps) {
         <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
           <div>
             <div className="flex items-center gap-2 mb-0.5">
-              {eleicao.type === 'tribuno' ? <ShieldCheck className="w-4 h-4 text-cyan-400" /> : <Landmark className="w-4 h-4 text-violet-400" />}
+              {eleicao.type === 'tribuno' ? (
+                <ShieldCheck className="w-4 h-4 text-cyan-400" />
+              ) : eleicao.type === 'rex' ? (
+                <Crown className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Landmark className="w-4 h-4 text-violet-400" />
+              )}
               <p className="text-sm font-bold text-white">
-                {eleicao.type === 'tribuno' ? `Tribuno de ${eleicao.polisName}` : 'Conselho Nacional'}
+                {eleicao.type === 'tribuno' ? `Tribuno de ${eleicao.polisName}` : eleicao.type === 'rex' ? 'Rex' : 'Conselho Nacional'}
               </p>
             </div>
             <p className="text-xs text-slate-500">
@@ -351,8 +358,8 @@ export default function EleicoesPage({ userData }: EleicoesPageProps) {
             <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">Eleições</h1>
           </div>
           <p className="text-sm text-slate-500 mb-8">
-            Candidatura e votação secreta-na-interface para Tribuno de Polis e cadeiras do Conselho Nacional
-            (Carta Institucional, Art. IV/V).
+            Candidatura e votação secreta-na-interface para Tribuno de Polis, cadeiras do Conselho
+            Nacional, e Rex (Carta Institucional, Art. II/IV/V).
           </p>
 
           {loading ? (

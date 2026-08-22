@@ -19,7 +19,7 @@ export function polisAccountId(polisId: string): string {
  * para auditar" do Extrato do membro. Opcional: nem toda entrada tem uma
  * origem auditável (ex.: doações não apontam pra nada além de si mesmas). */
 export interface LedgerSourceRef {
-  type: 'mission' | 'dispute' | 'marketplace' | 'loan' | 'project_sale';
+  type: 'mission' | 'dispute' | 'marketplace' | 'loan' | 'project_sale' | 'guarda_pretoriana';
   id: string;
 }
 

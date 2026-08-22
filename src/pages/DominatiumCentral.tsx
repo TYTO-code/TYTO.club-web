@@ -6,6 +6,7 @@ import MintApprovalQueue from '../components/dominatium/MintApprovalQueue';
 import LoanApprovalQueue from '../components/dominatium/LoanApprovalQueue';
 import GlobalMintFeed from '../components/dominatium/GlobalMintFeed';
 import InstitutionalAlerts from '../components/dominatium/InstitutionalAlerts';
+import DominatiumCasesPanel from '../components/dominatium/DominatiumCasesPanel';
 import LedgerEntryDetailModal from '../components/modals/LedgerEntryDetailModal';
 import EconomicDisputeModal from '../components/modals/EconomicDisputeModal';
 import { useMyDominatiumWeight } from '../hooks/useCountryDominatiumWeights';
@@ -46,7 +47,7 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
         <div className="flex items-center gap-3 mb-2">
           <Landmark className="w-7 h-7 text-violet-400" />
           <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
-            Central do Representante — Dominatium
+            Central do Rex — Dominatium
           </h1>
         </div>
         <p className="text-sm text-slate-500 mb-8">
@@ -67,6 +68,10 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
 
         <div className="mb-6">
           <LoanApprovalQueue countryCode={countryCode} representativeUid={uid} onAuditLedger={setAuditTransactionId} />
+        </div>
+
+        <div className="mb-6">
+          <DominatiumCasesPanel currentUid={uid} currentName={userData?.name} countryCode={countryCode} />
         </div>
 
         <GlobalMintFeed

@@ -1,7 +1,7 @@
-import { addDoc, collection, doc, getDoc, getDocs, query, runTransaction, serverTimestamp, Timestamp, where } from 'firebase/firestore';
+import { addDoc, collection, doc, getDoc, getDocs, query, runTransaction, serverTimestamp, Timestamp, updateDoc, where } from 'firebase/firestore';
 import { db } from './firebase';
 import { createNotificationsForUsers } from './notificationService';
-import { findSittingConselheiros, grantConselheiro } from './conselhoService';
+import { findSittingConselheiros, findSittingRex, grantConselheiro, grantRex } from './conselhoService';
 import { assignTribuno } from './polisService';
 import { addDays } from '../utils/loanEngine';
 import { isEligibleForConselho, isEligibleForTribuno } from '../utils/tierValidation';
@@ -162,6 +162,147 @@ export async function openConselhoElection(input: OpenConselhoInput): Promise<st
   return eleicaoRef.id;
 }
 
+/**
+ * Eleição do Rex (Carta, Art. II) — "da mesma forma que elegeria um
+ * Conselheiro para uma cadeira nova": candidatura só entre os próprios
+ * Conselheiros em exercício, votada por eles mesmos, vence quem tiver mais
+ * votos (`evaluateConselhoRound1`, sem exigência de maioria nem 2º turno).
+ * Cobre tanto a eleição anual obrigatória quanto a reposição por vacância —
+ * o app não distingue as duas nem rastreia "restante do mandato anual"; cada
+ * eleição resolvida abre um mandato novo de 1 ano (limitação documentada no
+ * checklist).
+ */
+export async function openRexElection(input: OpenConselhoInput): Promise<string> {
+  if (await hasActiveElection('countryCode', input.countryCode, 'rex')) {
+    throw new Error('Já existe uma eleição de Rex em andamento para este país.');
+  }
+
+  const eligibleVoterUids = await findSittingConselheiros(input.countryCode);
+  if (eligibleVoterUids.length === 0) {
+    throw new Error('É preciso ao menos 1 Conselheiro em exercício pra eleger um Rex.');
+  }
+
+  const eleicaoRef = await addDoc(collection(db, 'eleicoes'), {
+    type: 'rex',
+    countryCode: input.countryCode,
+    polisId: null,
+    polisName: null,
+    status: 'candidatura_votacao',
+    round: 1,
+    openedByUid: input.openedByUid,
+    openedByName: input.openedByName,
+    openedAt: serverTimestamp(),
+    closesAt: roundCloseTimestamp(),
+    eligibleVoterUids,
+    candidates: {},
+    votesRound1: {},
+    createdAt: serverTimestamp(),
+  });
+
+  await createNotificationsForUsers(eligibleVoterUids, {
+    title: 'Eleição de Rex aberta',
+    message: 'Uma eleição de Rex foi aberta no seu país — candidatura só entre Conselheiros em exercício. Acesse Eleições em até 7 dias.',
+    type: 'alert',
+  });
+
+  return eleicaoRef.id;
+}
+
+/**
+ * Vacância total do Conselho (Art. IV) — quando um país fica com ZERO
+ * Conselheiros em exercício, não há ninguém pra eleger o substituto pelo
+ * processo normal. Voto popular direto: todo membro elegível do país vota E
+ * pode se candidatar (roster amplo, não só Conselheiros). O vencedor exige
+ * ratificação do Dominatium (`ratifyPopularElection`) antes de tomar posse —
+ * como o país não tem Rex nem Conselheiro (é por isso que isto existe), a
+ * ratificação cabe a qualquer admin via AdminPanel.
+ */
+export async function openConselhoPopularElection(input: OpenConselhoInput): Promise<string> {
+  if (await hasActiveElection('countryCode', input.countryCode, 'conselho')) {
+    throw new Error('Já existe uma eleição de Conselheiro em andamento para este país.');
+  }
+
+  const eligibleSnap = await getDocs(query(collection(db, 'users'), where('countryCode', '==', input.countryCode)));
+  const eligibleVoterUids = eligibleSnap.docs
+    .filter((d) => {
+      const data = d.data();
+      return data.accountType !== 'merchant' && data.suspended !== true && isEligibleForConselho(data.tier ?? '');
+    })
+    .map((d) => d.id);
+
+  if (eligibleVoterUids.length === 0) {
+    throw new Error('Nenhum membro elegível encontrado neste país pro voto popular.');
+  }
+
+  const eleicaoRef = await addDoc(collection(db, 'eleicoes'), {
+    type: 'conselho',
+    popularVote: true,
+    countryCode: input.countryCode,
+    polisId: null,
+    polisName: null,
+    status: 'candidatura_votacao',
+    round: 1,
+    openedByUid: input.openedByUid,
+    openedByName: input.openedByName,
+    openedAt: serverTimestamp(),
+    closesAt: roundCloseTimestamp(),
+    eligibleVoterUids,
+    candidates: {},
+    votesRound1: {},
+    createdAt: serverTimestamp(),
+  });
+
+  await createNotificationsForUsers(eligibleVoterUids, {
+    title: 'Vacância total do Conselho — voto popular',
+    message: 'O Conselho do seu país está totalmente vago. Qualquer membro elegível pode se candidatar e votar diretamente. Acesse Eleições em até 7 dias.',
+    type: 'critical',
+  });
+
+  return eleicaoRef.id;
+}
+
+/**
+ * Ratificação do Dominatium sobre o vencedor do voto popular (item 3-4).
+ * Reprovado: a Carta prevê impedir o candidato por 3 meses e reabrir o
+ * processo automaticamente — v1 só registra a reprovação e libera reabertura
+ * manual (`openConselhoPopularElection` de novo); o impedimento de 3 meses
+ * fica pendente, exigiria checar essa janela em toda candidatura do app.
+ */
+export async function ratifyPopularElection(eleicaoId: string, adminUid: string, approved: boolean, note?: string): Promise<void> {
+  const eleicaoRef = doc(db, 'eleicoes', eleicaoId);
+  const snap = await getDoc(eleicaoRef);
+  if (!snap.exists()) throw new Error('Eleição não encontrada.');
+  const eleicao = { id: snap.id, ...(snap.data() as Omit<Eleicao, 'id'>) };
+
+  if (eleicao.status !== 'aguardando_ratificacao' || !eleicao.resolution) {
+    throw new Error('Esta eleição não está aguardando ratificação.');
+  }
+
+  if (approved) {
+    const winnerTier = eleicao.candidates?.[eleicao.resolution.winnerUid]?.tier ?? '';
+    await grantConselheiro(eleicao.resolution.winnerUid, eleicao.countryCode, eleicao.resolution.winnerName, winnerTier, 'voto_popular', eleicaoId);
+    await updateDoc(eleicaoRef, { status: 'resolvida', ratifiedByUid: adminUid, ratifiedAt: serverTimestamp() });
+    await createNotificationsForUsers([eleicao.resolution.winnerUid], {
+      title: 'Eleição popular ratificada',
+      message: 'Sua eleição por voto popular foi ratificada pelo Dominatium — você já é Conselheiro.',
+      type: 'success',
+    });
+  } else {
+    await updateDoc(eleicaoRef, {
+      status: 'resolvida',
+      ratifiedByUid: adminUid,
+      ratifiedAt: serverTimestamp(),
+      ratificationRejectedReason: note?.trim() || 'Não especificado',
+      resolution: null,
+    });
+    await createNotificationsForUsers(eleicao.eligibleVoterUids, {
+      title: 'Eleição popular reprovada',
+      message: `O Dominatium reprovou o resultado do voto popular. Abra um novo processo quando apropriado.`,
+      type: 'alert',
+    });
+  }
+}
+
 interface RegisterCandidacyInput {
   uid: string;
   name: string;
@@ -279,7 +420,8 @@ export async function castVote(eleicaoId: string, voterUid: string, choice: stri
     if (outcome.kind === 'winner') {
       const winnerName = eleicao.candidates?.[outcome.winnerUid]?.name ?? 'Candidato';
       const resolution: EleicaoResolution = { winnerUid: outcome.winnerUid, winnerName, decidedBy: outcome.decidedBy };
-      update.status = 'resolvida';
+      // Vacância total (Art. IV): voto popular exige ratificação do Dominatium antes da posse — não toma posse sozinho.
+      update.status = eleicao.popularVote ? 'aguardando_ratificacao' : 'resolvida';
       update.resolution = resolution;
       update.resolvedAt = serverTimestamp();
       update.resolvedByUid = voterUid;
@@ -341,7 +483,7 @@ export async function resolveEleicaoIfDue(eleicaoId: string, triggeredByUid: str
     if (outcome.kind === 'winner') {
       const winnerName = eleicao.candidates?.[outcome.winnerUid]?.name ?? 'Candidato';
       transaction.update(eleicaoRef, {
-        status: 'resolvida',
+        status: eleicao.popularVote ? 'aguardando_ratificacao' : 'resolvida',
         resolution: { winnerUid: outcome.winnerUid, winnerName, decidedBy: outcome.decidedBy },
         resolvedAt: serverTimestamp(),
         resolvedByUid: triggeredByUid,
@@ -456,14 +598,27 @@ async function applyEleicaoResolution(eleicaoId: string): Promise<void> {
     return;
   }
 
+  if (eleicao.status === 'aguardando_ratificacao' && eleicao.resolution) {
+    // Vacância total (Art. IV, item 3): voto popular não toma posse sozinho — precisa de
+    // ratificação do Dominatium. Sem Rex nem Conselheiro no país (é por isso que a eleição existe),
+    // a decisão cabe a qualquer admin via AdminPanel.
+    return;
+  }
+
   if (eleicao.status === 'resolvida' && eleicao.resolution) {
     const { winnerUid, winnerName } = eleicao.resolution;
 
     try {
       if (eleicao.type === 'tribuno' && eleicao.polisId) {
-        await assignTribuno(eleicao.polisId, winnerUid);
+        const winnerTier = eleicao.candidates?.[winnerUid]?.tier ?? '';
+        await assignTribuno(eleicao.polisId, winnerUid, winnerName, eleicao.countryCode, eleicao.polisName ?? '', winnerTier, 'eleicao', eleicaoId);
       } else if (eleicao.type === 'conselho') {
-        await grantConselheiro(winnerUid, eleicao.countryCode);
+        const winnerTier = eleicao.candidates?.[winnerUid]?.tier ?? '';
+        await grantConselheiro(winnerUid, eleicao.countryCode, winnerName, winnerTier, 'eleicao', eleicaoId);
+      } else if (eleicao.type === 'rex') {
+        const winnerTier = eleicao.candidates?.[winnerUid]?.tier ?? '';
+        const previousRexUid = await findSittingRex(eleicao.countryCode);
+        await grantRex(winnerUid, eleicao.countryCode, winnerName, winnerTier, previousRexUid ?? undefined, 'eleicao', eleicaoId);
       }
     } catch (error) {
       console.error('Eleição resolvida, mas falha ao aplicar o vencedor:', error);
@@ -475,6 +630,8 @@ async function applyEleicaoResolution(eleicaoId: string): Promise<void> {
       message:
         eleicao.type === 'tribuno'
           ? `${winnerName} foi eleito(a) Tribuno de ${eleicao.polisName}.`
+          : eleicao.type === 'rex'
+          ? `${winnerName} foi eleito(a) Rex do reino.`
           : `${winnerName} foi eleito(a) para o Conselho Nacional.`,
       type: 'success',
     });

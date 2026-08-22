@@ -43,13 +43,14 @@ const SUB_INDEX_DEFS: Omit<PolisIPPSubIndex, 'available' | 'score' | 'unavailabl
   { key: 'pontualidadePrestacaoContas', label: 'Pontualidade da prestação de contas', officialWeight: 5 },
 ];
 
-const UNAVAILABLE_REASON: Record<Exclude<PolisIPPSubIndexKey, 'qualidadeMediacao'>, string> = {
+const UNAVAILABLE_REASON: Record<Exclude<PolisIPPSubIndexKey, 'qualidadeMediacao' | 'pontualidadePrestacaoContas'>, string> = {
   pibPerCapita: 'Depende de dados de contratos fechados e Dracmas de missão, hoje fora do Firestore deste repo.',
   engajamento: 'Falta rastrear participação (não só criação) de missões/eventos locais por membro.',
   crescimentoXp: 'Falta um snapshot histórico de XP por membro — hoje só existe o valor atual.',
   prosperidadeEmpresarial: 'Nenhum Projeto/Empresa está vinculado a uma Polis ainda (bloqueio raiz, ver checklist).',
-  pontualidadePrestacaoContas: 'A Prestação de Contas semestral (Art. 7º) ainda não foi construída.',
 };
+
+const PONTUALIDADE_NO_PAST_SEMESTER_REASON = 'Polis ainda não completou um semestre inteiro — sem prazo vencido pra avaliar.';
 
 /**
  * % de mediações não revertidas por contestação (Art. 9º §2º item V). Mediações sem contestação, ou
@@ -64,14 +65,27 @@ export function calculateMediationQualityScore(mediations: { contestDecision?: '
 
 export interface CalculatePolisIPPInput {
   mediations: { contestDecision?: 'upheld' | 'overturned' }[];
+  /** Existe ao menos um semestre já encerrado desde a criação da Polis? Se não, não há prazo vencido pra avaliar pontualidade. */
+  hasPastSemester: boolean;
+  /** A Prestação de Contas (Art. 7º) do último semestre encerrado foi enviada? Só relevante se `hasPastSemester`. */
+  lastSemesterReportSubmitted: boolean;
 }
 
 export function calculatePolisIPP(input: CalculatePolisIPPInput): PolisIPPResult {
   const qualidadeMediacaoScore = calculateMediationQualityScore(input.mediations);
+  const pontualidadeScore = input.hasPastSemester ? (input.lastSemesterReportSubmitted ? 100 : 0) : null;
 
   const subIndices: PolisIPPSubIndex[] = SUB_INDEX_DEFS.map((def) => {
     if (def.key === 'qualidadeMediacao') {
       return { ...def, available: qualidadeMediacaoScore !== null, score: qualidadeMediacaoScore };
+    }
+    if (def.key === 'pontualidadePrestacaoContas') {
+      return {
+        ...def,
+        available: pontualidadeScore !== null,
+        score: pontualidadeScore,
+        ...(pontualidadeScore === null ? { unavailableReason: PONTUALIDADE_NO_PAST_SEMESTER_REASON } : {}),
+      };
     }
     return { ...def, available: false, score: null, unavailableReason: UNAVAILABLE_REASON[def.key] };
   });

@@ -1,11 +1,13 @@
-import { AlertTriangle, Loader2, Trophy } from 'lucide-react';
+import { AlertTriangle, Landmark, Loader2, Trophy } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import { usePolisIPPRanking } from '../hooks/usePolisIPPRanking';
+import { useReinoIPR } from '../hooks/useReinoIPR';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 
 export default function PolisRankingPage() {
   const { rankings, loading } = usePolisIPPRanking();
   const coveredWeight = rankings[0]?.ipp.coveredWeight ?? 0;
+  const { entries: iprEntries, loading: loadingIpr } = useReinoIPR();
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-amber-500/30">
@@ -32,10 +34,12 @@ export default function PolisRankingPage() {
               Placar parcial — cobre {coveredWeight} de 100 pontos de peso oficial
             </p>
             <p className="text-xs text-slate-400">
-              O IPP oficial soma 6 sub-índices (Art. 9º §2º); hoje só "Qualidade da mediação" tem
-              dado real disponível. Os outros cinco aparecem marcados como indisponíveis em vez de
-              estimados, pra não fabricar um número que pareça oficial — este índice ainda não foi
-              ratificado (Art. 9º §6º) e não deve disparar nenhum bônus automático enquanto isso.
+              O IPP oficial soma 6 sub-índices (Art. 9º §2º); hoje só "Qualidade da mediação" e
+              "Pontualidade da prestação de contas" têm dado real disponível (esta última só depois
+              da Polis completar seu primeiro semestre). Os outros quatro aparecem marcados como
+              indisponíveis em vez de estimados, pra não fabricar um número que pareça oficial —
+              este índice ainda não foi ratificado (Art. 9º §6º) e não deve disparar nenhum bônus
+              automático enquanto isso.
             </p>
           </div>
         </div>
@@ -89,6 +93,47 @@ export default function PolisRankingPage() {
                 </div>
               );
             })}
+          </div>
+        )}
+
+        <div className="flex items-center gap-3 mt-16 mb-2">
+          <Landmark className="w-6 h-6 text-cyan-400" />
+          <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white">
+            Índice de Prosperidade Régia (IPR)
+          </h2>
+        </div>
+        <p className="text-sm text-slate-500 mb-6">
+          Comparativo lado a lado entre reinos — não é ranking competitivo aberto como o das Polis
+          acima (<span className="font-mono">docs/ADMINISTRACAO_REINO.md</span> Art. 8º §2º). Sinal
+          informativo pro Dominatium, nunca gatilho automático.
+        </p>
+
+        <div className="bg-cyan-500/[0.06] border border-cyan-500/20 rounded-xl p-5 mb-8 flex gap-3">
+          <AlertTriangle className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
+          <p className="text-xs text-slate-400">
+            O IPR oficial soma IPT + ARR agregado (Art. 8º §1º). Só o ARR está disponível — o IPT
+            depende de <span className="font-mono">docs/CMT_DASHBOARD.md</span>, que não existe
+            neste repositório (a fórmula em si nunca foi escrita, não é só dado faltando).
+          </p>
+        </div>
+
+        {loadingIpr ? (
+          <div className="flex items-center gap-2 text-sm text-slate-500 font-mono">
+            <Loader2 className="w-4 h-4 animate-spin" /> Carregando...
+          </div>
+        ) : iprEntries.length === 0 ? (
+          <p className="text-sm text-slate-500 font-mono">Nenhum reino com Projetos atribuídos ainda.</p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {iprEntries.map((entry) => (
+              <div key={entry.countryCode} className="bg-white/[0.03] border border-white/10 rounded-xl p-5">
+                <p className="text-sm font-bold text-white mb-1">
+                  {COUNTRY_OPTIONS.find((option) => option.code === entry.countryCode)?.label ?? entry.countryCode}
+                </p>
+                <p className="text-xl font-black text-cyan-400 font-mono">R$ {entry.arrAgregado.toLocaleString('pt-BR')}</p>
+                <p className="text-[10px] uppercase tracking-widest text-slate-600">ARR agregado · {entry.projectCount} projeto(s)</p>
+              </div>
+            ))}
           </div>
         )}
       </main>

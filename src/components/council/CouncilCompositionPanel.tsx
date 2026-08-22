@@ -6,15 +6,17 @@ import { useCountryMemberCounts } from '../../hooks/useCountryMemberCounts';
 import { useConselheiroCountsByCountry } from '../../hooks/useConselheiroCountsByCountry';
 import { calculateCouncilSeats } from '../../utils/councilFormulas';
 import { openConselhoElection } from '../../services/electionService';
+import { openConselhoExclusionVote } from '../../services/conselhoExclusionService';
 import { COUNTRY_OPTIONS } from '../../constants/countries';
 import { useAlertModal } from '../AlertModalProvider';
 
-/** Composição do Conselho Nacional (Art. III) — assentos calculados vs. sentados, com abertura de eleição quando há vaga. */
+/** Composição do Conselho Nacional (Art. III) — assentos calculados vs. sentados, com abertura de eleição ou votação de exclusão conforme o reino cresce ou encolhe (Art. IV). */
 export default function CouncilCompositionPanel() {
   const { showAlert } = useAlertModal();
   const { counts: countryMemberCounts, loading: loadingCountryCounts } = useCountryMemberCounts();
   const { counts: conselheiroCounts } = useConselheiroCountsByCountry();
   const [openingElectionCode, setOpeningElectionCode] = useState<string | null>(null);
+  const [openingExclusionCode, setOpeningExclusionCode] = useState<string | null>(null);
 
   return (
     <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
@@ -45,6 +47,7 @@ export default function CouncilCompositionPanel() {
                   const seats = calculateCouncilSeats(count);
                   const seated = conselheiroCounts[code] ?? 0;
                   const hasVacancy = seats > seated;
+                  const hasExcess = seated > seats;
                   return (
                     <tr key={code} className="border-b border-white/5 last:border-0">
                       <td className="py-2 pr-4 text-slate-200 font-bold">
@@ -78,6 +81,28 @@ export default function CouncilCompositionPanel() {
                             className="bg-red-600 hover:bg-red-500 disabled:opacity-50 px-3 py-1 rounded-md font-bold uppercase tracking-widest text-white text-[10px] transition-colors"
                           >
                             Abrir eleição
+                          </button>
+                        )}
+                        {hasExcess && (
+                          <button
+                            type="button"
+                            disabled={openingExclusionCode === code}
+                            onClick={async () => {
+                              if (!auth.currentUser) return;
+                              setOpeningExclusionCode(code);
+                              try {
+                                const meSnap = await getDoc(doc(db, 'users', auth.currentUser.uid));
+                                await openConselhoExclusionVote(code, auth.currentUser.uid, meSnap.data()?.name ?? 'Conselheiro');
+                                showAlert('Votação de exclusão aberta.', { type: 'success' });
+                              } catch (error) {
+                                showAlert(error instanceof Error ? error.message : 'Não foi possível abrir a votação.', { type: 'error' });
+                              } finally {
+                                setOpeningExclusionCode(null);
+                              }
+                            }}
+                            className="bg-amber-600 hover:bg-amber-500 disabled:opacity-50 px-3 py-1 rounded-md font-bold uppercase tracking-widest text-white text-[10px] transition-colors"
+                          >
+                            Abrir votação de exclusão
                           </button>
                         )}
                       </td>

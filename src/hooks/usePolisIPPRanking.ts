@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, getDocs, query, Timestamp, where } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { usePolisList } from './usePolisList';
 import { calculatePolisIPP, type PolisIPPResult } from '../utils/polisIPP';
+import { getPreviousSemesterBounds } from '../utils/semester';
+import { getSemesterReport } from '../services/polisSemesterReportService';
 import type { Polis } from '../types/polis';
 
 export interface PolisIPPRankingEntry extends Polis {
@@ -25,13 +27,25 @@ export function usePolisIPPRanking() {
 
     (async () => {
       try {
+        const previousSemester = getPreviousSemesterBounds();
+
         const results = await Promise.all(
           polisList.map(async (polis) => {
-            const mediationsSnap = await getDocs(query(collection(db, 'polis_mediations'), where('polisId', '==', polis.id)));
+            const [mediationsSnap, previousReport] = await Promise.all([
+              getDocs(query(collection(db, 'polis_mediations'), where('polisId', '==', polis.id))),
+              getSemesterReport(polis.id, previousSemester.year, previousSemester.half),
+            ]);
             const mediations = mediationsSnap.docs.map((docSnap) => ({
               contestDecision: docSnap.data().contestDecision as 'upheld' | 'overturned' | undefined,
             }));
-            return { ...polis, ipp: calculatePolisIPP({ mediations }) };
+
+            const createdAtMs = (polis.createdAt as Timestamp | undefined)?.toMillis?.() ?? null;
+            const hasPastSemester = createdAtMs !== null && createdAtMs < previousSemester.start.getTime();
+
+            return {
+              ...polis,
+              ipp: calculatePolisIPP({ mediations, hasPastSemester, lastSemesterReportSubmitted: !!previousReport }),
+            };
           })
         );
 

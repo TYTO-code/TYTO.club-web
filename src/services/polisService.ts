@@ -1,6 +1,8 @@
 import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { db } from './firebase';
+import { openMandate } from './mandateService';
 import type { PolisOperationalRole } from '../types/polis';
+import type { MandateOrigin } from '../types/mandate';
 
 export async function createPolis(name: string, countryCode: string): Promise<void> {
   await addDoc(collection(db, 'polis'), {
@@ -11,9 +13,24 @@ export async function createPolis(name: string, countryCode: string): Promise<vo
   });
 }
 
-/** Aplica o vencedor de uma eleição de Tribuno (Carta Institucional, Art. V) — ver `electionService.ts`. */
-export async function assignTribuno(polisId: string, uid: string): Promise<void> {
+/**
+ * Aplica o vencedor de uma eleição de Tribuno (Carta Institucional, Art. V) — ver
+ * `electionService.ts`. Abre o registro de mandato (`docs/REGISTRO_TRIBUNOS.md`) — v1: só abertura,
+ * nenhum fluxo de destituição/renúncia de Tribuno existe ainda pra fechá-lo (limitação documentada
+ * no checklist).
+ */
+export async function assignTribuno(
+  polisId: string,
+  uid: string,
+  name: string,
+  countryCode: string,
+  polisName: string,
+  tier: string,
+  origin: MandateOrigin = 'eleicao',
+  electionId?: string
+): Promise<void> {
   await updateDoc(doc(db, 'polis', polisId), { tribunoUid: uid });
+  await openMandate({ role: 'tribuno', uid, name, countryCode, polisId, polisName, tierAtStart: tier, origin, electionId });
 }
 
 /**

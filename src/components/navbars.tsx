@@ -17,7 +17,8 @@ import {
   HandCoins,
   Vote,
   Gavel,
-  Building2
+  Building2,
+  AlertTriangle
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
@@ -28,6 +29,7 @@ import { signOut } from 'firebase/auth';
 import { auth } from '../services/firebase';
 import EditProfileModal from './EditProfileModal';
 import NotificationsPanel from './NotificationsPanel';
+import ReportIncidentModal from './ReportIncidentModal';
 
 interface Rank {
   name: string;
@@ -145,6 +147,7 @@ const Navbars = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [isReportIncidentOpen, setIsReportIncidentOpen] = useState(false);
   const { notifications, markAllAsRead, clearNotification, removeNotification } = useNotifications(userData?.uid);
   const hasActionableEleicoes = useHasActionableEleicoes(userData);
   const { myPolis: myTribunoPolis } = useMyPolis(userData?.uid);
@@ -152,7 +155,9 @@ const Navbars = () => {
   // admin" dentro do painel), o link sempre aparece — mesmo princípio do
   // link de Eleições acima, sem depender de um `tribunoUid` real.
   const isTribuno = import.meta.env.DEV || userData?.admin === true || !!myTribunoPolis;
-  const isConselheiro = import.meta.env.DEV || userData?.admin === true || userData?.conselheiro === true;
+  // Só Conselheiros de fato — sem o bypass de dev/admin usado pelos outros
+  // links, por pedido explícito: esta página é restrita mesmo em desenvolvimento.
+  const isConselheiro = userData?.conselheiro === true;
   // Em dev, o link sempre aparece pra facilitar testar o fluxo de eleições
   // sem precisar seedar uma eleição aberta pra este usuário — mas o brilho
   // continua só ligado quando há algo de fato acionável, então o "chamar
@@ -342,6 +347,14 @@ const Navbars = () => {
           unreadCount={notifications.length}
         />
 
+        <button
+          onClick={() => setIsReportIncidentOpen(true)}
+          title="Reportar incidente à Guarda Pretoriana"
+          className="p-2 text-slate-400 hover:text-red-400 transition-colors"
+        >
+          <AlertTriangle size={18} />
+        </button>
+
         <div className="hidden md:flex items-center gap-3 pl-6 border-l border-white/10">
           <div 
             className="text-right cursor-pointer hover:opacity-80 transition-opacity"
@@ -384,11 +397,21 @@ const Navbars = () => {
         </button>
         
         {isModalOpen && (
-          <EditProfileModal 
-            isOpen={isModalOpen} 
-            onClose={() => setIsModalOpen(false)} 
+          <EditProfileModal
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
             userData={userData}
             userId={auth.currentUser?.uid}
+          />
+        )}
+
+        {isReportIncidentOpen && auth.currentUser && (
+          <ReportIncidentModal
+            isOpen={isReportIncidentOpen}
+            onClose={() => setIsReportIncidentOpen(false)}
+            countryCode={userData?.countryCode}
+            currentUid={auth.currentUser.uid}
+            currentName={userData?.name ?? 'Membro'}
           />
         )}
       </div>

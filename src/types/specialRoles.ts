@@ -74,7 +74,7 @@ export const specialRolesData: SpecialRole[] = [
     role: 'Votação de diretrizes, mediação de disputas e planejamento estratégico do clube.',
     whoAreThey: 'Líderes natos reconhecidos por sua imparcialidade, ética e sabedoria prática.',
     motto: 'Consilium est Potentia (Conselho é Poder)',
-    howToJoin: 'Eleição interna bienal realizada estritamente entre membros seniores.',
+    howToJoin: 'Eleito pelos membros do próprio país para o Conselho Régio, sem cadência fixa — ver o Regimento de Eleições.',
     colorClass: 'border-purple-500/30 hover:border-purple-500/60 shadow-purple-950/10 text-purple-400',
     focus: 'Estratégia, Ética e Governança',
     profile: 'Imparcial, Sábio e Moderador',

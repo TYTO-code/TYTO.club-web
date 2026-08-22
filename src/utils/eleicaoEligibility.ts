@@ -22,6 +22,10 @@ export function canSelfCandidateInEleicao(eleicao: Eleicao, userData?: UserProfi
   if (eleicao.type === 'tribuno') {
     return userData.polisId === eleicao.polisId && isEligibleForTribuno(userData.tier ?? '');
   }
+  if (eleicao.type === 'rex') {
+    // Eleição do Rex (Carta, Art. II): só entre os próprios Conselheiros em exercício.
+    return userData.countryCode === eleicao.countryCode && userData.conselheiro === true;
+  }
   return userData.countryCode === eleicao.countryCode && userData.conselheiro !== true && isEligibleForConselho(userData.tier ?? '');
 }
 

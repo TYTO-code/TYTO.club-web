@@ -1,11 +1,23 @@
-import { Landmark, ShieldOff, Trophy, Vote } from 'lucide-react';
+import { useState } from 'react';
+import { Crown, Landmark, Loader2, LogOut, ShieldOff, Trophy, Vote } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import CouncilCompositionPanel from '../components/council/CouncilCompositionPanel';
+import ExclusionVotingPanel from '../components/council/ExclusionVotingPanel';
+import ImpeachmentPanel from '../components/council/ImpeachmentPanel';
+import MandateHistoryPanel from '../components/council/MandateHistoryPanel';
+import ReinoSemesterReportPanel from '../components/council/ReinoSemesterReportPanel';
+import FomentoRegioPanel from '../components/council/FomentoRegioPanel';
+import GuardaPretorianaPanel from '../components/council/GuardaPretorianaPanel';
+import PolisConflictPanel from '../components/council/PolisConflictPanel';
+import ReservaDinheiroRealPanel from '../components/council/ReservaDinheiroRealPanel';
 import PolisManagementPanel from '../components/council/PolisManagementPanel';
 import DisputeVotingQueue from '../components/council/DisputeVotingQueue';
 import PolisBudgetApprovalQueue from '../components/PolisBudgetApprovalQueue';
 import PolisCouncilRequestApprovalQueue from '../components/PolisCouncilRequestApprovalQueue';
 import PolisMediationContestQueue from '../components/PolisMediationContestQueue';
+import { renounceConselheiro, revokeRex } from '../services/conselhoService';
+import { openRexElection } from '../services/electionService';
+import { useAlertModal } from '../components/AlertModalProvider';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 
 interface ConselheiroPanelProps {
@@ -13,14 +25,66 @@ interface ConselheiroPanelProps {
 }
 
 export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
+  const { showConfirm, showAlert } = useAlertModal();
   const uid = userData?.uid || userData?.id;
   const isConselheiro = userData?.conselheiro === true;
   const isRex = userData?.dominatium === true;
-  const isAdmin = userData?.admin === true;
-  const hasAccess = isConselheiro || isAdmin;
+  // Restrito a Conselheiros de fato — sem bypass de admin, por pedido explícito.
+  const hasAccess = isConselheiro;
   const countryLabel = userData?.countryCode
     ? COUNTRY_OPTIONS.find((option) => option.code === userData.countryCode)?.label ?? userData.countryCode
     : null;
+  const [isRenouncing, setIsRenouncing] = useState(false);
+  const [isRenouncingRex, setIsRenouncingRex] = useState(false);
+  const [isOpeningRexElection, setIsOpeningRexElection] = useState(false);
+
+  async function handleRenounceRex() {
+    if (!uid) return;
+    const confirmed = await showConfirm('Renunciar ao cargo de Rex? Efeito imediato (Art. II, "Renúncia").', { confirmLabel: 'Renunciar', tone: 'danger' });
+    if (!confirmed) return;
+
+    setIsRenouncingRex(true);
+    try {
+      await revokeRex(uid, 'renuncia');
+      showAlert('Renúncia ao cargo de Rex registrada.', { type: 'success' });
+    } catch (error) {
+      showAlert(error instanceof Error ? error.message : 'Não foi possível renunciar.', { type: 'error' });
+    } finally {
+      setIsRenouncingRex(false);
+    }
+  }
+
+  async function handleOpenRexElection() {
+    if (!uid || !userData?.countryCode) return;
+    setIsOpeningRexElection(true);
+    try {
+      await openRexElection({ countryCode: userData.countryCode, openedByUid: uid, openedByName: userData.name ?? 'Conselheiro' });
+      showAlert('Eleição de Rex aberta.', { type: 'success' });
+    } catch (error) {
+      showAlert(error instanceof Error ? error.message : 'Não foi possível abrir a eleição.', { type: 'error' });
+    } finally {
+      setIsOpeningRexElection(false);
+    }
+  }
+
+  async function handleRenounce() {
+    if (!uid || !userData?.countryCode) return;
+    const confirmed = await showConfirm(
+      'Renunciar à cadeira de Conselheiro? Efeito imediato, sem possibilidade de desfazer (Art. IV).',
+      { confirmLabel: 'Renunciar', tone: 'danger' }
+    );
+    if (!confirmed) return;
+
+    setIsRenouncing(true);
+    try {
+      await renounceConselheiro(uid, userData.countryCode, userData.name ?? 'Conselheiro');
+      showAlert('Renúncia registrada.', { type: 'success' });
+    } catch (error) {
+      showAlert(error instanceof Error ? error.message : 'Não foi possível renunciar.', { type: 'error' });
+    } finally {
+      setIsRenouncing(false);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-red-500/30">
@@ -50,15 +114,39 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
           </div>
         ) : (
           <div className="flex flex-col gap-6">
-            <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
-              <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Meu status</p>
-              <p className="text-sm font-bold text-white">
-                {isConselheiro ? `Conselheiro — ${countryLabel ?? 'país não definido'}` : 'Acesso via admin (modo suporte)'}
-                {isRex && <span className="ml-2 text-amber-400">· Rex em exercício</span>}
-              </p>
+            <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Meu status</p>
+                <p className="text-sm font-bold text-white">
+                  Conselheiro — {countryLabel ?? 'país não definido'}
+                  {isRex && <span className="ml-2 text-amber-400">· Rex em exercício</span>}
+                </p>
+              </div>
+              <div className="flex items-center gap-4 shrink-0">
+                {isRex && (
+                  <button
+                    type="button"
+                    disabled={isRenouncingRex}
+                    onClick={handleRenounceRex}
+                    className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 disabled:opacity-50 transition-colors"
+                  >
+                    {isRenouncingRex ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
+                    Renunciar a Rex
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={isRenouncing}
+                  onClick={handleRenounce}
+                  className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-rose-400 hover:text-rose-300 disabled:opacity-50 transition-colors"
+                >
+                  {isRenouncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
+                  Renunciar
+                </button>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <a href="/eleicoes" className="bg-white/[0.03] border border-white/10 hover:border-violet-500/30 rounded-xl p-5 flex items-center gap-3 transition-colors">
                 <Vote className="w-5 h-5 text-violet-400 shrink-0" />
                 <div>
@@ -73,14 +161,47 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                   <p className="text-xs text-slate-500">Placar parcial das Polis do reino.</p>
                 </div>
               </a>
+              <button
+                type="button"
+                disabled={isOpeningRexElection}
+                onClick={handleOpenRexElection}
+                className="bg-white/[0.03] border border-white/10 hover:border-amber-500/30 disabled:opacity-50 rounded-xl p-5 flex items-center gap-3 transition-colors text-left"
+              >
+                {isOpeningRexElection ? <Loader2 className="w-5 h-5 text-amber-400 shrink-0 animate-spin" /> : <Crown className="w-5 h-5 text-amber-400 shrink-0" />}
+                <div>
+                  <p className="text-sm font-bold text-white">Abrir eleição de Rex</p>
+                  <p className="text-xs text-slate-500">Anual obrigatória ou reposição — só entre Conselheiros (Art. II).</p>
+                </div>
+              </button>
             </div>
 
             <CouncilCompositionPanel />
+            <ExclusionVotingPanel />
+            <ImpeachmentPanel
+              countryCode={userData?.countryCode}
+              currentUid={uid}
+              currentName={userData?.name}
+              isRex={isRex}
+            />
             <PolisManagementPanel />
+            {userData?.countryCode && (
+              <FomentoRegioPanel countryCode={userData.countryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} isRex={isRex} />
+            )}
+            {userData?.countryCode && (
+              <GuardaPretorianaPanel countryCode={userData.countryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} />
+            )}
+            {userData?.countryCode && uid && (
+              <PolisConflictPanel countryCode={userData.countryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
+            )}
+            {userData?.countryCode && uid && <ReservaDinheiroRealPanel countryCode={userData.countryCode} currentUid={uid} />}
             <PolisBudgetApprovalQueue approverUid={uid} />
             <PolisCouncilRequestApprovalQueue decidedByUid={uid} />
             <PolisMediationContestQueue decidedByUid={uid} />
             <DisputeVotingQueue />
+            {userData?.countryCode && uid && (
+              <ReinoSemesterReportPanel countryCode={userData.countryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
+            )}
+            {uid && <MandateHistoryPanel uid={uid} />}
 
             {isRex && (
               <a
