@@ -18,7 +18,9 @@ import {
   Vote,
   Gavel,
   Building2,
-  AlertTriangle
+  AlertTriangle,
+  Bot,
+  Settings as SettingsIcon
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
@@ -301,6 +303,11 @@ const Navbars = () => {
                 <span>{t.nav.conselho}</span>
               </a>
             )}
+
+            <a href="/assistente" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
+              <Bot size={16} />
+              <span>{t.nav.assistente}</span>
+            </a>
           </>
         )}
 
@@ -333,19 +340,13 @@ const Navbars = () => {
           <CheckSquare size={16} />
           <span>ClickUp</span>
         </a>
+        <a href="/configuracoes" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+          <SettingsIcon size={16} />
+        </a>
       </div>
 
       <div className="flex items-center justify-end gap-3 sm:gap-4 flex-1 md:flex-initial">
 
-        <NotificationsPanel
-          notifications={notifications}
-          isOpen={isNotificationsOpen}
-          onToggle={() => setIsNotificationsOpen((prev) => !prev)}
-          onMarkAllAsRead={markAllAsRead}
-          onClearNotification={clearNotification}
-          onRemoveNotification={removeNotification}
-          unreadCount={notifications.length}
-        />
 
         <button
           onClick={() => setIsReportIncidentOpen(true)}
@@ -556,6 +557,14 @@ const Navbars = () => {
                     <span>{t.nav.conselho}</span>
                   </a>
                 )}
+                <a
+                  href="/assistente"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                >
+                  <Bot size={16} />
+                  <span>{t.nav.assistente}</span>
+                </a>
               </>
             )}
             {/* Mercadores também têm acesso ao Marketplace, então este link fica fora do bloco `!isMerchant`. */}
@@ -597,8 +606,15 @@ const Navbars = () => {
               <CheckSquare size={16} />
               <span>{t.nav.clickup}</span>
             </a>
-            
-            <button 
+            <a
+              href="/configuracoes"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+            >
+              <SettingsIcon size={16} />
+            </a>
+
+            <button
               onClick={() => {
                 setIsMobileMenuOpen(false);
                 signOut(auth);

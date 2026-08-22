@@ -44,6 +44,8 @@ import EleicoesPage from './pages/Eleicoes';
 import CarteiraDracmasPage from './pages/CarteiraDracmas';
 import SalesHub from './pages/SalesHub';
 import ResearchLab from './pages/ResearchLab';
+import Settings from './pages/Settings';
+import VirtualAssistant from './pages/VirtualAssistant';
 
 
 /**
@@ -367,6 +369,19 @@ const App = () => {
         <Route path="/dev-tools" element={user ? <DeveloperTools /> : <Navigate to="/login" />} />
         <Route path="/sales-hub" element={user ? <SalesHub userData={userData} /> : <Navigate to="/login" />} />
         <Route path="/research-lab" element={user ? <ResearchLab userData={userData} /> : <Navigate to="/login" />} />
+        <Route path="/configuracoes" element={user ? <Settings user={user} userData={userData} /> : <Navigate to="/login" />} />
+        <Route
+          path="/assistente"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <VirtualAssistant user={user} userData={userData} />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
 
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>

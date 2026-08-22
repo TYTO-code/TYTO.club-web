@@ -18,6 +18,7 @@ export interface UserProfile {
   /** Representante do país no Dominatium (Art. II) — sempre um Conselheiro em
    * exercício; revogado automaticamente se deixar de ser Conselheiro. */
   dominatium?: boolean;
+  assistantEnabled?: boolean;
   suspended?: boolean;
   suspendedAt?: unknown;
   suspendedReason?: 'negative_balance' | string;
