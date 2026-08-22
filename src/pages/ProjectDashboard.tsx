@@ -18,6 +18,7 @@ import ProjectDashboardOverview from '../components/project-dashboard/ProjectDas
 import ProjectDashboardTabs from '../components/project-dashboard/ProjectDashboardTabs';
 import { useTranslation } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
+import { calculateProjectIpt } from '../utils/companyTier';
 
 export interface ProjectStatsWithId extends ProjectStats {
   id: string;
@@ -38,7 +39,7 @@ interface ProjectClient {
 
 export default function ProjectDashboard() {
   const { t, locale } = useTranslation();
-  const { showAlert } = useAlertModal();
+  const { showAlert, showConfirm } = useAlertModal();
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
@@ -51,6 +52,7 @@ export default function ProjectDashboard() {
     budget: '',
   });
   const [isSavingClient, setIsSavingClient] = useState(false);
+  const [deletingClientIndex, setDeletingClientIndex] = useState<number | null>(null);
   const [newMemberId, setNewMemberId] = useState('');
   const [newMemberRole, setNewMemberRole] = useState<'partner' | 'contributor'>('contributor');
   const [isAddingMember, setIsAddingMember] = useState(false);
@@ -92,7 +94,7 @@ export default function ProjectDashboard() {
     selectedProjectId || null,
     userData?.countryCode || ''
   );
-  const { activeContracts, loading: contractsLoading } = useActiveContracts(userData?.uid);
+  const { loading: contractsLoading } = useActiveContracts(userData?.uid);
 
   useEffect(() => {
     if (availableProjects.length === 0) return;
@@ -211,19 +213,6 @@ export default function ProjectDashboard() {
     ];
   }, [missions, activeProject?.id]);
 
-  const missionRewardTotal = useMemo(
-    () => {
-      if (!activeProject) return 0;
-      const projectMissions = (missions || []).filter(m => {
-        if (m.isPublic) return true;
-        if (m.projectId === activeProject.id) return true;
-        return false;
-      });
-      return projectMissions.reduce((sum, mission) => sum + Number(mission.rewardDracmas || 0), 0);
-    },
-    [missions, activeProject?.id]
-  );
-
   const dashboardCards = useMemo(() => {
     const financials = effectiveProject?.financials || { mrr: 0, arr: 0, growth: 0, burnRate: 0, runwayMonths: 0 };
     const productMetrics = effectiveProject?.productMetrics || { dau: 0, mau: 0, retentionRate: 0, churnRate: 0 };
@@ -242,16 +231,24 @@ export default function ProjectDashboard() {
     ];
   }, [effectiveProject, users, locale, t]);
 
-  const calculatedTytoPowerIndex = useMemo(() => {
-    const safeMissionsLength = missions?.length || 0;
-    const safeUsersLength = users?.length || 0;
-    const baseRevenue = missionRewardTotal || 72000;
-    const growthFactor = safeMissionsLength > 0 ? Math.min(35, safeMissionsLength * 2) : 22;
-    const retentionRate = Math.min(98, safeUsersLength ? 80 + safeUsersLength : 94);
-    const deliveryRate = activeContracts?.length ? Math.min(95, 70 + activeContracts.length) : 88;
-    const score = Math.round((baseRevenue / 1000) * 0.35 + growthFactor * 1.4 + retentionRate * 0.25 + deliveryRate * 0.2);
-    return Math.min(score, 100);
-  }, [missionRewardTotal, missions, users, activeContracts]);
+  // Era calculado a partir de dados globais/do usuário logado (todos os membros da plataforma,
+  // contratos do próprio líder — nenhum dos dois escopado ao Projeto ativo) com fallback pra um
+  // valor fixo (72000) sempre que o Projeto não tinha missão vinculada — por isso todo Projeto sem
+  // missões mostrava o mesmo "IPT" na tela, mesmo com clientes/receita bem diferentes entre si (bug
+  // relatado). Substituído pelo IPT v1 real (`utils/companyTier.ts`), o mesmo usado no ranking do
+  // Conselheiro/Tribuno — assim os dois "IPT" do app deixam de ser números diferentes por trás do
+  // mesmo nome.
+  const projectIpt = useMemo(() => {
+    if (!effectiveProject) return null;
+    return calculateProjectIpt({
+      financials: effectiveProject.financials,
+      productMetrics: effectiveProject.productMetrics,
+      roi: effectiveProject.roi,
+      cac: effectiveProject.cac,
+      ltv: effectiveProject.ltv,
+      clients: effectiveProject.clients,
+    });
+  }, [effectiveProject]);
 
   const teamMembers = useMemo(
     () => projectTeamMembers || [],
@@ -501,6 +498,36 @@ export default function ProjectDashboard() {
     }
   };
 
+  const handleDeleteClient = async (index: number) => {
+    if (!activeProject || !isProjectLeader || !userData?.uid) return;
+
+    const confirmed = await showConfirm('Remover este cliente? A ação não pode ser desfeita.', { confirmLabel: 'Remover', tone: 'danger' });
+    if (!confirmed) return;
+
+    setDeletingClientIndex(index);
+    try {
+      // Reescreve o array inteiro sem o índice removido — `arrayRemove` exige um match exato do
+      // objeto armazenado, frágil demais aqui; reescrever é a forma confiável de remover um
+      // elemento específico de um array no Firestore.
+      const currentClients = (activeProject.clients ?? []) as Record<string, unknown>[];
+      const updatedClients = currentClients.filter((_, i) => i !== index);
+
+      await setDoc(
+        doc(db, 'project_stats', activeProject.id),
+        { title: activeProject.title, members: { [userData.uid]: 'leader' }, clients: updatedClients },
+        { merge: true }
+      );
+
+      await refreshProjects();
+      showAlert('Cliente removido.', { type: 'success' });
+    } catch (error) {
+      console.error('Erro ao remover cliente:', error);
+      showAlert(error instanceof Error ? `Não foi possível remover o cliente: ${error.message}` : 'Não foi possível remover o cliente. Tente novamente.', { type: 'error' });
+    } finally {
+      setDeletingClientIndex(null);
+    }
+  };
+
   if (userProfileError) {
     return (
       <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex flex-col">
@@ -564,7 +591,7 @@ export default function ProjectDashboard() {
               availableProjects={availableProjects}
               selectedProjectId={selectedProjectId}
               setSelectedProjectId={setSelectedProjectId}
-              calculatedTytoPowerIndex={calculatedTytoPowerIndex}
+              projectIpt={projectIpt?.ipt ?? null}
             />
 
             <main className="flex-1 p-6 space-y-6 max-w-[1600px] w-full mx-auto">
@@ -604,6 +631,8 @@ export default function ProjectDashboard() {
                   isSavingClient={isSavingClient}
                   handleCreateClient={handleCreateClient}
                   handleClientFormChange={handleClientFormChange}
+                  deletingClientIndex={deletingClientIndex}
+                  handleDeleteClient={handleDeleteClient}
                   assignableUsers={assignableUsers}
                   newMemberId={newMemberId}
                   setNewMemberId={setNewMemberId}

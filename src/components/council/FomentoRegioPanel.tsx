@@ -37,7 +37,7 @@ function useCollectionByCountry<T>(name: string, countryCode: string) {
 
 /** Rótulo da opção do seletor de Projeto — inclui o Tier v1 (`utils/companyTier.ts`) quando disponível, pra dar contexto de saúde do Projeto antes de decidir (ver `CompanyAnalysisPanel.tsx` pro detalhe completo). */
 function projectOptionLabel(project: CountryProjectEntry): string {
-  const { ipt } = calculateProjectIpt({ financials: project.financials, productMetrics: project.productMetrics, roi: project.roi, cac: project.cac, ltv: project.ltv });
+  const { ipt } = calculateProjectIpt({ financials: project.financials, productMetrics: project.productMetrics, roi: project.roi, cac: project.cac, ltv: project.ltv, clients: project.clients });
   const tier = tierFromIpt(ipt);
   return tier ? `${project.title} — ${tier.name} (IPT ${ipt})` : project.title;
 }
@@ -191,7 +191,7 @@ export default function FomentoRegioPanel({ countryCode, currentUid, currentName
   const btnClass = 'bg-red-600 hover:bg-red-500 disabled:opacity-50 px-4 h-10 rounded-lg font-bold uppercase tracking-widest text-white text-[10px] transition-colors';
 
   return (
-    <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
+    <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6">
       <h4 className="text-sm font-bold text-white mb-1 flex items-center gap-2">
         <TrendingUp className="w-4 h-4 text-red-400" />
         Fomento à Prosperidade Empresarial (Art. 7º)

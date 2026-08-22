@@ -47,7 +47,7 @@ export default function CompanyAnalysisPanel({ projects, loading, externalDataAv
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const withIpt = projects.map((project) => {
-    const iptResult = calculateProjectIpt({ financials: project.financials, productMetrics: project.productMetrics, roi: project.roi, cac: project.cac, ltv: project.ltv });
+    const iptResult = calculateProjectIpt({ financials: project.financials, productMetrics: project.productMetrics, roi: project.roi, cac: project.cac, ltv: project.ltv, clients: project.clients });
     const tier = tierFromIpt(iptResult.ipt);
     return { project, iptResult, tier };
   });
@@ -121,7 +121,7 @@ export default function CompanyAnalysisPanel({ projects, loading, externalDataAv
                     </span>
                   )}
 
-                  <span className="shrink-0 text-sm font-black font-mono text-white w-10 text-right">{iptResult.ipt !== null ? iptResult.ipt : '—'}</span>
+                  <span className="neon-text-magenta shrink-0 text-sm font-black font-mono w-10 text-right">{iptResult.ipt !== null ? iptResult.ipt : '—'}</span>
 
                   {isExpanded ? <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" /> : <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />}
                 </button>
@@ -177,6 +177,7 @@ export default function CompanyAnalysisPanel({ projects, loading, externalDataAv
                             ['ROI', iptResult.breakdown.roiScore],
                             ['LTV:CAC', iptResult.breakdown.ltvCacScore],
                             ['Runway', iptResult.breakdown.runwayScore],
+                            ['Clientes', iptResult.breakdown.clientsScore],
                           ] as [string, number | null][]).map(([label, score]) => (
                             <span key={label} className="text-[9px] font-mono text-slate-400 bg-black/30 px-1.5 py-0.5 rounded">
                               {label}: {score !== null ? score.toFixed(0) : '—'}

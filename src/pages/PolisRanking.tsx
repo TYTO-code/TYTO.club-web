@@ -55,7 +55,7 @@ export default function PolisRankingPage() {
             {rankings.map((entry, index) => {
               const countryLabel = COUNTRY_OPTIONS.find((option) => option.code === entry.countryCode)?.label ?? entry.countryCode;
               return (
-                <div key={entry.id} className="bg-white/[0.03] border border-white/10 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+                <div key={entry.id} className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-5 flex flex-col sm:flex-row sm:items-center gap-4">
                   <div className="flex items-center gap-4 flex-1">
                     <span className="text-2xl font-black text-slate-600 w-8 text-center">{index + 1}º</span>
                     <div>
@@ -85,7 +85,7 @@ export default function PolisRankingPage() {
                       <p className="text-xs text-slate-500 font-mono">sem dado</p>
                     ) : (
                       <>
-                        <p className="text-xl font-black text-amber-400 font-mono">{entry.ipp.partialScore.toFixed(1)}</p>
+                        <p className="neon-text-magenta text-xl font-black font-mono">{entry.ipp.partialScore.toFixed(1)}</p>
                         <p className="text-[9px] uppercase tracking-widest text-slate-600">placar parcial</p>
                       </>
                     )}
@@ -128,13 +128,13 @@ export default function PolisRankingPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {iprEntries.map((entry) => (
-              <div key={entry.countryCode} className="bg-white/[0.03] border border-white/10 rounded-xl p-5">
+              <div key={entry.countryCode} className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-5">
                 <p className="text-sm font-bold text-white mb-1">
                   {COUNTRY_OPTIONS.find((option) => option.code === entry.countryCode)?.label ?? entry.countryCode}
                 </p>
                 <p className="text-xl font-black text-cyan-400 font-mono">R$ {entry.arrAgregado.toLocaleString('pt-BR')}</p>
                 <p className="text-[10px] uppercase tracking-widest text-slate-600 mb-2">ARR agregado · {entry.projectCount} projeto(s)</p>
-                <p className="text-lg font-black text-violet-400 font-mono">{entry.iptAgregado.toLocaleString('pt-BR')}</p>
+                <p className="neon-text text-lg font-black font-mono">{entry.iptAgregado.toLocaleString('pt-BR')}</p>
                 <p className="text-[10px] uppercase tracking-widest text-slate-600">IPT agregado (v1) · {entry.projectsWithIpt}/{entry.projectCount} com dado</p>
               </div>
             ))}

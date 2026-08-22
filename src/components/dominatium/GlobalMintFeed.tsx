@@ -14,7 +14,7 @@ export default function GlobalMintFeed({ myCountryCode, onOpenDispute, onAuditLe
   const { entries, loading } = useGlobalMintFeed();
 
   return (
-    <div className="p-5 rounded-xl bg-cyan-500/[0.04] border border-cyan-500/20">
+    <div className="hud-corners-cyan p-5 bg-cyan-500/[0.04] border border-cyan-500/20">
       <div className="flex items-center justify-between mb-1">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
           <Globe2 className="w-4 h-4 text-cyan-400" />

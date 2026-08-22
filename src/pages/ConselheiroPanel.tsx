@@ -103,7 +103,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
       <main className="container mx-auto px-4 py-12">
         <div className="flex items-center gap-3 mb-2">
           <Landmark className="w-7 h-7 text-red-400" />
-          <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
+          <h1 className="glitch-text text-2xl sm:text-3xl font-black uppercase tracking-tight text-white" data-text="Painel do Conselheiro">
             Painel do Conselheiro
           </h1>
         </div>
@@ -113,7 +113,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
         </p>
 
         {!hasAccess ? (
-          <div className="bg-white/[0.03] border border-white/10 rounded-xl p-8 flex flex-col items-center text-center gap-3">
+          <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-8 flex flex-col items-center text-center gap-3">
             <ShieldOff className="w-8 h-8 text-slate-500" />
             <p className="text-sm text-slate-400 max-w-md">
               Este painel é restrito a Conselheiros em exercício. Você não ocupa uma cadeira no
@@ -122,7 +122,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
           </div>
         ) : (
           <div className="flex flex-col gap-6">
-            <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
                 <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Meu status</p>
                 <p className="text-sm font-bold text-white">
@@ -157,14 +157,14 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
             {userData?.countryCode && <RexMandateDurationBanner countryCode={userData.countryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} />}
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <a href="/eleicoes" className="bg-white/[0.03] border border-white/10 hover:border-violet-500/30 rounded-xl p-5 flex items-center gap-3 transition-colors">
+              <a href="/eleicoes" className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/15 hover:border-cyan-500/40 p-5 flex items-center gap-3 transition-colors">
                 <Vote className="w-5 h-5 text-violet-400 shrink-0" />
                 <div>
                   <p className="text-sm font-bold text-white">Eleições</p>
                   <p className="text-xs text-slate-500">Candidaturas e votação em andamento.</p>
                 </div>
               </a>
-              <a href="/polis-ranking" className="bg-white/[0.03] border border-white/10 hover:border-amber-500/30 rounded-xl p-5 flex items-center gap-3 transition-colors">
+              <a href="/polis-ranking" className="hud-corners-amber bg-white/[0.03] border border-amber-500/15 hover:border-amber-500/40 p-5 flex items-center gap-3 transition-colors">
                 <Trophy className="w-5 h-5 text-amber-400 shrink-0" />
                 <div>
                   <p className="text-sm font-bold text-white">Ranking de Prosperidade (IPP)</p>
@@ -175,7 +175,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                 type="button"
                 disabled={isOpeningRexElection}
                 onClick={handleOpenRexElection}
-                className="bg-white/[0.03] border border-white/10 hover:border-amber-500/30 disabled:opacity-50 rounded-xl p-5 flex items-center gap-3 transition-colors text-left"
+                className="hud-corners-amber bg-white/[0.03] border border-amber-500/15 hover:border-amber-500/40 disabled:opacity-50 p-5 flex items-center gap-3 transition-colors text-left"
               >
                 {isOpeningRexElection ? <Loader2 className="w-5 h-5 text-amber-400 shrink-0 animate-spin" /> : <Crown className="w-5 h-5 text-amber-400 shrink-0" />}
                 <div>
@@ -222,7 +222,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
             {isRex && (
               <a
                 href="/dominatium"
-                className="bg-violet-500/[0.06] border border-violet-500/20 hover:border-violet-500/40 rounded-xl p-5 flex items-center gap-3 transition-colors"
+                className="hud-corners-cyan bg-cyan-500/[0.06] border border-cyan-500/20 hover:border-cyan-500/40 p-5 flex items-center gap-3 transition-colors"
               >
                 <Landmark className="w-5 h-5 text-violet-400 shrink-0" />
                 <div>

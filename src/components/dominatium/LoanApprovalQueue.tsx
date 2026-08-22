@@ -67,7 +67,7 @@ export default function LoanApprovalQueue({ countryCode, representativeUid, onAu
   };
 
   return (
-    <div className="p-5 rounded-xl bg-violet-500/[0.04] border border-violet-500/20">
+    <div className="hud-corners-cyan p-5 bg-violet-500/[0.04] border border-violet-500/20">
       <div className="flex items-center justify-between mb-1">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
           <Landmark className="w-4 h-4 text-violet-400" />

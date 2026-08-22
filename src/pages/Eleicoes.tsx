@@ -214,7 +214,7 @@ export default function EleicoesPage({ userData }: EleicoesPageProps) {
     const isOverdue = closesAtMs !== null && Date.now() >= closesAtMs && eleicao.status !== 'resolvida';
 
     return (
-      <div key={eleicao.id} className="p-4 bg-black/30 border border-white/5 rounded-lg">
+      <div key={eleicao.id} className="hud-corners-cyan p-4 bg-black/30 border border-cyan-500/10">
         <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
           <div>
             <div className="flex items-center gap-2 mb-0.5">
@@ -252,7 +252,7 @@ export default function EleicoesPage({ userData }: EleicoesPageProps) {
                 const round2Count = Object.values(eleicao.votesRound2 ?? {}).filter((v) => v === c.uid).length;
                 return (
                   <p key={c.uid}>
-                    {c.name} — {round1Count} voto(s) no 1º turno{eleicao.votesRound2 ? `, ${round2Count} no 2º turno` : ''}
+                    {c.name} — <span className="neon-text font-bold">{round1Count}</span> voto(s) no 1º turno{eleicao.votesRound2 ? <> , <span className="neon-text font-bold">{round2Count}</span> no 2º turno</> : ''}
                   </p>
                 );
               })}

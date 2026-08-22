@@ -103,7 +103,7 @@ export default function TeamsPage() {
               {ranking.map(({ project, result }, index) => (
                 <div
                   key={project.id}
-                  className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-amber-500/30 transition-all"
+                  className="hud-corners-amber p-5 bg-white/[0.03] border border-amber-500/15 hover:border-amber-500/40 transition-all"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:justify-between">
                     <div className="flex items-center gap-4 min-w-0">

@@ -46,7 +46,7 @@ export default function PolisReservaPanel({ polisId, polisName, countryCode, cur
   }
 
   return (
-    <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
+    <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6">
       <h3 className="text-sm font-bold text-white mb-1 flex items-center gap-2">
         <Banknote className="w-4 h-4 text-emerald-400" />
         Reserva de Dinheiro Real (Art. 8º §3º)

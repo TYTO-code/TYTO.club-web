@@ -887,5 +887,13 @@ Art. VI), `docs/MEMBRO_ATIVO.md` (o que conta como "membro ativo" em toda fórmu
 contratos fechados, Art. X), `docs/EMPRESAS.md` (definição, ingresso, território, líder técnico e
 encerramento de um Projeto da TYTO, Art. III), `docs/TESTES_BETA.md` (programas de teste abertos à
 comunidade e recompensa por feedback, Art. III), `docs/HACKATHON_EMPRESARIAL.md` (competição cujo
-desafio é um problema real de um Projeto, Art. III) e `docs/INVESTIMENTO_COLETIVO.md` (aporte
-voluntário de membros num Projeto e retorno vinculado ao bônus de desempenho de caixa, Art. III).
+desafio é um problema real de um Projeto, Art. III), `docs/TORNEIOS.md` (quadro geral de torneio —
+Hackathon, Hacking, Comercial e outros —, quem promove e como recompensa, Art. III/V),
+`docs/TORNEIO_DESIGN.md` (torneio de UI/UX, aberto também a não membros, Art. III/V),
+`docs/CREDITO_DE_MERITO.md` (registro e conversão em XP do mérito de não-membro, Art. III),
+`docs/COMUNIDADE_E_CLUBE.md` (camadas de Visitante, Comunidade e Clube, e ingresso pago em Dracmas,
+Art. III), `docs/PROTOCOLO_COMUNIDADE_EXTERNA.md` (engajamento, gamificação e recrutamento da
+comunidade do Discord, Art. III/X), `docs/MANUAL_INTEGRACAO_E_GESTAO.md` (manual consolidador de
+comunidade externa, torneios, gestão de Projeto e fomento territorial, Art. III/V/X) e
+`docs/INVESTIMENTO_COLETIVO.md` (aporte voluntário de membros num Projeto e retorno vinculado ao
+bônus de desempenho de caixa, Art. III).

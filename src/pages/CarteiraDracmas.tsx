@@ -42,12 +42,12 @@ export default function CarteiraDracmasPage({ userData }: CarteiraDracmasPagePro
             </p>
           </div>
 
-          <div className="p-5 sm:p-6 rounded-xl bg-white/[0.03] border border-white/10">
+          <div className="armored-panel p-5 sm:p-6">
             <p className="text-xs text-slate-400 uppercase tracking-widest mb-1">Saldo Atual</p>
-            <p className="text-4xl font-black text-amber-400">{dracmas.toLocaleString('pt-BR')} Ð</p>
+            <p className="neon-text-magenta neon-flicker text-4xl font-black">{dracmas.toLocaleString('pt-BR')} Ð</p>
           </div>
 
-          <section className="p-5 sm:p-6 rounded-xl bg-white/[0.03] border border-white/10">
+          <section className="hud-corners-cyan p-5 sm:p-6 bg-white/[0.03] border border-cyan-500/10">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <LineChartIcon className="w-4 h-4 text-amber-400" /> Propensão Futura
@@ -77,7 +77,7 @@ export default function CarteiraDracmasPage({ userData }: CarteiraDracmasPagePro
             )}
           </section>
 
-          <section className="p-5 sm:p-6 rounded-xl bg-white/[0.03] border border-white/10">
+          <section className="hud-corners-cyan p-5 sm:p-6 bg-white/[0.03] border border-cyan-500/10">
             <h2 className="text-sm font-bold text-white flex items-center gap-2 mb-1">
               <HandCoins className="w-4 h-4 text-emerald-400" /> Empréstimos
             </h2>
@@ -86,7 +86,7 @@ export default function CarteiraDracmasPage({ userData }: CarteiraDracmasPagePro
             </p>
             <a
               href="/credito"
-              className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 px-4 py-2 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors"
+              className="mech-button inline-flex items-center gap-2 px-4 py-2 font-bold uppercase tracking-widest text-cyan-300 text-xs transition-colors"
             >
               <HandCoins className="w-3.5 h-3.5" /> Simulador de Crédito Nacional
             </a>

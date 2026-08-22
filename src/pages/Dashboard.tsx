@@ -104,19 +104,19 @@ export default function Dashboard({ userData }: DashboardProps) {
             </div>
           <nav className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
             <div className="flex flex-wrap items-center gap-3">
-              <a href="/project-dashboard" className="flex items-center gap-2 text-cyan-300 bg-cyan-500/10 border border-cyan-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-cyan-500/15">
+              <a href="/project-dashboard" className="mech-button flex items-center gap-2 text-cyan-300 px-3 py-2 text-xs font-bold uppercase tracking-widest transition-all">
                 <ShieldAlert size={16} />
                 <span>{t.dashboard.projectDashboard}</span>
               </a>
-              <a href="/study" className="flex items-center gap-2 text-cyan-300 bg-cyan-500/10 border border-cyan-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-cyan-500/15">
+              <a href="/study" className="mech-button flex items-center gap-2 text-cyan-300 px-3 py-2 text-xs font-bold uppercase tracking-widest transition-all">
                 <ShieldAlert size={16} />
                 <span>Study Workspace</span>
               </a>
-              <a href="/dev-tools" className="flex items-center gap-2 text-violet-300 bg-violet-500/10 border border-violet-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-violet-500/15">
+              <a href="/dev-tools" className="mech-button flex items-center gap-2 text-cyan-300 px-3 py-2 text-xs font-bold uppercase tracking-widest transition-all">
                 <TerminalSquare size={16} />
                 <span>Developer Tools</span>
               </a>
-              <a href="/research-lab" className="flex items-center gap-2 text-violet-300 bg-violet-500/10 border border-violet-500/15 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all hover:bg-violet-500/15">
+              <a href="/research-lab" className="mech-button flex items-center gap-2 text-cyan-300 px-3 py-2 text-xs font-bold uppercase tracking-widest transition-all">
                 <FlaskConical size={16} />
                 <span>Lab</span>
               </a>
@@ -173,7 +173,7 @@ export default function Dashboard({ userData }: DashboardProps) {
                   <div
                     key={mission.id}
                     onClick={() => setSelectedMission(mission)}
-                    className="p-5 rounded-xl bg-slate-900/50 border border-emerald-500/10 hover:border-emerald-500/30 flex flex-col justify-between gap-4 relative overflow-hidden group transition-all cursor-pointer"
+                    className="hud-corners-emerald p-5 bg-slate-900/50 border border-emerald-500/10 hover:border-emerald-500/30 flex flex-col justify-between gap-4 relative overflow-hidden group transition-all cursor-pointer"
                   >
                     {/* Brilho sutil no hover */}
                     <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-500/[0.02] group-hover:bg-emerald-500/[0.05] rounded-full blur-xl pointer-events-none transition-all" />
@@ -209,14 +209,14 @@ export default function Dashboard({ userData }: DashboardProps) {
 
           <a
             href="/carteira"
-            className="w-full flex items-center justify-between gap-4 p-5 sm:p-6 rounded-xl bg-white/[0.03] border border-white/10 hover:border-amber-500/30 transition-colors group"
+            className="armored-panel w-full flex items-center justify-between gap-4 p-5 sm:p-6 hover:border-amber-500/40 transition-colors group"
           >
             <div className="flex items-center gap-3">
               <Wallet className="w-6 h-6 text-amber-400 shrink-0" />
               <div>
                 <p className="text-sm font-bold text-white">Carteira de Dracmas</p>
                 <p className="text-xs text-slate-500">
-                  Saldo: <span className="text-amber-400 font-mono font-bold">{(userData?.dracmas ?? 0).toLocaleString('pt-BR')} Ð</span>
+                  Saldo: <span className="neon-text-magenta font-mono font-bold">{(userData?.dracmas ?? 0).toLocaleString('pt-BR')} Ð</span>
                   {' '}· extrato, propensão futura e crédito nacional
                 </p>
               </div>

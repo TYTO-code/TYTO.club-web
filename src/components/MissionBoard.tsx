@@ -401,11 +401,11 @@ export default function MissionBoard({
                       mission
                     )
                   }
-                  className={`p-5 rounded-xl border transition-all group cursor-pointer relative overflow-hidden ${
+                  className={`p-5 border transition-all group cursor-pointer relative overflow-hidden ${
                     completed
-                      ? "bg-yellow-500/5 border-yellow-500/20 opacity-80"
+                      ? "bg-amber-500/5 border-amber-500/20 opacity-80"
                       : isUnlocked
-                        ? "bg-white/5 border-white/10 hover:border-cyan-500/50 hover:bg-white/[0.07]"
+                        ? "hud-corners-cyan bg-white/5 border-cyan-500/15 hover:border-cyan-500/50 hover:bg-white/[0.07]"
                         : "bg-black/20 border-white/5 opacity-60 grayscale"
                   }`}
                 >
@@ -559,7 +559,7 @@ export default function MissionBoard({
                     Recompensa em XP
                   </span>
 
-                  <span className="text-cyan-400 font-black flex items-center gap-1 text-lg">
+                  <span className="neon-text font-black flex items-center gap-1 text-lg">
                     <Star className="w-4 h-4 fill-cyan-400" />
                     {
                       selectedMission.rewardXp
@@ -572,7 +572,7 @@ export default function MissionBoard({
                     Recompensa em Dracmas
                   </span>
 
-                  <span className="text-emerald-400 font-black flex items-center gap-1 text-lg">
+                  <span className="neon-text-magenta font-black flex items-center gap-1 text-lg">
                     <Coins className="w-4 h-4" />
                     {
                       selectedMission
@@ -666,7 +666,7 @@ export default function MissionBoard({
                   acceptingMissionId !==
                   null
                 }
-                className="w-full py-4 bg-cyan-600 hover:bg-cyan-500 text-white font-black uppercase tracking-widest rounded-xl transition-all transform hover:scale-[1.02] active:scale-95 shadow-[0_0_20px_rgba(8,145,178,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="mech-button w-full py-4 text-cyan-300 font-black uppercase tracking-widest transition-all disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {acceptingMissionId ===
                 selectedMission.id

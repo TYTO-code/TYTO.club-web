@@ -36,6 +36,9 @@ As seguintes movimentações alteram o saldo de um membro:
 | Retorno de Investimento Coletivo | Credita ao investidor sua fatia proporcional do bônus de desempenho de caixa do projeto financiado, se e quando o gatilho ocorrer — ver `docs/INVESTIMENTO_COLETIVO.md` Art. 4º |
 | Bônus de marco de crescimento de Colônia | Credita automaticamente o Pote Régio da Metrópole ao atingir marco de população ativa da Colônia, valor fixado pelo Conselho da Metrópole — ver `docs/COLONIAS_E_METROPOLES.md` Art. 9º §2º–§3º |
 | Bônus de independência de Colônia | Credita automaticamente o novo Pote Régio da ex-Colônia na confirmação da independência, valor fixado pelo Dominatium (regra global e uniforme) — ver `docs/COLONIAS_E_METROPOLES.md` Art. 9º §4º |
+| Prêmio de torneio (pódio) | Credita o colocado, membro ou não — para não-membro, cria automaticamente a conta de Comunidade que o recebe — ver `docs/TORNEIOS.md` Art. 5º §3º, `docs/COMUNIDADE_E_CLUBE.md` Art. 3º §3º |
+| Ingresso na Comunidade | Debita 30.000 do saldo de quem ingressa, credita o Pote Régio do reino responsável pela interação — ver `docs/COMUNIDADE_E_CLUBE.md` Art. 3º e Art. 6º |
+| Ingresso no Clube | Debita 70.000 do saldo da conta de Comunidade, credita o Pote Régio do reino de atribuição do novo membro — ver `docs/COMUNIDADE_E_CLUBE.md` Art. 4º e Art. 6º |
 
 Ambas as taxas de admissão acima são não-reembolsáveis, independente do resultado do julgamento —
 cobradas mesmo que o pedido seja indeferido.

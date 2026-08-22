@@ -164,6 +164,11 @@ momento em que sua independência é confirmada (4.000 XP) — o dobro do primei
 conclusão de todo o ciclo de expansão, não só o seu início. Mesmo status provisório dos demais
 valores desta tabela, vigente até revisão do Conselho ou do Dominatium.
 
+**§8º.** Desafio de programação e code review no Discord (tabela acima, e §3º) são abertos a
+qualquer pessoa do servidor, não só a membro. Quando concluído por quem não é membro da TYTO.club,
+o valor da tabela não é pago em XP diretamente — é registrado como Crédito de Mérito, nos termos de
+`docs/CREDITO_DE_MERITO.md`, convertido em XP integralmente no ato da filiação.
+
 ## Artigo 4 — Liderança de Projeto
 
 Todo projeto da TYTO tem um líder técnico (`docs/EMPRESAS.md` Art. 6º). O exercício da liderança

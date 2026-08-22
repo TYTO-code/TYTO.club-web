@@ -10,7 +10,7 @@ import type { DestaqueLocal, ParceriaLocal, PolisInvestment } from '../../types/
 
 /** Rótulo da opção do seletor de Projeto — inclui o Tier v1 (`utils/companyTier.ts`) quando disponível, mesmo padrão de `FomentoRegioPanel.tsx`. */
 function projectOptionLabel(project: PolisProjectEntry): string {
-  const { ipt } = calculateProjectIpt({ financials: project.financials, productMetrics: project.productMetrics, roi: project.roi, cac: project.cac, ltv: project.ltv });
+  const { ipt } = calculateProjectIpt({ financials: project.financials, productMetrics: project.productMetrics, roi: project.roi, cac: project.cac, ltv: project.ltv, clients: project.clients });
   const tier = tierFromIpt(ipt);
   return tier ? `${project.title} — ${tier.name} (IPT ${ipt})` : project.title;
 }
@@ -137,7 +137,7 @@ export default function PolisFomentoPanel({ polisId, currentUid, currentName }: 
   }
 
   return (
-    <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
+    <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6">
       <h3 className="text-sm font-bold text-white mb-1 flex items-center gap-2">
         <Sparkles className="w-4 h-4 text-emerald-400" />
         Fomento à Prosperidade Empresarial (Art. 11º)

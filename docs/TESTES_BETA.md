@@ -15,6 +15,11 @@ exclusivo deles.
 **§1º.** É uma forma de missão pública (`docs/EMPRESAS.md` Art. 5º §7º) — não exige ingresso na
 equipe do Projeto, qualquer membro pode participar.
 
+**§2º.** A comunidade externa do Discord também pode participar, nos termos de
+`docs/PROTOCOLO_COMUNIDADE_EXTERNA.md` Art. 4º — a recompensa correspondente a um participante
+não-membro segue o regime de Crédito de Mérito (`docs/CREDITO_DE_MERITO.md`), não o de XP direto do
+Art. 4º deste Regulamento.
+
 ## Artigo 2 — Abertura de Programa
 
 **§1º.** O líder técnico abre um programa de teste definindo: o que precisa ser testado, o escopo
@@ -30,7 +35,8 @@ de um lançamento, ou periodicamente, para validar uma versão já em produção
 ## Artigo 3 — Participação
 
 **§1º.** Qualquer membro pode se inscrever num programa de teste aberto e enviar relatórios, dentro
-do escopo e prazo definidos (Art. 2º §1º).
+do escopo e prazo definidos (Art. 2º §1º) — assim como qualquer pessoa da comunidade externa do
+Discord (Art. 1º §2º).
 
 **§2º.** Um relatório deve seguir o formulário estruturado do programa — relatório genérico, sem
 informação acionável, não é considerado válido para fins de recompensa (Art. 4º).
@@ -39,7 +45,8 @@ informação acionável, não é considerado válido para fins de recompensa (Ar
 
 **§1º.** Cada relatório aceito como válido pelo líder técnico concede XP ao autor — reconhecimento
 por contribuição de qualidade, mesma lógica de mérito verificado do restante desta Carta
-(`docs/XP.md` Art. 3º, nunca por autoavaliação).
+(`docs/XP.md` Art. 3º, nunca por autoavaliação). A um autor que não é membro, o mesmo valor é
+concedido como Crédito de Mérito (`docs/CREDITO_DE_MERITO.md`), nos termos do Art. 1º §2º.
 
 **§2º.** O valor de XP por relatório ainda não foi fixado; sugestão de faixa por severidade, até
 ratificação pelo Conselho Régio ou pelo Dominatium: crítico 150, moderado 80, menor 30 — mesmo

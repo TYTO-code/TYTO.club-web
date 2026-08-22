@@ -311,23 +311,23 @@ export default function MembersPage() {
               <div className="flex flex-wrap gap-3 justify-start lg:justify-end">
                 <a
                   href="/specialroles"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
+                  className="mech-button inline-flex items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
                 >
-                  <Shield className="w-4 h-4 text-violet-300" />
+                  <Shield className="w-4 h-4 text-cyan-300" />
                   {t.members.specialRoles}
                 </a>
                 <a
                   href="/projects"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
+                  className="mech-button inline-flex items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
                 >
-                  <Briefcase className="w-4 h-4 text-violet-300" />
+                  <Briefcase className="w-4 h-4 text-cyan-300" />
                   {t.members.projects}
                 </a>
                 <a
                   href="/vagas"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
+                  className="mech-button inline-flex items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
                 >
-                  <BriefcaseBusiness className="w-4 h-4 text-violet-300" />
+                  <BriefcaseBusiness className="w-4 h-4 text-cyan-300" />
                   {t.nav.vagas}
                 </a>
               </div>
@@ -417,26 +417,26 @@ export default function MembersPage() {
                 <div
                   key={member.id}
                   onClick={() => setDetailMember(member)}
-                  className="p-6 rounded-xl bg-slate-900/40 border border-white/5 transition-all duration-300 group flex flex-col relative overflow-hidden backdrop-blur-sm select-none cursor-pointer hover:border-cyan-500/30 hover:bg-slate-900/60"
+                  className="hud-corners-cyan p-6 bg-slate-900/40 border border-white/5 transition-all duration-300 group flex flex-col relative overflow-hidden backdrop-blur-sm select-none cursor-pointer hover:border-cyan-500/30 hover:bg-slate-900/60"
                 >
                   <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyan-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
                   <div className="flex justify-between items-start gap-4 mb-6">
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center border border-white/10 group-hover:border-cyan-500/50 transition-colors shrink-0 overflow-hidden">
+                      <div className="rivet-corners w-12 h-12 bg-slate-800 flex items-center justify-center border border-cyan-500/20 group-hover:border-cyan-500/50 transition-colors shrink-0 overflow-hidden">
                         {member.photoUrl ? (
-                          <img 
-                            src={member.photoUrl} 
-                            alt={member.name} 
-                            className="w-full h-full object-cover rounded-full"
+                          <img
+                            src={member.photoUrl}
+                            alt={member.name}
+                            className="w-full h-full object-cover"
                           />
                         ) : (
-                          <User className="w-5 h-5 text-purple-400" />
+                          <User className="w-5 h-5 text-cyan-400" />
                         )}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="text-lg font-bold text-white group-hover:text-cyan-400 transition-colors leading-tight">
+                          <h3 className="glitch-text text-lg font-bold text-white group-hover:text-cyan-400 transition-colors leading-tight" data-text={member.name}>
                             {member.name}
                           </h3>
                           
@@ -765,7 +765,7 @@ export default function MembersPage() {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-cyan-400/20 hover:from-cyan-500/30 hover:to-cyan-400/30 border border-cyan-500/30 text-cyan-300 text-xs font-bold uppercase tracking-widest transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_15px_rgba(6,180,212,0.05)]"
+                  className="mech-button inline-flex items-center gap-2 px-5 py-2.5 text-cyan-300 text-xs font-bold uppercase tracking-widest transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSaving ? (
                     <>

@@ -123,6 +123,19 @@ o que falta em vez de estimar com proxy:
   acessível, sem quebrar se não estiver.
 - [x] Seletores de Projeto em `FomentoRegioPanel.tsx` e `PolisFomentoPanel.tsx` agora mostram Tier +
   IPT na própria opção — dá contexto de saúde do Projeto antes de decidir investir/destacar/etc.
+- [x] **Cadastro de clientes** (`ProjectDashboard.tsx`, aba "Negócios") — adicionar já existia;
+  agora também dá pra **remover** um cliente cadastrado (reescreve o array sem o índice removido,
+  já que `arrayRemove` exige match exato do objeto). Clientes ativos (`status !== 'Prospect'`) agora
+  também **pesam no IPT** — novo sub-índice "carteira de clientes" (10 clientes ativos = 100
+  pontos), peso 18/100, pesos dos demais sub-índices reduzidos proporcionalmente pra caber (soma
+  continua 1.0). Pedido explícito do dono do produto.
+- [x] **Bug corrigido — "todo Projeto mostrava o mesmo IPT"**: o badge "IPT" do header do
+  `/project-dashboard` não usava `utils/companyTier.ts` — usava uma fórmula à parte
+  (`calculatedTytoPowerIndex`) que misturava dado **global** (total de usuários da plataforma,
+  contratos do próprio usuário logado — nenhum dos dois escopado ao Projeto) com um fallback fixo
+  (`72000`) sempre que o Projeto não tinha missão vinculada, então todo Projeto sem missão mostrava
+  o mesmo número. Removida; o header agora usa o IPT real (`calculateProjectIpt`), o mesmo do
+  ranking do Conselheiro/Tribuno — os dois "IPT" do app eram números diferentes atrás do mesmo nome.
 
 - [ ] Decidir se vale publicar um IPP **parcial** (só com os sub-índices disponíveis, pesos
   redistribuídos) antes dos 6 existirem, ou esperar todos — impacto direto no Bônus de Desempenho da

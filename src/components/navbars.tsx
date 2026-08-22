@@ -151,10 +151,9 @@ const Navbars = () => {
   const { notifications, markAllAsRead, clearNotification, removeNotification } = useNotifications(userData?.uid);
   const hasActionableEleicoes = useHasActionableEleicoes(userData);
   const { myPolis: myTribunoPolis } = useMyPolis(userData?.uid);
-  // Em dev, e pra admins (que podem trabalhar em qualquer Polis em "modo
-  // admin" dentro do painel), o link sempre aparece — mesmo princípio do
-  // link de Eleições acima, sem depender de um `tribunoUid` real.
-  const isTribuno = import.meta.env.DEV || userData?.admin === true || !!myTribunoPolis;
+  // Só Tribunos de fato — sem bypass de dev/admin, por pedido explícito: o botão só aparece pra
+  // quem realmente é Tribuno de uma Polis, mesmo princípio já usado pro Conselheiro abaixo.
+  const isTribuno = !!myTribunoPolis;
   // Só Conselheiros de fato — sem o bypass de dev/admin usado pelos outros
   // links, por pedido explícito: esta página é restrita mesmo em desenvolvimento.
   const isConselheiro = userData?.conselheiro === true;
@@ -199,8 +198,9 @@ const Navbars = () => {
     : 'https://github.com';
 
   return (
-    <nav className="relative w-full bg-[#050b14]/80 backdrop-blur-md border-b border-cyan-900/30 px-6 py-3 flex items-center justify-between z-50">
-      
+    <nav className="relative w-full bg-[#050b14]/90 backdrop-blur-md px-6 py-3 flex items-center justify-between z-50">
+      <div className="hazard-stripes absolute bottom-0 left-0 right-0 h-[3px] opacity-60" />
+
       <style dangerouslySetInnerHTML={{__html: `
         @keyframes aurora-drift {
           0%, 100% { transform: translate(-50%, -10px) scale(1); opacity: 0.4; filter: blur(24px); }
@@ -218,23 +218,23 @@ const Navbars = () => {
 
       {/* MODIFICADO: Container contendo apenas a logo redonda e a barra de progresso */}
       <div className="flex items-center gap-6 flex-1">
-        <a href="/" className="flex items-center shrink-0 group">
-          <img 
-            src="/simbolo.png" 
-            alt="Logo" 
-            className="h-8 w-8 object-cover rounded-full border border-cyan-500/20 select-none transition-transform duration-300 group-hover:scale-105"
+        <a href="/" className="rivet-corners flex items-center shrink-0 group bg-slate-950 border border-cyan-500/25 p-1">
+          <img
+            src="/simbolo.png"
+            alt="Logo"
+            className="h-8 w-8 object-cover select-none transition-transform duration-300 group-hover:scale-105"
           />
         </a>
 
         {/* Barra de Progresso (Exibida apenas do desktop para cima) */}
         <div className="hidden md:flex items-center gap-4 flex-1">
-          <div className="w-full max-w-[200px] h-3 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/20">
-            <div 
-              className="h-full bg-gradient-to-r from-cyan-500 to-blue-600 shadow-[0_0_10px_#06b6d4] transition-all duration-500"
+          <div className="w-full max-w-[200px] h-3 bg-gray-900 overflow-hidden border border-cyan-500/20">
+            <div
+              className="h-full bg-gradient-to-r from-cyan-500 to-cyan-300 shadow-[0_0_10px_#06b6d4] transition-all duration-500"
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
-          <span className="text-xs font-mono text-cyan-400 whitespace-nowrap">
+          <span className="neon-text text-xs font-mono whitespace-nowrap">
             {userXp.toLocaleString()} / {nextRank ? nextLevelXp.toLocaleString() : 'MAX'} XP
           </span>
         </div>
@@ -366,24 +366,24 @@ const Navbars = () => {
             </p>
           </div>
           
-          <div 
-            className="h-10 w-10 rounded-full bg-purple-600/20 flex items-center justify-center border border-purple-500/30 cursor-pointer hover:border-purple-400 transition-colors overflow-hidden"
+          <div
+            className="rivet-corners h-10 w-10 bg-cyan-500/10 flex items-center justify-center border border-cyan-500/30 cursor-pointer hover:border-cyan-400 transition-colors overflow-hidden"
             onClick={() => setIsModalOpen(true)}
           >
             {userData?.photoUrl ? (
-              <img 
-                src={userData.photoUrl} 
-                alt={userData?.name || 'Membro'} 
+              <img
+                src={userData.photoUrl}
+                alt={userData?.name || 'Membro'}
                 className="w-full h-full object-cover"
               />
             ) : (
-              <User className="h-5 w-5 text-purple-400" />
+              <User className="h-5 w-5 text-cyan-400" />
             )}
           </div>
 
-          <button 
+          <button
             onClick={() => signOut(auth)}
-            className="p-2 text-slate-400 hover:text-red-400 transition-colors"
+            className="p-2 text-slate-400 hover:text-amber-400 transition-colors"
           >
             <LogOut size={16} />
           </button>
@@ -417,8 +417,9 @@ const Navbars = () => {
       </div>
 
       {isMobileMenuOpen && (
-        <div className="absolute top-full left-0 w-full h-[calc(100vh-57px)] bg-[#02040a] border-b border-cyan-950 p-5 flex flex-col gap-4 md:hidden z-50 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
-          
+        <div className="absolute top-full left-0 w-full h-[calc(100vh-57px)] bg-[#02040a] p-5 flex flex-col gap-4 md:hidden z-50 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="hazard-stripes absolute top-0 left-0 right-0 h-[2px] opacity-60" />
+
           <div 
             className="absolute top-0 left-1/2 bg-gradient-to-b from-cyan-500/30 via-blue-600/5 to-transparent w-3/4 h-32 rounded-full pointer-events-none mix-blend-screen"
             style={{ animation: 'aurora-drift 5s ease-in-out infinite' }}
@@ -433,23 +434,23 @@ const Navbars = () => {
               setIsModalOpen(true);
               setIsMobileMenuOpen(false);
             }}
-            className="bg-white/[0.02] border border-white/5 backdrop-blur-md p-4 rounded-xl flex flex-col gap-4 cursor-pointer hover:bg-white/5 transition-colors group relative z-10"
+            className="hud-corners-cyan bg-white/[0.02] border border-cyan-500/10 backdrop-blur-md p-4 flex flex-col gap-4 cursor-pointer hover:bg-white/5 transition-colors group relative z-10"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-purple-600/20 flex items-center justify-center border border-purple-500/30 group-hover:border-purple-400 transition-colors overflow-hidden">
+                <div className="rivet-corners h-10 w-10 bg-cyan-500/10 flex items-center justify-center border border-cyan-500/30 group-hover:border-cyan-400 transition-colors overflow-hidden">
                   {userData?.photoUrl ? (
-                    <img 
-                      src={userData.photoUrl} 
-                      alt={userData?.name || 'Membro'} 
+                    <img
+                      src={userData.photoUrl}
+                      alt={userData?.name || 'Membro'}
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <User className="h-5 w-5 text-purple-400" />
+                    <User className="h-5 w-5 text-cyan-400" />
                   )}
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-white group-hover:text-purple-300 transition-colors">{userData?.name || 'Operador'}</p>
+                  <p className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors">{userData?.name || 'Operador'}</p>
                   <p className={`text-[10px] uppercase tracking-widest font-semibold ${currentRank.color}`}>
                     {currentRank.name}
                   </p>

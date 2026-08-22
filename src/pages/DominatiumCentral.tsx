@@ -46,7 +46,7 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
       <main className="container mx-auto px-4 py-12">
         <div className="flex items-center gap-3 mb-2">
           <Landmark className="w-7 h-7 text-violet-400" />
-          <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
+          <h1 className="glitch-text text-2xl sm:text-3xl font-black uppercase tracking-tight text-white" data-text="Central do Rex — Dominatium">
             Central do Rex — Dominatium
           </h1>
         </div>

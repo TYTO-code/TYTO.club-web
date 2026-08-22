@@ -45,9 +45,15 @@ const ANCHORS = {
   ltvCacRatio: 5,
   /** Meses de runway pra atingir 100 pontos. */
   runwayMonths: 24,
+  /** Clientes ativos (status diferente de "Prospect") pra atingir 100 pontos no sub-índice de carteira. */
+  activeClients: 10,
 };
 
-const WEIGHTS = { arr: 0.25, growth: 0.2, retention: 0.2, roi: 0.15, ltvCac: 0.1, runway: 0.1 } as const;
+// Pesos somam 1.0. `clients` foi adicionado depois dos demais — carteira de clientes é um sinal de
+// tração distinto do ARR (conta diversificação/quantidade, não só valor), por pedido explícito do
+// dono do produto: "quero que isso pese no IPT". Os demais pesos foram reduzidos proporcionalmente
+// pra abrir espaço, não just tacked on em cima de 1.0.
+const WEIGHTS = { arr: 0.22, growth: 0.16, retention: 0.16, roi: 0.12, ltvCac: 0.08, runway: 0.08, clients: 0.18 } as const;
 
 type IptMetricKey = keyof typeof WEIGHTS;
 
@@ -62,6 +68,8 @@ export interface ProjectIptInput {
   roi?: number;
   cac?: number;
   ltv?: number;
+  /** Clientes cadastrados (`project_stats.clients`) — só os com `status !== 'Prospect'` contam pro sub-índice de carteira (§ver `ANCHORS.activeClients`). */
+  clients?: { status?: string }[];
 }
 
 export interface ProjectIptBreakdown {
@@ -71,6 +79,7 @@ export interface ProjectIptBreakdown {
   roiScore: number | null;
   ltvCacScore: number | null;
   runwayScore: number | null;
+  clientsScore: number | null;
 }
 
 export interface ProjectIptResult {
@@ -83,6 +92,8 @@ export interface ProjectIptResult {
 
 /** Calcula o IPT v1 (0-100, âncoras absolutas) a partir do que estiver disponível — sub-índices sem dado ficam `null` e são excluídos da média (peso renormalizado), mesmo padrão já usado no IPP/IPR. */
 export function calculateProjectIpt(input: ProjectIptInput): ProjectIptResult {
+  const activeClientCount = input.clients?.filter((c) => c.status !== 'Prospect').length;
+
   const scores: Record<IptMetricKey, number | null> = {
     arr: input.financials?.arr !== undefined ? clampScore((input.financials.arr / ANCHORS.arr) * 100) : null,
     growth: input.financials?.growth !== undefined ? clampScore((input.financials.growth / ANCHORS.growthPercent) * 100) : null,
@@ -90,6 +101,7 @@ export function calculateProjectIpt(input: ProjectIptInput): ProjectIptResult {
     roi: input.roi !== undefined ? clampScore(input.roi) : null,
     ltvCac: input.cac && input.cac > 0 && input.ltv !== undefined ? clampScore((input.ltv / input.cac / ANCHORS.ltvCacRatio) * 100) : null,
     runway: input.financials?.runwayMonths !== undefined ? clampScore((input.financials.runwayMonths / ANCHORS.runwayMonths) * 100) : null,
+    clients: activeClientCount !== undefined ? clampScore((activeClientCount / ANCHORS.activeClients) * 100) : null,
   };
 
   const available = (Object.entries(scores) as [IptMetricKey, number | null][]).filter(([, score]) => score !== null) as [IptMetricKey, number][];
@@ -101,6 +113,7 @@ export function calculateProjectIpt(input: ProjectIptInput): ProjectIptResult {
     roiScore: scores.roi,
     ltvCacScore: scores.ltvCac,
     runwayScore: scores.runway,
+    clientsScore: scores.clients,
   };
 
   if (available.length === 0) return { ipt: null, breakdown, coveredWeight: 0 };

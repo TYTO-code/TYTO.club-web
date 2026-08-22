@@ -145,7 +145,7 @@ export default function ImpeachmentPanel({
   }
 
   return (
-    <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
+    <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6">
       <h4 className="text-sm font-bold text-white mb-1 flex items-center gap-2">
         <Gavel className="w-4 h-4 text-rose-400" />
         Impeachment de Conselheiro (Art. IV)

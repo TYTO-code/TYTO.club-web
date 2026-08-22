@@ -62,7 +62,7 @@ export default function MintApprovalQueue({ countryCode, representativeUid, pot,
   };
 
   return (
-    <div className="p-5 rounded-xl bg-rose-500/[0.04] border border-rose-500/20">
+    <div className="hud-corners-amber p-5 bg-rose-500/[0.04] border border-rose-500/20">
       <div className="flex items-center justify-between mb-1">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 text-rose-400" />

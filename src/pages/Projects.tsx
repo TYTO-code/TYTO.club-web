@@ -310,13 +310,13 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
               <div
                 key={project.id}
                 onClick={() => setSelectedProject(project)}
-                className="p-6 rounded-xl bg-slate-900/40 border border-white/5 hover:border-cyan-500/30 hover:bg-slate-900/60 transition-all duration-300 group cursor-pointer flex flex-col h-full relative overflow-hidden backdrop-blur-sm"
+                className="hud-corners-cyan p-6 bg-slate-900/40 border border-white/5 hover:border-cyan-500/30 hover:bg-slate-900/60 transition-all duration-300 group cursor-pointer flex flex-col h-full relative overflow-hidden backdrop-blur-sm"
               >
                 {/* Linha de brilho sutil no hover */}
                 <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyan-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
                 <div className="flex justify-between items-start gap-4 mb-4">
-                  <h3 className="text-lg font-bold text-white group-hover:text-cyan-400 transition-colors line-clamp-1">
+                  <h3 className="glitch-text text-lg font-bold text-white group-hover:text-cyan-400 transition-colors line-clamp-1" data-text={project.title}>
                     {project.title}
                   </h3>
                   <span
@@ -424,7 +424,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
                     <button
                       type="button"
                       onClick={() => setEditMode(true)}
-                      className="inline-flex items-center gap-2 rounded-2xl bg-cyan-500 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition hover:bg-cyan-400"
+                      className="mech-button inline-flex items-center gap-2 px-4 py-3 text-xs font-black uppercase tracking-wider text-cyan-300 transition"
                     >
                       <Pencil className="w-4 h-4" /> {t.projects.editProject}
                     </button>

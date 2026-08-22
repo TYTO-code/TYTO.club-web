@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Coins, Gavel, Loader2, ShieldOff, Trophy, UserPlus, Users, X } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import { useMyPolis } from '../hooks/useMyPolis';
-import { usePolisList } from '../hooks/usePolisList';
 import { usePolisRoster } from '../hooks/usePolisRoster';
 import { usePolisPot } from '../hooks/usePolisPot';
 import { usePolisBudgetRequests } from '../hooks/usePolisBudgetRequests';
@@ -47,17 +46,10 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
   const isAdmin = userData?.admin === true;
   const { showAlert } = useAlertModal();
   const { myPolis, loading: loadingPolis } = useMyPolis(uid);
-  const { polisList } = usePolisList();
-
-  // Admins não têm `tribunoUid` próprio, então precisam escolher qual Polis
-  // gerenciar pra poder testar/trabalhar nas ferramentas fora do mandato real.
-  const [adminSelectedPolisId, setAdminSelectedPolisId] = useState('');
-  const adminSelectedPolis = useMemo(
-    () => polisList.find((polis) => polis.id === adminSelectedPolisId) ?? null,
-    [polisList, adminSelectedPolisId]
-  );
-  const isAdminMode = !myPolis && isAdmin && !!adminSelectedPolis;
-  const activePolis = myPolis ?? (isAdminMode ? adminSelectedPolis : null);
+  // Só Tribunos de fato — sem bypass de admin/"modo admin", por pedido explícito: esta página é
+  // restrita mesmo pra quem administra a plataforma, mesmo princípio já usado no Conselheiro.
+  const hasAccess = !!myPolis;
+  const activePolis = myPolis;
 
   const { roster, loading: loadingRoster } = usePolisRoster(activePolis?.id);
   const { pot, loading: loadingPot } = usePolisPot(activePolis?.id);
@@ -204,7 +196,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
       <main className="container mx-auto px-4 py-12">
         <div className="flex items-center gap-3 mb-2">
           <Gavel className="w-7 h-7 text-emerald-400" />
-          <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
+          <h1 className="glitch-text text-2xl sm:text-3xl font-black uppercase tracking-tight text-white" data-text="Painel do Tribuno">
             Painel do Tribuno
           </h1>
         </div>
@@ -217,8 +209,8 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
           <div className="flex items-center gap-2 text-sm text-slate-500 font-mono">
             <Loader2 className="w-4 h-4 animate-spin" /> Carregando...
           </div>
-        ) : !activePolis && !isAdmin ? (
-          <div className="bg-white/[0.03] border border-white/10 rounded-xl p-8 flex flex-col items-center text-center gap-3">
+        ) : !hasAccess ? (
+          <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-8 flex flex-col items-center text-center gap-3">
             <ShieldOff className="w-8 h-8 text-slate-500" />
             <p className="text-sm text-slate-400 max-w-md">
               Este painel é restrito a quem exerce o cargo de Tribuno de uma Polis. Você não está em
@@ -227,41 +219,13 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
           </div>
         ) : (
           <div className="flex flex-col gap-6">
-            {!myPolis && isAdmin && (
-              <div className="bg-amber-500/[0.06] border border-amber-500/20 rounded-xl p-6">
-                <p className="text-[10px] uppercase tracking-widest text-amber-400 mb-1">Modo admin</p>
-                <p className="text-sm text-slate-300 mb-4">
-                  Você não está em exercício como Tribuno de nenhuma Polis. Como admin, escolha uma Polis
-                  abaixo pra ver e trabalhar nas ferramentas — as escritas continuam registradas
-                  normalmente (regras liberam admin do mesmo jeito que o Tribuno em exercício).
-                </p>
-                <select
-                  value={adminSelectedPolisId}
-                  onChange={(event) => setAdminSelectedPolisId(event.target.value)}
-                  className="w-full sm:w-auto bg-black/50 border border-amber-500/20 focus:border-amber-500/50 rounded-lg text-sm text-slate-200 h-11 px-3 outline-none transition-all cursor-pointer"
-                >
-                  <option value="">Selecione uma Polis...</option>
-                  {polisList.map((polis) => (
-                    <option key={polis.id} value={polis.id}>
-                      {polis.name} ({COUNTRY_OPTIONS.find((option) => option.code === polis.countryCode)?.label ?? polis.countryCode})
-                      {!polis.tribunoUid ? ' — sem Tribuno' : ''}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {!activePolis ? null : (
-            <>
-            <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
-              <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">
-                {isAdminMode ? 'Polis selecionada (modo admin)' : 'Polis em exercício'}
-              </p>
+            <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6">
+              <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Polis em exercício</p>
               <h2 className="text-xl font-black text-white">{activePolis.name}</h2>
               <p className="text-xs text-slate-500 font-mono mt-1">{countryLabel}</p>
             </div>
 
-            <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
+            <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6">
               <h3 className="text-sm font-bold text-white mb-1 flex items-center gap-2">
                 <Coins className="w-4 h-4 text-emerald-400" />
                 Orçamento da Polis
@@ -277,7 +241,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
                   <div className="bg-black/30 border border-white/5 rounded-lg p-3">
                     <p className="text-[10px] uppercase tracking-widest text-slate-500">Saldo</p>
-                    <p className="text-lg font-black text-white font-mono">{(pot?.balance ?? 0).toLocaleString('pt-BR')} Ð</p>
+                    <p className="neon-text text-lg font-black font-mono">{(pot?.balance ?? 0).toLocaleString('pt-BR')} Ð</p>
                   </div>
                   <div className="bg-black/30 border border-white/5 rounded-lg p-3">
                     <p className="text-[10px] uppercase tracking-widest text-slate-500">Reservado</p>
@@ -371,7 +335,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
 
             <PolisFomentoPanel polisId={activePolis.id} currentUid={uid ?? ''} currentName={userData?.name ?? 'Tribuno'} />
 
-            <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
+            <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6">
               <h3 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
                 <Users className="w-4 h-4 text-emerald-400" />
                 Roster da Polis
@@ -409,7 +373,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
               )}
             </div>
 
-            <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
+            <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6">
               <h3 className="text-sm font-bold text-white mb-1 flex items-center gap-2">
                 <UserPlus className="w-4 h-4 text-emerald-400" />
                 Responsáveis operacionais
@@ -498,7 +462,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
 
             <a
               href="/polis-ranking"
-              className="bg-white/[0.03] border border-white/10 hover:border-amber-500/30 rounded-xl p-6 flex items-center gap-3 transition-colors"
+              className="hud-corners-amber bg-white/[0.03] border border-amber-500/15 hover:border-amber-500/40 p-6 flex items-center gap-3 transition-colors"
             >
               <Trophy className="w-5 h-5 text-amber-400 shrink-0" />
               <div>
@@ -518,8 +482,6 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
             />
 
             {uid && <MandateHistoryPanel uid={uid} />}
-            </>
-            )}
           </div>
         )}
       </main>
