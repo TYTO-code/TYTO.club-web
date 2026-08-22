@@ -1,11 +1,12 @@
 /**
  * Índice de Prosperidade da Polis (`docs/ADMINISTRACAO_POLIS.md` Art. 9º) — v1, não ratificado
- * (mesmo status das fórmulas econômicas do CMT, Art. 9º §6º). Hoje só o sub-índice de Qualidade da
- * Mediação tem dado real no Firestore; os outros cinco exigem dados que ainda não existem (ver
- * `docs/checklist/DESBLOQUEIOS_TRIBUNO.md`). Em vez de fabricar um número com proxies enganosos —
- * isto alimenta um bônus real de Dracmas/XP (Art. 9º §7º-§9º) —, cada sub-índice indisponível fica
- * `available: false, score: null`, e o placar parcial é a média ponderada só do que existe, com o
- * peso renormalizado. Nunca deve ser lido como o IPP oficial completo.
+ * (mesmo status das fórmulas econômicas do CMT, Art. 9º §6º). Hoje só Qualidade da Mediação,
+ * Pontualidade e Prosperidade Empresarial (via `utils/companyTier.ts`) têm dado real no Firestore;
+ * os outros três exigem dados que ainda não existem (ver `docs/checklist/DESBLOQUEIOS_TRIBUNO.md`).
+ * Em vez de fabricar um número com proxies enganosos — isto alimenta um bônus real de Dracmas/XP
+ * (Art. 9º §7º-§9º) —, cada sub-índice indisponível fica `available: false, score: null`, e o
+ * placar parcial é a média ponderada só do que existe, com o peso renormalizado. Nunca deve ser
+ * lido como o IPP oficial completo.
  */
 
 export type PolisIPPSubIndexKey =
@@ -43,12 +44,29 @@ const SUB_INDEX_DEFS: Omit<PolisIPPSubIndex, 'available' | 'score' | 'unavailabl
   { key: 'pontualidadePrestacaoContas', label: 'Pontualidade da prestação de contas', officialWeight: 5 },
 ];
 
-const UNAVAILABLE_REASON: Record<Exclude<PolisIPPSubIndexKey, 'qualidadeMediacao' | 'pontualidadePrestacaoContas'>, string> = {
+const UNAVAILABLE_REASON: Record<Exclude<PolisIPPSubIndexKey, 'qualidadeMediacao' | 'pontualidadePrestacaoContas' | 'prosperidadeEmpresarial'>, string> = {
   pibPerCapita: 'Depende de dados de contratos fechados e Dracmas de missão, hoje fora do Firestore deste repo.',
   engajamento: 'Falta rastrear participação (não só criação) de missões/eventos locais por membro.',
   crescimentoXp: 'Falta um snapshot histórico de XP por membro — hoje só existe o valor atual.',
-  prosperidadeEmpresarial: 'Nenhum Projeto/Empresa está vinculado a uma Polis ainda (bloqueio raiz, ver checklist).',
 };
+
+const PROSPERIDADE_NO_ACTIVE_MEMBERS_REASON = 'Polis sem membros ativos registrados — divisão per capita indeterminada.';
+
+/**
+ * Soma dos Tiers dos Projetos atribuídos à Polis, dividida pelo número de membros ativos (Art. 9º
+ * §4º) — normalizada pra escala 0-100 dividindo pelo Tier máximo (8, Império), já que os demais
+ * sub-índices deste placar já são percentuais. v1: Projeto sem IPT calculável (`utils/companyTier.ts`
+ * não consegue estimar, por falta de métricas financeiras) conta como Tier 1 (piso, fase inicial) na
+ * soma — a Carta não prevê "Projeto sem Tier": todo Projeto atribuído já está ao menos na fase
+ * inicial (Oficina, Tier 1). "Uma Polis sem nenhum Projeto atribuído pontua zero aqui" (§4º, literal).
+ */
+export function calculateProsperidadeEmpresarialScore(tiers: number[], activeMemberCount: number): number | null {
+  if (activeMemberCount <= 0) return null;
+  if (tiers.length === 0) return 0;
+  const sumTiers = tiers.reduce((sum, tier) => sum + tier, 0);
+  const perCapita = sumTiers / activeMemberCount;
+  return Math.min(100, (perCapita / 8) * 100);
+}
 
 const PONTUALIDADE_NO_PAST_SEMESTER_REASON = 'Polis ainda não completou um semestre inteiro — sem prazo vencido pra avaliar.';
 
@@ -69,11 +87,16 @@ export interface CalculatePolisIPPInput {
   hasPastSemester: boolean;
   /** A Prestação de Contas (Art. 7º) do último semestre encerrado foi enviada? Só relevante se `hasPastSemester`. */
   lastSemesterReportSubmitted: boolean;
+  /** Tier (1-8) de cada Projeto atribuído à Polis (Art. 9º §4º) — ver `calculateProsperidadeEmpresarialScore`. */
+  projectTiers: number[];
+  /** Membros ativos da Polis, pra normalização per capita do sub-índice de Prosperidade Empresarial. */
+  activeMemberCount: number;
 }
 
 export function calculatePolisIPP(input: CalculatePolisIPPInput): PolisIPPResult {
   const qualidadeMediacaoScore = calculateMediationQualityScore(input.mediations);
   const pontualidadeScore = input.hasPastSemester ? (input.lastSemesterReportSubmitted ? 100 : 0) : null;
+  const prosperidadeEmpresarialScore = calculateProsperidadeEmpresarialScore(input.projectTiers, input.activeMemberCount);
 
   const subIndices: PolisIPPSubIndex[] = SUB_INDEX_DEFS.map((def) => {
     if (def.key === 'qualidadeMediacao') {
@@ -85,6 +108,14 @@ export function calculatePolisIPP(input: CalculatePolisIPPInput): PolisIPPResult
         available: pontualidadeScore !== null,
         score: pontualidadeScore,
         ...(pontualidadeScore === null ? { unavailableReason: PONTUALIDADE_NO_PAST_SEMESTER_REASON } : {}),
+      };
+    }
+    if (def.key === 'prosperidadeEmpresarial') {
+      return {
+        ...def,
+        available: prosperidadeEmpresarialScore !== null,
+        score: prosperidadeEmpresarialScore,
+        ...(prosperidadeEmpresarialScore === null ? { unavailableReason: PROSPERIDADE_NO_ACTIVE_MEMBERS_REASON } : {}),
       };
     }
     return { ...def, available: false, score: null, unavailableReason: UNAVAILABLE_REASON[def.key] };

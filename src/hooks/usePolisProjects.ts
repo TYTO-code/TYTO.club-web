@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { collection, getDocs, onSnapshot } from 'firebase/firestore';
 import { db } from '../services/firebase';
+import { parseProjectFinancialsSnapshot, type ProjectFinancialsSnapshot } from '../types/projectFinancials';
 
-export interface PolisProjectEntry {
+export interface PolisProjectEntry extends ProjectFinancialsSnapshot {
   id: string;
   title: string;
   leaderUid: string;
   leaderName?: string;
 }
 
-interface RawProject {
+interface RawProject extends ProjectFinancialsSnapshot {
   id: string;
   title: string;
   leaderUid: string;
@@ -39,7 +40,7 @@ export function usePolisProjects(polisId?: string | null) {
             .map((docSnap) => {
               const data = docSnap.data() as { title?: string; members?: Record<string, string> };
               const leaderUid = Object.entries(data.members ?? {}).find(([, role]) => role === 'leader')?.[0];
-              return leaderUid ? { id: docSnap.id, title: data.title || docSnap.id, leaderUid } : null;
+              return leaderUid ? { id: docSnap.id, title: data.title || docSnap.id, leaderUid, ...parseProjectFinancialsSnapshot(data) } : null;
             })
             .filter((project): project is RawProject => project !== null)
         );

@@ -4,9 +4,12 @@ import Navbars from '../components/navbars.tsx';
 import CouncilCompositionPanel from '../components/council/CouncilCompositionPanel';
 import ExclusionVotingPanel from '../components/council/ExclusionVotingPanel';
 import ImpeachmentPanel from '../components/council/ImpeachmentPanel';
+import VoteMandatePanel from '../components/council/VoteMandatePanel';
+import RexMandateDurationBanner from '../components/council/RexMandateDurationBanner';
 import MandateHistoryPanel from '../components/council/MandateHistoryPanel';
 import ReinoSemesterReportPanel from '../components/council/ReinoSemesterReportPanel';
 import FomentoRegioPanel from '../components/council/FomentoRegioPanel';
+import CompanyAnalysisPanel from '../components/CompanyAnalysisPanel';
 import GuardaPretorianaPanel from '../components/council/GuardaPretorianaPanel';
 import PolisConflictPanel from '../components/council/PolisConflictPanel';
 import ReservaDinheiroRealPanel from '../components/council/ReservaDinheiroRealPanel';
@@ -19,6 +22,8 @@ import { renounceConselheiro, revokeRex } from '../services/conselhoService';
 import { openRexElection } from '../services/electionService';
 import { useAlertModal } from '../components/AlertModalProvider';
 import { COUNTRY_OPTIONS } from '../constants/countries';
+import { useCountryProjects } from '../hooks/useCountryProjects';
+import { useEnrichedProjectFinancials } from '../hooks/useEnrichedProjectFinancials';
 
 interface ConselheiroPanelProps {
   userData: { uid?: string; id?: string; name?: string; admin?: boolean; conselheiro?: boolean; dominatium?: boolean; countryCode?: string };
@@ -34,6 +39,9 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
   const countryLabel = userData?.countryCode
     ? COUNTRY_OPTIONS.find((option) => option.code === userData.countryCode)?.label ?? userData.countryCode
     : null;
+
+  const { projects: territoryProjects, loading: loadingProjects } = useCountryProjects(userData?.countryCode);
+  const { projects: analyzedProjects, externalDataAvailable } = useEnrichedProjectFinancials(territoryProjects);
   const [isRenouncing, setIsRenouncing] = useState(false);
   const [isRenouncingRex, setIsRenouncingRex] = useState(false);
   const [isOpeningRexElection, setIsOpeningRexElection] = useState(false);
@@ -146,6 +154,8 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
               </div>
             </div>
 
+            {userData?.countryCode && <RexMandateDurationBanner countryCode={userData.countryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} />}
+
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <a href="/eleicoes" className="bg-white/[0.03] border border-white/10 hover:border-violet-500/30 rounded-xl p-5 flex items-center gap-3 transition-colors">
                 <Vote className="w-5 h-5 text-violet-400 shrink-0" />
@@ -183,7 +193,13 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
               currentName={userData?.name}
               isRex={isRex}
             />
+            {userData?.countryCode && uid && (
+              <VoteMandatePanel countryCode={userData.countryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} isRex={isRex} />
+            )}
             <PolisManagementPanel />
+            {userData?.countryCode && (
+              <CompanyAnalysisPanel projects={analyzedProjects} loading={loadingProjects} externalDataAvailable={externalDataAvailable} />
+            )}
             {userData?.countryCode && (
               <FomentoRegioPanel countryCode={userData.countryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} isRex={isRex} />
             )}

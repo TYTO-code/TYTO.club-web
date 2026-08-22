@@ -2,8 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import { ShieldAlert } from 'lucide-react';
-import { doc, updateDoc, arrayUnion, deleteField, onSnapshot } from 'firebase/firestore';
-import { useUserData } from '../hooks/useUserData';
+import { doc, setDoc, arrayUnion, deleteField, onSnapshot } from 'firebase/firestore';
 import { useUserProfile } from '../hooks/useUserProfile';
 import { useUsers } from '../hooks/useUsers';
 import { useMissions } from '../hooks/useMissions';
@@ -57,10 +56,28 @@ export default function ProjectDashboard() {
   const [isAddingMember, setIsAddingMember] = useState(false);
   const [removingMemberId, setRemovingMemberId] = useState<string | null>(null);
   const [memberActionError, setMemberActionError] = useState<string | null>(null);
+  const [isEditingMetrics, setIsEditingMetrics] = useState(false);
+  const [metricsForm, setMetricsForm] = useState({
+    mrr: '',
+    arr: '',
+    growth: '',
+    retentionRate: '',
+    roi: '',
+    cac: '',
+    ltv: '',
+    burnRate: '',
+    runwayMonths: '',
+  });
+  const [isSavingMetrics, setIsSavingMetrics] = useState(false);
+  const [metricsError, setMetricsError] = useState<string | null>(null);
 
   // --- HOOKS DE CONEXÃO REAL COM O FIREBASE ---
-  const { userData, loading: userDataLoading } = useUserData();
-  const { profile: userProfile, loading: userProfileLoading, error: userProfileError } = useUserProfile();
+  // `userData` vem do Firestore (`useUserProfile`, mesmo padrão de identidade usado no resto do
+  // app via `onSnapshot(users/{uid})`) — não do backend externo de usuários (`useUserData` antigo,
+  // fora deste repo por padrão do `CLAUDE.md`). Depender do backend externo pra saber "quem sou eu"
+  // fazia `isProjectLeader` falhar sempre que esse backend estivesse fora do ar, bloqueando líderes
+  // de verdade de cadastrar clientes/gerenciar equipe mesmo sendo donos do Projeto.
+  const { profile: userData, loading: userDataLoading, error: userProfileError } = useUserProfile();
   const { users, loading: usersLoading } = useUsers(userData?.uid);
   const { projects, loading: projectsLoading, refreshProjects } = useProjectStats();
   const isAdmin = userData?.admin === true;
@@ -73,7 +90,7 @@ export default function ProjectDashboard() {
   const { teamMembers: projectTeamMembers, loading: projectTeamLoading, refreshTeamMembers } = useProjectTeamMembers(selectedProjectId);
   const { missions, loading: missionsLoading } = useMissions(
     selectedProjectId || null,
-    userProfile?.countryCode || userData?.countryCode || ''
+    userData?.countryCode || ''
   );
   const { activeContracts, loading: contractsLoading } = useActiveContracts(userData?.uid);
 
@@ -91,7 +108,7 @@ export default function ProjectDashboard() {
     day: 'numeric'
   });
 
-  const isLoading = userDataLoading || userProfileLoading || usersLoading || projectsLoading || projectTeamLoading || missionsLoading || contractsLoading;
+  const isLoading = userDataLoading || usersLoading || projectsLoading || projectTeamLoading || missionsLoading || contractsLoading;
 
   // Filtro puro do projeto ativo
   const activeProject = useMemo(() => {
@@ -250,6 +267,81 @@ export default function ProjectDashboard() {
     return memberRole === 'leader' || leaderName === userData.name || leaderName === userData.displayName || leaderName === userData.uid;
   }, [effectiveProject, userData]);
 
+  useEffect(() => {
+    if (!effectiveProject) {
+      setIsEditingMetrics(false);
+      return;
+    }
+    setMetricsForm({
+      mrr: String(effectiveProject.financials?.mrr ?? ''),
+      arr: String(effectiveProject.financials?.arr ?? ''),
+      growth: String(effectiveProject.financials?.growth ?? ''),
+      retentionRate: String(effectiveProject.productMetrics?.retentionRate ?? ''),
+      roi: String(effectiveProject.roi ?? ''),
+      cac: String(effectiveProject.cac ?? ''),
+      ltv: String(effectiveProject.ltv ?? ''),
+      burnRate: String(effectiveProject.financials?.burnRate ?? ''),
+      runwayMonths: String(effectiveProject.financials?.runwayMonths ?? ''),
+    });
+    setMetricsError(null);
+  }, [effectiveProject]);
+
+  const handleMetricsFormChange = (field: keyof typeof metricsForm, value: string) => {
+    setMetricsForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleSaveMetrics = async () => {
+    if (!activeProject || !isProjectLeader || !userData?.uid) return;
+
+    const parseNumber = (value: string): number => {
+      const parsed = Number(value.replace(',', '.'));
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
+
+    setIsSavingMetrics(true);
+    setMetricsError(null);
+
+    try {
+      // `setDoc(..., {merge:true})`, não `updateDoc` — mesmo raciocínio de `handleCreateClient`
+      // logo acima: alguns Projetos nunca tiveram `project_stats/{id}` criado no Firestore, e
+      // reafirmar a própria entrada de líder no mesmo write garante que a regra de criação passe
+      // mesmo quando o documento ainda não existe.
+      await setDoc(
+        doc(db, 'project_stats', activeProject.id),
+        {
+          title: activeProject.title,
+          members: { [userData.uid]: 'leader' },
+          financials: {
+            ...activeProject.financials,
+            mrr: parseNumber(metricsForm.mrr),
+            arr: parseNumber(metricsForm.arr),
+            growth: parseNumber(metricsForm.growth),
+            burnRate: parseNumber(metricsForm.burnRate),
+            runwayMonths: parseNumber(metricsForm.runwayMonths),
+          },
+          productMetrics: {
+            ...activeProject.productMetrics,
+            retentionRate: parseNumber(metricsForm.retentionRate),
+          },
+          roi: parseNumber(metricsForm.roi),
+          cac: parseNumber(metricsForm.cac),
+          ltv: parseNumber(metricsForm.ltv),
+        },
+        { merge: true }
+      );
+
+      showAlert('Métricas atualizadas.', { type: 'success' });
+      setIsEditingMetrics(false);
+    } catch (error) {
+      console.error('Erro ao salvar métricas do projeto:', error);
+      const message = error instanceof Error ? error.message : 'Tente novamente.';
+      setMetricsError(message);
+      showAlert(`Não foi possível salvar as métricas: ${message}`, { type: 'error' });
+    } finally {
+      setIsSavingMetrics(false);
+    }
+  };
+
   const clients = useMemo(() => {
     const rawClients = (effectiveProject?.clients || []) as Array<Record<string, unknown>>;
 
@@ -282,21 +374,30 @@ export default function ProjectDashboard() {
       setMemberActionError('Selecione um membro para adicionar.');
       return;
     }
+    if (!userData?.uid) return;
 
     setIsAddingMember(true);
 
     try {
       const projectRef = doc(db, 'project_stats', activeProject.id);
-      await updateDoc(projectRef, {
-        [`members.${newMemberId}`]: newMemberRole,
-      });
+      // `setDoc(..., { merge: true })`, não `updateDoc` — alguns Projetos criados só pelo backend
+      // externo nunca tiveram um documento `project_stats/{id}` escrito no Firestore; `updateDoc`
+      // falha com "not-found" nesse caso (bug relatado: líder de verdade não conseguia gerenciar a
+      // equipe). Reafirmar a própria entrada de líder no mesmo write garante que a regra de
+      // criação (`getProjectRole(request.resource.data) == 'leader'`) passe mesmo quando o
+      // documento ainda não existe.
+      await setDoc(
+        projectRef,
+        { title: activeProject.title, members: { [userData.uid]: 'leader', [newMemberId]: newMemberRole } },
+        { merge: true }
+      );
 
       setNewMemberId('');
       setNewMemberRole('contributor');
       await Promise.all([refreshProjects(), refreshTeamMembers()]);
     } catch (error) {
       console.error('Erro ao adicionar membro:', error);
-      setMemberActionError('Não foi possível adicionar o membro. Tente novamente.');
+      setMemberActionError(error instanceof Error ? `Não foi possível adicionar o membro: ${error.message}` : 'Não foi possível adicionar o membro. Tente novamente.');
     } finally {
       setIsAddingMember(false);
     }
@@ -314,19 +415,22 @@ export default function ProjectDashboard() {
       setMemberActionError('O líder não pode remover a si mesmo do projeto.');
       return;
     }
+    if (!userData?.uid) return;
 
     setRemovingMemberId(uid);
 
     try {
       const projectRef = doc(db, 'project_stats', activeProject.id);
-      await updateDoc(projectRef, {
-        [`members.${uid}`]: deleteField(),
-      });
+      await setDoc(
+        projectRef,
+        { title: activeProject.title, members: { [userData.uid]: 'leader', [uid]: deleteField() } },
+        { merge: true }
+      );
 
       await Promise.all([refreshProjects(), refreshTeamMembers()]);
     } catch (error) {
       console.error('Erro ao remover membro:', error);
-      setMemberActionError('Não foi possível remover o membro. Tente novamente.');
+      setMemberActionError(error instanceof Error ? `Não foi possível remover o membro: ${error.message}` : 'Não foi possível remover o membro. Tente novamente.');
     } finally {
       setRemovingMemberId(null);
     }
@@ -354,22 +458,31 @@ export default function ProjectDashboard() {
       showAlert('Preencha o nome, descrição e um orçamento válido.', { type: 'warning' });
       return;
     }
+    if (!userData?.uid) return;
 
     setIsSavingClient(true);
 
     try {
       const projectRef = doc(db, 'project_stats', activeProject.id);
-      await updateDoc(projectRef, {
-        clients: arrayUnion({
-          name,
-          description,
-          size: clientForm.size,
-          segment: clientForm.segment.trim() || 'Não informado',
-          budget,
-          status: 'Prospect',
-          createdAt: new Date().toISOString(),
-        }),
-      });
+      // `setDoc(..., { merge: true })`, não `updateDoc` — ver comentário em `handleAddMember`
+      // sobre Projetos sem `project_stats/{id}` ainda escrito no Firestore.
+      await setDoc(
+        projectRef,
+        {
+          title: activeProject.title,
+          members: { [userData.uid]: 'leader' },
+          clients: arrayUnion({
+            name,
+            description,
+            size: clientForm.size,
+            segment: clientForm.segment.trim() || 'Não informado',
+            budget,
+            status: 'Prospect',
+            createdAt: new Date().toISOString(),
+          }),
+        },
+        { merge: true }
+      );
 
       setClientForm({
         name: '',
@@ -382,7 +495,7 @@ export default function ProjectDashboard() {
       showAlert('Cliente cadastrado com sucesso.', { type: 'success' });
     } catch (error) {
       console.error('Erro ao cadastrar cliente:', error);
-      showAlert('Não foi possível salvar o cliente. Tente novamente.', { type: 'error' });
+      showAlert(error instanceof Error ? `Não foi possível salvar o cliente: ${error.message}` : 'Não foi possível salvar o cliente. Tente novamente.', { type: 'error' });
     } finally {
       setIsSavingClient(false);
     }
@@ -466,6 +579,14 @@ export default function ProjectDashboard() {
                   users={users}
                   kanbanTasks={kanbanTasks}
                   missions={missions}
+                  isProjectLeader={isProjectLeader}
+                  isEditingMetrics={isEditingMetrics}
+                  onToggleEditMetrics={() => setIsEditingMetrics((prev) => !prev)}
+                  metricsForm={metricsForm}
+                  onMetricsFormChange={handleMetricsFormChange}
+                  onSaveMetrics={handleSaveMetrics}
+                  isSavingMetrics={isSavingMetrics}
+                  metricsError={metricsError}
                 />
               ) : (
                 <ProjectDashboardTabs

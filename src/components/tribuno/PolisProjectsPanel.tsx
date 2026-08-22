@@ -1,5 +1,7 @@
 import { Briefcase, Loader2 } from 'lucide-react';
 import { usePolisProjects } from '../../hooks/usePolisProjects';
+import { useEnrichedProjectFinancials } from '../../hooks/useEnrichedProjectFinancials';
+import CompanyAnalysisPanel from '../CompanyAnalysisPanel';
 
 interface PolisProjectsPanelProps {
   polisId: string;
@@ -7,6 +9,7 @@ interface PolisProjectsPanelProps {
 
 export default function PolisProjectsPanel({ polisId }: PolisProjectsPanelProps) {
   const { projects, loading } = usePolisProjects(polisId);
+  const { projects: analyzedProjects, externalDataAvailable } = useEnrichedProjectFinancials(projects);
 
   return (
     <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
@@ -36,6 +39,12 @@ export default function PolisProjectsPanel({ polisId }: PolisProjectsPanelProps)
               <span className="text-slate-500 font-normal">líder: {project.leaderName ?? '—'}</span>
             </span>
           ))}
+        </div>
+      )}
+
+      {!loading && projects.length > 0 && (
+        <div className="mt-4">
+          <CompanyAnalysisPanel projects={analyzedProjects} loading={false} externalDataAvailable={externalDataAvailable} />
         </div>
       )}
     </div>

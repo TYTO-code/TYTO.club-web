@@ -27,4 +27,9 @@ export interface Mandate {
   startedAt?: unknown;
   endedAt?: unknown;
   endReason?: MandateEndReason;
+  /** Só usado no mandato de Rex em exercício (`role: 'rex'`, `!endedAt`) — quando o Conselho decide
+   * manter o Rex atual em vez de abrir nova eleição ao completar o prazo de 1 ano (Art. II,
+   * "Duração do mandato"). Reinicia a contagem de aviso por mais 1 ano a partir daqui — decisão
+   * explícita do dono do produto: o app só sinaliza e dá o botão, nunca força a reeleição sozinho. */
+  durationWarningAcknowledgedAt?: unknown;
 }

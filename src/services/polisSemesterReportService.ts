@@ -75,6 +75,12 @@ export async function computeSemesterStats({ polisId, bounds, operationalRoles, 
     mediations: mediations.map((m) => ({ contestDecision: m.contestDecision as 'upheld' | 'overturned' | undefined })),
     hasPastSemester,
     lastSemesterReportSubmitted: !!previousReport,
+    // Prosperidade Empresarial (Art. 9º §4º) é um snapshot de estado atual (Tiers dos Projetos ÷
+    // membros ativos agora), não uma métrica "do período" como as demais — fora do escopo deste
+    // relatório por ora; fica `available: false` aqui mesmo já calculada na ranking pública
+    // (`usePolisIPPRanking.ts`).
+    projectTiers: [],
+    activeMemberCount: 0,
   });
 
   return { stats, ipp };

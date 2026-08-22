@@ -50,6 +50,14 @@ export async function closeMandate(uid: string, role: MandateRole, reason: Manda
   });
 }
 
+/**
+ * O Conselho decide manter o Rex atual em vez de abrir nova eleição ao completar o prazo de 1 ano
+ * (Art. II, "Duração do mandato") — reinicia o aviso por mais 1 ano. Ver nota no tipo `Mandate`.
+ */
+export async function acknowledgeMandateDuration(mandateId: string): Promise<void> {
+  await updateDoc(doc(db, 'mandates', mandateId), { durationWarningAcknowledgedAt: serverTimestamp() });
+}
+
 export async function listMandates(uid: string): Promise<Mandate[]> {
   const snap = await getDocs(query(collection(db, 'mandates'), where('uid', '==', uid)));
   return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Mandate, 'id'>) }));

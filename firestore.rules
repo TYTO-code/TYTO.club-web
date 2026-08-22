@@ -613,7 +613,7 @@ service cloud.firestore {
         request.resource.data.uid is string &&
         request.resource.data.countryCode is string;
       allow update: if isAdmin() &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['endedAt', 'endReason']);
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['endedAt', 'endReason', 'durationWarningAcknowledgedAt']);
       allow delete: if false;
     }
 
@@ -830,6 +830,20 @@ service cloud.firestore {
         request.resource.data.eligibleVoterUids is list;
       allow update: if isAdmin() && request.auth.uid in resource.data.eligibleVoterUids;
       allow delete: if false;
+    }
+
+    // Mandato de Voto — o Conselho instrui o Rex antes de uma votação do Dominatium
+    // (`CARTA_INSTITUCIONAL.md` Art. II). A deliberação acontece fora do app; isto só registra o
+    // resultado. Leitura restrita ao autor e ao Rex do próprio país — nunca isAdmin() aqui, porque
+    // neste app todo Conselheiro já é admin e vazaria pra todo o Conselho, não só o Rex.
+    match /vote_mandates/{mandateId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.authorUid == request.auth.uid || isDominatiumFor(resource.data.countryCode));
+      allow create: if isAdmin() &&
+        request.resource.data.authorUid == request.auth.uid &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.instruction is string && request.resource.data.instruction.size() > 0;
+      allow update, delete: if false;
     }
 
     match /dux_mentorias/{mentoriaId} {

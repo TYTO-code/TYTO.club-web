@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { Handshake, Loader2, Sparkles, Star, TrendingUp } from 'lucide-react';
 import { db } from '../../services/firebase';
-import { useCountryProjects } from '../../hooks/useCountryProjects';
+import { useCountryProjects, type CountryProjectEntry } from '../../hooks/useCountryProjects';
+import { calculateProjectIpt, tierFromIpt } from '../../utils/companyTier';
 import {
   approveProjectInvestment,
   designateMentorEmpresarial,
@@ -32,6 +33,13 @@ function useCollectionByCountry<T>(name: string, countryCode: string) {
     return () => unsubscribe();
   }, [name, countryCode]);
   return items;
+}
+
+/** Rótulo da opção do seletor de Projeto — inclui o Tier v1 (`utils/companyTier.ts`) quando disponível, pra dar contexto de saúde do Projeto antes de decidir (ver `CompanyAnalysisPanel.tsx` pro detalhe completo). */
+function projectOptionLabel(project: CountryProjectEntry): string {
+  const { ipt } = calculateProjectIpt({ financials: project.financials, productMetrics: project.productMetrics, roi: project.roi, cac: project.cac, ltv: project.ltv });
+  const tier = tierFromIpt(ipt);
+  return tier ? `${project.title} — ${tier.name} (IPT ${ipt})` : project.title;
 }
 
 export default function FomentoRegioPanel({ countryCode, currentUid, currentName, isRex }: FomentoRegioPanelProps) {
@@ -200,7 +208,7 @@ export default function FomentoRegioPanel({ countryCode, currentUid, currentName
           <form onSubmit={handleInvest} className="flex flex-col gap-2">
             <select value={investProjectId} onChange={(e) => setInvestProjectId(e.target.value)} disabled={busy} className={selectClass}>
               <option value="">Projeto...</option>
-              {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+              {projects.map((p) => <option key={p.id} value={p.id}>{projectOptionLabel(p)}</option>)}
             </select>
             <input type="number" min={1} placeholder="Valor em Dracmas" value={investAmount} onChange={(e) => setInvestAmount(e.target.value)} disabled={busy} className={inputClass} />
             <input type="text" placeholder="Justificativa" value={investJustification} onChange={(e) => setInvestJustification(e.target.value)} disabled={busy} className={inputClass} />
@@ -227,7 +235,7 @@ export default function FomentoRegioPanel({ countryCode, currentUid, currentName
           <form onSubmit={handleDestaque} className="flex flex-col gap-2">
             <select value={destaqueProjectId} onChange={(e) => setDestaqueProjectId(e.target.value)} disabled={busy} className={selectClass}>
               <option value="">Projeto...</option>
-              {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+              {projects.map((p) => <option key={p.id} value={p.id}>{projectOptionLabel(p)}</option>)}
             </select>
             <input type="text" placeholder="Justificativa" value={destaqueJustification} onChange={(e) => setDestaqueJustification(e.target.value)} disabled={busy} className={inputClass} />
             <button type="submit" disabled={busy} className={btnClass}>Conceder</button>
@@ -244,7 +252,7 @@ export default function FomentoRegioPanel({ countryCode, currentUid, currentName
           <form onSubmit={handleDesignateMentor} className="flex flex-col gap-2">
             <select value={mentorProjectId} onChange={(e) => setMentorProjectId(e.target.value)} disabled={busy} className={selectClass}>
               <option value="">Projeto...</option>
-              {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+              {projects.map((p) => <option key={p.id} value={p.id}>{projectOptionLabel(p)}</option>)}
             </select>
             <input type="text" placeholder="UID do mentor" value={mentorUid} onChange={(e) => setMentorUid(e.target.value)} disabled={busy} className={inputClass} />
             <input type="text" placeholder="Nome do mentor" value={mentorName} onChange={(e) => setMentorName(e.target.value)} disabled={busy} className={inputClass} />
@@ -274,11 +282,11 @@ export default function FomentoRegioPanel({ countryCode, currentUid, currentName
           <form onSubmit={handleParceria} className="flex flex-col gap-2">
             <select value={parceriaAId} onChange={(e) => setParceriaAId(e.target.value)} disabled={busy} className={selectClass}>
               <option value="">Projeto A...</option>
-              {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+              {projects.map((p) => <option key={p.id} value={p.id}>{projectOptionLabel(p)}</option>)}
             </select>
             <select value={parceriaBId} onChange={(e) => setParceriaBId(e.target.value)} disabled={busy} className={selectClass}>
               <option value="">Projeto B...</option>
-              {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+              {projects.map((p) => <option key={p.id} value={p.id}>{projectOptionLabel(p)}</option>)}
             </select>
             <button type="submit" disabled={busy} className={btnClass}>Propor parceria</button>
           </form>

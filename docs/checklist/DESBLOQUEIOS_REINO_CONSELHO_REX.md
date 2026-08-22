@@ -43,8 +43,11 @@ do cargo.
 | Concessão de Rex | ✅ Ligado à UI (toggle em `Members.tsx`) |
 | Registro de mandato (Rex e Conselheiro) | ✅ Implementado (v1 — ver nota) |
 | Renúncia de Conselheiro | ✅ Implementado |
-| Fomento à prosperidade empresarial do reino | 🟡 §9º-§12º implementados; §5º-§8º/§14º bloqueados (IPT/ARR sem histórico) |
-| IPR — Índice de Prosperidade Régia | 🟡 Só ARR agregado (`/polis-ranking`) — IPT sem fórmula no repo |
+| Fomento à prosperidade empresarial do reino | 🟡 §9º-§12º implementados; §5º-§8º/§14º bloqueados (sem detecção automática de tendência) |
+| IPR — Índice de Prosperidade Régia | ✅ ARR + IPT agregados (`/polis-ranking`) — IPT v1, não ratificado |
+| Análise de Empresas e Projetos (Tier/IPT v1, painel do Conselheiro) | ✅ Implementado (`CompanyAnalysisPanel.tsx`) |
+| Duração do mandato do Rex (1 ano) | ✅ Implementado (aviso reativo + decisão do Conselho, v1) |
+| Mandato de Voto (Conselho → Rex) | ✅ Implementado (v1 — decisão já combinada fora do app) |
 | Relatório de Atividade do Conselho | ✅ Implementado |
 | Reserva de Dinheiro Real | ✅ Pronto (v1 — só rastreio, decisão explícita) |
 | Guarda Pretoriana | ✅ Implementado (v1) |
@@ -62,10 +65,13 @@ do cargo.
   votantes = mesmos Conselheiros. Botão "Abrir eleição de Rex" no Painel do Conselheiro. **v1 — não
   distingue eleição anual obrigatória de reposição por vacância**: toda eleição resolvida abre um
   mandato novo de 1 ano; o app não rastreia "restante do mandato" pra reposições no meio do ano.
-- [ ] Duração do mandato (1 ano, reeleição obrigatória) — nenhum controle de prazo/expiração existe
-  hoje pra nenhum cargo eletivo; decidir se isso é um job agendado (ver
-  `docs/BACKEND_REQUEST_LOAN_AUTOCOLLECT.md` pro precedente de "este repo não tem Cloud Functions")
-  ou checagem reativa como as demais (`resolveEleicaoIfDue`).
+- [x] **Duração do mandato (1 ano)** — `RexMandateDurationBanner.tsx` no Painel do Conselheiro:
+  checagem reativa (mesmo padrão de `resolveEleicaoIfDue`, sem Cloud Function), mostra um aviso
+  quando o mandato do Rex em exercício completa 365 dias, com dois botões — "Iniciar nova eleição"
+  (`openRexElection()`) ou "Manter o Rex atual" (`acknowledgeMandateDuration`, reinicia o aviso por
+  mais 1 ano). **Decisão explícita do dono do produto**: o app nunca força a reeleição sozinho, só
+  sinaliza e deixa o Conselho decidir — diverge da leitura literal do Art. II ("nova eleição é
+  obrigatória... nunca por inércia"), documentado aqui como divergência consciente, não descuido.
 - [x] Renúncia do Rex — botão dedicado no Painel do Conselheiro (ao lado da renúncia de Conselheiro),
   chama `revokeRex(uid, 'renuncia')`.
 - [x] Prestação de contas semestral do Rex ao Conselho — incorporada ao mesmo
@@ -79,10 +85,13 @@ do cargo.
   `kind`: emenda (30 dias, 2/3 do peso) e caso avocado (7 dias, maioria simples do peso) —
   reaproveita as mesmas fórmulas de peso/quórum já usadas em `economic_disputes`
   (`calculateDominatiumWeights`/`Quorum`/`WeightThreshold`).
-- [ ] Mandato de Voto — mecanismo do Conselho instruir o próprio Rex antes de uma votação do
-  Dominatium. Ainda não existe — e sem um "voto ordinário do dia a dia" além do que já foi
-  construído (mint, disputa econômica, emenda/caso), o valor prático de instruir com antecedência é
-  baixo por enquanto.
+- [x] **Mandato de Voto** — `VoteMandatePanel.tsx` (Painel do Conselheiro), coleção
+  `vote_mandates`. **Decisão explícita do dono do produto**: a deliberação em si acontece fora do
+  app (o Conselho tem um grupo de WhatsApp e decide em conjunto lá) — o painel só registra o
+  resultado já combinado, opcionalmente referenciando um voto específico em `dominatium_cases`.
+  Visibilidade restrita ao Rex em exercício (regra do Firestore usa `isDominatiumFor`, nunca
+  `isAdmin()` — neste app todo Conselheiro já é admin, então `isAdmin()` vazaria pra todo o
+  Conselho, não só o Rex) e a quem escreveu (registro pessoal).
 - [ ] Parceria Inter-Reino (`docs/DOMINATIUM.md` Art. 4) — deliberadamente fora desta rodada: é a
   cadeia de consentimento mais complexa de tudo que ficou nesta lista (2 Rex co-propõem + 2 líderes
   técnicos + 2 Conselhos + voto plenário), pra um cenário que hoje provavelmente não tem uso real
@@ -147,7 +156,9 @@ do cargo.
 
 Implementado em `fomentoRegioService.ts` + `FomentoRegioPanel.tsx` (Painel do Conselheiro), com
 território Projeto→País derivado por `useCountryProjects.ts` (mesmo princípio do
-`usePolisProjects.ts` do Tribuno):
+`usePolisProjects.ts` do Tribuno). Logo acima, `CompanyAnalysisPanel.tsx` agora dá visibilidade
+(Tier v1, IPT, métricas brutas, tendência) antes de decidir — os seletores de Projeto do formulário
+abaixo também mostram Tier + IPT na própria opção:
 
 - [x] Investimento Direto (§9º) — proposto pelo Conselho, aprovado/vetado pelo Rex, credita a
   carteira do líder técnico (Projetos não têm carteira própria neste app), registrado no Ledger.
@@ -156,11 +167,13 @@ território Projeto→País derivado por `useCountryProjects.ts` (mesmo princíp
 - [x] Destaque Régio (§11º).
 - [x] Parceria Reconhecida (§12º) — exige consentimento dos dois líderes técnicos.
 - [ ] **Bloqueados — Plano de recuperação/substituição de líder (§5º-§8º) e Bônus de Desempenho de
-  Caixa (§14º)**: ambos dependem de detectar "IPT ou ARR caiu/cresceu por 2 períodos de avaliação
-  consecutivos", que por sua vez depende de ler o histórico (`financialsHistory`/
-  `productMetricsHistory` em `ProjectStatsWithId`) e calcular o IPT (`docs/CMT_DASHBOARD.md`) —
-  nenhum hook deste app lê essas séries históricas hoje. Escopo maior que o resto deste artigo,
-  fora desta rodada.
+  Caixa (§14º)**: ambos dependem de detectar automaticamente "IPT ou ARR caiu/cresceu por 2
+  períodos de avaliação consecutivos". Agora existe IPT v1 (`utils/companyTier.ts`) e o histórico
+  bruto (`financialsHistory`/`productMetricsHistory`) já é visível pro Conselheiro/Rex em
+  `CompanyAnalysisPanel.tsx` (mini-gráfico de tendência de MRR) — mas a **detecção automática de 2
+  períodos consecutivos** (que dispararia estes dois mecanismos) ainda não existe; hoje é o
+  Conselheiro que precisa olhar o gráfico e decidir manualmente. Escopo maior que o resto deste
+  artigo, fora desta rodada.
 
 Nota: **Fomento local da Polis (Art. 11º de `docs/ADMINISTRACAO_POLIS.md`) agora tem um padrão
 pronto pra espelhar** — ver checklist do Tribuno.
@@ -168,11 +181,12 @@ pronto pra espelhar** — ver checklist do Tribuno.
 ## IPR — Índice de Prosperidade Régia (Art. 8º)
 
 - [x] Implementado em `useReinoIPR.ts`, seção "Índice de Prosperidade Régia" na mesma página
-  `/polis-ranking` — mas **v1 muito mais parcial que o IPP**: o oficial é "IPT + ARR agregado" e só
-  o ARR está disponível (campo `financials.arr`, já existente por Projeto). Diferente do IPP (onde
-  faltava só *ler* dados), aqui falta a própria fórmula — `docs/CMT_DASHBOARD.md`, referenciado por
-  toda a Carta como origem do IPT, **não existe neste repositório**. Exibido como comparativo lado a
-  lado (não ranking competitivo, por explícita instrução do Art. 8º §2º).
+  `/polis-ranking` — soma ARR agregado (`financials.arr`) **e** IPT agregado (`utils/companyTier.ts`,
+  v1 **não ratificado** — `docs/CMT_DASHBOARD.md`, referenciado por toda a Carta como origem oficial
+  do IPT, nunca foi escrito neste repositório, daí a proposta própria). Os dois exibidos separados,
+  nunca somados num único número (unidades diferentes — score 0-100 vs. Reais — a soma literal do
+  §1º não teria leitura útil). Exibido como comparativo lado a lado (não ranking competitivo, por
+  explícita instrução do Art. 8º §2º).
 - [ ] Alerta de queda por 2 semestres consecutivos (§4º) e Bônus de Desempenho Régio por crescimento
   (§6º) — ambos exigem comparar IPR semestre a semestre; não implementados nesta rodada (a fórmula
   do bônus também não foi fixada pelo Dominatium ainda, então não pagaria de qualquer forma, §7º).

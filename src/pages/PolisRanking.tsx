@@ -111,9 +111,11 @@ export default function PolisRankingPage() {
         <div className="bg-cyan-500/[0.06] border border-cyan-500/20 rounded-xl p-5 mb-8 flex gap-3">
           <AlertTriangle className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
           <p className="text-xs text-slate-400">
-            O IPR oficial soma IPT + ARR agregado (Art. 8º §1º). Só o ARR está disponível — o IPT
-            depende de <span className="font-mono">docs/CMT_DASHBOARD.md</span>, que não existe
-            neste repositório (a fórmula em si nunca foi escrita, não é só dado faltando).
+            O IPR oficial soma IPT + ARR agregado (Art. 8º §1º) — exibidos separados abaixo (unidades
+            diferentes, uma soma literal não teria leitura útil). O IPT usado é uma proposta v1{' '}
+            <span className="text-amber-400">não ratificada pelo Dominatium</span> (`utils/companyTier.ts`),
+            já que <span className="font-mono">docs/CMT_DASHBOARD.md</span>, citado como fonte oficial
+            em toda a Carta, nunca foi escrito neste repositório.
           </p>
         </div>
 
@@ -131,7 +133,9 @@ export default function PolisRankingPage() {
                   {COUNTRY_OPTIONS.find((option) => option.code === entry.countryCode)?.label ?? entry.countryCode}
                 </p>
                 <p className="text-xl font-black text-cyan-400 font-mono">R$ {entry.arrAgregado.toLocaleString('pt-BR')}</p>
-                <p className="text-[10px] uppercase tracking-widest text-slate-600">ARR agregado · {entry.projectCount} projeto(s)</p>
+                <p className="text-[10px] uppercase tracking-widest text-slate-600 mb-2">ARR agregado · {entry.projectCount} projeto(s)</p>
+                <p className="text-lg font-black text-violet-400 font-mono">{entry.iptAgregado.toLocaleString('pt-BR')}</p>
+                <p className="text-[10px] uppercase tracking-widest text-slate-600">IPT agregado (v1) · {entry.projectsWithIpt}/{entry.projectCount} com dado</p>
               </div>
             ))}
           </div>

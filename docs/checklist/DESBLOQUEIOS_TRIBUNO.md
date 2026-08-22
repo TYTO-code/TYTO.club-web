@@ -16,9 +16,10 @@
 | 5 | Solicitações ao Conselho Régio (Art. 5º) | ✅ Pronto |
 | 6 | Reserva de Dinheiro Real (Art. 8º §3º) | ✅ Pronto (v1 — só rastreio, decisão explícita) |
 | 7 | Prestação de contas semestral (Art. 7º) | ✅ Pronto |
-| 8 | IPP — Índice de Prosperidade da Polis (Art. 9º) | 🟡 Placar parcial pronto (`/polis-ranking`) — 2/6 sub-índices reais (20/100 peso) |
+| 8 | IPP — Índice de Prosperidade da Polis (Art. 9º) | 🟡 Placar parcial pronto (`/polis-ranking`) — 3/6 sub-índices reais (40/100 peso) |
 | 9 | Fomento à prosperidade empresarial local (Art. 11º) | ✅ Pronto |
 | — | Território Projeto→Polis (bloqueio raiz) | ✅ Resolvido (`usePolisProjects.ts`) |
+| — | Análise de Empresas e Projetos (Tier/IPT v1, não ratificado) | ✅ Pronto (`CompanyAnalysisPanel.tsx`) |
 
 ## Bloqueio raiz comum — Projeto sem Polis
 
@@ -34,8 +35,9 @@ ainda precisa de mais alguma coisa própria:
 
 - **Reserva de Dinheiro Real** — o acesso de uma Polis é proporcional ao ARR agregado dos Projetos
   atribuídos a ela (`docs/ADMINISTRACAO_REINO.md` Art. 12º §3º).
-- **IPP, sub-índice de Prosperidade Empresarial** — soma dos Tiers dos Projetos atribuídos à Polis
-  (`docs/ADMINISTRACAO_POLIS.md` Art. 9º §4º).
+- [x] **IPP, sub-índice de Prosperidade Empresarial** — soma dos Tiers dos Projetos atribuídos à
+  Polis (`docs/ADMINISTRACAO_POLIS.md` Art. 9º §4º) — resolvido, ver seção "Análise de Empresas e
+  Projetos" abaixo.
 - **Fomento local** — Investimento/Destaque/Parceria só fazem sentido sobre empresas que a Polis já
   sabe serem suas.
 
@@ -89,17 +91,38 @@ o que falta em vez de estimar com proxy:
   `polis_mediations`. Peso 15/100.
 - [x] Pontualidade da prestação de contas — agora que a Prestação de Contas (Art. 7º) existe:
   100 se o relatório do último semestre encerrado foi enviado, 0 se não, indisponível só se a Polis
-  ainda não completou seu primeiro semestre. Peso 5/100. **Total coberto: 20/100.**
+  ainda não completou seu primeiro semestre. Peso 5/100.
+- [x] **Prosperidade empresarial** — soma dos Tiers dos Projetos atribuídos à Polis (via
+  `utils/companyTier.ts`, IPT v1 **não ratificado**), dividida pelos membros ativos, normalizada
+  0-100. Wireado em `usePolisIPPRanking.ts`. Projeto sem métricas financeiras suficientes conta
+  Tier 1 (piso) na soma, não é excluído. Peso 20/100. **Total coberto: 40/100.** Não incluído ainda
+  no snapshot do relatório semestral (`polisSemesterReportService.ts`) — é medida de estado atual,
+  não "do período", ver comentário no código.
 - [ ] Engajamento — a criação de missões/eventos locais existe (`polis_missions`), mas não a
   **participação** (quem de fato completou) — essa parte depende do backend externo de missões.
 - [ ] PIB per capita da Polis — falta "valor de contratos fechados" e "Dracmas ganhos por missão",
   que vivem no backend externo; o orçamento usado (parte c da fórmula) é só 1 dos 3 componentes.
 - [ ] Crescimento de XP per capita — precisa de um snapshot histórico de XP por membro no início e
   fim do período; não existe hoje (`users.xp` é só o valor atual, sem histórico).
-- [ ] Prosperidade empresarial — **o bloqueio de território (Projeto→Polis) já foi resolvido**
-  (`usePolisProjects.ts`), mas falta o **Tier de cada Projeto** em si (`docs/EMPRESAS.md` Art. 9º,
-  derivado do IPT/`docs/CMT_DASHBOARD.md`) — esse dado não é lido por nenhum hook ainda; hoje o
-  Painel do Tribuno só lista quais empresas pertencem à Polis, sem somar Tier.
+
+## Análise de Empresas e Projetos (novo, fora do Art. 10º original)
+
+- [x] **IPT/Tier v1, não ratificado** (`src/utils/companyTier.ts`) — âncoras absolutas fixas (ARR,
+  crescimento, retenção, ROI, LTV:CAC, runway), diferente do IPT relativo já existente em
+  `src/utils/ipt.ts` (usado só no ranking admin do CMT Dashboard). Mapeia pros 8 Tiers oficiais
+  (Taberna→Império) de `docs/EMPRESAS.md` Art. 9º §2º. Não dispara bônus real ainda.
+- [x] **`CompanyAnalysisPanel.tsx`** (componente compartilhado, `src/components/`) — lista os
+  Projetos do território com Tier, IPT, breakdown por sub-índice, métricas brutas (ARR, MRR,
+  crescimento, retenção, churn, CAC/LTV, ROI, runway) e um mini-gráfico de tendência (MRR
+  histórico). Montado no Painel do Tribuno (`PolisProjectsPanel.tsx`, escala Polis) e no Painel do
+  Conselheiro (`ConselheiroPanel.tsx`, escala reino).
+- [x] **Fonte de dados: Firestore com fallback pro backend externo** (decisão explícita do dono do
+  produto) — `useCountryProjects.ts`/`usePolisProjects.ts` agora também leem os campos financeiros
+  já presentes em `project_stats` (sempre disponível); `useEnrichedProjectFinancials.ts` sobrepõe
+  os campos mais completos do backend externo de Projetos (`getProjects()`) quando ele estiver
+  acessível, sem quebrar se não estiver.
+- [x] Seletores de Projeto em `FomentoRegioPanel.tsx` e `PolisFomentoPanel.tsx` agora mostram Tier +
+  IPT na própria opção — dá contexto de saúde do Projeto antes de decidir investir/destacar/etc.
 
 - [ ] Decidir se vale publicar um IPP **parcial** (só com os sub-índices disponíveis, pesos
   redistribuídos) antes dos 6 existirem, ou esperar todos — impacto direto no Bônus de Desempenho da

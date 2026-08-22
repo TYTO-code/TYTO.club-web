@@ -2,10 +2,18 @@ import { useEffect, useState } from 'react';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { Handshake, Loader2, Sparkles, Star } from 'lucide-react';
 import { db } from '../../services/firebase';
-import { usePolisProjects } from '../../hooks/usePolisProjects';
+import { usePolisProjects, type PolisProjectEntry } from '../../hooks/usePolisProjects';
 import { grantDestaqueLocal, investLocal, proposeParceriaLocal, respondParceriaLocalConsent } from '../../services/polisFomentoService';
 import { useAlertModal } from '../AlertModalProvider';
+import { calculateProjectIpt, tierFromIpt } from '../../utils/companyTier';
 import type { DestaqueLocal, ParceriaLocal, PolisInvestment } from '../../types/fomentoLocal';
+
+/** Rótulo da opção do seletor de Projeto — inclui o Tier v1 (`utils/companyTier.ts`) quando disponível, mesmo padrão de `FomentoRegioPanel.tsx`. */
+function projectOptionLabel(project: PolisProjectEntry): string {
+  const { ipt } = calculateProjectIpt({ financials: project.financials, productMetrics: project.productMetrics, roi: project.roi, cac: project.cac, ltv: project.ltv });
+  const tier = tierFromIpt(ipt);
+  return tier ? `${project.title} — ${tier.name} (IPT ${ipt})` : project.title;
+}
 
 interface PolisFomentoPanelProps {
   polisId: string;
@@ -145,7 +153,7 @@ export default function PolisFomentoPanel({ polisId, currentUid, currentName }: 
           <form onSubmit={handleInvest} className="flex flex-col gap-2">
             <select value={investProjectId} onChange={(e) => setInvestProjectId(e.target.value)} disabled={busy} className={selectClass}>
               <option value="">Projeto...</option>
-              {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+              {projects.map((p) => <option key={p.id} value={p.id}>{projectOptionLabel(p)}</option>)}
             </select>
             <input type="number" min={1} placeholder="Dracmas" value={investAmount} onChange={(e) => setInvestAmount(e.target.value)} disabled={busy} className={inputClass} />
             <input type="text" placeholder="Justificativa" value={investJustification} onChange={(e) => setInvestJustification(e.target.value)} disabled={busy} className={inputClass} />
@@ -163,7 +171,7 @@ export default function PolisFomentoPanel({ polisId, currentUid, currentName }: 
           <form onSubmit={handleDestaque} className="flex flex-col gap-2">
             <select value={destaqueProjectId} onChange={(e) => setDestaqueProjectId(e.target.value)} disabled={busy} className={selectClass}>
               <option value="">Projeto...</option>
-              {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+              {projects.map((p) => <option key={p.id} value={p.id}>{projectOptionLabel(p)}</option>)}
             </select>
             <input type="text" placeholder="Justificativa" value={destaqueJustification} onChange={(e) => setDestaqueJustification(e.target.value)} disabled={busy} className={inputClass} />
             <button type="submit" disabled={busy} className={btnClass}>{busy ? <Loader2 className="w-3.5 h-3.5 animate-spin mx-auto" /> : 'Conceder'}</button>
@@ -180,11 +188,11 @@ export default function PolisFomentoPanel({ polisId, currentUid, currentName }: 
           <form onSubmit={handleParceria} className="flex flex-col gap-2">
             <select value={parceriaAId} onChange={(e) => setParceriaAId(e.target.value)} disabled={busy} className={selectClass}>
               <option value="">Projeto A...</option>
-              {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+              {projects.map((p) => <option key={p.id} value={p.id}>{projectOptionLabel(p)}</option>)}
             </select>
             <select value={parceriaBId} onChange={(e) => setParceriaBId(e.target.value)} disabled={busy} className={selectClass}>
               <option value="">Projeto B...</option>
-              {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+              {projects.map((p) => <option key={p.id} value={p.id}>{projectOptionLabel(p)}</option>)}
             </select>
             <button type="submit" disabled={busy} className={btnClass}>{busy ? <Loader2 className="w-3.5 h-3.5 animate-spin mx-auto" /> : 'Propor'}</button>
           </form>

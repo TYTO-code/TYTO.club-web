@@ -3,9 +3,14 @@ import { collection, getDocs, query, Timestamp, where } from 'firebase/firestore
 import { db } from '../services/firebase';
 import { usePolisList } from './usePolisList';
 import { calculatePolisIPP, type PolisIPPResult } from '../utils/polisIPP';
+import { calculateProjectIpt, tierFromIpt } from '../utils/companyTier';
+import { parseProjectFinancialsSnapshot } from '../types/projectFinancials';
 import { getPreviousSemesterBounds } from '../utils/semester';
 import { getSemesterReport } from '../services/polisSemesterReportService';
 import type { Polis } from '../types/polis';
+
+/** Tier "piso" atribuído a um Projeto sem métricas financeiras suficientes pra calcular IPT — ver `calculateProsperidadeEmpresarialScore` em `utils/polisIPP.ts`. */
+const FLOOR_TIER = 1;
 
 export interface PolisIPPRankingEntry extends Polis {
   ipp: PolisIPPResult;
@@ -29,6 +34,30 @@ export function usePolisIPPRanking() {
       try {
         const previousSemester = getPreviousSemesterBounds();
 
+        const [usersSnap, projectsSnap] = await Promise.all([getDocs(collection(db, 'users')), getDocs(collection(db, 'project_stats'))]);
+
+        const polisByUid = new Map<string, string | undefined>();
+        const activeMemberCountByPolis = new Map<string, number>();
+        usersSnap.docs.forEach((docSnap) => {
+          const data = docSnap.data();
+          const polisId = data.polisId as string | undefined;
+          polisByUid.set(docSnap.id, polisId);
+          if (polisId && data.accountType !== 'merchant' && data.suspended !== true) {
+            activeMemberCountByPolis.set(polisId, (activeMemberCountByPolis.get(polisId) ?? 0) + 1);
+          }
+        });
+
+        const tiersByPolis = new Map<string, number[]>();
+        projectsSnap.docs.forEach((docSnap) => {
+          const data = docSnap.data() as { members?: Record<string, string> } & Record<string, unknown>;
+          const leaderUid = Object.entries(data.members ?? {}).find(([, role]) => role === 'leader')?.[0];
+          const polisId = leaderUid ? polisByUid.get(leaderUid) : undefined;
+          if (!polisId) return;
+          const { ipt } = calculateProjectIpt(parseProjectFinancialsSnapshot(data));
+          const tier = tierFromIpt(ipt)?.tier ?? FLOOR_TIER;
+          tiersByPolis.set(polisId, [...(tiersByPolis.get(polisId) ?? []), tier]);
+        });
+
         const results = await Promise.all(
           polisList.map(async (polis) => {
             const [mediationsSnap, previousReport] = await Promise.all([
@@ -44,7 +73,13 @@ export function usePolisIPPRanking() {
 
             return {
               ...polis,
-              ipp: calculatePolisIPP({ mediations, hasPastSemester, lastSemesterReportSubmitted: !!previousReport }),
+              ipp: calculatePolisIPP({
+                mediations,
+                hasPastSemester,
+                lastSemesterReportSubmitted: !!previousReport,
+                projectTiers: tiersByPolis.get(polis.id) ?? [],
+                activeMemberCount: activeMemberCountByPolis.get(polis.id) ?? 0,
+              }),
             };
           })
         );
