@@ -4,6 +4,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db, auth } from '../../services/firebase';
 import { useCountryMemberCounts } from '../../hooks/useCountryMemberCounts';
 import { useConselheiroCountsByCountry } from '../../hooks/useConselheiroCountsByCountry';
+import { useReinoStatus } from '../../hooks/useReinoStatus';
 import { calculateCouncilSeats } from '../../utils/councilFormulas';
 import { openConselhoElection } from '../../services/electionService';
 import { openConselhoExclusionVote } from '../../services/conselhoExclusionService';
@@ -15,6 +16,7 @@ export default function CouncilCompositionPanel() {
   const { showAlert } = useAlertModal();
   const { counts: countryMemberCounts, loading: loadingCountryCounts } = useCountryMemberCounts();
   const { counts: conselheiroCounts } = useConselheiroCountsByCountry();
+  const { statuses: reinoStatuses } = useReinoStatus();
   const [openingElectionCode, setOpeningElectionCode] = useState<string | null>(null);
   const [openingExclusionCode, setOpeningExclusionCode] = useState<string | null>(null);
 
@@ -44,10 +46,15 @@ export default function CouncilCompositionPanel() {
               {Object.entries(countryMemberCounts)
                 .sort(([, a], [, b]) => b - a)
                 .map(([code, count]) => {
-                  const seats = calculateCouncilSeats(count);
+                  const isColonia = reinoStatuses[code]?.isColonia ?? false;
+                  const seats = isColonia ? 0 : calculateCouncilSeats(count);
                   const seated = conselheiroCounts[code] ?? 0;
-                  const hasVacancy = seats > seated;
+                  const hasVacancy = !isColonia && seats > seated;
                   const hasExcess = seated > seats;
+                  const metropoleCode = reinoStatuses[code]?.metropoleCountryCode ?? null;
+                  const metropoleLabel = metropoleCode
+                    ? COUNTRY_OPTIONS.find((option) => option.code === metropoleCode)?.label ?? metropoleCode
+                    : null;
                   return (
                     <tr key={code} className="border-b border-white/5 last:border-0">
                       <td className="py-2 pr-4 text-slate-200 font-bold">
@@ -57,6 +64,15 @@ export default function CouncilCompositionPanel() {
                       <td className="py-2 pr-4 font-mono text-red-400 font-bold">{seats}</td>
                       <td className="py-2 pr-4 font-mono text-slate-300">{seated}</td>
                       <td className="py-2 pr-4">
+                        {isColonia && (
+                          <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-md ${
+                            metropoleLabel
+                              ? 'bg-white/5 border border-white/10 text-slate-400'
+                              : 'bg-amber-500/10 border border-amber-500/30 text-amber-300'
+                          }`}>
+                            {metropoleLabel ? `Colônia — administrada por ${metropoleLabel}` : 'Colônia — Metrópole não designada'}
+                          </span>
+                        )}
                         {hasVacancy && (
                           <button
                             type="button"

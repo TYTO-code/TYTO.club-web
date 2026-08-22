@@ -250,6 +250,12 @@ service cloud.firestore {
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.countryCode == countryCode;
     }
 
+    function isConselheiroFor(countryCode) {
+      return isAuthenticated() &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.conselheiro == true &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.countryCode == countryCode;
+    }
+
     /** Qualquer Rex em exercício, de qualquer país — usado só pra Eventos Globais
      * (`community_events`), que não têm um "dono" institucional único na Carta. */
     function isAnyDominatium() {
@@ -754,6 +760,24 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Colônias e Metrópoles (docs/COLONIAS_E_METROPOLES.md) — só a designação de Metrópole é
+    // persistida aqui; o status de Colônia em si é sempre calculado ao vivo no cliente
+    // (useCountryMemberCounts + isColoniaStatus), nunca armazenado, pra nunca dessincronizar
+    // (Art. 1º §3º: "verificada automaticamente... não é autodeclaração"). A designação é
+    // permanente (Art. 2º §4º) — o split create/update abaixo torna isso estrutural, não só
+    // uma checagem de conveniência no client (ver reinoService.ts).
+    match /reinos/{countryCode} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() &&
+        request.resource.data.metropoleCountryCode is string &&
+        request.resource.data.metropoleCountryCode != countryCode &&
+        request.resource.data.metropoleAssignedByUid == request.auth.uid;
+      allow update: if isAdmin() && resource.data.metropoleCountryCode == null &&
+        request.resource.data.metropoleCountryCode != countryCode &&
+        request.resource.data.metropoleAssignedByUid == request.auth.uid;
+      allow delete: if false;
+    }
+
     match /reserva_requests/{requestId} {
       allow read: if isAuthenticated();
       allow create: if isAuthenticated() &&
@@ -777,7 +801,10 @@ service cloud.firestore {
 
     match /polis/{polisId} {
       allow read: if isAuthenticated();
-      allow create: if isAdmin();
+      // Conselheiro cria Polis só no próprio reino (docs/POLIS.md Art. 4º §1º trata a criação
+      // como ação do Conselho Régio sobre o próprio território, nunca cross-reino); admin cria
+      // em qualquer país.
+      allow create: if isAdmin() || isConselheiroFor(request.resource.data.countryCode);
       // O Tribuno em exercício pode nomear/remover responsáveis operacionais locais —
       // poder exclusivo, sem aprovação do Conselho (docs/ADMINISTRACAO_POLIS.md Art. 2º §2º).
       // Restrito a esse único campo; tudo o mais (tribunoUid, name, countryCode) fica com o admin.

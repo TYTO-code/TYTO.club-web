@@ -197,7 +197,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
             {userData?.countryCode && uid && (
               <VoteMandatePanel countryCode={userData.countryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} isRex={isRex} />
             )}
-            <PolisManagementPanel />
+            <PolisManagementPanel countryCode={userData?.countryCode} isAdmin={userData?.admin === true} />
             {userData?.countryCode && (
               <CompanyAnalysisPanel projects={analyzedProjects} loading={loadingProjects} externalDataAvailable={externalDataAvailable} />
             )}

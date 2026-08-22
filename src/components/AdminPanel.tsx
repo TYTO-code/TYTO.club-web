@@ -28,6 +28,7 @@ import PolisBudgetApprovalQueue from './PolisBudgetApprovalQueue';
 import PolisMediationContestQueue from './PolisMediationContestQueue';
 import PolisCouncilRequestApprovalQueue from './PolisCouncilRequestApprovalQueue';
 import VacanciaTotalPanel from './council/VacanciaTotalPanel';
+import MetropoleAssignmentPanel from './council/MetropoleAssignmentPanel';
 
 export default function AdminPanel() {
   const { showAlert, showConfirm } = useAlertModal();
@@ -698,6 +699,7 @@ export default function AdminPanel() {
       {activeTab === 'council' && (
         <div className="flex flex-col gap-6">
           <VacanciaTotalPanel />
+          <MetropoleAssignmentPanel />
 
           <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
             <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">

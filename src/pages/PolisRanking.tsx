@@ -2,12 +2,14 @@ import { AlertTriangle, Landmark, Loader2, Trophy } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import { usePolisIPPRanking } from '../hooks/usePolisIPPRanking';
 import { useReinoIPR } from '../hooks/useReinoIPR';
+import { useReinoStatus } from '../hooks/useReinoStatus';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 
 export default function PolisRankingPage() {
   const { rankings, loading } = usePolisIPPRanking();
   const coveredWeight = rankings[0]?.ipp.coveredWeight ?? 0;
   const { entries: iprEntries, loading: loadingIpr } = useReinoIPR();
+  const { statuses: reinoStatuses } = useReinoStatus();
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-amber-500/30">
@@ -129,9 +131,16 @@ export default function PolisRankingPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {iprEntries.map((entry) => (
               <div key={entry.countryCode} className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-5">
-                <p className="text-sm font-bold text-white mb-1">
-                  {COUNTRY_OPTIONS.find((option) => option.code === entry.countryCode)?.label ?? entry.countryCode}
-                </p>
+                <div className="flex items-center gap-2 mb-1">
+                  <p className="text-sm font-bold text-white">
+                    {COUNTRY_OPTIONS.find((option) => option.code === entry.countryCode)?.label ?? entry.countryCode}
+                  </p>
+                  {reinoStatuses[entry.countryCode]?.isColonia && (
+                    <span className="text-[9px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300">
+                      Colônia
+                    </span>
+                  )}
+                </div>
                 <p className="text-xl font-black text-cyan-400 font-mono">R$ {entry.arrAgregado.toLocaleString('pt-BR')}</p>
                 <p className="text-[10px] uppercase tracking-widest text-slate-600 mb-2">ARR agregado · {entry.projectCount} projeto(s)</p>
                 <p className="neon-text text-lg font-black font-mono">{entry.iptAgregado.toLocaleString('pt-BR')}</p>
