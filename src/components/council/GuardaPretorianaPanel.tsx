@@ -12,6 +12,7 @@ import {
   resolveGuardaRequest,
 } from '../../services/guardaPretorianaService';
 import { useAlertModal } from '../AlertModalProvider';
+import { useCountryRoster } from '../../hooks/useCountryRoster';
 import type { GuardaMember, GuardaRequest, GuardaRequestKind } from '../../types/guardaPretoriana';
 
 interface GuardaPretorianaPanelProps {
@@ -42,9 +43,15 @@ export default function GuardaPretorianaPanel({ countryCode, currentUid, current
   const { showAlert } = useAlertModal();
   const members = useCollectionByCountry<GuardaMember>('guarda_pretoriana_members', countryCode).filter((m) => m.status !== 'removed');
   const requests = useCollectionByCountry<GuardaRequest>('guarda_requests', countryCode);
+  const { roster } = useCountryRoster(countryCode);
 
+  const activeMemberUids = new Set(members.map((m) => m.uid));
   const [nomineeUid, setNomineeUid] = useState('');
   const [nomineeName, setNomineeName] = useState('');
+  const [nomineeSearch, setNomineeSearch] = useState('');
+  const nomineeMatches = nomineeSearch.trim()
+    ? roster.filter((m) => !activeMemberUids.has(m.uid) && m.name.toLowerCase().includes(nomineeSearch.toLowerCase()))
+    : [];
   const [requestKind, setRequestKind] = useState<GuardaRequestKind>('solicitacao_padrao');
   const [requestScope, setRequestScope] = useState('');
   const [busy, setBusy] = useState(false);
@@ -58,6 +65,7 @@ export default function GuardaPretorianaPanel({ countryCode, currentUid, current
       await nominateGuardaMember(nomineeUid.trim(), nomineeName.trim(), countryCode, currentUid, currentName);
       setNomineeUid('');
       setNomineeName('');
+      setNomineeSearch('');
       showAlert('Indicado — aguardando ratificação do Dominatium.', { type: 'success' });
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível indicar.', { type: 'error' });
@@ -96,9 +104,43 @@ export default function GuardaPretorianaPanel({ countryCode, currentUid, current
         <div className="bg-black/20 border border-white/5 rounded-lg p-4">
           <p className="text-xs font-bold text-slate-300 mb-2">Composição</p>
           <form onSubmit={handleNominate} className="flex flex-col gap-2 mb-3">
-            <input type="text" placeholder="UID do membro" value={nomineeUid} onChange={(e) => setNomineeUid(e.target.value)} disabled={busy} className="bg-black/50 border border-white/10 rounded-lg text-sm text-white h-9 px-3 outline-none" />
-            <input type="text" placeholder="Nome" value={nomineeName} onChange={(e) => setNomineeName(e.target.value)} disabled={busy} className="bg-black/50 border border-white/10 rounded-lg text-sm text-white h-9 px-3 outline-none" />
-            <button type="submit" disabled={busy} className="bg-red-600 hover:bg-red-500 disabled:opacity-50 h-9 rounded-lg font-bold uppercase tracking-widest text-white text-[10px]">Indicar</button>
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Buscar membro pelo nome..."
+                value={nomineeSearch}
+                onChange={(e) => {
+                  setNomineeSearch(e.target.value);
+                  setNomineeUid('');
+                  setNomineeName('');
+                }}
+                disabled={busy}
+                className="w-full bg-black/50 border border-white/10 rounded-lg text-sm text-white h-9 px-3 outline-none"
+              />
+              {nomineeSearch.trim().length > 0 && !nomineeUid && (
+                <div className="absolute z-50 w-full mt-1 bg-slate-900 border border-white/10 rounded-lg shadow-xl shadow-black/40 max-h-48 overflow-y-auto">
+                  {nomineeMatches.length === 0 ? (
+                    <div className="p-3 text-slate-500 text-xs">Nenhum membro encontrado.</div>
+                  ) : (
+                    nomineeMatches.map((m) => (
+                      <button
+                        key={m.uid}
+                        type="button"
+                        onClick={() => {
+                          setNomineeUid(m.uid);
+                          setNomineeName(m.name);
+                          setNomineeSearch(m.name);
+                        }}
+                        className="w-full text-left px-3 py-2 hover:bg-white/5 transition-colors text-sm text-slate-100"
+                      >
+                        {m.name}
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+            <button type="submit" disabled={busy || !nomineeUid} className="bg-red-600 hover:bg-red-500 disabled:opacity-50 h-9 rounded-lg font-bold uppercase tracking-widest text-white text-[10px]">Indicar</button>
           </form>
           <div className="flex flex-col gap-2">
             {members.map((m) => (
