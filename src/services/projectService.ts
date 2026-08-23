@@ -1,4 +1,6 @@
-import { auth } from "./firebase";
+import { doc, getDoc, setDoc } from "firebase/firestore";
+
+import { auth, db } from "./firebase";
 
 import type { ProjectStats } from "../config/projectCodex";
 
@@ -242,6 +244,12 @@ export async function createProject(
   return data.project;
 }
 
+// Provisório: grava direto no Firestore (`project_stats/{id}`) em vez de `PATCH
+// /api/projects/:id` no backend externo — essa rota não está implementada lá ainda (responde
+// "Route not found."). As regras do Firestore já autorizam o líder do projeto (ou admin) a
+// escrever neste documento (`firestore.rules` match /project_stats/{statsId}), mesmo padrão já
+// usado por `handleSaveMetrics` em `ProjectDashboard.tsx` — não abre nenhuma permissão nova.
+// Reverter pro REST assim que a rota existir no backend.
 export async function updateProject(
   projectId: string,
   input: UpdateProjectInput
@@ -252,29 +260,17 @@ export async function updateProject(
     throw new Error("ID do projeto inválido.");
   }
 
-  const token = await getAuthToken();
-
-  const response = await fetch(
-    `${PROJECTS_API}/${encodeURIComponent(normalizedProjectId)}`,
-    {
-      method: "PATCH",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(input),
-    }
-  );
-
-  if (!response.ok) {
-    const message = await parseApiError(response);
-    throw new Error(message);
+  if (!auth.currentUser) {
+    throw new Error("Usuário não autenticado.");
   }
 
-  const data = (await response.json()) as {
-    project: ProjectStatsWithId;
-  };
+  const projectRef = doc(db, "project_stats", normalizedProjectId);
+  await setDoc(projectRef, input, { merge: true });
 
-  return data.project;
+  const snap = await getDoc(projectRef);
+  if (!snap.exists()) {
+    throw new Error("Projeto não encontrado.");
+  }
+
+  return { id: snap.id, ...(snap.data() as Omit<ProjectStatsWithId, "id">) };
 }

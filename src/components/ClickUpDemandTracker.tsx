@@ -1,5 +1,6 @@
-import React, { useMemo } from 'react';
-import { Kanban, ShieldAlert, CheckCircle, Clock, AlertCircle } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Kanban, ShieldAlert, CheckCircle, Clock, Loader2, AlertTriangle } from 'lucide-react';
+import { getClickUpTasks, type ClickUpTaskCard } from '../services/clickupService';
 
 interface ClickUpDemandTrackerProps {
   workspaceId?: string;
@@ -8,17 +9,91 @@ interface ClickUpDemandTrackerProps {
   kanbanTasks: any[];
 }
 
-export default function ClickUpDemandTracker({ workspaceId, projectTitle, maxHeight = 'max-h-[500px]', kanbanTasks }: ClickUpDemandTrackerProps) {
-  
-  // Organiza as tarefas reais em colunas organizadas
-  const taskGroups = useMemo(() => {
-    const todo = kanbanTasks.filter((t: any) => t.status?.toLowerCase() === 'todo' || t.status?.toLowerCase() === 'backlog' || !t.status);
-    const inProgress = kanbanTasks.filter((t: any) => t.status?.toLowerCase() === 'in_progress' || t.status?.toLowerCase() === 'doing');
-    const done = kanbanTasks.filter((t: any) => t.status?.toLowerCase() === 'done' || t.status?.toLowerCase() === 'complete');
-    return { todo, inProgress, done };
-  }, [kanbanTasks]);
+interface DisplayTask {
+  id: string;
+  title: string;
+  status: string;
+  priority: string;
+}
 
-  const totalTasks = kanbanTasks.length;
+function bucketOf(status: string): 'todo' | 'inProgress' | 'done' {
+  const s = status.toLowerCase();
+  if (/done|complete|closed|entregue/.test(s)) return 'done';
+  if (/progress|doing|review|execu/.test(s)) return 'inProgress';
+  return 'todo';
+}
+
+function fromClickUp(task: ClickUpTaskCard): DisplayTask {
+  return { id: task.id, title: task.name, status: task.status.status, priority: task.priority.priority };
+}
+
+function fromKanban(task: any, index: number): DisplayTask {
+  return {
+    id: String(task.id ?? index),
+    title: String(task.title || task.name || 'Sem Título'),
+    status: String(task.status || ''),
+    priority: String(task.priority || 'Média'),
+  };
+}
+
+/** Mostra as tasks reais do ClickUp quando o Projeto tem `clickupWorkspaceId` configurado
+ * (buscadas via backend, nunca direto do navegador — ver `services/clickupService.ts`); sem
+ * Workspace configurado, ou se a busca falhar, cai pro Kanban interno (`project_stats.kanbanTasks`). */
+export default function ClickUpDemandTracker({ workspaceId, projectTitle, maxHeight = 'max-h-[500px]', kanbanTasks }: ClickUpDemandTrackerProps) {
+  const [liveTasks, setLiveTasks] = useState<ClickUpTaskCard[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!workspaceId) {
+      setLiveTasks(null);
+      setError(null);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    getClickUpTasks(workspaceId)
+      .then((tasks) => {
+        if (!cancelled) setLiveTasks(tasks);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error('Erro ao buscar tasks do ClickUp:', err);
+        setError(err instanceof Error ? err.message : 'Não foi possível buscar as tasks do ClickUp.');
+        setLiveTasks(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [workspaceId]);
+
+  const usingClickUp = Boolean(workspaceId && liveTasks);
+
+  const displayTasks = useMemo<DisplayTask[]>(() => {
+    if (usingClickUp) return liveTasks!.map(fromClickUp);
+    return kanbanTasks.map(fromKanban);
+  }, [usingClickUp, liveTasks, kanbanTasks]);
+
+  const taskGroups = useMemo(() => {
+    const todo = displayTasks.filter((t) => bucketOf(t.status) === 'todo');
+    const inProgress = displayTasks.filter((t) => bucketOf(t.status) === 'inProgress');
+    const done = displayTasks.filter((t) => bucketOf(t.status) === 'done');
+    return { todo, inProgress, done };
+  }, [displayTasks]);
+
+  const totalTasks = displayTasks.length;
+
+  const sourceLabel = loading
+    ? 'Conectando ao ClickUp...'
+    : error
+      ? 'ClickUp indisponível — usando Kanban local'
+      : usingClickUp
+        ? `ClickUp (${workspaceId})`
+        : 'Firebase Kanban';
 
   return (
     <div className="p-6 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col h-full">
@@ -27,8 +102,9 @@ export default function ClickUpDemandTracker({ workspaceId, projectTitle, maxHei
           <Kanban className="w-4 h-4 text-cyan-400" />
           <div>
             <h3 className="text-xs font-mono uppercase tracking-widest text-white">Demand Tracker</h3>
-            <p className="text-[10px] font-mono text-slate-500 mt-0.5">
-              Integrado: {workspaceId ? `ClickUp (${workspaceId})` : 'Firebase Kanban'}
+            <p className="text-[10px] font-mono text-slate-500 mt-0.5 flex items-center gap-1.5">
+              {loading && <Loader2 className="w-3 h-3 animate-spin" />}
+              Integrado: {sourceLabel}
             </p>
           </div>
         </div>
@@ -36,6 +112,13 @@ export default function ClickUpDemandTracker({ workspaceId, projectTitle, maxHei
           {totalTasks} Demandas Reais
         </span>
       </div>
+
+      {error && (
+        <div className="mb-4 flex items-start gap-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <p className="text-xs text-amber-300">{error}</p>
+        </div>
+      )}
 
       {totalTasks === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center p-8 border border-dashed border-white/10 rounded-xl text-center">
@@ -51,12 +134,12 @@ export default function ClickUpDemandTracker({ workspaceId, projectTitle, maxHei
               <span className="text-[10px] font-mono text-slate-500 bg-slate-900 px-1.5 rounded">{taskGroups.todo.length}</span>
             </div>
             <div className="space-y-2">
-              {taskGroups.todo.map((task: any, index: number) => (
-                <div key={task.id || index} className="p-3 rounded-lg bg-white/5 border border-white/10">
-                  <h4 className="text-xs font-bold text-white leading-relaxed">{task.title || task.name || 'Sem Título'}</h4>
+              {taskGroups.todo.map((task) => (
+                <div key={task.id} className="p-3 rounded-lg bg-white/5 border border-white/10">
+                  <h4 className="text-xs font-bold text-white leading-relaxed">{task.title}</h4>
                   <div className="mt-3 flex justify-between items-center text-[9px] font-mono text-slate-500">
                     <span className="flex items-center gap-1 text-slate-400"><Clock className="w-2.5 h-2.5" /> Pendente</span>
-                    <span className="uppercase text-amber-500">{task.priority || 'Média'}</span>
+                    <span className="uppercase text-amber-500">{task.priority}</span>
                   </div>
                 </div>
               ))}
@@ -70,12 +153,12 @@ export default function ClickUpDemandTracker({ workspaceId, projectTitle, maxHei
               <span className="text-[10px] font-mono text-cyan-400 bg-cyan-950/20 border border-cyan-500/10 px-1.5 rounded">{taskGroups.inProgress.length}</span>
             </div>
             <div className="space-y-2">
-              {taskGroups.inProgress.map((task: any, index: number) => (
-                <div key={task.id || index} className="p-3 rounded-lg bg-white/5 border border-cyan-500/10 shadow-lg shadow-cyan-950/10">
-                  <h4 className="text-xs font-bold text-white leading-relaxed">{task.title || task.name || 'Sem Título'}</h4>
+              {taskGroups.inProgress.map((task) => (
+                <div key={task.id} className="p-3 rounded-lg bg-white/5 border border-cyan-500/10 shadow-lg shadow-cyan-950/10">
+                  <h4 className="text-xs font-bold text-white leading-relaxed">{task.title}</h4>
                   <div className="mt-3 flex justify-between items-center text-[9px] font-mono">
                     <span className="flex items-center gap-1 text-cyan-400 animate-pulse">● Rodando</span>
-                    <span className="uppercase text-slate-500">{task.assignee || 'Squad'}</span>
+                    <span className="uppercase text-slate-500">{task.priority}</span>
                   </div>
                 </div>
               ))}
@@ -89,9 +172,9 @@ export default function ClickUpDemandTracker({ workspaceId, projectTitle, maxHei
               <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/20 border border-emerald-500/10 px-1.5 rounded">{taskGroups.done.length}</span>
             </div>
             <div className="space-y-2">
-              {taskGroups.done.map((task: any, index: number) => (
-                <div key={task.id || index} className="p-3 rounded-lg bg-white/5 border border-emerald-500/10 opacity-70">
-                  <h4 className="text-xs font-bold text-slate-300 leading-relaxed line-through">{task.title || task.name || 'Sem Título'}</h4>
+              {taskGroups.done.map((task) => (
+                <div key={task.id} className="p-3 rounded-lg bg-white/5 border border-emerald-500/10 opacity-70">
+                  <h4 className="text-xs font-bold text-slate-300 leading-relaxed line-through">{task.title}</h4>
                   <div className="mt-3 flex justify-between items-center text-[9px] font-mono text-emerald-400">
                     <span className="flex items-center gap-1"><CheckCircle className="w-2.5 h-2.5" /> Concluído</span>
                     <span className="text-slate-500">Pronto</span>

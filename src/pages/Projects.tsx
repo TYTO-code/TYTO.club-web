@@ -23,6 +23,7 @@ import {
   type UpdateProjectInput,
 } from '../services/projectService';
 import { db } from '../services/firebase';
+import { extractClickUpWorkspaceId } from '../utils/clickup';
 
 import { useTranslation } from '../hooks/useTranslation';
 
@@ -461,7 +462,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
                     </label>
                     <input
                       value={editClickupWorkspaceId}
-                      onChange={(e) => setEditClickupWorkspaceId(e.target.value)}
+                      onChange={(e) => setEditClickupWorkspaceId(extractClickUpWorkspaceId(e.target.value))}
                       placeholder={t.projects.clickupPlaceholder}
                       className="mt-2 w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
                     />

@@ -34,11 +34,17 @@ export default function ProjectInvestmentPanel({ totalApprovedNationalInvestment
     <div className="p-5 rounded-xl bg-white/[0.03] border border-white/10">
       <div className="flex items-center gap-2 mb-1">
         <TrendingUp className="w-4 h-4 text-violet-400" />
-        <h3 className="text-sm font-bold text-white">Integração com Projetos — IPT/ROI vs. DRC</h3>
+        <h3 className="text-sm font-bold text-white">Integração com Projetos — Ranking Relativo vs. DRC</h3>
       </div>
       <p className="text-xs text-slate-500 mb-5">
-        Ranking de projetos por IPT (que já pondera ROI) ao lado de métricas globais de Dracmas — só correlação, sem
-        nenhum fluxo de dinheiro novo.
+        Ranking de projetos por um score comparativo (pondera ROI, normalizado contra o maior valor entre os
+        projetos ativos agora) ao lado de métricas globais de Dracmas — só correlação, sem nenhum fluxo de dinheiro
+        novo.{' '}
+        <span className="text-amber-400/90">
+          Este score não é o mesmo IPT/Tier oficial do projeto (exibido no Dashboard de Projetos e no ranking do
+          Conselheiro/Tribuno) — muda conforme quais projetos existem no conjunto comparado agora, em vez de usar
+          âncoras fixas.
+        </span>
       </p>
 
       <div className="grid grid-cols-2 gap-3 mb-5">
@@ -64,7 +70,7 @@ export default function ProjectInvestmentPanel({ totalApprovedNationalInvestment
             <thead>
               <tr className="text-left text-[10px] uppercase tracking-widest text-slate-500 border-b border-white/10">
                 <th className="py-2 pr-4 font-bold">Projeto</th>
-                <th className="py-2 pr-4 font-bold">IPT</th>
+                <th className="py-2 pr-4 font-bold" title="Score relativo deste ranking — não é o IPT/Tier oficial do projeto.">Score Relativo</th>
                 <th className="py-2 pr-4 font-bold">ROI</th>
                 <th className="py-2 pr-4 font-bold">ARR</th>
               </tr>

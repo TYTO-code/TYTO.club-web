@@ -83,12 +83,12 @@ export default function ProjectDashboard() {
   const { users, loading: usersLoading } = useUsers(userData?.uid);
   const { projects, loading: projectsLoading, refreshProjects } = useProjectStats();
   const isAdmin = userData?.admin === true;
+  // Só projetos dos quais o usuário é membro — sem bypass de admin, por pedido explícito: o
+  // Dashboard de Projetos mostra o que é seu, não todo o portfólio da plataforma.
   const availableProjects = useMemo(() => {
-    const allProjects = projects || [];
-    if (isAdmin) return allProjects;
     if (!userData?.uid) return [];
-    return allProjects.filter((project) => Boolean(project.members?.[userData.uid]));
-  }, [projects, isAdmin, userData?.uid]);
+    return (projects || []).filter((project) => Boolean(project.members?.[userData.uid]));
+  }, [projects, userData?.uid]);
   const { teamMembers: projectTeamMembers, loading: projectTeamLoading, refreshTeamMembers } = useProjectTeamMembers(selectedProjectId);
   const { missions, loading: missionsLoading } = useMissions(
     selectedProjectId || null,
