@@ -289,7 +289,7 @@ export default function EleicoesPage({ userData }: EleicoesPageProps) {
 
             {canNominate && <NominateForm eleicao={eleicao} onNominate={(nomineeUid, name) => void handleNominate(eleicao, nomineeUid, name)} />}
 
-            {canVote && candidatePool.length > 0 && (
+            {canVote && (
               <div className="flex flex-wrap gap-2 mt-2">
                 {candidatePool.map((cUid) => {
                   const candidate = eleicao.candidates?.[cUid];

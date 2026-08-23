@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Crown, Landmark, Loader2, LogOut, ShieldOff, Trophy, Vote } from 'lucide-react';
+import { Building2, Crown, Landmark, Loader2, LogOut, ShieldOff, Trophy, Users, Vote } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import CouncilCompositionPanel from '../components/council/CouncilCompositionPanel';
 import ExclusionVotingPanel from '../components/council/ExclusionVotingPanel';
@@ -24,7 +24,10 @@ import { useAlertModal } from '../components/AlertModalProvider';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 import { useCountryProjects } from '../hooks/useCountryProjects';
 import { useEnrichedProjectFinancials } from '../hooks/useEnrichedProjectFinancials';
+import { useReinoStatus } from '../hooks/useReinoStatus';
+import { usePolisList } from '../hooks/usePolisList';
 import CommunityEventPanel from '../components/CommunityEventPanel';
+import VideoManagementPanel from '../components/council/VideoManagementPanel';
 
 interface ConselheiroPanelProps {
   userData: { uid?: string; id?: string; name?: string; admin?: boolean; conselheiro?: boolean; dominatium?: boolean; countryCode?: string };
@@ -46,6 +49,19 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
   const [isRenouncing, setIsRenouncing] = useState(false);
   const [isRenouncingRex, setIsRenouncingRex] = useState(false);
   const [isOpeningRexElection, setIsOpeningRexElection] = useState(false);
+
+  // Colônias administradas por este reino como Metrópole (docs/COLONIAS_E_METROPOLES.md Art. 3º) —
+  // painéis territoriais abaixo trocam de país conforme a aba selecionada, sem duplicar UI por Colônia.
+  const { statuses: reinoStatuses } = useReinoStatus();
+  const administeredColonies = Object.values(reinoStatuses).filter(
+    (status) => status.isColonia && status.metropoleCountryCode === userData?.countryCode
+  );
+  const [selectedCountryCode, setSelectedCountryCode] = useState<string | null>(null);
+  const activeCountryCode = selectedCountryCode ?? userData?.countryCode;
+  const activeCountryLabel = activeCountryCode
+    ? COUNTRY_OPTIONS.find((option) => option.code === activeCountryCode)?.label ?? activeCountryCode
+    : null;
+  const { polisList } = usePolisList();
 
   async function handleRenounceRex() {
     if (!uid) return;
@@ -197,20 +213,98 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
             {userData?.countryCode && uid && (
               <VoteMandatePanel countryCode={userData.countryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} isRex={isRex} />
             )}
-            <PolisManagementPanel countryCode={userData?.countryCode} isAdmin={userData?.admin === true} />
+            {administeredColonies.length > 0 && (
+              <div>
+                <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                  <Landmark className="w-4 h-4 text-amber-400" />
+                  Minhas Colônias
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
+                  {administeredColonies.map((colonia) => {
+                    const coloniaLabel = COUNTRY_OPTIONS.find((option) => option.code === colonia.countryCode)?.label ?? colonia.countryCode;
+                    const coloniaPolisCount = polisList.filter((polis) => polis.countryCode === colonia.countryCode).length;
+                    const progressPercent = Math.min(100, (colonia.activeMemberCount / 10) * 100);
+                    const isActive = activeCountryCode === colonia.countryCode;
+                    return (
+                      <button
+                        key={colonia.countryCode}
+                        type="button"
+                        onClick={() => setSelectedCountryCode(colonia.countryCode)}
+                        className={`text-left hud-corners-amber bg-white/[0.03] border p-4 transition-colors ${
+                          isActive ? 'border-amber-500/50 bg-amber-500/[0.06]' : 'border-amber-500/15 hover:border-amber-500/30'
+                        }`}
+                      >
+                        <p className="text-sm font-bold text-white mb-2">{coloniaLabel}</p>
+                        <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
+                          <Users className="w-3.5 h-3.5 text-amber-400" />
+                          <span className="font-mono">{colonia.activeMemberCount}/10 membros ativos</span>
+                        </div>
+                        <div className="w-full h-1.5 bg-black/40 rounded-full overflow-hidden mb-2">
+                          <div className="h-full bg-amber-500" style={{ width: `${progressPercent}%` }} />
+                        </div>
+                        <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                          <Building2 className="w-3.5 h-3.5 text-amber-400" />
+                          <span className="font-mono">{coloniaPolisCount} Polis</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {administeredColonies.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedCountryCode(null)}
+                  className={`text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full border transition-colors ${
+                    activeCountryCode === userData?.countryCode
+                      ? 'bg-violet-500/15 border-violet-500/30 text-violet-300'
+                      : 'bg-white/5 border-white/10 text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {countryLabel} · meu reino
+                </button>
+                {administeredColonies.map((colonia) => {
+                  const coloniaLabel = COUNTRY_OPTIONS.find((option) => option.code === colonia.countryCode)?.label ?? colonia.countryCode;
+                  return (
+                    <button
+                      key={colonia.countryCode}
+                      type="button"
+                      onClick={() => setSelectedCountryCode(colonia.countryCode)}
+                      className={`text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full border transition-colors ${
+                        activeCountryCode === colonia.countryCode
+                          ? 'bg-violet-500/15 border-violet-500/30 text-violet-300'
+                          : 'bg-white/5 border-white/10 text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {coloniaLabel} · Colônia
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {administeredColonies.length > 0 && activeCountryCode !== userData?.countryCode && (
+              <p className="text-xs text-amber-300">
+                Administrando {activeCountryLabel} como Metrópole (Art. 3º) — em nome do Conselho de {countryLabel}.
+              </p>
+            )}
+
+            <PolisManagementPanel key={activeCountryCode} countryCode={activeCountryCode} isAdmin={userData?.admin === true} />
             {userData?.countryCode && (
               <CompanyAnalysisPanel projects={analyzedProjects} loading={loadingProjects} externalDataAvailable={externalDataAvailable} />
             )}
-            {userData?.countryCode && (
-              <FomentoRegioPanel countryCode={userData.countryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} isRex={isRex} />
+            {activeCountryCode && (
+              <FomentoRegioPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} isRex={isRex} />
             )}
-            {userData?.countryCode && (
-              <GuardaPretorianaPanel countryCode={userData.countryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} />
+            {activeCountryCode && (
+              <GuardaPretorianaPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} />
             )}
-            {userData?.countryCode && uid && (
-              <PolisConflictPanel countryCode={userData.countryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
+            {activeCountryCode && uid && (
+              <PolisConflictPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
             )}
-            {userData?.countryCode && uid && <ReservaDinheiroRealPanel countryCode={userData.countryCode} currentUid={uid} />}
+            {activeCountryCode && uid && <ReservaDinheiroRealPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid} />}
             <PolisBudgetApprovalQueue approverUid={uid} />
             <PolisCouncilRequestApprovalQueue decidedByUid={uid} />
             <PolisMediationContestQueue decidedByUid={uid} />
@@ -226,6 +320,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                 currentName={userData?.name ?? 'Conselheiro'}
               />
             )}
+            {uid && <VideoManagementPanel currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />}
 
             {uid && <MandateHistoryPanel uid={uid} />}
 

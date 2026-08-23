@@ -18,7 +18,8 @@ import {
   Vote,
   Gavel,
   Building2,
-  AlertTriangle
+  AlertTriangle,
+  Film
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
@@ -157,11 +158,10 @@ const Navbars = () => {
   // Só Conselheiros de fato — sem o bypass de dev/admin usado pelos outros
   // links, por pedido explícito: esta página é restrita mesmo em desenvolvimento.
   const isConselheiro = userData?.conselheiro === true;
-  // Em dev, o link sempre aparece pra facilitar testar o fluxo de eleições
-  // sem precisar seedar uma eleição aberta pra este usuário — mas o brilho
-  // continua só ligado quando há algo de fato acionável, então o "chamar
-  // atenção" nunca falsifica o estado real dos dados.
-  const showEleicoesLink = import.meta.env.DEV || hasActionableEleicoes;
+  // Só aparece quando há algo de fato acionável (votar ou se candidatar) — sem
+  // bypass de dev, mesmo princípio de `isTribuno`/`isConselheiro` acima, por
+  // pedido explícito: o link não deve aparecer pra quem não tem nada pra fazer.
+  const showEleicoesLink = hasActionableEleicoes;
 
   useEffect(() => {
     if (isMobileMenuOpen) {
@@ -310,6 +310,11 @@ const Navbars = () => {
             <span>{t.nav.marketplace}</span>
           </a>
         </button>
+
+        <a href="/videos" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+          <Film size={16} />
+          <span>{t.nav.videos}</span>
+        </a>
 
         {(isMerchant || userData?.admin === true) && (
           <a href="/sales-hub" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
@@ -566,6 +571,14 @@ const Navbars = () => {
             >
               <Briefcase size={16} />
               <span>{t.nav.projects}</span>
+            </a>
+            <a
+              href="/videos"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+            >
+              <Film size={16} />
+              <span>{t.nav.videos}</span>
             </a>
             {(isMerchant || userData?.admin === true) && (
               <a
