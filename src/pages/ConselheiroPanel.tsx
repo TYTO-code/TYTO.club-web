@@ -112,7 +112,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-red-500/30">
+    <div className="min-h-screen bg-black text-slate-200 font-sans selection:bg-red-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20" />
 
       <Navbars />
@@ -130,7 +130,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
         </p>
 
         {!hasAccess ? (
-          <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-8 flex flex-col items-center text-center gap-3">
+          <div className="glitch-flash hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-8 flex flex-col items-center text-center gap-3">
             <ShieldOff className="w-8 h-8 text-slate-500" />
             <p className="text-sm text-slate-400 max-w-md">
               Este painel é restrito a Conselheiros em exercício. Você não ocupa uma cadeira no
@@ -156,7 +156,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                     className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 disabled:opacity-50 transition-colors"
                   >
                     {isRenouncingRex ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
-                    Renunciar a Rex
+                    <span className="glitch-text" data-text="Renunciar a Rex">Renunciar a Rex</span>
                   </button>
                 )}
                 <button
@@ -166,7 +166,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                   className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-rose-400 hover:text-rose-300 disabled:opacity-50 transition-colors"
                 >
                   {isRenouncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
-                  Renunciar
+                  <span className="glitch-text" data-text="Renunciar">Renunciar</span>
                 </button>
               </div>
             </div>

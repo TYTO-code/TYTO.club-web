@@ -77,7 +77,7 @@ export default function ResearchLab({ userData }: ResearchLabProps) {
 
   if (!userData) {
     return (
-      <div className="min-h-screen bg-[#05000d] text-slate-200 font-sans flex flex-col">
+      <div className="min-h-screen bg-black text-slate-200 font-sans flex flex-col">
         <Navbars />
         <div className="flex-1 flex items-center justify-center p-6">
           <div className="text-center max-w-md">
@@ -105,7 +105,7 @@ export default function ResearchLab({ userData }: ResearchLabProps) {
 
   return (
     <ResearchLabLayoutProvider onOpenMobileMenu={() => setMobileMenuOpen(true)}>
-      <div className="h-screen bg-[#05000d] text-slate-200 font-sans selection:bg-violet-500/30 flex flex-col overflow-hidden">
+      <div className="h-screen bg-black text-slate-200 font-sans selection:bg-violet-500/30 flex flex-col overflow-hidden">
         <div className="fixed inset-0 pointer-events-none opacity-20 bg-[radial-gradient(ellipse_at_top,_rgba(124,58,237,0.25),_transparent_60%)]" />
 
         <div className="flex flex-1 overflow-hidden relative z-10">

@@ -56,8 +56,9 @@ function AlertDialog({ state, onClose }: { state: AlertState; onClose: () => voi
       onClick={onClose}
     >
       <div
+        key={`${state.type}:${state.title ?? ''}:${state.message}`}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-sm rounded-2xl border ${meta.border} bg-[#0b0e17]/95 shadow-2xl overflow-hidden`}
+        className={`w-full max-w-sm rounded-2xl border ${meta.border} bg-[#0b0e17]/95 shadow-2xl overflow-hidden ${state.type === 'error' ? 'glitch-flash' : ''}`}
       >
         <div className="flex items-start gap-3 p-5">
           <div className={`shrink-0 p-2 rounded-xl border ${meta.border} ${meta.glow} ${meta.iconColor}`}>

@@ -91,7 +91,7 @@ export default function HierarquiaPage() {
   const numberFormatter = new Intl.NumberFormat(locale);
 
   return (
-    <main className="min-h-screen bg-[#020617] text-slate-50">
+    <main className="min-h-screen bg-black text-slate-50">
       <SnowEffect />
 
       <header className='relative z-10 flex items-center justify-between px-6 py-6'>

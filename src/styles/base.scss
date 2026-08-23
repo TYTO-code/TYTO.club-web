@@ -394,6 +394,24 @@ $c-steel: #94a3b8;
   }
 }
 
+/// Glitch de impacto — um só disparo (não fica em loop como `.glitch-text`), pra marcar um momento,
+/// não um estado permanente: erro de ação (`AlertModalProvider.tsx`, alertas tipo "error") ou
+/// entrada numa área restrita/perigosa. Precisa de um `key` que mude no elemento em React pra
+/// remontar e disparar de novo a cada novo evento (a mesma instância de DOM não replaya animação
+/// `animation` sozinha).
+@keyframes glitch-flash {
+  0%, 100% { transform: translate(0); filter: none; }
+  10% { transform: translate(-2px, 1px); filter: drop-shadow(2px 0 $c-neon-magenta) drop-shadow(-2px 0 $c-cyan); }
+  20% { transform: translate(2px, -1px); filter: drop-shadow(-2px 0 $c-neon-magenta) drop-shadow(2px 0 $c-cyan); }
+  30% { transform: translate(-1px, 1px); filter: drop-shadow(1px 0 $c-neon-magenta) drop-shadow(-1px 0 $c-cyan); }
+  45% { transform: translate(1px, -1px); filter: drop-shadow(-1px 0 $c-neon-magenta) drop-shadow(1px 0 $c-cyan); }
+  60% { transform: translate(0); filter: none; }
+}
+
+.glitch-flash {
+  animation: glitch-flash 0.5s steps(2, end) 1;
+}
+
 /// Linha divisória holográfica — gradiente ciano→magenta→amarelo em loop lento, em vez de uma cor só.
 .holo-divider {
   height: 2px;

@@ -25,7 +25,7 @@ export default function CarteiraDracmasPage({ userData }: CarteiraDracmasPagePro
   const TrendIcon = trend.icon;
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-amber-500/30">
+    <div className="min-h-screen bg-black text-slate-200 font-sans selection:bg-amber-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20" />
 
       <Navbars />
