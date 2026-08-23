@@ -278,6 +278,19 @@ $c-steel: #94a3b8;
   @include hazard-stripes;
 }
 
+/// Pisca como luz de alerta industrial — ritmo constante de liga/desliga, diferente do "mau
+/// contato" errático do `.neon-flicker`. Combinar com `.hazard-stripes` (ou qualquer elemento que
+/// deva chamar atenção de forma rítmica); controla `opacity` sozinho, então dispensa a utilidade
+/// `opacity-*` do Tailwind no mesmo elemento.
+@keyframes hazard-blink {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0.1; }
+}
+
+.hazard-blink {
+  animation: hazard-blink 1.2s ease-in-out infinite;
+}
+
 .rivet-corners {
   @include rivet-corners;
 }
@@ -423,4 +436,14 @@ $c-steel: #94a3b8;
 @keyframes holo-shift {
   0% { background-position: 0% 0; }
   100% { background-position: 200% 0; }
+}
+
+/// Fundo padrão de página — preto absoluto com um glow radial violeta/magenta bem contido no topo
+/// e no canto inferior, clima "noite de neon" sem comprometer o contraste dos cards por cima. Usar
+/// no lugar de `bg-black` puro no wrapper `min-h-screen` de cada página.
+.bg-neon-abyss {
+  background-color: #000;
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba($c-violet, 0.09), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 100% 100%, rgba($c-neon-magenta, 0.05), transparent 60%);
 }

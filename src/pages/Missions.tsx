@@ -110,7 +110,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-black text-slate-200 font-sans selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-cyan-500/30">
       <Navbars />
       <main className="min-h-screen bg-[#020617] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-900/10 via-slate-950 to-slate-950 text-slate-50 pt-24 pb-12 px-6">
         <div className="mx-auto max-w-8xl">

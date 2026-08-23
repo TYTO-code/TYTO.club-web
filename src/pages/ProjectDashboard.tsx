@@ -530,7 +530,7 @@ export default function ProjectDashboard() {
 
   if (userProfileError) {
     return (
-      <div className="min-h-screen bg-black text-slate-200 font-sans flex flex-col">
+      <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans flex flex-col">
         <Navbars />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
@@ -544,7 +544,7 @@ export default function ProjectDashboard() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-black text-slate-200 font-sans flex flex-col">
+      <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans flex flex-col">
         <Navbars />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
@@ -558,7 +558,7 @@ export default function ProjectDashboard() {
 
   if (!activeProject || !effectiveProject) {
     return (
-      <div className="min-h-screen bg-black text-slate-200 font-sans flex flex-col">
+      <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans flex flex-col">
         <Navbars />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
@@ -571,7 +571,7 @@ export default function ProjectDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-slate-200 font-sans selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-cyan-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-10"></div>
 
       <div className="flex flex-col h-screen relative z-10">

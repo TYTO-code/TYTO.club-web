@@ -6,7 +6,7 @@ import { useTranslation } from '../hooks/useTranslation';
 export default function SpecialRoles() {
   const { t } = useTranslation();
   return (
-    <div className="w-full min-h-screen bg-black text-zinc-100 font-sans selection:bg-amber-500/30">
+    <div className="w-full min-h-screen bg-neon-abyss text-zinc-100 font-sans selection:bg-amber-500/30">
       <Navbars />
       <div className="max-w-6xl mx-auto py-12 px-4 space-y-16">
         
