@@ -282,13 +282,24 @@ $c-steel: #94a3b8;
 /// contato" errático do `.neon-flicker`. Combinar com `.hazard-stripes` (ou qualquer elemento que
 /// deva chamar atenção de forma rítmica); controla `opacity` sozinho, então dispensa a utilidade
 /// `opacity-*` do Tailwind no mesmo elemento.
+/// Fica estável a maior parte do ciclo (17s) e só "quebra" perto do fim, num surto rápido de duas
+/// trepidações — `steps(1, end)` faz o corte ser instantâneo (sem fade), então lê como mau contato
+/// batendo de vez em quando, não como sinalizador de alerta deliberado (esse seria um pulso rítmico
+/// o tempo todo, o oposto disto).
 @keyframes hazard-blink {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 0.1; }
+  0%, 87% { opacity: 0.6; }
+  88% { opacity: 0.05; }
+  89% { opacity: 0.6; }
+  90% { opacity: 0.05; }
+  91%, 93% { opacity: 0.6; }
+  94% { opacity: 0.05; }
+  95% { opacity: 0.6; }
+  96% { opacity: 0.05; }
+  97%, 100% { opacity: 0.6; }
 }
 
 .hazard-blink {
-  animation: hazard-blink 1.2s ease-in-out infinite;
+  animation: hazard-blink 17s steps(1, end) infinite;
 }
 
 .rivet-corners {
