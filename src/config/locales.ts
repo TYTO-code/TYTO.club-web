@@ -48,8 +48,7 @@ export const translations = {
       carteira: 'Carteira',
       eleicoes: 'Eleições',
       tribuno: 'Tribuno',
-      conselho: 'Conselho',
-      videos: 'Vídeos'
+      conselho: 'Conselho'
     },
     login: {
       restrictedAccess: 'Acesso Restrito',
@@ -534,8 +533,7 @@ export const translations = {
       carteira: 'Wallet',
       eleicoes: 'Elections',
       tribuno: 'Tribune',
-      conselho: 'Council',
-      videos: 'Videos'
+      conselho: 'Council'
     },
     login: {
       restrictedAccess: 'Restricted Access',
@@ -1020,8 +1018,7 @@ export const translations = {
       carteira: 'Carteira',
       eleicoes: 'Eleições',
       tribuno: 'Tribuno',
-      conselho: 'Conselho',
-      videos: 'Vídeos'
+      conselho: 'Conselho'
     },
     login: {
       restrictedAccess: 'Acceso Restringido',

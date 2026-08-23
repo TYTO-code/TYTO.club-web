@@ -479,7 +479,6 @@ export default function MembersPage() {
                           </div>
 
                         </div>
-                        <p className="text-xs font-mono text-cyan-500/80 mt-0.5">{member.role}</p>
 
                         {getResearchField(member.researchField) && (
                           <span className={`inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-wider ${getResearchField(member.researchField)!.badgeClass}`}>

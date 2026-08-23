@@ -19,7 +19,7 @@ import {
   Gavel,
   Building2,
   AlertTriangle,
-  Film
+  Settings
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
@@ -31,6 +31,7 @@ import { auth } from '../services/firebase';
 import EditProfileModal from './EditProfileModal';
 import NotificationsPanel from './NotificationsPanel';
 import ReportIncidentModal from './ReportIncidentModal';
+import MoreOptionsModal from './MoreOptionsModal';
 
 interface Rank {
   name: string;
@@ -149,6 +150,7 @@ const Navbars = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isReportIncidentOpen, setIsReportIncidentOpen] = useState(false);
+  const [isMoreOptionsOpen, setIsMoreOptionsOpen] = useState(false);
   const { notifications, markAllAsRead, clearNotification, removeNotification } = useNotifications(userData?.uid);
   const hasActionableEleicoes = useHasActionableEleicoes(userData);
   const { myPolis: myTribunoPolis } = useMyPolis(userData?.uid);
@@ -311,11 +313,6 @@ const Navbars = () => {
           </a>
         </button>
 
-        <a href="/videos" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
-          <Film size={16} />
-          <span>{t.nav.videos}</span>
-        </a>
-
         {(isMerchant || userData?.admin === true) && (
           <a href="/sales-hub" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
             <Briefcase size={16} />
@@ -342,15 +339,6 @@ const Navbars = () => {
 
       <div className="flex items-center justify-end gap-3 sm:gap-4 flex-1 md:flex-initial">
 
-        <NotificationsPanel
-          notifications={notifications}
-          isOpen={isNotificationsOpen}
-          onToggle={() => setIsNotificationsOpen((prev) => !prev)}
-          onMarkAllAsRead={markAllAsRead}
-          onClearNotification={clearNotification}
-          onRemoveNotification={removeNotification}
-          unreadCount={notifications.length}
-        />
 
         <button
           onClick={() => setIsReportIncidentOpen(true)}
@@ -358,6 +346,14 @@ const Navbars = () => {
           className="p-2 text-slate-400 hover:text-red-400 transition-colors"
         >
           <AlertTriangle size={18} />
+        </button>
+
+        <button
+          onClick={() => setIsMoreOptionsOpen(true)}
+          title="Mais opções"
+          className="p-2 text-slate-400 hover:text-cyan-400 transition-colors"
+        >
+          <Settings size={18} />
         </button>
 
         <div className="hidden md:flex items-center gap-3 pl-6 border-l border-white/10">
@@ -418,6 +414,10 @@ const Navbars = () => {
             currentUid={auth.currentUser.uid}
             currentName={userData?.name ?? 'Membro'}
           />
+        )}
+
+        {isMoreOptionsOpen && (
+          <MoreOptionsModal isOpen={isMoreOptionsOpen} onClose={() => setIsMoreOptionsOpen(false)} />
         )}
       </div>
 
@@ -571,14 +571,6 @@ const Navbars = () => {
             >
               <Briefcase size={16} />
               <span>{t.nav.projects}</span>
-            </a>
-            <a
-              href="/videos"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
-            >
-              <Film size={16} />
-              <span>{t.nav.videos}</span>
             </a>
             {(isMerchant || userData?.admin === true) && (
               <a

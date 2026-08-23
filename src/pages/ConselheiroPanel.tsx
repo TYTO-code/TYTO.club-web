@@ -217,9 +217,19 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
               <div>
                 <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
                   <Landmark className="w-4 h-4 text-amber-400" />
-                  Minhas Colônias
+                  Território administrado
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCountryCode(null)}
+                    className={`text-left hud-corners-cyan bg-white/[0.03] border p-4 transition-colors ${
+                      activeCountryCode === userData?.countryCode ? 'border-violet-500/50 bg-violet-500/[0.06]' : 'border-violet-500/15 hover:border-violet-500/30'
+                    }`}
+                  >
+                    <p className="text-sm font-bold text-white mb-2">{countryLabel}</p>
+                    <p className="text-xs text-slate-400">Meu reino</p>
+                  </button>
                   {administeredColonies.map((colonia) => {
                     const coloniaLabel = COUNTRY_OPTIONS.find((option) => option.code === colonia.countryCode)?.label ?? colonia.countryCode;
                     const coloniaPolisCount = polisList.filter((polis) => polis.countryCode === colonia.countryCode).length;
@@ -250,45 +260,12 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                     );
                   })}
                 </div>
+                {activeCountryCode !== userData?.countryCode && (
+                  <p className="text-xs text-amber-300">
+                    Administrando {activeCountryLabel} como Metrópole (Art. 3º) — em nome do Conselho de {countryLabel}.
+                  </p>
+                )}
               </div>
-            )}
-
-            {administeredColonies.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedCountryCode(null)}
-                  className={`text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full border transition-colors ${
-                    activeCountryCode === userData?.countryCode
-                      ? 'bg-violet-500/15 border-violet-500/30 text-violet-300'
-                      : 'bg-white/5 border-white/10 text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {countryLabel} · meu reino
-                </button>
-                {administeredColonies.map((colonia) => {
-                  const coloniaLabel = COUNTRY_OPTIONS.find((option) => option.code === colonia.countryCode)?.label ?? colonia.countryCode;
-                  return (
-                    <button
-                      key={colonia.countryCode}
-                      type="button"
-                      onClick={() => setSelectedCountryCode(colonia.countryCode)}
-                      className={`text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full border transition-colors ${
-                        activeCountryCode === colonia.countryCode
-                          ? 'bg-violet-500/15 border-violet-500/30 text-violet-300'
-                          : 'bg-white/5 border-white/10 text-slate-400 hover:text-slate-200'
-                      }`}
-                    >
-                      {coloniaLabel} · Colônia
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-            {administeredColonies.length > 0 && activeCountryCode !== userData?.countryCode && (
-              <p className="text-xs text-amber-300">
-                Administrando {activeCountryLabel} como Metrópole (Art. 3º) — em nome do Conselho de {countryLabel}.
-              </p>
             )}
 
             <PolisManagementPanel key={activeCountryCode} countryCode={activeCountryCode} isAdmin={userData?.admin === true} />
