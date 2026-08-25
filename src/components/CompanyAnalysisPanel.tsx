@@ -1,21 +1,34 @@
 import { useState } from 'react';
 import { Area, AreaChart, ResponsiveContainer } from 'recharts';
-import { BarChart3, ChevronDown, ChevronUp, TrendingDown, TrendingUp } from 'lucide-react';
+import { BarChart3, ChevronDown, ChevronUp, TrendingDown, TrendingUp, Users2 } from 'lucide-react';
 import { calculateProjectIpt, tierFromIpt } from '../utils/companyTier';
 import type { ProjectFinancialsSnapshot } from '../types/projectFinancials';
+import type { ProjectTeamMember } from '../hooks/useCountryProjects';
+import type { Polis } from '../types/polis';
 
 type AnalyzableProject = ProjectFinancialsSnapshot & {
   id: string;
   title: string;
   leaderUid: string;
   leaderName?: string;
+  leaderPolisId?: string;
+  team?: ProjectTeamMember[];
 };
 
 interface CompanyAnalysisPanelProps {
   projects: AnalyzableProject[];
   loading: boolean;
   externalDataAvailable: boolean;
+  /** Pra resolver o nome da Polis de atribuição (`docs/EMPRESAS.md` Art. 7º §1º) — opcional, o
+   * card só omite a linha se não vier (ex.: contexto sem `usePolisList` disponível). */
+  polisList?: Polis[];
 }
+
+const TEAM_ROLE_LABEL: Record<ProjectTeamMember['role'], string> = {
+  leader: 'Líder',
+  partner: 'Sócio',
+  contributor: 'Colaborador',
+};
 
 function formatDracmaLikeCurrency(value: number | undefined): string {
   if (value === undefined) return '-';
@@ -43,7 +56,7 @@ const TIER_COLOR: Record<number, string> = {
  * Destaque, Parceria) já disponíveis no painel de Fomento logo abaixo. Não substitui esse painel de
  * ação — só dá visibilidade de qual Projeto precisa de quê antes de agir.
  */
-export default function CompanyAnalysisPanel({ projects, loading, externalDataAvailable }: CompanyAnalysisPanelProps) {
+export default function CompanyAnalysisPanel({ projects, loading, externalDataAvailable, polisList }: CompanyAnalysisPanelProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const withIpt = projects.map((project) => {
@@ -89,7 +102,12 @@ export default function CompanyAnalysisPanel({ projects, loading, externalDataAv
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-slate-200 truncate">{project.title}</p>
-                    <p className="text-[10px] text-slate-500">Líder: {project.leaderName ?? project.leaderUid}</p>
+                    <p className="text-[10px] text-slate-500 truncate">
+                      Líder: {project.leaderName ?? project.leaderUid}
+                      {polisList && project.leaderPolisId && (
+                        <> · Polis: {polisList.find((polis) => polis.id === project.leaderPolisId)?.name ?? project.leaderPolisId}</>
+                      )}
+                    </p>
                   </div>
 
                   {history.length > 1 && (
@@ -166,6 +184,21 @@ export default function CompanyAnalysisPanel({ projects, loading, externalDataAv
                         )}
                       </p>
                     </div>
+                    {(project.team ?? []).length > 0 && (
+                      <div className="col-span-2 sm:col-span-3 pt-2 border-t border-white/5">
+                        <p className="text-[10px] uppercase text-slate-500 mb-1.5 flex items-center gap-1.5">
+                          <Users2 className="w-3 h-3" /> Equipe (Art. 5º)
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {(project.team ?? []).map((member) => (
+                            <span key={member.uid} className="text-[10px] font-bold text-slate-300 bg-black/30 border border-white/5 px-2 py-1 rounded-md">
+                              {member.name ?? member.uid}
+                              <span className="text-slate-500 font-normal"> · {TEAM_ROLE_LABEL[member.role]}</span>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                     {iptResult.ipt !== null && (
                       <div className="col-span-2 sm:col-span-3 pt-2 border-t border-white/5">
                         <p className="text-[10px] uppercase text-slate-500 mb-1">Cobertura do IPT: {iptResult.coveredWeight}/100 do peso oficial</p>

@@ -15,6 +15,11 @@
  * Não dispara nenhum bônus real de XP/Dracmas — é só classificação/exibição até uma fórmula oficial
  * ser ratificada (mesmo princípio já seguido em `polisIPP.ts`/`useReinoIPR.ts`: nunca fabricar um
  * número que possa ser lido como oficial sem base real).
+ *
+ * A ratificação do plenário (Art. II) não muda os limiares abaixo — só aprova esta mesma proposta
+ * v1 como oficial. Status ao vivo em `platform_config/company_tier`
+ * (`useCompanyTierRatification.ts`), votada como um caso comum do Dominatium
+ * (`dominatiumCaseService.ts`, `topic: 'tier_ratification'`).
  */
 
 export interface CompanyTierDef {

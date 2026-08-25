@@ -1,9 +1,9 @@
-import { addDoc, collection, doc, getDoc, getDocs, query, runTransaction, serverTimestamp, Timestamp, updateDoc, where } from 'firebase/firestore';
+import { addDoc, collection, doc, getDoc, getDocs, query, runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc, where } from 'firebase/firestore';
 import { db } from './firebase';
 import { createNotificationsForUsers } from './notificationService';
 import { calculateDominatiumQuorum, calculateDominatiumWeightThreshold, calculateDominatiumWeights } from '../utils/councilFormulas';
 import { addDays } from '../utils/loanEngine';
-import type { DominatiumCase, DominatiumCaseKind, DominatiumCaseVote } from '../types/dominatiumCase';
+import type { DominatiumCase, DominatiumCaseKind, DominatiumCaseTopic, DominatiumCaseVote } from '../types/dominatiumCase';
 
 const AMENDMENT_WINDOW_DAYS = 30;
 const CASE_WINDOW_DAYS = 7;
@@ -29,6 +29,20 @@ interface OpenCaseInput {
   proposedByName: string;
   proposedByCountryCode: string;
   sourceDisputeId?: string;
+  topic?: DominatiumCaseTopic;
+}
+
+/** Efeito estrutural automático de um caso aprovado, além do registro do voto em si — hoje só a
+ * ratificação da escala de Tier (`docs/EMPRESAS.md` Art. 9º §3º). Roda direto do client de quem
+ * resolveu o voto (não há Cloud Functions neste repo, mesmo padrão de todo o resto do app). */
+async function applyCaseResolutionSideEffects(dCase: DominatiumCase): Promise<void> {
+  if (dCase.topic === 'tier_ratification' && dCase.resolution === 'aprovado') {
+    await setDoc(doc(db, 'platform_config', 'company_tier'), {
+      ratified: true,
+      ratifiedAt: serverTimestamp(),
+      ratifiedByCaseId: dCase.id,
+    });
+  }
 }
 
 /**
@@ -64,6 +78,7 @@ export async function openDominatiumCase(input: OpenCaseInput): Promise<string> 
     proposedByName: input.proposedByName,
     proposedByCountryCode: input.proposedByCountryCode,
     ...(input.sourceDisputeId ? { sourceDisputeId: input.sourceDisputeId } : {}),
+    ...(input.topic ? { topic: input.topic } : {}),
     eligibleVoterUids,
     eligibleVoterCountries,
     countryWeightsSnapshot,
@@ -132,6 +147,7 @@ export async function castDominatiumCaseVote(caseId: string, voterUid: string, v
     const snap = await getDoc(ref);
     const dCase = snap.data() as DominatiumCase | undefined;
     if (dCase) {
+      await applyCaseResolutionSideEffects({ ...dCase, id: caseId });
       await createNotificationsForUsers(dCase.eligibleVoterUids, {
         title: 'Voto plenário resolvido',
         message: `"${dCase.title}" foi ${dCase.resolution === 'aprovado' ? 'aprovado' : 'rejeitado'} pelo plenário do Dominatium.`,
@@ -159,6 +175,7 @@ export async function resolveDominatiumCaseIfDue(caseId: string): Promise<CastVo
   const resolution: 'aprovado' | 'rejeitado' = aprovarWeight > rejeitarWeight ? 'aprovado' : 'rejeitado';
 
   await updateDoc(ref, { status: 'resolved', resolution, resolvedAt: serverTimestamp() });
+  await applyCaseResolutionSideEffects({ ...dCase, id: caseId, resolution });
 
   return { resolved: true, resolution };
 }

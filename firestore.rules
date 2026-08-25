@@ -866,6 +866,14 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Efeito estrutural de um `dominatium_cases` aprovado (hoje só ratificação da escala de Tier,
+    // `docs/EMPRESAS.md` Art. 9º §3º) — status público, qualquer membro lê; só quem resolve o voto
+    // (sempre um Rex, logo admin neste app) grava, mesmo padrão de `ledger_meta` acima.
+    match /platform_config/{configId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
     // Mandato de Voto — o Conselho instrui o Rex antes de uma votação do Dominatium
     // (`CARTA_INSTITUCIONAL.md` Art. II). A deliberação acontece fora do app; isto só registra o
     // resultado. Leitura restrita ao autor e ao Rex do próprio país — nunca isAdmin() aqui, porque

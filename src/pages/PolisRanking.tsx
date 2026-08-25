@@ -1,8 +1,9 @@
-import { AlertTriangle, Landmark, Loader2, Trophy } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, Landmark, Loader2, Trophy } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import { usePolisIPPRanking } from '../hooks/usePolisIPPRanking';
 import { useReinoIPR } from '../hooks/useReinoIPR';
 import { useReinoStatus } from '../hooks/useReinoStatus';
+import { useCompanyTierRatification } from '../hooks/useCompanyTierRatification';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 
 export default function PolisRankingPage() {
@@ -10,6 +11,7 @@ export default function PolisRankingPage() {
   const coveredWeight = rankings[0]?.ipp.coveredWeight ?? 0;
   const { entries: iprEntries, loading: loadingIpr } = useReinoIPR();
   const { statuses: reinoStatuses } = useReinoStatus();
+  const { config: tierConfig } = useCompanyTierRatification();
 
   return (
     <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-amber-500/30">
@@ -111,12 +113,19 @@ export default function PolisRankingPage() {
         </p>
 
         <div className="bg-cyan-500/[0.06] border border-cyan-500/20 rounded-xl p-5 mb-8 flex gap-3">
-          <AlertTriangle className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
+          {tierConfig.ratified ? <BadgeCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" /> : <AlertTriangle className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />}
           <p className="text-xs text-slate-400">
             O IPR oficial soma IPT + ARR agregado (Art. 8º §1º) - exibidos separados abaixo (unidades
-            diferentes, uma soma literal não teria leitura útil). O IPT usado é uma proposta v1{' '}
-            <span className="text-amber-400">não ratificada pelo Dominatium</span> (`utils/companyTier.ts`),
-            já que <span className="font-mono">docs/CMT_DASHBOARD.md</span>, citado como fonte oficial
+            diferentes, uma soma literal não teria leitura útil). O IPT usado (`utils/companyTier.ts`)
+            é{' '}
+            {tierConfig.ratified ? (
+              <span className="text-emerald-400">ratificado pelo plenário do Dominatium</span>
+            ) : (
+              <>
+                uma proposta v1 <span className="text-amber-400">não ratificada pelo Dominatium</span>
+              </>
+            )}
+            , já que <span className="font-mono">docs/CMT_DASHBOARD.md</span>, citado como fonte oficial
             em toda a Carta, nunca foi escrito neste repositório.
           </p>
         </div>

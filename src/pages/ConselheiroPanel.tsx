@@ -270,7 +270,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
 
             <PolisManagementPanel key={activeCountryCode} countryCode={activeCountryCode} isAdmin={userData?.admin === true} />
             {userData?.countryCode && (
-              <CompanyAnalysisPanel projects={analyzedProjects} loading={loadingProjects} externalDataAvailable={externalDataAvailable} />
+              <CompanyAnalysisPanel projects={analyzedProjects} loading={loadingProjects} externalDataAvailable={externalDataAvailable} polisList={polisList} />
             )}
             {activeCountryCode && (
               <FomentoRegioPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} isRex={isRex} />
