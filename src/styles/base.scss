@@ -298,8 +298,37 @@ $c-steel: #94a3b8;
   97%, 100% { opacity: 0.6; }
 }
 
+/// Faísca — um flash branco/laranja que salta pra uma posição diferente a cada trepidação da
+/// `@keyframes hazard-blink` (mesmos pontos percentuais, 88/90/94/96%), como se a queda de contato
+/// arrancasse uma fagulha visível da fiação, não só escurecesse a linha.
+@keyframes hazard-spark {
+  0%, 87% { opacity: 0; left: 20%; transform: scale(0.3); box-shadow: none; }
+  88% { opacity: 1; left: 20%; transform: scale(1.6); box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.9), 0 0 20px 6px rgba($c-warbot-orange, 0.75); }
+  89% { opacity: 0; transform: scale(0.3); box-shadow: none; }
+  90% { opacity: 1; left: 62%; transform: scale(1.3); box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.85), 0 0 16px 5px rgba($c-warbot-orange, 0.65); }
+  91%, 93% { opacity: 0; transform: scale(0.3); box-shadow: none; }
+  94% { opacity: 1; left: 41%; transform: scale(1.5); box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.9), 0 0 18px 6px rgba($c-warbot-orange, 0.7); }
+  95% { opacity: 0; transform: scale(0.3); box-shadow: none; }
+  96% { opacity: 1; left: 78%; transform: scale(1.2); box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.8), 0 0 14px 5px rgba($c-warbot-orange, 0.6); }
+  97%, 100% { opacity: 0; left: 78%; transform: scale(0.3); box-shadow: none; }
+}
+
 .hazard-blink {
   animation: hazard-blink 17s steps(1, end) infinite;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    margin-left: -3px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, $c-warbot-orange 40%, transparent 72%);
+    pointer-events: none;
+    animation: hazard-spark 17s steps(1, end) infinite;
+  }
 }
 
 .rivet-corners {
