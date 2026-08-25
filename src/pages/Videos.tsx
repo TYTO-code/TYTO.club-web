@@ -29,7 +29,7 @@ export default function VideosPage() {
           </h1>
         </div>
         <p className="text-sm text-slate-500 mb-8">
-          Vídeos explicativos sobre a TYTO.club, a comunidade, e outros assuntos — cadastrados pelo Conselho.
+          Vídeos explicativos sobre a TYTO.club, a comunidade, e outros assuntos - cadastrados pelo Conselho.
         </p>
 
         {loading ? (

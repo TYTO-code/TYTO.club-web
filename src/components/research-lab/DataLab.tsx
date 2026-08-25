@@ -82,11 +82,11 @@ export default function DataLab() {
                       <td className="px-3 py-1.5 text-center font-mono text-violet-300">{col.type}</td>
                       <td className="px-3 py-1.5 text-center font-mono">{col.missingCount}</td>
                       <td className="px-3 py-1.5 text-center font-mono">{col.uniqueCount}</td>
-                      <td className="px-3 py-1.5 text-center font-mono">{col.mean !== undefined ? formatNumber(col.mean) : '—'}</td>
-                      <td className="px-3 py-1.5 text-center font-mono">{col.stdDev !== undefined ? formatNumber(col.stdDev) : '—'}</td>
-                      <td className="px-3 py-1.5 text-center font-mono">{col.min !== undefined ? formatNumber(col.min) : '—'}</td>
-                      <td className="px-3 py-1.5 text-center font-mono">{col.max !== undefined ? formatNumber(col.max) : '—'}</td>
-                      <td className="px-3 py-1.5 text-center font-mono">{col.outlierCount ?? '—'}</td>
+                      <td className="px-3 py-1.5 text-center font-mono">{col.mean !== undefined ? formatNumber(col.mean) : '-'}</td>
+                      <td className="px-3 py-1.5 text-center font-mono">{col.stdDev !== undefined ? formatNumber(col.stdDev) : '-'}</td>
+                      <td className="px-3 py-1.5 text-center font-mono">{col.min !== undefined ? formatNumber(col.min) : '-'}</td>
+                      <td className="px-3 py-1.5 text-center font-mono">{col.max !== undefined ? formatNumber(col.max) : '-'}</td>
+                      <td className="px-3 py-1.5 text-center font-mono">{col.outlierCount ?? '-'}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -78,7 +78,7 @@ export default function MentoriasPanel({ userId }: MentoriasPanelProps) {
                   <span className="font-bold text-white">"{mentoria.missionTitle}"</span>
                 </p>
                 <p className="text-[11px] text-slate-500 font-mono mt-1">
-                  Isso não muda sua recompensa — o Dux recebe um bônus adicional de +40% XP/Dracmas dele.
+                  Isso não muda sua recompensa - o Dux recebe um bônus adicional de +40% XP/Dracmas dele.
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">

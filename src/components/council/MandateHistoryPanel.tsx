@@ -88,7 +88,7 @@ export default function MandateHistoryPanel({ uid }: MandateHistoryPanelProps) {
               <div>
                 <p className="text-sm font-bold text-slate-200">
                   {ROLE_LABEL[mandate.role] ?? mandate.role}
-                  <span className="text-slate-500 font-normal"> — {ORIGIN_LABEL[mandate.origin] ?? mandate.origin} · patente na posse: {mandate.tierAtStart || '—'}</span>
+                  <span className="text-slate-500 font-normal"> - {ORIGIN_LABEL[mandate.origin] ?? mandate.origin} · patente na posse: {mandate.tierAtStart || '-'}</span>
                 </p>
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   {reportCounts[mandate.id] ?? 0} relatório(s) semestral(is) entregue(s) neste mandato

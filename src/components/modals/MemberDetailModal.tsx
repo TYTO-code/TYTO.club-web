@@ -114,7 +114,7 @@ export default function MemberDetailModal({
             <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
               <Globe className="w-3 h-3 text-slate-400" /> Polis
             </span>
-            <span className="text-xs font-bold text-slate-200 truncate">{polisName || '—'}</span>
+            <span className="text-xs font-bold text-slate-200 truncate">{polisName || '-'}</span>
           </div>
         </div>
 

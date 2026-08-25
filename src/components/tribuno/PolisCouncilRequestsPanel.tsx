@@ -60,7 +60,7 @@ export default function PolisCouncilRequestsPanel({ polis, requests, loading, cu
       </h3>
       <p className="text-xs text-slate-500 mb-4">
         Estrutura administrativa permanente (aprovação automática em 7 dias sem decisão), decisão que
-        afeta outra Polis/o reino, ou acionamento da Guarda Pretoriana — estas duas últimas exigem
+        afeta outra Polis/o reino, ou acionamento da Guarda Pretoriana - estas duas últimas exigem
         decisão ativa, sem aprovação por silêncio (Art. 5º).
       </p>
 

@@ -52,7 +52,7 @@ export default function PolisReservaPanel({ polisId, polisName, countryCode, cur
         Reserva de Dinheiro Real (Art. 8º §3º)
       </h3>
       <p className="text-xs text-slate-500 mb-4">
-        Pra atividade de integração que exija dinheiro real — confraternização, evento presencial —
+        Pra atividade de integração que exija dinheiro real - confraternização, evento presencial -
         nunca sai do orçamento em Dracmas da Polis, sempre via pedido ao Conselho.
       </p>
 
@@ -73,7 +73,7 @@ export default function PolisReservaPanel({ polisId, polisName, countryCode, cur
           {myRequests.map((r) => (
             <div key={r.id} className="bg-black/20 border border-white/5 rounded-lg p-3">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm text-slate-200">{formatReais(r.amountCents)} — {r.justification}</p>
+                <p className="text-sm text-slate-200">{formatReais(r.amountCents)} - {r.justification}</p>
                 <span className="text-[10px] uppercase tracking-widest font-bold text-slate-400 shrink-0">{STATUS_LABEL[r.status]}</span>
               </div>
               {r.status === 'approved' && !r.comprovante && (

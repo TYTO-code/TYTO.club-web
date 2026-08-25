@@ -381,8 +381,8 @@ function ProposalPreviewModal({ proposal, onClose }: { proposal: SalesProposal; 
         </div>
 
         <div className="text-xs text-slate-600 space-y-1 pt-3 border-t border-slate-100">
-          <p><strong>Prazo:</strong> {proposal.term || '—'}</p>
-          <p><strong>Pagamento:</strong> {proposal.paymentConditions || '—'}</p>
+          <p><strong>Prazo:</strong> {proposal.term || '-'}</p>
+          <p><strong>Pagamento:</strong> {proposal.paymentConditions || '-'}</p>
           {proposal.notes && <p><strong>Observações:</strong> {proposal.notes}</p>}
         </div>
 

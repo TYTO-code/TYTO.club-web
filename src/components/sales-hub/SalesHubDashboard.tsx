@@ -116,7 +116,7 @@ export default function SalesHubDashboard() {
           <SectionCard icon={Trophy} title="Sua Posição no Ranking">
             {scopeUid ? (
               <div className="flex items-center gap-4">
-                <span className="text-4xl font-black text-violet-300">#{myRankPosition || '—'}</span>
+                <span className="text-4xl font-black text-violet-300">#{myRankPosition || '-'}</span>
                 <div className="text-xs text-slate-400 space-y-0.5">
                   <p>Receita: <span className="text-emerald-400 font-bold">{formatCurrencyBRL(metrics.wonRevenue)}</span></p>
                   <p>Comissão: <span className="text-amber-400 font-bold">{formatCurrencyBRL(metrics.commissionAccrued)}</span></p>

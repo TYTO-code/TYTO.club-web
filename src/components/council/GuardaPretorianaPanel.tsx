@@ -66,7 +66,7 @@ export default function GuardaPretorianaPanel({ countryCode, currentUid, current
       setNomineeUid('');
       setNomineeName('');
       setNomineeSearch('');
-      showAlert('Indicado — aguardando ratificação do Dominatium.', { type: 'success' });
+      showAlert('Indicado - aguardando ratificação do Dominatium.', { type: 'success' });
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível indicar.', { type: 'error' });
     } finally {
@@ -96,7 +96,7 @@ export default function GuardaPretorianaPanel({ countryCode, currentUid, current
         Guarda Pretoriana
       </h4>
       <p className="text-xs text-slate-500 mb-4">
-        Corpo técnico de cibersegurança — sem poder político (Art. VII;{' '}
+        Corpo técnico de cibersegurança - sem poder político (Art. VII;{' '}
         <span className="font-mono">docs/GUARDA_PRETORIANA.md</span>).
       </p>
 
@@ -168,7 +168,7 @@ export default function GuardaPretorianaPanel({ countryCode, currentUid, current
               <option value="solicitacao_padrao">Solicitação padrão (exige aprovação)</option>
               <option value="incidente_ativo">Incidente ativo (contenção imediata)</option>
             </select>
-            <input type="text" placeholder="Escopo — o quê e por quê" value={requestScope} onChange={(e) => setRequestScope(e.target.value)} disabled={busy} className="bg-black/50 border border-white/10 rounded-lg text-sm text-white h-9 px-3 outline-none" />
+            <input type="text" placeholder="Escopo - o quê e por quê" value={requestScope} onChange={(e) => setRequestScope(e.target.value)} disabled={busy} className="bg-black/50 border border-white/10 rounded-lg text-sm text-white h-9 px-3 outline-none" />
             <button type="submit" disabled={busy} className="bg-red-600 hover:bg-red-500 disabled:opacity-50 h-9 rounded-lg font-bold uppercase tracking-widest text-white text-[10px]">Registrar pedido</button>
           </form>
           <div className="flex flex-col gap-2">
@@ -186,7 +186,7 @@ export default function GuardaPretorianaPanel({ countryCode, currentUid, current
                   <div className="flex flex-col gap-1">
                     <input type="text" placeholder="Ações tomadas" value={resolveNote[r.id]?.actions ?? ''} onChange={(e) => setResolveNote((prev) => ({ ...prev, [r.id]: { actions: e.target.value, result: prev[r.id]?.result ?? '', cost: prev[r.id]?.cost ?? '' } }))} className="bg-black/50 border border-white/10 rounded text-xs text-white h-7 px-2 outline-none" />
                     <input type="text" placeholder="Resultado" value={resolveNote[r.id]?.result ?? ''} onChange={(e) => setResolveNote((prev) => ({ ...prev, [r.id]: { actions: prev[r.id]?.actions ?? '', result: e.target.value, cost: prev[r.id]?.cost ?? '' } }))} className="bg-black/50 border border-white/10 rounded text-xs text-white h-7 px-2 outline-none" />
-                    <input type="number" min="0" step="1" placeholder="Custo em Dracmas (opcional — debita o Pote Régio)" value={resolveNote[r.id]?.cost ?? ''} onChange={(e) => setResolveNote((prev) => ({ ...prev, [r.id]: { actions: prev[r.id]?.actions ?? '', result: prev[r.id]?.result ?? '', cost: e.target.value } }))} className="bg-black/50 border border-white/10 rounded text-xs text-white h-7 px-2 outline-none" />
+                    <input type="number" min="0" step="1" placeholder="Custo em Dracmas (opcional - debita o Pote Régio)" value={resolveNote[r.id]?.cost ?? ''} onChange={(e) => setResolveNote((prev) => ({ ...prev, [r.id]: { actions: prev[r.id]?.actions ?? '', result: prev[r.id]?.result ?? '', cost: e.target.value } }))} className="bg-black/50 border border-white/10 rounded text-xs text-white h-7 px-2 outline-none" />
                     <button
                       onClick={() => {
                         const cost = resolveNote[r.id]?.cost ? Number(resolveNote[r.id].cost) : undefined;

@@ -77,7 +77,7 @@ export default function PolisMediationPanel({ polis, roster, mediations, loading
       await contestPolisMediation(mediationId, currentUid, currentName, contestReason.trim());
       setContestingId(null);
       setContestReason('');
-      showAlert('Contestação registrada — o Conselho foi notificado.', { type: 'success' });
+      showAlert('Contestação registrada - o Conselho foi notificado.', { type: 'success' });
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível contestar.', { type: 'error' });
     } finally {
@@ -92,7 +92,7 @@ export default function PolisMediationPanel({ polis, roster, mediations, loading
         Mediação de Conflitos
       </h3>
       <p className="text-xs text-slate-500 mb-4">
-        Registro de mediação já conduzida — poder exclusivo do Tribuno; contestável por qualquer parte
+        Registro de mediação já conduzida - poder exclusivo do Tribuno; contestável por qualquer parte
         envolvida (Art. 4º).
       </p>
 

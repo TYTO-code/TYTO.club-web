@@ -18,12 +18,12 @@ interface CompanyAnalysisPanelProps {
 }
 
 function formatDracmaLikeCurrency(value: number | undefined): string {
-  if (value === undefined) return '—';
+  if (value === undefined) return '-';
   return `R$ ${value.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}`;
 }
 
 function formatPercent(value: number | undefined): string {
-  if (value === undefined) return '—';
+  if (value === undefined) return '-';
   return `${value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
 }
 
@@ -60,13 +60,13 @@ export default function CompanyAnalysisPanel({ projects, loading, externalDataAv
         Análise de Empresas e Projetos
       </h4>
       <p className="text-xs text-slate-500 mb-1">
-        Tier e IPT v1 (`docs/EMPRESAS.md` Art. 9º) — <span className="text-amber-400">proposta não ratificada pelo Dominatium</span>,
+        Tier e IPT v1 (`docs/EMPRESAS.md` Art. 9º) - <span className="text-amber-400">proposta não ratificada pelo Dominatium</span>,
         só classificação/visualização, não dispara nenhum bônus real ainda.
       </p>
       <p className="text-[11px] text-slate-600 mb-4">
         {externalDataAvailable
           ? 'Métricas enriquecidas com o backend de Projetos.'
-          : 'Métricas limitadas ao que já está no Firestore — backend de Projetos indisponível neste momento.'}
+          : 'Métricas limitadas ao que já está no Firestore - backend de Projetos indisponível neste momento.'}
       </p>
 
       {loading ? (
@@ -121,7 +121,7 @@ export default function CompanyAnalysisPanel({ projects, loading, externalDataAv
                     </span>
                   )}
 
-                  <span className="neon-text-magenta shrink-0 text-sm font-black font-mono w-10 text-right">{iptResult.ipt !== null ? iptResult.ipt : '—'}</span>
+                  <span className="neon-text-magenta shrink-0 text-sm font-black font-mono w-10 text-right">{iptResult.ipt !== null ? iptResult.ipt : '-'}</span>
 
                   {isExpanded ? <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" /> : <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />}
                 </button>
@@ -134,7 +134,7 @@ export default function CompanyAnalysisPanel({ projects, loading, externalDataAv
                     </div>
                     <div>
                       <p className="text-[10px] uppercase text-slate-500">Runway</p>
-                      <p className="text-sm font-bold text-slate-200">{project.financials?.runwayMonths !== undefined ? `${project.financials.runwayMonths} meses` : '—'}</p>
+                      <p className="text-sm font-bold text-slate-200">{project.financials?.runwayMonths !== undefined ? `${project.financials.runwayMonths} meses` : '-'}</p>
                     </div>
                     <div>
                       <p className="text-[10px] uppercase text-slate-500">Retenção</p>
@@ -147,7 +147,7 @@ export default function CompanyAnalysisPanel({ projects, loading, externalDataAv
                     <div>
                       <p className="text-[10px] uppercase text-slate-500">CAC / LTV</p>
                       <p className="text-sm font-bold text-slate-200">
-                        {project.cac !== undefined ? formatDracmaLikeCurrency(project.cac) : '—'} / {project.ltv !== undefined ? formatDracmaLikeCurrency(project.ltv) : '—'}
+                        {project.cac !== undefined ? formatDracmaLikeCurrency(project.cac) : '-'} / {project.ltv !== undefined ? formatDracmaLikeCurrency(project.ltv) : '-'}
                       </p>
                     </div>
                     <div>
@@ -180,7 +180,7 @@ export default function CompanyAnalysisPanel({ projects, loading, externalDataAv
                             ['Clientes', iptResult.breakdown.clientsScore],
                           ] as [string, number | null][]).map(([label, score]) => (
                             <span key={label} className="text-[9px] font-mono text-slate-400 bg-black/30 px-1.5 py-0.5 rounded">
-                              {label}: {score !== null ? score.toFixed(0) : '—'}
+                              {label}: {score !== null ? score.toFixed(0) : '-'}
                             </span>
                           ))}
                         </div>

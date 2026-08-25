@@ -12,7 +12,7 @@ import type { DestaqueLocal, ParceriaLocal, PolisInvestment } from '../../types/
 function projectOptionLabel(project: PolisProjectEntry): string {
   const { ipt } = calculateProjectIpt({ financials: project.financials, productMetrics: project.productMetrics, roi: project.roi, cac: project.cac, ltv: project.ltv, clients: project.clients });
   const tier = tierFromIpt(ipt);
-  return tier ? `${project.title} — ${tier.name} (IPT ${ipt})` : project.title;
+  return tier ? `${project.title} - ${tier.name} (IPT ${ipt})` : project.title;
 }
 
 interface PolisFomentoPanelProps {
@@ -128,7 +128,7 @@ export default function PolisFomentoPanel({ polisId, currentUid, currentName }: 
       });
       setParceriaAId('');
       setParceriaBId('');
-      showAlert('Parceria proposta — aguardando consentimento dos dois líderes.', { type: 'success' });
+      showAlert('Parceria proposta - aguardando consentimento dos dois líderes.', { type: 'success' });
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível propor.', { type: 'error' });
     } finally {
@@ -143,7 +143,7 @@ export default function PolisFomentoPanel({ polisId, currentUid, currentName }: 
         Fomento à Prosperidade Empresarial (Art. 11º)
       </h3>
       <p className="text-xs text-slate-500 mb-4">
-        Investimento Local, Destaque Local e Parceria Local — poder exclusivo do Tribuno dentro do
+        Investimento Local, Destaque Local e Parceria Local - poder exclusivo do Tribuno dentro do
         orçamento já concedido, sem aprovação do Conselho.
       </p>
 
@@ -161,7 +161,7 @@ export default function PolisFomentoPanel({ polisId, currentUid, currentName }: 
           </form>
           {investments.length > 0 && (
             <div className="mt-3 pt-3 border-t border-white/5 flex flex-col gap-1">
-              {investments.map((i) => <p key={i.id} className="text-xs text-slate-400">{i.projectTitle} — {i.amount.toLocaleString('pt-BR')} Ð</p>)}
+              {investments.map((i) => <p key={i.id} className="text-xs text-slate-400">{i.projectTitle} - {i.amount.toLocaleString('pt-BR')} Ð</p>)}
             </div>
           )}
         </div>

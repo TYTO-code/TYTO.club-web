@@ -39,7 +39,7 @@ function useCollectionByCountry<T>(name: string, countryCode: string) {
 function projectOptionLabel(project: CountryProjectEntry): string {
   const { ipt } = calculateProjectIpt({ financials: project.financials, productMetrics: project.productMetrics, roi: project.roi, cac: project.cac, ltv: project.ltv, clients: project.clients });
   const tier = tierFromIpt(ipt);
-  return tier ? `${project.title} — ${tier.name} (IPT ${ipt})` : project.title;
+  return tier ? `${project.title} - ${tier.name} (IPT ${ipt})` : project.title;
 }
 
 export default function FomentoRegioPanel({ countryCode, currentUid, currentName, isRex }: FomentoRegioPanelProps) {
@@ -90,7 +90,7 @@ export default function FomentoRegioPanel({ countryCode, currentUid, currentName
       setInvestProjectId('');
       setInvestAmount('');
       setInvestJustification('');
-      showAlert('Investimento proposto — aguardando o Rex.', { type: 'success' });
+      showAlert('Investimento proposto - aguardando o Rex.', { type: 'success' });
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível propor.', { type: 'error' });
     } finally {
@@ -120,7 +120,7 @@ export default function FomentoRegioPanel({ countryCode, currentUid, currentName
       setMentorUid('');
       setMentorName('');
       setMentorProjectId('');
-      showAlert('Mentor proposto — aguardando consentimento do líder.', { type: 'success' });
+      showAlert('Mentor proposto - aguardando consentimento do líder.', { type: 'success' });
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível propor.', { type: 'error' });
     } finally {
@@ -178,7 +178,7 @@ export default function FomentoRegioPanel({ countryCode, currentUid, currentName
       });
       setParceriaAId('');
       setParceriaBId('');
-      showAlert('Parceria proposta — aguardando consentimento dos dois líderes.', { type: 'success' });
+      showAlert('Parceria proposta - aguardando consentimento dos dois líderes.', { type: 'success' });
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível propor.', { type: 'error' });
     } finally {
@@ -197,7 +197,7 @@ export default function FomentoRegioPanel({ countryCode, currentUid, currentName
         Fomento à Prosperidade Empresarial (Art. 7º)
       </h4>
       <p className="text-xs text-slate-500 mb-4">
-        Investimento direto, Mentoria Empresarial, Destaque Régio e Parceria Reconhecida — §9º-§12º.
+        Investimento direto, Mentoria Empresarial, Destaque Régio e Parceria Reconhecida - §9º-§12º.
         Plano de recuperação/substituição de líder (§5º-§8º) e Bônus de Desempenho de Caixa (§14º)
         ainda não implementados: dependem de histórico de IPT/ARR por período, fora deste escopo.
       </p>
@@ -219,7 +219,7 @@ export default function FomentoRegioPanel({ countryCode, currentUid, currentName
             <div className="mt-3 pt-3 border-t border-white/5 flex flex-col gap-2">
               {investments.map((inv) => (
                 <div key={inv.id} className="bg-black/30 rounded-lg p-2">
-                  <p className="text-xs text-slate-300 mb-2">{inv.projectTitle} — {inv.amount.toLocaleString('pt-BR')} Ð</p>
+                  <p className="text-xs text-slate-300 mb-2">{inv.projectTitle} - {inv.amount.toLocaleString('pt-BR')} Ð</p>
                   <div className="flex gap-2">
                     <button disabled={busy} onClick={() => approveProjectInvestment(inv.id, currentUid).then(() => showAlert('Aprovado.', { type: 'success' }))} className="flex-1 bg-emerald-600 hover:bg-emerald-500 py-1.5 rounded-lg text-[10px] font-bold uppercase text-white">Aprovar</button>
                     <button disabled={busy} onClick={() => vetoProjectInvestment(inv.id, currentUid, 'Vetado pelo Rex').then(() => showAlert('Vetado.', { type: 'info' }))} className="flex-1 bg-black/40 border border-white/10 py-1.5 rounded-lg text-[10px] font-bold uppercase text-slate-300">Vetar</button>

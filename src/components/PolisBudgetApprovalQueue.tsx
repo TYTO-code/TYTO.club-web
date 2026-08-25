@@ -88,7 +88,7 @@ export default function PolisBudgetApprovalQueue({ approverUid }: PolisBudgetApp
       <div className="flex items-center justify-between mb-1">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 text-rose-400" />
-          Orçamento de Polis — Aprovação
+          Orçamento de Polis - Aprovação
         </h3>
         <span className="text-[10px] font-mono uppercase tracking-widest text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded-md">
           {requests.length} pendente(s)

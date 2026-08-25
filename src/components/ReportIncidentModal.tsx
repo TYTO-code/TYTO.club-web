@@ -34,14 +34,14 @@ export default function ReportIncidentModal({ isOpen, onClose, countryCode, curr
       return;
     }
     if (!countryCode) {
-      showAlert('Seu perfil não tem um país definido — não é possível reportar.', { type: 'error' });
+      showAlert('Seu perfil não tem um país definido - não é possível reportar.', { type: 'error' });
       return;
     }
     setBusy(true);
     try {
       await requestGuardaAction({ kind, countryCode, requestedByUid: currentUid, requestedByName: currentName, scope });
       setScope('');
-      showAlert(kind === 'incidente_ativo' ? 'Reportado — a Guarda Pretoriana foi acionada imediatamente.' : 'Pedido registrado, aguardando aprovação.', { type: 'success' });
+      showAlert(kind === 'incidente_ativo' ? 'Reportado - a Guarda Pretoriana foi acionada imediatamente.' : 'Pedido registrado, aguardando aprovação.', { type: 'success' });
       onClose();
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível registrar o pedido.', { type: 'error' });
@@ -69,7 +69,7 @@ export default function ReportIncidentModal({ isOpen, onClose, countryCode, curr
           </button>
         </div>
         <p className="text-xs text-slate-500 mb-4">
-          Guarda Pretoriana — corpo técnico de cibersegurança. Um incidente ativo aciona contenção
+          Guarda Pretoriana - corpo técnico de cibersegurança. Um incidente ativo aciona contenção
           imediata, sem precisar de aprovação prévia.
         </p>
 
@@ -81,7 +81,7 @@ export default function ReportIncidentModal({ isOpen, onClose, countryCode, curr
           <textarea
             value={scope}
             onChange={(e) => setScope(e.target.value)}
-            placeholder="O que está acontecendo — o quê e por quê"
+            placeholder="O que está acontecendo - o quê e por quê"
             rows={4}
             disabled={busy}
             className="bg-black/50 border border-white/10 rounded-lg text-sm text-white p-3 outline-none disabled:opacity-50"

@@ -1,112 +1,150 @@
-import React from 'react';
-import { specialRolesData } from '../types/specialRoles';
+import { Shield } from 'lucide-react';
+import { specialRolesData, type SpecialRoleAccent } from '../types/specialRoles';
 import Navbars from '../components/navbars';
 import { useTranslation } from '../hooks/useTranslation';
 
+const ACCENT_PANEL: Record<SpecialRoleAccent, string> = {
+  amber: 'hud-panel-amber',
+  red: 'hud-panel-red',
+  emerald: 'hud-panel-emerald',
+  violet: 'hud-panel-violet',
+};
+
+const ACCENT_LABEL: Record<SpecialRoleAccent, string> = {
+  amber: 'text-amber-400',
+  red: 'text-red-400',
+  emerald: 'text-emerald-400',
+  violet: 'text-violet-400',
+};
+
+const ACCENT_SUBTITLE: Record<SpecialRoleAccent, string> = {
+  amber: 'text-amber-200/70',
+  red: 'text-red-200/70',
+  emerald: 'text-emerald-200/70',
+  violet: 'text-violet-200/70',
+};
+
 export default function SpecialRoles() {
   const { t } = useTranslation();
+
   return (
-    <div className="w-full min-h-screen bg-neon-abyss text-zinc-100 font-sans selection:bg-amber-500/30">
+    <div className="w-full min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-amber-500/30">
+      <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20" />
+
       <Navbars />
-      <div className="max-w-6xl mx-auto py-12 px-4 space-y-16">
-        
-        {/* Header da Página */}
-        <header className="text-center max-w-3xl mx-auto space-y-4">
-          <span className="text-xs font-bold tracking-widest text-amber-500 uppercase bg-amber-500/5 px-3 py-1 rounded-full border border-amber-500/20">
-            TYTO
-          </span>
-          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-zinc-100 via-zinc-400 to-zinc-600 bg-clip-text text-transparent">
-            {t.specialRoles.title}
-          </h1>
-          <p className="text-base md:text-lg text-zinc-400">
-            {t.specialRoles.description}
-          </p>
+
+      <main className="container mx-auto px-4 py-12 max-w-6xl space-y-14 relative">
+        {/* Header */}
+        <header className="max-w-3xl">
+          <p className="hud-label text-amber-400 mb-3 neon-flicker">Carta Institucional - Cargos Reconhecidos</p>
+          <div className="flex items-center gap-4 mb-3">
+            <Shield className="w-9 h-9 sm:w-10 sm:h-10 text-amber-400 shrink-0" />
+            <h1
+              className="glitch-text text-3xl sm:text-5xl font-black uppercase tracking-tight text-white leading-none"
+              data-text={t.specialRoles.title}
+            >
+              {t.specialRoles.title}
+            </h1>
+          </div>
+          <div className="holo-divider mb-5 max-w-md" />
+          <p className="text-sm sm:text-base text-slate-400 leading-relaxed">{t.specialRoles.description}</p>
         </header>
 
-        {/* Grid de Cards dos Cargos */}
-        <section className="grid md:grid-cols-2 gap-8">
-          {specialRolesData.map((cargo) => (
-            <div 
-              key={cargo.id} 
-              className={`relative flex flex-col justify-between p-6 md:p-8 rounded-2xl border bg-zinc-950/70 backdrop-blur-md shadow-2xl shadow-black/80 transition-all duration-300 hover:-translate-y-1 ${cargo.colorClass}`}
-            >
-              <div>
-                {/* Header do Card */}
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <span className="text-xs font-mono opacity-50 uppercase tracking-wider">{cargo.translation}</span>
-                    <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-100 mt-1">{cargo.title}</h2>
-                    <p className="text-sm font-medium italic mt-1 opacity-90">{cargo.subtitle}</p>
+        {/* Grid de Cargos */}
+        <section className="grid md:grid-cols-2 gap-6">
+          {specialRolesData.map((cargo) => {
+            const isPraetorian = cargo.id === 'praetorian';
+            const panelClass = cargo.accent ? ACCENT_PANEL[cargo.accent] : undefined;
+            const labelClass = cargo.accent ? ACCENT_LABEL[cargo.accent] : 'text-orange-400';
+            const subtitleClass = cargo.accent ? ACCENT_SUBTITLE[cargo.accent] : 'text-orange-200/70';
+
+            return (
+              <div
+                key={cargo.id}
+                className={`${isPraetorian ? 'armored-panel' : panelClass} p-6 flex flex-col justify-between`}
+              >
+                <div>
+                  <div className="flex items-center gap-4 mb-5">
+                    <div className="rivet-corners w-14 h-14 bg-slate-950/70 flex items-center justify-center border border-white/10 text-2xl shrink-0">
+                      {cargo.badge}
+                    </div>
+                    <div>
+                      <p className={`hud-label ${labelClass} mb-1`}>{cargo.translation}</p>
+                      <h2
+                        className="glitch-text text-xl sm:text-2xl font-black uppercase tracking-tight text-white leading-tight"
+                        data-text={cargo.title}
+                      >
+                        {cargo.title}
+                      </h2>
+                      <p className={`text-xs italic mt-0.5 ${subtitleClass}`}>{cargo.subtitle}</p>
+                    </div>
                   </div>
-                  <span className="text-3xl md:text-4xl p-2 bg-zinc-900/60 rounded-xl border border-zinc-800/60 shrink-0">
-                    {cargo.badge}
-                  </span>
+
+                  <p className="text-sm text-slate-300 leading-relaxed">{cargo.description}</p>
+
+                  <div className="holo-divider my-5 opacity-60" />
+
+                  <div className="space-y-4">
+                    <div>
+                      <p className="hud-label text-slate-500 mb-1">O Papel</p>
+                      <p className="text-sm text-slate-300">{cargo.role}</p>
+                    </div>
+                    <div>
+                      <p className="hud-label text-slate-500 mb-1">Quem São</p>
+                      <p className="text-sm text-slate-300">{cargo.whoAreThey}</p>
+                    </div>
+                  </div>
                 </div>
 
-                <p className="mt-6 text-sm text-zinc-300 leading-relaxed">
-                  {cargo.description}
-                </p>
-
-                {/* Detalhes de Atuação */}
-                <div className="mt-6 space-y-4 border-t border-zinc-900 pt-4">
-                  <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500">O Papel</h3>
-                    <p className="text-sm text-zinc-300 mt-1">{cargo.role}</p>
+                <div className="mt-6 space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-mono bg-black/40 px-3 py-2 border border-white/10">
+                    <span className="hud-label text-slate-600 shrink-0">Lema</span>
+                    <span className="neon-text italic font-semibold truncate">{cargo.motto}</span>
                   </div>
-                  <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500">Quem são</h3>
-                    <p className="text-sm text-zinc-300 mt-1">{cargo.whoAreThey}</p>
+                  <div className="text-xs bg-black/20 p-3 border border-white/5">
+                    <p className="hud-label text-slate-500 mb-1">Como Ingressar</p>
+                    <p className="text-slate-400">{cargo.howToJoin}</p>
                   </div>
                 </div>
               </div>
-
-              {/* Requisitos e Lema */}
-              <div className="mt-8 pt-4 border-t border-zinc-900 space-y-4">
-                <div className="flex items-center gap-2 text-xs font-mono bg-black/60 px-3 py-2 rounded-lg border border-zinc-900">
-                  <span className="opacity-40">LEMA:</span>
-                  <span className="italic font-semibold">{cargo.motto}</span>
-                </div>
-                <div className="text-xs bg-zinc-900/20 p-3 rounded-lg border border-zinc-900/60">
-                  <span className="font-bold block mb-1 text-zinc-200">Como ingressar:</span>
-                  <span className="text-zinc-400">{cargo.howToJoin}</span>
-                </div>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </section>
 
-        {/* Matriz Comparativa Dinâmica */}
-        <section className="bg-zinc-950/40 border border-zinc-900 rounded-2xl overflow-hidden p-6 shadow-xl">
-          <h3 className="text-xl font-bold mb-4 text-zinc-200">Matriz de Alinhamento Comparativa</h3>
-          <div className="overflow-x-auto scrollbar-thin scrollbar-thumb-zinc-900">
-            <table className="w-full text-left text-sm border-collapse min-w-[1000px]">
+        {/* Matriz Comparativa */}
+        <section className="hud-panel-cyan p-6">
+          <p className="hud-label text-cyan-400 mb-1">Referência Cruzada</p>
+          <h3 className="text-lg font-black uppercase tracking-tight text-white mb-3">Matriz de Alinhamento</h3>
+          <div className="holo-divider mb-5 opacity-60" />
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm border-collapse min-w-[900px]">
               <thead>
-                <tr className="border-b border-zinc-900 text-zinc-500 font-mono text-xs uppercase">
-                  <th className="py-3 px-4 bg-zinc-950 sticky left-0 z-10 border-r border-zinc-900/50">Característica</th>
+                <tr className="text-left text-[10px] uppercase tracking-widest text-slate-500 border-b border-white/10">
+                  <th className="py-3 pr-4 font-bold bg-black/40 sticky left-0 z-10">Característica</th>
                   {specialRolesData.map((cargo) => (
-                    <th key={cargo.id} className="py-3 px-4 font-bold text-zinc-300">
-                      {cargo.badge} {cargo.title.split(' ')[0]}
+                    <th key={cargo.id} className="py-3 px-4 font-bold text-slate-300 whitespace-nowrap">
+                      {cargo.badge} {cargo.title}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-900/60 text-zinc-300">
+              <tbody className="divide-y divide-white/5">
                 <tr>
-                  <td className="py-4 px-4 font-semibold text-zinc-400 bg-zinc-950 sticky left-0 z-10 border-r border-zinc-900/50">Foco Principal</td>
+                  <td className="py-4 pr-4 font-mono text-[10px] uppercase tracking-widest text-slate-500 bg-black/40 sticky left-0 z-10">Foco</td>
                   {specialRolesData.map((cargo) => (
-                    <td key={cargo.id} className="py-4 px-4 text-xs text-zinc-400">{cargo.focus}</td>
+                    <td key={cargo.id} className="py-4 px-4 text-xs text-slate-400">{cargo.focus}</td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-4 px-4 font-semibold text-zinc-400 bg-zinc-950 sticky left-0 z-10 border-r border-zinc-900/50">Perfil</td>
+                  <td className="py-4 pr-4 font-mono text-[10px] uppercase tracking-widest text-slate-500 bg-black/40 sticky left-0 z-10">Perfil</td>
                   {specialRolesData.map((cargo) => (
-                    <td key={cargo.id} className="py-4 px-4 text-xs text-zinc-400">{cargo.profile}</td>
+                    <td key={cargo.id} className="py-4 px-4 text-xs text-slate-400">{cargo.profile}</td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-4 px-4 font-semibold text-zinc-400 bg-zinc-950 sticky left-0 z-10 border-r border-zinc-900/50">Atividade Core</td>
+                  <td className="py-4 pr-4 font-mono text-[10px] uppercase tracking-widest text-slate-500 bg-black/40 sticky left-0 z-10">Atividade Core</td>
                   {specialRolesData.map((cargo) => (
-                    <td key={cargo.id} className="py-4 px-4 text-xs text-zinc-400">{cargo.coreActivity}</td>
+                    <td key={cargo.id} className="py-4 px-4 text-xs text-slate-400">{cargo.coreActivity}</td>
                   ))}
                 </tr>
               </tbody>
@@ -114,16 +152,18 @@ export default function SpecialRoles() {
           </div>
         </section>
 
-        {/* Manifesto Final */}
-        <footer className="text-center max-w-xl mx-auto pt-8 border-t border-zinc-900">
-          <p className="text-xs text-zinc-600 uppercase tracking-widest font-mono">
+        {/* Manifesto */}
+        <footer className="text-center max-w-xl mx-auto pt-8">
+          <div className="holo-divider mb-6 mx-auto max-w-xs" />
+          <p className="hud-label text-slate-600 justify-center mb-2">Carta Institucional</p>
+          <p className="neon-text-magenta text-sm font-bold uppercase tracking-wide">
             "Grandes poderes trazem grandes responsabilidades."
           </p>
-          <p className="text-sm text-zinc-500 mt-2">
+          <p className="text-sm text-slate-500 mt-3">
             A evolução é constante. Prepare-se, estude e conquiste seu lugar na história do clube.
           </p>
         </footer>
-      </div>
+      </main>
     </div>
   );
 }

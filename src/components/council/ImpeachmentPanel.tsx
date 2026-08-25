@@ -151,7 +151,7 @@ export default function ImpeachmentPanel({
         Impeachment de Conselheiro (Art. IV)
       </h4>
       <p className="text-xs text-slate-500 mb-4">
-        Destituição por justa causa — a qualquer momento, com justificativa. Cédula secreta:
+        Destituição por justa causa - a qualquer momento, com justificativa. Cédula secreta:
         Remover, Manter ou Abster-se. Três "Manter" seguidos contra o mesmo alvo em 5 meses
         escalam ao Rex.
       </p>

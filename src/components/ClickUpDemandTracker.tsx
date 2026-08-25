@@ -90,7 +90,7 @@ export default function ClickUpDemandTracker({ workspaceId, projectTitle, maxHei
   const sourceLabel = loading
     ? 'Conectando ao ClickUp...'
     : error
-      ? 'ClickUp indisponível — usando Kanban local'
+      ? 'ClickUp indisponível - usando Kanban local'
       : usingClickUp
         ? `ClickUp (${workspaceId})`
         : 'Firebase Kanban';

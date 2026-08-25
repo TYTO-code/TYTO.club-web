@@ -18,7 +18,7 @@ export default function PolisProjectsPanel({ polisId }: PolisProjectsPanelProps)
         Empresas da Polis
       </h3>
       <p className="text-xs text-slate-500 mb-4">
-        Território derivado da Polis do líder técnico de cada Projeto — muda sozinho quando o
+        Território derivado da Polis do líder técnico de cada Projeto - muda sozinho quando o
         líder muda de Polis, sem nenhum cadastro manual (<span className="font-mono">docs/EMPRESAS.md</span> Art. 7º).
       </p>
 
@@ -36,7 +36,7 @@ export default function PolisProjectsPanel({ polisId }: PolisProjectsPanelProps)
               className="flex items-center gap-2 text-xs font-bold text-slate-200 bg-slate-800/60 px-3 py-1.5 rounded-full border border-white/10"
             >
               {project.title}
-              <span className="text-slate-500 font-normal">líder: {project.leaderName ?? '—'}</span>
+              <span className="text-slate-500 font-normal">líder: {project.leaderName ?? '-'}</span>
             </span>
           ))}
         </div>

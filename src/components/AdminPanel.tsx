@@ -785,7 +785,7 @@ export default function AdminPanel() {
             </h4>
             <p className="text-xs text-slate-500 mb-4">
               Cidades dentro de um país. A criação continua restrita a admins; o Tribuno de cada uma é
-              decidido por eleição dos Conselheiros do país (Art. V) — ver "abrir eleição" abaixo, ou a
+              decidido por eleição dos Conselheiros do país (Art. V) - ver "abrir eleição" abaixo, ou a
               página Eleições.
             </p>
 
@@ -903,14 +903,14 @@ export default function AdminPanel() {
               Meu Status de Conselheiro
             </h4>
             <p className="text-xs text-slate-500 mb-3">
-              Não é mais autoatribuível — só vira Conselheiro (e, com isso, admin) quem for
+              Não é mais autoatribuível - só vira Conselheiro (e, com isso, admin) quem for
               concedido por um admin existente em Membros, Art. III.
             </p>
             {myConselheiroStatus === null ? (
               <p className="text-sm text-slate-500 font-mono">Carregando...</p>
             ) : myConselheiroStatus.conselheiro ? (
               <p className="text-sm text-emerald-400 font-mono">
-                Você é Conselheiro — país: {COUNTRY_OPTIONS.find((o) => o.code === myConselheiroStatus.countryCode)?.label ?? myConselheiroStatus.countryCode ?? '—'}
+                Você é Conselheiro - país: {COUNTRY_OPTIONS.find((o) => o.code === myConselheiroStatus.countryCode)?.label ?? myConselheiroStatus.countryCode ?? '-'}
               </p>
             ) : (
               <p className="text-sm text-slate-500 font-mono">Você não é Conselheiro.</p>
@@ -929,7 +929,7 @@ export default function AdminPanel() {
             {loadingLegacyAdmins ? (
               <p className="text-sm text-slate-500 font-mono">Carregando...</p>
             ) : legacyAdmins.length === 0 ? (
-              <p className="text-sm text-emerald-400 font-mono">Nenhuma — todos os admins atuais são Conselheiros.</p>
+              <p className="text-sm text-emerald-400 font-mono">Nenhuma - todos os admins atuais são Conselheiros.</p>
             ) : (
               <div className="flex flex-col gap-2">
                 {legacyAdmins.map((admin) => {

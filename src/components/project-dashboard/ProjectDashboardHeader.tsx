@@ -112,7 +112,7 @@ export default function ProjectDashboardHeader({
         </div>
 
         <div className="hud-corners-amber rivet-corners px-3 py-1.5 bg-slate-950 border border-amber-500/25 border-b-2 border-b-orange-500/70 text-amber-300 font-mono text-xs flex items-center gap-2">
-          <Flame className="w-3.5 h-3.5 animate-pulse text-amber-400" /> IPT: <span className="neon-text-magenta neon-flicker font-bold">{projectIpt !== null ? projectIpt : '—'}</span>
+          <Flame className="w-3.5 h-3.5 animate-pulse text-amber-400" /> IPT: <span className="neon-text-magenta neon-flicker font-bold">{projectIpt !== null ? projectIpt : '-'}</span>
         </div>
       </div>
     </header>

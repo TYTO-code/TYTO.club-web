@@ -505,7 +505,7 @@ function InfoField({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <p className="text-[9px] font-bold uppercase tracking-widest text-slate-500">{label}</p>
-      <p className="text-slate-200 truncate">{value || '—'}</p>
+      <p className="text-slate-200 truncate">{value || '-'}</p>
     </div>
   );
 }

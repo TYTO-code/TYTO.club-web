@@ -41,6 +41,19 @@ const REQUEST_STATUS_LABEL: Record<string, string> = {
   vetoed: 'Vetado',
 };
 
+// Janela em que uma solicitação pendente é tratada como urgente (perto da
+// resolução automática por silêncio) — mesmo limiar usado só pro destaque
+// visual, não altera a regra de negócio de quando ela de fato resolve.
+const URGENT_WINDOW_MS = 6 * 60 * 60 * 1000;
+
+function formatTimeLeft(closesAtMs: number, nowMs: number): string {
+  const diffMs = closesAtMs - nowMs;
+  if (diffMs <= 0) return 'vencendo agora';
+  const hours = Math.ceil(diffMs / (60 * 60 * 1000));
+  if (hours < 1) return 'menos de 1h';
+  return `expira em ${hours}h`;
+}
+
 
 export default function TribunoPanel({ userData }: TribunoPanelProps) {
   const uid = userData?.uid || userData?.id;
@@ -63,6 +76,27 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
   const [roleInput, setRoleInput] = useState('');
   const [isNominating, setIsNominating] = useState(false);
   const [removingUid, setRemovingUid] = useState<string | null>(null);
+  const [nominationFlash, setNominationFlash] = useState<{ id: number; name: string; role: string } | null>(null);
+
+  // Some sozinho depois de alguns segundos — é um toast inline, não um estado permanente do card.
+  useEffect(() => {
+    if (!nominationFlash) return;
+    const timer = setTimeout(() => setNominationFlash(null), 5000);
+    return () => clearTimeout(timer);
+  }, [nominationFlash]);
+
+  // "Agora" pra destacar solicitações perto do vencimento (URGENT_WINDOW_MS) — mora em state
+  // atualizado por efeito, não em `Date.now()` direto no render (impuro).
+  const [nowMs, setNowMs] = useState<number | null>(null);
+  useEffect(() => {
+    const tick = () => setNowMs(Date.now());
+    const immediate = setTimeout(tick, 0);
+    const interval = setInterval(tick, 60000);
+    return () => {
+      clearTimeout(immediate);
+      clearInterval(interval);
+    };
+  }, []);
 
   const [requestAmount, setRequestAmount] = useState('');
   const [requestJustification, setRequestJustification] = useState('');
@@ -136,6 +170,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
       });
       setNomineeUid('');
       setRoleInput('');
+      setNominationFlash({ id: Date.now(), name: member.name, role });
       showAlert('Nomeação registrada.', { type: 'success' });
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível registrar a nomeação.', { type: 'error' });
@@ -202,7 +237,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
           </h1>
         </div>
         <p className="text-sm text-slate-500 mb-8">
-          Autogoverno local da Polis — poderes exclusivos do Tribuno (Carta Institucional, Art. V;{' '}
+          Autogoverno local da Polis - poderes exclusivos do Tribuno (Carta Institucional, Art. V;{' '}
           <span className="font-mono">docs/ADMINISTRACAO_POLIS.md</span>).
         </p>
 
@@ -215,26 +250,27 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
             <ShieldOff className="w-8 h-8 text-slate-500" />
             <p className="text-sm text-slate-400 max-w-md">
               Este painel é restrito a quem exerce o cargo de Tribuno de uma Polis. Você não está em
-              exercício no momento — veja a página Eleições para acompanhar a próxima vaga.
+              exercício no momento - veja a página Eleições para acompanhar a próxima vaga.
             </p>
           </div>
         ) : (
           <div className="flex flex-col gap-6">
-            <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6">
-              <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Polis em exercício</p>
+            <div className="hud-panel-cyan p-6">
+              <p className="hud-label text-cyan-400 mb-1">Polis em exercício</p>
               <h2 className="text-xl font-black text-white">{activePolis.name}</h2>
               <p className="text-xs text-slate-500 font-mono mt-1">{countryLabel}</p>
             </div>
 
-            <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6">
-              <h3 className="text-sm font-bold text-white mb-1 flex items-center gap-2">
-                <Coins className="w-4 h-4 text-emerald-400" />
+            <div className="hud-panel-cyan p-6">
+              <h3 className="hud-label text-cyan-400 mb-1">
+                <Coins className="w-3.5 h-3.5" />
                 Orçamento da Polis
               </h3>
-              <p className="text-xs text-slate-500 mb-4">
+              <p className="text-xs text-slate-500 mb-3">
                 Uso exclusivo do Tribuno; aumento depende de aprovação do Conselho, financiada por
                 transferência do Pote Nacional do país (Art. 1º).
               </p>
+              <div className="holo-divider mb-4" />
 
               {loadingPot ? (
                 <p className="text-sm text-slate-500 font-mono mb-4">Carregando...</p>
@@ -248,11 +284,12 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                     <p className="text-[10px] uppercase tracking-widest text-slate-500">Reservado</p>
                     <p className="text-lg font-black text-slate-300 font-mono">{(pot?.reserved ?? 0).toLocaleString('pt-BR')} Ð</p>
                   </div>
-                  <div className="bg-black/30 border border-emerald-500/10 rounded-lg p-3">
+                  <div className="relative overflow-hidden bg-black/30 border border-emerald-500/10 rounded-lg p-3">
                     <p className="text-[10px] uppercase tracking-widest text-emerald-400">Disponível</p>
                     <p className="text-lg font-black text-emerald-300 font-mono">
                       {((pot?.balance ?? 0) - (pot?.reserved ?? 0)).toLocaleString('pt-BR')} Ð
                     </p>
+                    <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-yellow-300 bg-[length:200%_100%] animate-[holo-shift_6s_linear_infinite]" />
                   </div>
                 </div>
               )}
@@ -291,34 +328,56 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                 <p className="text-sm text-slate-500 font-mono">Nenhuma solicitação de orçamento ainda.</p>
               ) : (
                 <div className="flex flex-col gap-2">
-                  {budgetRequests.map((request) => (
-                    <div
-                      key={request.id}
-                      className="bg-black/20 border border-white/5 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
-                    >
-                      <div>
-                        <p className="text-sm font-bold text-slate-200">
-                          {request.amount.toLocaleString('pt-BR')} Ð
-                          <span className="text-slate-500 font-normal"> — {request.justification}</span>
-                        </p>
-                        {request.status === 'vetoed' && request.vetoReason && (
-                          <p className="text-xs text-red-400 mt-1">Motivo: {request.vetoReason}</p>
-                        )}
-                      </div>
-                      <span
-                        className={`text-[10px] uppercase tracking-widest font-bold px-2 py-1 rounded-md w-fit ${
-                          request.status === 'approved'
-                            ? 'bg-emerald-500/10 text-emerald-400'
-                            : request.status === 'vetoed'
-                            ? 'bg-red-500/10 text-red-400'
-                            : 'bg-amber-500/10 text-amber-400'
-                        }`}
+                  {budgetRequests.map((request) => {
+                    const closesAtMs = toMillis(request.closesAt);
+                    const isUrgent =
+                      request.status === 'pending_approval' &&
+                      closesAtMs !== null &&
+                      nowMs !== null &&
+                      closesAtMs - nowMs <= URGENT_WINDOW_MS;
+
+                    return (
+                      <div
+                        key={request.id}
+                        className="bg-black/20 border border-white/5 rounded-lg p-3 flex flex-col gap-2"
                       >
-                        {REQUEST_STATUS_LABEL[request.status] ?? request.status}
-                        {request.autoApproved ? ' · por silêncio' : ''}
-                      </span>
-                    </div>
-                  ))}
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                          <div>
+                            <p className="text-sm font-bold text-slate-200">
+                              {request.amount.toLocaleString('pt-BR')} Ð
+                              <span className="text-slate-500 font-normal"> - {request.justification}</span>
+                            </p>
+                            {request.status === 'vetoed' && request.vetoReason && (
+                              <p className="text-xs text-red-400 mt-1">Motivo: {request.vetoReason}</p>
+                            )}
+                            {isUrgent && closesAtMs !== null && nowMs !== null && (
+                              <p className="text-[10px] font-mono uppercase tracking-widest text-orange-400 mt-1">
+                                {formatTimeLeft(closesAtMs, nowMs)}
+                              </p>
+                            )}
+                          </div>
+                          <span
+                            className={`text-[10px] uppercase tracking-widest font-bold px-2 py-1 rounded-md w-fit ${
+                              request.status === 'approved'
+                                ? 'bg-emerald-500/10 text-emerald-400'
+                                : request.status === 'vetoed'
+                                ? 'bg-red-500/10 text-red-400'
+                                : isUrgent
+                                ? 'bg-orange-500/10 text-orange-300'
+                                : 'bg-amber-500/10 text-amber-400'
+                            }`}
+                          >
+                            {REQUEST_STATUS_LABEL[request.status] ?? request.status}
+                            {request.autoApproved ? ' · por silêncio' : ''}
+                          </span>
+                        </div>
+                        {/* `.hazard-blink` cai `translateY(100vh)` — feito pro rodapé fixo do Navbar, não
+                            pra um card inline (estufaria a altura rolável da página). Só o padrão de
+                            risco + pulso de opacidade contido aqui. */}
+                        {isUrgent && <div className="hazard-stripes animate-pulse h-[3px] rounded-full" />}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -336,9 +395,9 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
 
             <PolisFomentoPanel polisId={activePolis.id} currentUid={uid ?? ''} currentName={userData?.name ?? 'Tribuno'} />
 
-            <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6">
-              <h3 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
-                <Users className="w-4 h-4 text-emerald-400" />
+            <div className="hud-panel-cyan p-6">
+              <h3 className="hud-label text-cyan-400 mb-3">
+                <Users className="w-3.5 h-3.5" />
                 Roster da Polis
               </h3>
               {loadingRoster ? (
@@ -374,15 +433,30 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
               )}
             </div>
 
-            <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6">
-              <h3 className="text-sm font-bold text-white mb-1 flex items-center gap-2">
-                <UserPlus className="w-4 h-4 text-emerald-400" />
+            <div className="hud-panel-cyan p-6">
+              <h3 className="hud-label text-cyan-400 mb-1">
+                <UserPlus className="w-3.5 h-3.5" />
                 Responsáveis operacionais
               </h3>
               <p className="text-xs text-slate-500 mb-4">
-                Nomeação de responsáveis operacionais locais — poder exclusivo, sem aprovação do Conselho
+                Nomeação de responsáveis operacionais locais - poder exclusivo, sem aprovação do Conselho
                 (Art. 2º §2º-§3º).
               </p>
+
+              {nominationFlash && (
+                <div
+                  key={nominationFlash.id}
+                  className="glitch-flash bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-4 py-3 flex items-center gap-3 mb-5"
+                >
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_1px_rgba(52,211,153,0.7)] shrink-0" />
+                  <div>
+                    <p className="text-sm font-bold text-white">Nomeação registrada</p>
+                    <p className="text-xs text-slate-400">
+                      {nominationFlash.name} agora responde por "{nominationFlash.role}".
+                    </p>
+                  </div>
+                </div>
+              )}
 
               <form onSubmit={handleNominate} className="flex flex-col sm:flex-row gap-3 mb-5">
                 <select
@@ -469,7 +543,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
               <div>
                 <p className="text-sm font-bold text-white">Ranking de Prosperidade (IPP)</p>
                 <p className="text-xs text-slate-500">
-                  Placar parcial — Qualidade da Mediação e Pontualidade da Prestação de Contas têm dado real hoje (Art. 9º).
+                  Placar parcial - Qualidade da Mediação e Pontualidade da Prestação de Contas têm dado real hoje (Art. 9º).
                 </p>
               </div>
             </a>

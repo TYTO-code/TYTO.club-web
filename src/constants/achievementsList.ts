@@ -6,6 +6,9 @@ export interface LedProjectSummary {
 export interface AchievementContext {
   userData: any;
   ledProjects: LedProjectSummary[];
+  /** Se o usuário é Tribuno de alguma Polis no momento da checagem (`polis.tribunoUid`) — não vem
+   * de `userData`, que não guarda esse cargo (diferente de `conselheiro`/`dominatium`). */
+  isTribuno: boolean;
 }
 
 export interface AchievementDefinition {
@@ -106,5 +109,29 @@ export const achievementsList: AchievementDefinition[] = [
     icon: '🌟',
     checkCondition: ({ ledProjects }) =>
       ledProjects.reduce((total, project) => total + project.clientsCount, 0) >= 5,
+  },
+  {
+    id: 'tribuno_role',
+    title: 'Voz da Polis',
+    description: 'Assumiu o cargo de Tribuno e passou a governar uma Polis (Carta Institucional, Art. V).',
+    category: 'special',
+    icon: '🏛️',
+    checkCondition: ({ isTribuno }) => isTribuno === true,
+  },
+  {
+    id: 'conselheiro_role',
+    title: 'Assento no Conselho',
+    description: 'Foi eleito Conselheiro e passou a integrar o Conselho Régio do seu reino (Carta Institucional, Art. III).',
+    category: 'special',
+    icon: '🎖️',
+    checkCondition: ({ userData }) => userData?.conselheiro === true,
+  },
+  {
+    id: 'rex_role',
+    title: 'Coroa do Dominatium',
+    description: 'Assumiu o trono de Rex e passou a exercer o poder supremo do Dominatium (Carta Institucional, Art. II).',
+    category: 'special',
+    icon: '🏰',
+    checkCondition: ({ userData }) => userData?.dominatium === true,
   },
 ];

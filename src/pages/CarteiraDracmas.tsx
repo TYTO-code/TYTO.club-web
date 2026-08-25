@@ -38,7 +38,7 @@ export default function CarteiraDracmasPage({ userData }: CarteiraDracmasPagePro
               <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">Carteira de Dracmas</h1>
             </div>
             <p className="text-sm text-slate-500">
-              Saldo, fluxo de caixa, propensão futura e crédito nacional — tudo num só lugar.
+              Saldo, fluxo de caixa, propensão futura e crédito nacional - tudo num só lugar.
             </p>
           </div>
 
@@ -57,7 +57,7 @@ export default function CarteiraDracmasPage({ userData }: CarteiraDracmasPagePro
               </span>
             </div>
             <p className="text-xs text-slate-500 mb-4">
-              Projeção linear simples a partir do seu ritmo de fluxo de caixa dos últimos {forecast.windowDays} dias —
+              Projeção linear simples a partir do seu ritmo de fluxo de caixa dos últimos {forecast.windowDays} dias -
               não é uma promessa, é "se esse ritmo continuar, é isso que dá".
             </p>
 
@@ -94,11 +94,11 @@ export default function CarteiraDracmasPage({ userData }: CarteiraDracmasPagePro
 
           <section className="p-5 sm:p-6 rounded-xl bg-white/[0.03] border border-dashed border-violet-500/20">
             <h2 className="text-sm font-bold text-white flex items-center gap-2 mb-1">
-              <Rocket className="w-4 h-4 text-violet-400" /> Investimentos — Bolsa de Valores da TYTO
+              <Rocket className="w-4 h-4 text-violet-400" /> Investimentos - Bolsa de Valores da TYTO
             </h2>
             <p className="text-xs text-slate-500">
               Invista Dracmas em projetos da TYTO por meio de uma bolsa de valores interna.{' '}
-              <span className="text-violet-400 font-bold uppercase tracking-widest">Feature futura</span> — ainda não
+              <span className="text-violet-400 font-bold uppercase tracking-widest">Feature futura</span> - ainda não
               disponível.
             </p>
           </section>

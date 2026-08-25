@@ -125,7 +125,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
           </h1>
         </div>
         <p className="text-sm text-slate-500 mb-8">
-          Governo do reino — Conselho Régio (Carta Institucional, Art. III;{' '}
+          Governo do reino - Conselho Régio (Carta Institucional, Art. III;{' '}
           <span className="font-mono">docs/ADMINISTRACAO_REINO.md</span>).
         </p>
 
@@ -134,7 +134,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
             <ShieldOff className="w-8 h-8 text-slate-500" />
             <p className="text-sm text-slate-400 max-w-md">
               Este painel é restrito a Conselheiros em exercício. Você não ocupa uma cadeira no
-              momento — veja a página Eleições para acompanhar a próxima vaga.
+              momento - veja a página Eleições para acompanhar a próxima vaga.
             </p>
           </div>
         ) : (
@@ -143,7 +143,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
               <div>
                 <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Meu status</p>
                 <p className="text-sm font-bold text-white">
-                  Conselheiro — {countryLabel ?? 'país não definido'}
+                  Conselheiro - {countryLabel ?? 'país não definido'}
                   {isRex && <span className="ml-2 text-amber-400">· Rex em exercício</span>}
                 </p>
               </div>
@@ -197,7 +197,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                 {isOpeningRexElection ? <Loader2 className="w-5 h-5 text-amber-400 shrink-0 animate-spin" /> : <Crown className="w-5 h-5 text-amber-400 shrink-0" />}
                 <div>
                   <p className="text-sm font-bold text-white">Abrir eleição de Rex</p>
-                  <p className="text-xs text-slate-500">Anual obrigatória ou reposição — só entre Conselheiros (Art. II).</p>
+                  <p className="text-xs text-slate-500">Anual obrigatória ou reposição - só entre Conselheiros (Art. II).</p>
                 </div>
               </button>
             </div>
@@ -262,7 +262,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                 </div>
                 {activeCountryCode !== userData?.countryCode && (
                   <p className="text-xs text-amber-300">
-                    Administrando {activeCountryLabel} como Metrópole (Art. 3º) — em nome do Conselho de {countryLabel}.
+                    Administrando {activeCountryLabel} como Metrópole (Art. 3º) - em nome do Conselho de {countryLabel}.
                   </p>
                 )}
               </div>
@@ -308,7 +308,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
               >
                 <Landmark className="w-5 h-5 text-violet-400 shrink-0" />
                 <div>
-                  <p className="text-sm font-bold text-white">Central do Rex — Dominatium</p>
+                  <p className="text-sm font-bold text-white">Central do Rex - Dominatium</p>
                   <p className="text-xs text-slate-500">Aprovação de emissão nacional e contestações econômicas.</p>
                 </div>
               </a>

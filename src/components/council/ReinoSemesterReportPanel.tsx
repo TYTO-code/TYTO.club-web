@@ -15,7 +15,7 @@ interface ReinoSemesterReportPanelProps {
 const STAT_ROWS: { key: keyof ReinoSemesterReportStats; label: string }[] = [
   { key: 'tribunosNomeadosCount', label: 'Tribunos nomeados' },
   { key: 'disputasJulgadasCount', label: 'Disputas de missão julgadas' },
-  { key: 'disputasRevertidasCount', label: '— das quais, revertidas' },
+  { key: 'disputasRevertidasCount', label: '- das quais, revertidas' },
   { key: 'mintAprovadoCount', label: 'Propostas de mint aprovadas' },
   { key: 'rexDecisionsCount', label: 'Decisões do Rex (volume, não conteúdo)' },
   { key: 'poteRegiaoUsadoDracmas', label: 'Pote Régio usado (Ð)' },
@@ -79,12 +79,12 @@ export default function ReinoSemesterReportPanel({ countryCode, currentUid, curr
         Relatório de Atividade do Conselho
       </h4>
       <p className="text-xs text-slate-500 mb-4">
-        Composto automaticamente a partir dos registros já obrigatórios do semestre — público a
+        Composto automaticamente a partir dos registros já obrigatórios do semestre - público a
         qualquer membro do reino (Art. 9º).
       </p>
 
       <div className="bg-black/20 border border-white/5 rounded-lg p-4">
-        <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-3">{bounds.label} — em andamento</p>
+        <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-3">{bounds.label} - em andamento</p>
         {loadingPreview || !preview ? (
           <p className="text-sm text-slate-500 font-mono">Carregando...</p>
         ) : (
@@ -99,7 +99,7 @@ export default function ReinoSemesterReportPanel({ countryCode, currentUid, curr
         )}
 
         {alreadySubmitted ? (
-          <p className="text-sm text-emerald-400 font-mono">Já enviado — este período está fechado.</p>
+          <p className="text-sm text-emerald-400 font-mono">Já enviado - este período está fechado.</p>
         ) : (
           <>
             <textarea

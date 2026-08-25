@@ -48,18 +48,23 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
       <Navbars />
 
       <main className="container mx-auto px-4 py-12">
-        <div className="flex items-center gap-3 mb-2">
-          <Landmark className="w-7 h-7 text-violet-400" />
-          <h1 className="glitch-text text-2xl sm:text-3xl font-black uppercase tracking-tight text-white" data-text="Central do Rex — Dominatium">
-            Central do Rex — Dominatium
+        <p className="hud-label text-violet-400 mb-3">Autoridade Máxima - Carta Institucional, Art. II</p>
+        <div className="flex items-center gap-4 mb-3">
+          <Landmark className="w-9 h-9 sm:w-10 sm:h-10 text-violet-400 shrink-0" />
+          <h1
+            className="glitch-text text-3xl sm:text-5xl font-black uppercase tracking-tight text-white leading-none"
+            data-text="Central do Rex - Dominatium"
+          >
+            Central do Rex - Dominatium
           </h1>
         </div>
+        <div className="holo-divider mb-5" />
         <p className="text-sm text-slate-500 mb-8">
           Fluxo de aprovação de recursos e exercício do direito de contestação (Carta Institucional, Art. II).
         </p>
 
         {!hasAccess ? (
-          <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-8 flex flex-col items-center text-center gap-3">
+          <div className="hud-panel-violet p-8 flex flex-col items-center text-center gap-3">
             <ShieldOff className="w-8 h-8 text-slate-500" />
             <p className="text-sm text-slate-400 max-w-md">
               Esta central é restrita ao Rex em exercício de um país. Você não ocupa essa cadeira no

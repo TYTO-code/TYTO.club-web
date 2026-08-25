@@ -22,7 +22,7 @@ function toDate(timestamp: unknown): Date | null {
 }
 
 function formatDate(timestamp: unknown): string {
-  return toDate(timestamp)?.toLocaleDateString('pt-BR') ?? '—';
+  return toDate(timestamp)?.toLocaleDateString('pt-BR') ?? '-';
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -48,7 +48,7 @@ export default function EmergencyModePanel({ uid, name, countryCode, dracmas }: 
     setIsRequesting(true);
     try {
       await proposeProtectionCredit({ borrowerUid: uid, borrowerName: name || 'Membro', countryCode });
-      showAlert('Solicitação enviada — os Conselheiros do seu país foram notificados com urgência.', { type: 'success' });
+      showAlert('Solicitação enviada - os Conselheiros do seu país foram notificados com urgência.', { type: 'success' });
     } catch (error) {
       console.error('Erro ao solicitar Crédito de Proteção:', error);
       showAlert(error instanceof Error ? error.message : 'Não foi possível solicitar.', { type: 'error' });
@@ -61,7 +61,7 @@ export default function EmergencyModePanel({ uid, name, countryCode, dracmas }: 
     setRequestingRepaymentId(loanId);
     try {
       await requestRepayment(loanId);
-      showAlert('Conselheiros avisados — assim que confirmarem, o valor sai do seu saldo.', { type: 'success' });
+      showAlert('Conselheiros avisados - assim que confirmarem, o valor sai do seu saldo.', { type: 'success' });
     } catch (error) {
       console.error('Erro ao sinalizar repagamento:', error);
       showAlert('Não foi possível sinalizar o repagamento.', { type: 'error' });
@@ -79,7 +79,7 @@ export default function EmergencyModePanel({ uid, name, countryCode, dracmas }: 
         </div>
         <p className="text-xs text-slate-500 mb-5">
           Cobre exatamente a taxa mensal ({PROTECTION_CREDIT_AMOUNT.toLocaleString('pt-BR')} Ð), isento de juros, pago
-          pelo Pote Nacional do seu país — evita a suspensão automática por saldo negativo.
+          pelo Pote Nacional do seu país - evita a suspensão automática por saldo negativo.
         </p>
 
         {loading ? (
@@ -104,11 +104,11 @@ export default function EmergencyModePanel({ uid, name, countryCode, dracmas }: 
           </div>
         ) : hasOpenRequest ? (
           <div className="flex items-center gap-2 justify-center py-6 text-cyan-400 font-mono text-xs uppercase tracking-widest">
-            <Clock className="w-4 h-4" /> Já existe uma solicitação em andamento — veja abaixo.
+            <Clock className="w-4 h-4" /> Já existe uma solicitação em andamento - veja abaixo.
           </div>
         ) : (
           <div className="flex items-center gap-2 justify-center py-6 text-slate-500 font-mono text-xs uppercase tracking-widest">
-            <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Saldo saudável — nenhuma ação necessária.
+            <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Saldo saudável - nenhuma ação necessária.
           </div>
         )}
       </div>

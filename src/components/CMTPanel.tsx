@@ -199,7 +199,7 @@ export default function CMTPanel() {
     setRepayingLoanId(loanId);
     try {
       await repayLoan(loanId, auth.currentUser.uid);
-      showAlert('Empréstimo quitado — Pote atualizado.', { type: 'success' });
+      showAlert('Empréstimo quitado - Pote atualizado.', { type: 'success' });
     } catch (error) {
       console.error('Erro ao confirmar repagamento:', error);
       showAlert(error instanceof Error ? error.message : 'Não foi possível confirmar o repagamento.', { type: 'error' });
@@ -242,7 +242,7 @@ export default function CMTPanel() {
         rewardDracmas: nationalMission.rewardDracmas,
         justification,
       });
-      showAlert('Solicitação enviada — aguardando aprovação do Representante do Dominatium.', { type: 'success' });
+      showAlert('Solicitação enviada - aguardando aprovação do Representante do Dominatium.', { type: 'success' });
       setNationalMission((current) => ({ ...current, title: '', description: '', justification: '', rewardXp: 0, rewardDracmas: 0 }));
     } catch (error) {
       console.error('Erro ao propor missão nacional:', error);
@@ -257,12 +257,12 @@ export default function CMTPanel() {
       <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
         <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
           <Coins className="w-4 h-4 text-red-400" />
-          Teto Monetário — Ledger da CMT
+          Teto Monetário - Ledger da CMT
         </h4>
         <p className="text-xs text-slate-500 mb-4">
           Cobre só o que passa pelo Firestore sob controle desta aplicação (penalidades de disputa,
           bônus de Dux aprovados e emissões pro Pote Nacional). Missões, mensalidade e Marketplace
-          continuam passando pelo backend externo e não entram nesta soma — ver docs/DRACMAS.md.
+          continuam passando pelo backend externo e não entram nesta soma - ver docs/DRACMAS.md.
         </p>
         <div className="flex items-center justify-between text-xs font-mono text-slate-400 mb-1.5">
           <span>{supply.totalIssued.toLocaleString('pt-BR')} DRC emitidos</span>
@@ -277,7 +277,7 @@ export default function CMTPanel() {
         {supplyRatio >= 0.7 && (
           <p className="text-[11px] text-amber-400 font-mono mt-2 flex items-center gap-1.5">
             <AlertTriangle className="w-3.5 h-3.5" />
-            Oferta em {(supplyRatio * 100).toFixed(1)}% do teto — novas emissões ficam mais restritas.
+            Oferta em {(supplyRatio * 100).toFixed(1)}% do teto - novas emissões ficam mais restritas.
           </p>
         )}
       </div>
@@ -288,7 +288,7 @@ export default function CMTPanel() {
           Potes Nacionais (Art. II/III)
         </h4>
         <p className="text-xs text-slate-500 mb-4">
-          Tesouro institucional por país. Emitir aqui é MINT real — cria Dracmas novos, sujeito ao
+          Tesouro institucional por país. Emitir aqui é MINT real - cria Dracmas novos, sujeito ao
           teto acima. Hoje é aprovado por qualquer admin/Conselheiro, como stand-in do voto do
           Representante do País no Dominatium, que ainda não existe como motor de votação.
         </p>
@@ -376,7 +376,7 @@ export default function CMTPanel() {
         </h4>
         <p className="text-xs text-slate-500 mb-4">
           Ao contrário de uma missão comum, a recompensa sai do Pote do país, não da carteira de
-          quem cria — e fica em <code>PENDING_APPROVAL</code> até o Representante do país no
+          quem cria - e fica em <code>PENDING_APPROVAL</code> até o Representante do país no
           Dominatium aprovar (dispara o registro no Ledger) ou vetar na Central do Dominatium.
         </p>
         <form onSubmit={handleCreateNationalMission} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -458,7 +458,7 @@ export default function CMTPanel() {
           Fila de Pagamentos Pendentes (Dux Vecturium)
         </h4>
         <p className="text-xs text-slate-500 mb-4">
-          `users.dracmas` só pode ser alterado por admin — por isso o bônus do Dux não é mais
+          `users.dracmas` só pode ser alterado por admin - por isso o bônus do Dux não é mais
           automático: o mentorado marca a mentoria como concluída, e um admin/Conselheiro aprova
           aqui, virando o `authorized_by` da entrada REWARD no Ledger.
         </p>
@@ -498,7 +498,7 @@ export default function CMTPanel() {
           Créditos de Proteção Pendentes
         </h4>
         <p className="text-xs text-slate-500 mb-4">
-          Urgente — o membro está prestes a ser suspenso por saldo negativo. Isento de juros, sempre
+          Urgente - o membro está prestes a ser suspenso por saldo negativo. Isento de juros, sempre
           cobre a taxa mensal (ver Simulador de Crédito Nacional, <code>/credito</code>).
         </p>
         {loadingProtectionCredits ? (
@@ -583,7 +583,7 @@ export default function CMTPanel() {
         </h4>
         <p className="text-xs text-slate-500 mb-4">
           Empréstimos ativos do Pote (Proteção ou Financiamento de Projeto). Confirme quando o tomador
-          já tiver o valor — o total (principal + juros) sai do saldo dele e volta pro Pote na mesma
+          já tiver o valor - o total (principal + juros) sai do saldo dele e volta pro Pote na mesma
           transação.
         </p>
         {loadingRepayments ? (
@@ -625,7 +625,7 @@ export default function CMTPanel() {
         </h4>
         <p className="text-xs text-slate-500 mb-4">
           Soma créditos e débitos de um uid no Ledger desde o início. Só reflete o que passou pelo
-          Ledger — a diferença para o saldo real é o quanto se moveu via backend externo (missões,
+          Ledger - a diferença para o saldo real é o quanto se moveu via backend externo (missões,
           mensalidade, doações, Mercado).
         </p>
         <div className="flex flex-col sm:flex-row gap-3 mb-4">
@@ -651,7 +651,7 @@ export default function CMTPanel() {
             <div className="bg-black/30 border border-white/5 rounded-lg p-3">
               <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Saldo real (users.dracmas)</p>
               <p className="font-mono text-white font-bold">
-                {reconcileResult.realBalance === null ? '—' : `${reconcileResult.realBalance.toLocaleString('pt-BR')} Ð`}
+                {reconcileResult.realBalance === null ? '-' : `${reconcileResult.realBalance.toLocaleString('pt-BR')} Ð`}
               </p>
             </div>
             <div className="bg-black/30 border border-white/5 rounded-lg p-3">
@@ -664,7 +664,7 @@ export default function CMTPanel() {
               </p>
               <p className="font-mono text-amber-400 font-bold">
                 {reconcileResult.realBalance === null
-                  ? '—'
+                  ? '-'
                   : `${(reconcileResult.realBalance - reconcileResult.reconstructedBalance).toLocaleString('pt-BR')} Ð`}
               </p>
             </div>

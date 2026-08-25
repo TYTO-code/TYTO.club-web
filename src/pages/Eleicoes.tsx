@@ -25,13 +25,13 @@ function toMillis(value: unknown): number | null {
 
 function formatDate(value: unknown): string {
   const ms = toMillis(value);
-  return ms ? new Date(ms).toLocaleString('pt-BR') : '—';
+  return ms ? new Date(ms).toLocaleString('pt-BR') : '-';
 }
 
 const STATUS_LABEL: Record<Eleicao['status'], string> = {
-  candidatura_votacao: '1º turno — candidatura e votação',
+  candidatura_votacao: '1º turno - candidatura e votação',
   segundo_turno: '2º turno',
-  empate_pendente_sorteio: 'Empate — aguardando sorteio',
+  empate_pendente_sorteio: 'Empate - aguardando sorteio',
   aguardando_ratificacao: 'Aguardando ratificação do Dominatium',
   resolvida: 'Resolvida',
 };
@@ -252,7 +252,7 @@ export default function EleicoesPage({ userData }: EleicoesPageProps) {
                 const round2Count = Object.values(eleicao.votesRound2 ?? {}).filter((v) => v === c.uid).length;
                 return (
                   <p key={c.uid}>
-                    {c.name} — <span className="neon-text font-bold">{round1Count}</span> voto(s) no 1º turno{eleicao.votesRound2 ? <> , <span className="neon-text font-bold">{round2Count}</span> no 2º turno</> : ''}
+                    {c.name} - <span className="neon-text font-bold">{round1Count}</span> voto(s) no 1º turno{eleicao.votesRound2 ? <> , <span className="neon-text font-bold">{round2Count}</span> no 2º turno</> : ''}
                   </p>
                 );
               })}

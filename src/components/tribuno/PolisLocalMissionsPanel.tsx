@@ -85,7 +85,7 @@ export default function PolisLocalMissionsPanel({ polis, pot, missions, loading,
         Missões e Eventos Locais
       </h3>
       <p className="text-xs text-slate-500 mb-4">
-        Pagas pelo orçamento da Polis — poder exclusivo do Tribuno, sem aprovação do Conselho (Art. 3º).
+        Pagas pelo orçamento da Polis - poder exclusivo do Tribuno, sem aprovação do Conselho (Art. 3º).
         Disponível: <span className="text-emerald-400 font-mono">{available.toLocaleString('pt-BR')} Ð</span>.
       </p>
 

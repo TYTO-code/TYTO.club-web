@@ -80,7 +80,7 @@ export default function TeamsPage() {
               <div>
                 <h1 className="text-3xl font-black text-white uppercase tracking-tighter">Equipes</h1>
                 <p className="text-xs font-mono text-slate-400 mt-1">
-                  Ranking de projetos pelo IPT (Índice de Progresso do Projeto) — ARR, growth, retenção, ROI, CAC/LTV e eficiência de caixa.
+                  Ranking de projetos pelo IPT (Índice de Progresso do Projeto) - ARR, growth, retenção, ROI, CAC/LTV e eficiência de caixa.
                 </p>
               </div>
             </div>

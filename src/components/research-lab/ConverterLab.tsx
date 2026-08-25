@@ -54,7 +54,7 @@ export default function ConverterLab() {
 
           <div>
             <label className={labelClass}>Resultado</label>
-            <input readOnly value={error ? '—' : result !== null ? formatNumber(result) : ''} className={`${inputClass} font-bold text-violet-300`} />
+            <input readOnly value={error ? '-' : result !== null ? formatNumber(result) : ''} className={`${inputClass} font-bold text-violet-300`} />
             <select value={toUnit} onChange={(e) => setToUnit(e.target.value)} className={`${inputClass} mt-2`}>
               {category.units.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
             </select>
@@ -65,7 +65,7 @@ export default function ConverterLab() {
 
         <div className="rounded-xl border border-violet-500/20 bg-violet-950/20 p-4 mt-4">
           <p className="text-sm text-white">
-            {value} {category.units.find((u) => u.id === fromUnit)?.label} = <span className="font-black text-violet-300">{result !== null ? formatNumber(result) : '—'}</span> {category.units.find((u) => u.id === toUnit)?.label}
+            {value} {category.units.find((u) => u.id === fromUnit)?.label} = <span className="font-black text-violet-300">{result !== null ? formatNumber(result) : '-'}</span> {category.units.find((u) => u.id === toUnit)?.label}
           </p>
         </div>
       </SectionCard>

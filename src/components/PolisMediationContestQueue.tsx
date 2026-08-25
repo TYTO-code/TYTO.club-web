@@ -54,7 +54,7 @@ export default function PolisMediationContestQueue({ decidedByUid }: PolisMediat
         <div className="space-y-3">
           {mediations.map((mediation) => (
             <div key={mediation.id} className="p-4 bg-black/30 border border-white/5 rounded-lg">
-              <p className="text-sm font-bold text-white">{mediation.polisName} — Tribuno {mediation.tribunoName}</p>
+              <p className="text-sm font-bold text-white">{mediation.polisName} - Tribuno {mediation.tribunoName}</p>
               <p className="text-xs text-slate-400 mb-2">Partes: {mediation.partiesNames.join(', ')}</p>
               <p className="text-xs text-slate-300 mb-1">Resumo: {mediation.summary}</p>
               <p className="text-xs text-slate-300 mb-2">Resolução original: {mediation.resolution}</p>

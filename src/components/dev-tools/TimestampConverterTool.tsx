@@ -10,7 +10,7 @@ function OutputRow({ label, value }: { label: string; value: string }) {
         <CopyButton getText={() => value} className={!value ? 'opacity-40 pointer-events-none' : ''} />
       </div>
       <code className="block w-full rounded-lg border border-white/10 bg-black/30 p-3 text-xs font-mono text-violet-300 break-all min-h-[2.75rem]">
-        {value || '—'}
+        {value || '-'}
       </code>
     </div>
   );

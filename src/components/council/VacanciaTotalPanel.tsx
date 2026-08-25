@@ -69,7 +69,7 @@ export default function VacanciaTotalPanel() {
 
       {vacantCountries.map(([code]) => (
         <div key={code} className="flex items-center justify-between gap-3 bg-black/30 border border-white/5 rounded-lg p-3 mb-2 last:mb-0">
-          <p className="text-sm text-slate-200">{COUNTRY_OPTIONS.find((o) => o.code === code)?.label ?? code} — sem nenhum Conselheiro em exercício</p>
+          <p className="text-sm text-slate-200">{COUNTRY_OPTIONS.find((o) => o.code === code)?.label ?? code} - sem nenhum Conselheiro em exercício</p>
           <button
             type="button"
             disabled={openingCode === code}
@@ -87,7 +87,7 @@ export default function VacanciaTotalPanel() {
           {pending.map((eleicao) => (
             <div key={eleicao.id} className="bg-black/30 border border-white/5 rounded-lg p-3 mb-2 last:mb-0">
               <p className="text-sm text-slate-200 mb-2">
-                {COUNTRY_OPTIONS.find((o) => o.code === eleicao.countryCode)?.label ?? eleicao.countryCode} — vencedor: {eleicao.resolution?.winnerName}
+                {COUNTRY_OPTIONS.find((o) => o.code === eleicao.countryCode)?.label ?? eleicao.countryCode} - vencedor: {eleicao.resolution?.winnerName}
               </p>
               <div className="flex gap-2">
                 <button

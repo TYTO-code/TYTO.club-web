@@ -14,7 +14,7 @@ export default function CriticalAlertsCenter({ alerts }: CriticalAlertsCenterPro
         <h3 className="text-sm font-bold text-white">Centro de Alertas Críticos</h3>
       </div>
       <p className="text-xs text-slate-500 mb-5">
-        Escassez do teto, ritmo de emissão e déficit de liquidez — exigem ação da Diretoria Monetária.
+        Escassez do teto, ritmo de emissão e déficit de liquidez - exigem ação da Diretoria Monetária.
       </p>
 
       {alerts.length === 0 ? (

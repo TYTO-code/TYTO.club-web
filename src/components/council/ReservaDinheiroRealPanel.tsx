@@ -44,13 +44,13 @@ export default function ReservaDinheiroRealPanel({ countryCode, currentUid }: Re
         Reserva de Dinheiro Real (Art. 12º)
       </h4>
       <p className="text-xs text-slate-500 mb-4">
-        Moeda do mundo real, distinta do Pote Régio — v1 só rastreio (saldo ajustado manualmente,
+        Moeda do mundo real, distinta do Pote Régio - v1 só rastreio (saldo ajustado manualmente,
         sem integração de pagamento); o repasse continua acontecendo fora do app.
       </p>
 
       <div className="bg-black/20 border border-white/5 rounded-lg p-4 mb-4">
         <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Saldo disponível</p>
-        <p className="text-2xl font-black text-emerald-400 font-mono mb-3">{loading || !reserva ? '—' : formatReais(reserva.balanceCents)}</p>
+        <p className="text-2xl font-black text-emerald-400 font-mono mb-3">{loading || !reserva ? '-' : formatReais(reserva.balanceCents)}</p>
         <form onSubmit={handleSetBalance} className="flex gap-2">
           <input type="text" placeholder="Novo saldo (R$)" value={newBalance} onChange={(e) => setNewBalance(e.target.value)} disabled={busy} className="flex-1 bg-black/50 border border-white/10 rounded-lg text-sm text-white h-9 px-3 outline-none disabled:opacity-50" />
           <button type="submit" disabled={busy} className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-4 h-9 rounded-lg font-bold uppercase tracking-widest text-white text-[10px]">Ajustar</button>
@@ -63,7 +63,7 @@ export default function ReservaDinheiroRealPanel({ countryCode, currentUid }: Re
         <div className="flex flex-col gap-2">
           {pending.map((r) => (
             <div key={r.id} className="bg-black/20 border border-white/5 rounded-lg p-3">
-              <p className="text-sm text-slate-200">{r.polisName ?? 'Reino'} — {formatReais(r.amountCents)}</p>
+              <p className="text-sm text-slate-200">{r.polisName ?? 'Reino'} - {formatReais(r.amountCents)}</p>
               <p className="text-xs text-slate-500 italic mb-2">"{r.justification}"</p>
               <div className="flex gap-2">
                 <button disabled={busy} onClick={() => approveReservaRequest(r.id, currentUid).then(() => showAlert('Aprovado.', { type: 'success' }))} className="flex-1 bg-emerald-600 hover:bg-emerald-500 py-1.5 rounded-lg text-[10px] font-bold uppercase text-white">Aprovar</button>

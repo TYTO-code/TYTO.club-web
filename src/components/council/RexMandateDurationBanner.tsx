@@ -76,7 +76,7 @@ export default function RexMandateDurationBanner({ countryCode, currentUid, curr
     setBusy(true);
     try {
       await acknowledgeMandateDuration(openRexMandate.id);
-      showAlert('Mandato mantido — o aviso volta a aparecer daqui a 1 ano.', { type: 'success' });
+      showAlert('Mandato mantido - o aviso volta a aparecer daqui a 1 ano.', { type: 'success' });
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível registrar.', { type: 'error' });
     } finally {
@@ -90,7 +90,7 @@ export default function RexMandateDurationBanner({ countryCode, currentUid, curr
       <div className="flex-1">
         <p className="text-sm font-bold text-white">O mandato do Rex atual já completou {daysServed} dias.</p>
         <p className="text-xs text-slate-400 mt-1">
-          A Carta prevê reeleição ao final de 1 ano (Art. II) — o Conselho decide: abrir uma nova
+          A Carta prevê reeleição ao final de 1 ano (Art. II) - o Conselho decide: abrir uma nova
           eleição agora ou manter o Rex atual.
         </p>
       </div>

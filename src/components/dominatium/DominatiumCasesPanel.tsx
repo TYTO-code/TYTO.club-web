@@ -128,8 +128,8 @@ export default function DominatiumCasesPanel({ currentUid, currentName, countryC
     try {
       await openDominatiumCase({
         kind: 'case',
-        title: `Recurso — ${dispute.missionTitle}`,
-        description: `Recurso da decisão do Conselho sobre a contestação de missão "${dispute.missionTitle}" (${dispute.status === 'resolved_uphold' ? 'aceita — conclusão revertida' : 'rejeitada — conclusão mantida'}). Motivo original: "${dispute.reason}".`,
+        title: `Recurso - ${dispute.missionTitle}`,
+        description: `Recurso da decisão do Conselho sobre a contestação de missão "${dispute.missionTitle}" (${dispute.status === 'resolved_uphold' ? 'aceita - conclusão revertida' : 'rejeitada - conclusão mantida'}). Motivo original: "${dispute.reason}".`,
         proposedByUid: currentUid,
         proposedByName: currentName ?? 'Rex',
         proposedByCountryCode: countryCode,
@@ -150,7 +150,7 @@ export default function DominatiumCasesPanel({ currentUid, currentName, countryC
     <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6">
       <h4 className="text-sm font-bold text-white mb-1 flex items-center gap-2">
         <Gavel className="w-4 h-4 text-violet-400" />
-        Voto Plenário — Emenda Constitucional e Avocação de Casos
+        Voto Plenário - Emenda Constitucional e Avocação de Casos
       </h4>
       <p className="text-xs text-slate-500 mb-4">
         Qualquer Rex propõe; todo o plenário vota, peso proporcional ao reino (Art. II). Emenda:
@@ -204,7 +204,7 @@ export default function DominatiumCasesPanel({ currentUid, currentName, countryC
         <h5 className="text-xs font-bold text-slate-300 mb-1">Recurso de disputa de missão (2ª instância)</h5>
         <p className="text-[11px] text-slate-500 mb-3">
           A 1ª instância é o voto do Conselho (Art. 4º §4º). Qualquer Rex pode avocar a decisão
-          pro plenário do Dominatium — se ele não se manifestar dentro do prazo, a decisão
+          pro plenário do Dominatium - se ele não se manifestar dentro do prazo, a decisão
           original do Conselho prevalece.
         </p>
         {contestableDisputes.length === 0 ? (
@@ -215,7 +215,7 @@ export default function DominatiumCasesPanel({ currentUid, currentName, countryC
               <div key={d.id} className="flex items-center justify-between gap-3 bg-black/20 border border-white/5 rounded-lg p-3">
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-slate-200 truncate">{d.missionTitle}</p>
-                  <p className="text-[10px] text-slate-500">{d.status === 'resolved_uphold' ? 'Aceita — conclusão revertida' : 'Rejeitada — conclusão mantida'}</p>
+                  <p className="text-[10px] text-slate-500">{d.status === 'resolved_uphold' ? 'Aceita - conclusão revertida' : 'Rejeitada - conclusão mantida'}</p>
                 </div>
                 <button
                   type="button"

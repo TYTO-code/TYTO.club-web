@@ -36,7 +36,7 @@ export default function PolisManagementPanel({ countryCode, isAdmin = false }: P
       <p className="text-xs text-slate-500 mb-4">
         Cidades dentro de um país. A criação é feita pelo Conselho Régio do próprio reino
         (Art. V), ou por um admin em qualquer reino; o Tribuno de cada uma é decidido por eleição
-        dos Conselheiros do país (Art. V) — ver "abrir eleição" abaixo, ou a página Eleições.
+        dos Conselheiros do país (Art. V) - ver "abrir eleição" abaixo, ou a página Eleições.
       </p>
       {targetReinoStatus?.isColonia && (
         <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2 mb-4">
@@ -44,7 +44,7 @@ export default function PolisManagementPanel({ countryCode, isAdmin = false }: P
           {targetReinoStatus.metropoleCountryCode
             ? ` administrada por ${COUNTRY_OPTIONS.find((o) => o.code === targetReinoStatus.metropoleCountryCode)?.label ?? targetReinoStatus.metropoleCountryCode}`
             : ' (Metrópole ainda não designada)'}{' '}
-          — a Polis é criada normalmente.
+          - a Polis é criada normalmente.
         </p>
       )}
 

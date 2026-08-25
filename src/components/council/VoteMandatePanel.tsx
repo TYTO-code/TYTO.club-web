@@ -82,7 +82,7 @@ export default function VoteMandatePanel({ countryCode, currentUid, currentName,
       setMyMandates((prev) => [{ id, countryCode, authorUid: currentUid, authorName: currentName, instruction: instruction.trim(), targetCaseId: targetCase?.id, targetCaseTitle: targetCase?.title }, ...prev]);
       setInstruction('');
       setTargetCaseId('');
-      showAlert('Registrado — só o Rex em exercício consegue ver.', { type: 'success' });
+      showAlert('Registrado - só o Rex em exercício consegue ver.', { type: 'success' });
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível registrar.', { type: 'error' });
     } finally {
@@ -97,7 +97,7 @@ export default function VoteMandatePanel({ countryCode, currentUid, currentName,
         Mandato de Voto
       </h4>
       <p className="text-xs text-slate-500 mb-4">
-        O Conselho decide em conjunto fora do app — este registro é só o resultado já combinado,
+        O Conselho decide em conjunto fora do app - este registro é só o resultado já combinado,
         visível <span className="text-slate-300 font-bold">apenas ao Rex em exercício</span>, nunca
         público nem visível aos demais Conselheiros.
       </p>
@@ -110,7 +110,7 @@ export default function VoteMandatePanel({ countryCode, currentUid, currentName,
         <textarea
           value={instruction}
           onChange={(e) => setInstruction(e.target.value)}
-          placeholder="O que o Conselho já decidiu — o Rex deve votar como?"
+          placeholder="O que o Conselho já decidiu - o Rex deve votar como?"
           rows={3}
           disabled={busy}
           className="bg-black/50 border border-white/10 rounded-lg text-sm text-white p-3 outline-none disabled:opacity-50"
@@ -147,7 +147,7 @@ export default function VoteMandatePanel({ countryCode, currentUid, currentName,
                 <div key={m.id} className="bg-black/20 border border-white/5 rounded-lg p-3">
                   {m.targetCaseTitle && <p className="text-[10px] text-slate-500 mb-1">{m.targetCaseTitle}</p>}
                   <p className="text-sm text-slate-200">{m.instruction}</p>
-                  <p className="text-[10px] text-slate-600 mt-1">— {m.authorName}</p>
+                  <p className="text-[10px] text-slate-600 mt-1">- {m.authorName}</p>
                 </div>
               ))}
             </div>

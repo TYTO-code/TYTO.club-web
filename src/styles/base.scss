@@ -21,6 +21,8 @@ $c-rose-deep: #e11d48;
 $c-amber: #fbbf24;
 $c-amber-deep: #d97706;
 $c-indigo: #818cf8;
+$c-red: #f87171;
+$c-red-deep: #dc2626;
 $c-neon-magenta: #ff2ec4;
 $c-neon-magenta-deep: #b3009e;
 $c-neon-yellow: #f2ff2e;
@@ -32,6 +34,7 @@ $accent-colors: (
   'rose': ($c-rose, $c-rose-deep),
   'amber': ($c-amber, $c-amber-deep),
   'indigo': ($c-indigo, $c-violet-deep),
+  'red': ($c-red, $c-red-deep),
   'magenta': ($c-neon-magenta, $c-neon-magenta-deep),
 );
 
@@ -42,6 +45,7 @@ $accent-colors: (
   --tyto-rose: #{$c-rose};
   --tyto-amber: #{$c-amber};
   --tyto-indigo: #{$c-indigo};
+  --tyto-red: #{$c-red};
 }
 
 // ---------- Mixins ----------

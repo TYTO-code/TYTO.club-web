@@ -17,9 +17,9 @@ interface PolisSemesterReportPanelProps {
 const STAT_ROWS: { key: keyof PolisSemesterReportStats; label: string }[] = [
   { key: 'budgetUsedDracmas', label: 'Orçamento usado (Ð)' },
   { key: 'missionsCount', label: 'Missões/eventos locais' },
-  { key: 'missionsEngagementCount', label: '— das quais, de integração' },
+  { key: 'missionsEngagementCount', label: '- das quais, de integração' },
   { key: 'mediationsCount', label: 'Mediações registradas' },
-  { key: 'mediationsOverturnedCount', label: '— revertidas por contestação' },
+  { key: 'mediationsOverturnedCount', label: '- revertidas por contestação' },
   { key: 'councilRequestsCount', label: 'Solicitações ao Conselho' },
   { key: 'operationalRolesNominatedCount', label: 'Responsáveis operacionais nomeados' },
 ];
@@ -95,12 +95,12 @@ export default function PolisSemesterReportPanel({ polis, currentUid, currentNam
         Prestação de Contas Semestral
       </h3>
       <p className="text-xs text-slate-500 mb-4">
-        Composta automaticamente a partir dos registros já obrigatórios do semestre — pública pros
+        Composta automaticamente a partir dos registros já obrigatórios do semestre - pública pros
         membros da Polis, sem identificar partes de mediação (Art. 7º).
       </p>
 
       <div className="bg-black/20 border border-white/5 rounded-lg p-4 mb-5">
-        <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-3">{bounds.label} — em andamento</p>
+        <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-3">{bounds.label} - em andamento</p>
         {loadingPreview || !preview ? (
           <p className="text-sm text-slate-500 font-mono">Carregando...</p>
         ) : (
@@ -126,7 +126,7 @@ export default function PolisSemesterReportPanel({ polis, currentUid, currentNam
         )}
 
         {alreadySubmitted ? (
-          <p className="text-sm text-emerald-400 font-mono">Já enviada — este período está fechado.</p>
+          <p className="text-sm text-emerald-400 font-mono">Já enviada - este período está fechado.</p>
         ) : (
           <>
             <textarea
@@ -164,7 +164,7 @@ export default function PolisSemesterReportPanel({ polis, currentUid, currentNam
                 {report.ipp && (
                   <>
                     {' · IPP '}
-                    <span className="font-bold text-emerald-400">{report.ipp.partialScore !== null ? report.ipp.partialScore.toFixed(1) : '—'}</span>
+                    <span className="font-bold text-emerald-400">{report.ipp.partialScore !== null ? report.ipp.partialScore.toFixed(1) : '-'}</span>
                   </>
                 )}
               </p>

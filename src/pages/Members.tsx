@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Navbars from '../components/navbars.tsx';
-import { Users, User, Search, Shield, Zap, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check, Settings } from 'lucide-react';
+import { Users, User, Search, Shield, Zap, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check, Settings, Crown, Landmark, Gavel } from 'lucide-react';
 // MODIFICADO: Importado o 'auth' do seu serviço Firebase
 import { db, auth } from '../services/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -244,6 +244,10 @@ export default function MembersPage() {
     ...Array.from(new Set(members.map((member) => member.status).filter(Boolean))).sort()
   ], [members]);
   const tierOptions = useMemo(() => ['ALL', ...Array.from(new Set(members.map((member) => member.tier))).sort()], [members]);
+  const tribunoUids = useMemo(
+    () => new Set(polisList.filter((polis) => polis.tribunoUid).map((polis) => polis.tribunoUid as string)),
+    [polisList]
+  );
   const totalXp = useMemo(() => members.reduce((acc, member) => acc + (member.xp || 0), 0), [members]);
   const activeProjectCount = useMemo(() => {
     const projectNames = new Set<string>();
@@ -480,6 +484,26 @@ export default function MembersPage() {
 
                         </div>
 
+                        {(member.dominatium || member.conselheiro || tribunoUids.has(member.id)) && (
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            {member.dominatium && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-wider bg-violet-500/10 border-violet-500/30 text-violet-300">
+                                <Crown className="w-3 h-3" /> Rex
+                              </span>
+                            )}
+                            {member.conselheiro && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-wider bg-red-500/10 border-red-500/30 text-red-300">
+                                <Landmark className="w-3 h-3" /> Conselheiro
+                              </span>
+                            )}
+                            {tribunoUids.has(member.id) && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 border-emerald-500/30 text-emerald-300">
+                                <Gavel className="w-3 h-3" /> Tribuno
+                              </span>
+                            )}
+                          </div>
+                        )}
+
                         {getResearchField(member.researchField) && (
                           <span className={`inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-wider ${getResearchField(member.researchField)!.badgeClass}`}>
                             <span>{getResearchField(member.researchField)!.icon}</span>
@@ -497,7 +521,7 @@ export default function MembersPage() {
                         </div>
                         {member.polisId && (
                           <p className="text-[10px] font-mono text-slate-500 mt-0.5 truncate max-w-[150px]">
-                            Polis: {polisList.find((polis) => polis.id === member.polisId)?.name ?? '—'}
+                            Polis: {polisList.find((polis) => polis.id === member.polisId)?.name ?? '-'}
                           </p>
                         )}
                       </div>
@@ -744,11 +768,11 @@ export default function MembersPage() {
                   disabled={isSaving || (!rexInput && !conselheiroInput)}
                   className="w-4 h-4 rounded border-white/20 bg-slate-900/80 accent-amber-500"
                 />
-                Rex — Representante no Dominatium (Art. II)
+                Rex - Representante no Dominatium (Art. II)
               </label>
               {!conselheiroInput && !rexInput && (
                 <p className="text-[10px] text-slate-500 -mt-2">
-                  Precisa ser Conselheiro primeiro — só um Rex por país, concedê-lo revoga o titular anterior.
+                  Precisa ser Conselheiro primeiro - só um Rex por país, concedê-lo revoga o titular anterior.
                 </p>
               )}
 

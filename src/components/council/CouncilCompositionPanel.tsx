@@ -70,7 +70,7 @@ export default function CouncilCompositionPanel() {
                               ? 'bg-white/5 border border-white/10 text-slate-400'
                               : 'bg-amber-500/10 border border-amber-500/30 text-amber-300'
                           }`}>
-                            {metropoleLabel ? `Colônia — administrada por ${metropoleLabel}` : 'Colônia — Metrópole não designada'}
+                            {metropoleLabel ? `Colônia - administrada por ${metropoleLabel}` : 'Colônia - Metrópole não designada'}
                           </span>
                         )}
                         {hasVacancy && (

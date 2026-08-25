@@ -41,7 +41,7 @@ export default function VideoManagementPanel({ currentUid, currentName }: VideoM
       setTitle('');
       setDescription('');
       setUrl('');
-      showAlert('Vídeo cadastrado — já aparece na aba Vídeos.', { type: 'success' });
+      showAlert('Vídeo cadastrado - já aparece na aba Vídeos.', { type: 'success' });
       reload();
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível cadastrar o vídeo.', { type: 'error' });
@@ -71,7 +71,7 @@ export default function VideoManagementPanel({ currentUid, currentName }: VideoM
         Vídeos Explicativos
       </h4>
       <p className="text-xs text-slate-500 mb-4">
-        Vídeos sobre a TYTO.club, a comunidade, e outros assuntos — link do YouTube ou Vimeo. Aparecem pra todo mundo na aba Vídeos.
+        Vídeos sobre a TYTO.club, a comunidade, e outros assuntos - link do YouTube ou Vimeo. Aparecem pra todo mundo na aba Vídeos.
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-2 mb-5">

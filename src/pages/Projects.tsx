@@ -482,7 +482,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
                       MRR, ARR e demais métricas de negócio
                     </h4>
                     <p className="text-xs text-slate-400">
-                      Movido para o <a href="/project-dashboard" className="text-cyan-400 hover:text-cyan-300 underline">Dashboard de Projetos</a> — lá também dá pra ver o histórico e o Tier calculado a partir delas.
+                      Movido para o <a href="/project-dashboard" className="text-cyan-400 hover:text-cyan-300 underline">Dashboard de Projetos</a> - lá também dá pra ver o histórico e o Tier calculado a partir delas.
                     </p>
                   </div>
                 )}

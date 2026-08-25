@@ -124,7 +124,7 @@ export default function ProjectSellerLinkPanel({ sellerUid, sellerName }: Projec
         rewardDracmas: saleForm.rewardDracmas,
       });
       setSaleForm({ projectId: saleForm.projectId, clientName: '', description: '', amount: 0, rewardDracmas: 0 });
-      showAlert('Venda registrada — aguardando aprovação do líder do projeto.', { type: 'success' });
+      showAlert('Venda registrada - aguardando aprovação do líder do projeto.', { type: 'success' });
     } catch (error) {
       console.error('Erro ao registrar venda de projeto:', error);
       const message = error instanceof Error ? error.message : 'Não foi possível registrar a venda.';

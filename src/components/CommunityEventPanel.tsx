@@ -79,7 +79,7 @@ export default function CommunityEventPanel({ scope, currentUid, currentName, co
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!type) {
-      showAlert('Nenhum tipo de evento registrado ainda — peça pra alguém adicionar um em `src/styles/events/registry.ts`.', { type: 'warning' });
+      showAlert('Nenhum tipo de evento registrado ainda - peça pra alguém adicionar um em `src/styles/events/registry.ts`.', { type: 'warning' });
       return;
     }
     setBusy(true);
@@ -103,7 +103,7 @@ export default function CommunityEventPanel({ scope, currentUid, currentName, co
       setName('');
       setStartDate('');
       setEndDate('');
-      showAlert('Evento registrado — o tema visual entra no ar sozinho durante o período.', { type: 'success' });
+      showAlert('Evento registrado - o tema visual entra no ar sozinho durante o período.', { type: 'success' });
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível registrar o evento.', { type: 'error' });
     } finally {
@@ -120,7 +120,7 @@ export default function CommunityEventPanel({ scope, currentUid, currentName, co
         {SCOPE_LABEL[scope]}
       </h4>
       <p className="text-xs text-slate-500 mb-4">
-        Enquanto durar, o site ganha um tema visual complementar ligado ao tipo do evento — só isso, não muda nenhuma regra institucional.
+        Enquanto durar, o site ganha um tema visual complementar ligado ao tipo do evento - só isso, não muda nenhuma regra institucional.
       </p>
 
       {EVENT_THEME_REGISTRY.length === 0 ? (

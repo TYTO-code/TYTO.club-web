@@ -18,11 +18,11 @@ export default function GlobalMintFeed({ myCountryCode, onOpenDispute, onAuditLe
       <div className="flex items-center justify-between mb-1">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
           <Globe2 className="w-4 h-4 text-cyan-400" />
-          Monitoramento Global — Feed de Transparência
+          Monitoramento Global - Feed de Transparência
         </h3>
       </div>
       <p className="text-xs text-slate-500 mb-4">
-        Emissões e gastos de Pote Nacional de todos os países — informativo, não exige decisão sua,
+        Emissões e gastos de Pote Nacional de todos os países - informativo, não exige decisão sua,
         exceto quando você exerce o direito de contestação.
       </p>
 

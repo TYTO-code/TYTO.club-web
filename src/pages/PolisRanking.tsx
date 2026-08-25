@@ -25,7 +25,7 @@ export default function PolisRankingPage() {
           </h1>
         </div>
         <p className="text-sm text-slate-500 mb-6">
-          Índice de Prosperidade da Polis (IPP) — pública, tempo real, sem depender de nenhuma
+          Índice de Prosperidade da Polis (IPP) - pública, tempo real, sem depender de nenhuma
           publicação do Conselho (<span className="font-mono">docs/ADMINISTRACAO_POLIS.md</span> Art. 9º §5º).
         </p>
 
@@ -33,13 +33,13 @@ export default function PolisRankingPage() {
           <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
           <div>
             <p className="text-sm text-amber-300 font-bold mb-1">
-              Placar parcial — cobre {coveredWeight} de 100 pontos de peso oficial
+              Placar parcial - cobre {coveredWeight} de 100 pontos de peso oficial
             </p>
             <p className="text-xs text-slate-400">
               O IPP oficial soma 6 sub-índices (Art. 9º §2º); hoje só "Qualidade da mediação" e
               "Pontualidade da prestação de contas" têm dado real disponível (esta última só depois
               da Polis completar seu primeiro semestre). Os outros quatro aparecem marcados como
-              indisponíveis em vez de estimados, pra não fabricar um número que pareça oficial —
+              indisponíveis em vez de estimados, pra não fabricar um número que pareça oficial -
               este índice ainda não foi ratificado (Art. 9º §6º) e não deve disparar nenhum bônus
               automático enquanto isso.
             </p>
@@ -77,7 +77,7 @@ export default function PolisRankingPage() {
                             : 'text-slate-600 bg-slate-800/40 border-slate-700/40'
                         }`}
                       >
-                        {sub.label} {sub.available ? `· ${sub.score?.toFixed(0)}` : '· —'}
+                        {sub.label} {sub.available ? `· ${sub.score?.toFixed(0)}` : '· -'}
                       </span>
                     ))}
                   </div>
@@ -105,7 +105,7 @@ export default function PolisRankingPage() {
           </h2>
         </div>
         <p className="text-sm text-slate-500 mb-6">
-          Comparativo lado a lado entre reinos — não é ranking competitivo aberto como o das Polis
+          Comparativo lado a lado entre reinos - não é ranking competitivo aberto como o das Polis
           acima (<span className="font-mono">docs/ADMINISTRACAO_REINO.md</span> Art. 8º §2º). Sinal
           informativo pro Dominatium, nunca gatilho automático.
         </p>
@@ -113,7 +113,7 @@ export default function PolisRankingPage() {
         <div className="bg-cyan-500/[0.06] border border-cyan-500/20 rounded-xl p-5 mb-8 flex gap-3">
           <AlertTriangle className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
           <p className="text-xs text-slate-400">
-            O IPR oficial soma IPT + ARR agregado (Art. 8º §1º) — exibidos separados abaixo (unidades
+            O IPR oficial soma IPT + ARR agregado (Art. 8º §1º) - exibidos separados abaixo (unidades
             diferentes, uma soma literal não teria leitura útil). O IPT usado é uma proposta v1{' '}
             <span className="text-amber-400">não ratificada pelo Dominatium</span> (`utils/companyTier.ts`),
             já que <span className="font-mono">docs/CMT_DASHBOARD.md</span>, citado como fonte oficial

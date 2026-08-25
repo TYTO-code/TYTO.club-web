@@ -55,7 +55,7 @@ export default function InstitutionalAlerts({ countryCode, representativeUid, su
         <AlertCard
           severity="critical"
           icon={AlertOctagon}
-          title={`Escassez — ${(supplyRatio * 100).toFixed(1)}% do teto monetário`}
+          title={`Escassez - ${(supplyRatio * 100).toFixed(1)}% do teto monetário`}
           message={`Oferta global: ${supply.totalIssued.toLocaleString('pt-BR')} / ${supply.cap.toLocaleString('pt-BR')} Ð.`}
         />
       )}
@@ -67,8 +67,8 @@ export default function InstitutionalAlerts({ countryCode, representativeUid, su
           title="Redimensionamento Territorial"
           message={
             mismatch > 0
-              ? `O país cresceu — ${targetSeats} assento(s) previsto(s), ${seatedCount} assentado(s). Nova eleição necessária (Art. IV).`
-              : `O país encolheu — ${targetSeats} assento(s) previsto(s), ${seatedCount} assentado(s). Votação de exclusão necessária (Art. IV).`
+              ? `O país cresceu - ${targetSeats} assento(s) previsto(s), ${seatedCount} assentado(s). Nova eleição necessária (Art. IV).`
+              : `O país encolheu - ${targetSeats} assento(s) previsto(s), ${seatedCount} assentado(s). Votação de exclusão necessária (Art. IV).`
           }
         />
       )}
@@ -77,16 +77,16 @@ export default function InstitutionalAlerts({ countryCode, representativeUid, su
         <div key={dispute.id} className="hud-corners-amber p-4 bg-rose-500/[0.06] border border-rose-500/20">
           <div className="flex items-center gap-2 mb-2">
             <Gavel className="w-4 h-4 text-rose-400" />
-            <p className="text-sm font-bold text-white">Convocação de Voto — Disputa Econômica</p>
+            <p className="text-sm font-bold text-white">Convocação de Voto - Disputa Econômica</p>
           </div>
           <p className="text-xs text-slate-300">
             {dispute.raisedByName} ({dispute.raisedByCountryCode}) contestou uma emissão de{' '}
-            <span className="font-bold text-white">{dispute.targetCountryCode}</span> —{' '}
+            <span className="font-bold text-white">{dispute.targetCountryCode}</span> -{' '}
             {dispute.targetAmount.toLocaleString('pt-BR')} Ð.
           </p>
           <p className="text-xs text-slate-500 italic mt-1">"{dispute.disputeReason}"</p>
           <p className="text-[10px] text-slate-600 font-mono mt-1 uppercase tracking-wider">
-            Decisão {dispute.kind} — maioria {dispute.kind === 'constitucional' ? 'de 2/3' : 'simples'} do peso votante
+            Decisão {dispute.kind} - maioria {dispute.kind === 'constitucional' ? 'de 2/3' : 'simples'} do peso votante
           </p>
           <div className="flex gap-2 mt-3">
             <button

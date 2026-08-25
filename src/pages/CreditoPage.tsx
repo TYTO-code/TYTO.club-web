@@ -26,7 +26,7 @@ export default function CreditoPage() {
             </h1>
           </div>
           <p className="text-sm text-slate-500 mb-8">
-            O Pote Nacional do seu país como credor exclusivo — proteção contra suspensão e financiamento de
+            O Pote Nacional do seu país como credor exclusivo - proteção contra suspensão e financiamento de
             projetos, sempre com juros retornando integralmente ao Pote.
           </p>
 

@@ -47,7 +47,7 @@ export default function ExclusionVotingPanel() {
         Votação de Exclusão (Art. IV)
       </h4>
       <p className="text-xs text-slate-500 mb-4">
-        O reino encolheu e há Conselheiros em excesso — vote em qual colega deixa a cadeira. Cédula
+        O reino encolheu e há Conselheiros em excesso - vote em qual colega deixa a cadeira. Cédula
         secreta-na-interface, nunca em si mesmo.
       </p>
 
@@ -61,7 +61,7 @@ export default function ExclusionVotingPanel() {
             <div key={vote.id} className="bg-black/20 border border-white/5 rounded-lg p-4">
               <p className="text-xs text-slate-500 mb-3">{countryLabel}</p>
               {alreadyVoted ? (
-                <p className="text-sm text-emerald-400 font-mono">Voto registrado — aguardando os demais.</p>
+                <p className="text-sm text-emerald-400 font-mono">Voto registrado - aguardando os demais.</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {candidates.map((candidateUid) => (

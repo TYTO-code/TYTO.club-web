@@ -48,7 +48,7 @@ export default function MetropoleAssignmentPanel() {
       </h4>
       <p className="text-xs text-slate-500 mb-3">
         Reinos com menos de 10 membros ativos são Colônias e precisam de uma Metrópole designada
-        manualmente — o código não tem como derivar automaticamente a origem do membro fundador.
+        manualmente - o código não tem como derivar automaticamente a origem do membro fundador.
         A designação é permanente.
       </p>
 
@@ -56,7 +56,7 @@ export default function MetropoleAssignmentPanel() {
         <div key={status.countryCode} className="flex flex-col sm:flex-row sm:items-center gap-3 bg-black/30 border border-white/5 rounded-lg p-3 mb-2 last:mb-0">
           <p className="text-sm text-slate-200 flex-1">
             {COUNTRY_OPTIONS.find((o) => o.code === status.countryCode)?.label ?? status.countryCode}
-            {' — '}
+            {' - '}
             <span className="font-mono text-slate-400">{status.activeMemberCount} membro(s) ativo(s)</span>
           </p>
           <select
