@@ -16,9 +16,20 @@ interface EleicoesPageProps {
   userData: UserProfile | null;
 }
 
+/** A API externa serializa datas como epoch (ms), ISO string, ou `{_seconds}`/`{seconds}` — não mais como `Timestamp` do Firestore. */
 function toMillis(value: unknown): number | null {
-  if (value && typeof value === 'object' && 'toMillis' in value && typeof (value as { toMillis: unknown }).toMillis === 'function') {
-    return (value as { toMillis: () => number }).toMillis();
+  if (value == null) return null;
+  if (typeof value === 'number') return value;
+  if (typeof value === 'string') {
+    const parsed = Date.parse(value);
+    return Number.isNaN(parsed) ? null : parsed;
+  }
+  if (typeof value === 'object') {
+    if ('toMillis' in value && typeof (value as { toMillis: unknown }).toMillis === 'function') {
+      return (value as { toMillis: () => number }).toMillis();
+    }
+    const seconds = (value as { _seconds?: number; seconds?: number })._seconds ?? (value as { seconds?: number }).seconds;
+    if (typeof seconds === 'number') return seconds * 1000;
   }
   return null;
 }
@@ -103,7 +114,7 @@ function NominateForm({ eleicao, onNominate }: { eleicao: Eleicao; onNominate: (
 
 export default function EleicoesPage({ userData }: EleicoesPageProps) {
   const { showAlert, showConfirm } = useAlertModal();
-  const { eleicoes, loading } = useEleicoesForCountry(userData?.countryCode);
+  const { eleicoes, loading, refresh } = useEleicoesForCountry(userData?.countryCode);
   const uid = auth.currentUser?.uid;
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -116,7 +127,11 @@ export default function EleicoesPage({ userData }: EleicoesPageProps) {
     abertas.forEach((eleicao) => {
       const closesAtMs = toMillis(eleicao.closesAt);
       if (closesAtMs && Date.now() >= closesAtMs && eleicao.status !== 'empate_pendente_sorteio') {
-        resolveEleicaoIfDue(eleicao.id, uid).catch((error) => console.error('Erro ao resolver eleição vencida:', error));
+        resolveEleicaoIfDue(eleicao.id, uid)
+          .then((result) => {
+            if (result.changed) void refresh();
+          })
+          .catch((error) => console.error('Erro ao resolver eleição vencida:', error));
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -128,6 +143,7 @@ export default function EleicoesPage({ userData }: EleicoesPageProps) {
     try {
       await registerCandidacy(eleicao.id, { uid, name: userData.name ?? userData.displayName ?? 'Membro', tier: userData.tier ?? '' });
       showAlert('Candidatura registrada.', { type: 'success' });
+      await refresh();
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível se candidatar.', { type: 'error' });
     } finally {
@@ -147,6 +163,7 @@ export default function EleicoesPage({ userData }: EleicoesPageProps) {
         nominatedByName: userData.name ?? userData.displayName ?? 'Um Conselheiro',
       });
       showAlert('Indicação registrada.', { type: 'success' });
+      await refresh();
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível indicar este candidato.', { type: 'error' });
     } finally {
@@ -163,6 +180,7 @@ export default function EleicoesPage({ userData }: EleicoesPageProps) {
     try {
       await castVote(eleicao.id, uid, choice);
       showAlert('Voto registrado.', { type: 'success' });
+      await refresh();
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível votar.', { type: 'error' });
     } finally {
@@ -176,6 +194,7 @@ export default function EleicoesPage({ userData }: EleicoesPageProps) {
     try {
       const result = await resolveEleicaoIfDue(eleicao.id, uid);
       showAlert(result.changed ? 'Apuração processada.' : 'Prazo ainda não venceu, ou já resolvida.', { type: result.changed ? 'success' : 'info' });
+      if (result.changed) await refresh();
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível apurar.', { type: 'error' });
     } finally {
@@ -194,6 +213,7 @@ export default function EleicoesPage({ userData }: EleicoesPageProps) {
     try {
       await triggerPublicDraw(eleicao.id, uid);
       showAlert('Sorteio realizado.', { type: 'success' });
+      await refresh();
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível sortear.', { type: 'error' });
     } finally {

@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react';
-import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { useState } from 'react';
 import { AlertTriangle, Loader2 } from 'lucide-react';
-import { db, auth } from '../../services/firebase';
+import { auth } from '../../services/firebase';
 import { useCountryMemberCounts } from '../../hooks/useCountryMemberCounts';
 import { useConselheiroCountsByCountry } from '../../hooks/useConselheiroCountsByCountry';
+import { usePendingRatifications } from '../../hooks/useEleicoes';
 import { openConselhoPopularElection, ratifyPopularElection } from '../../services/electionService';
 import { COUNTRY_OPTIONS } from '../../constants/countries';
 import { useAlertModal } from '../AlertModalProvider';
-import type { Eleicao } from '../../types/eleicao';
 
 /**
  * Vacância total do Conselho (Art. IV) — país com zero Conselheiros em exercício. Vive no
@@ -18,19 +17,11 @@ export default function VacanciaTotalPanel() {
   const { showAlert } = useAlertModal();
   const { counts: memberCounts } = useCountryMemberCounts();
   const { counts: conselheiroCounts } = useConselheiroCountsByCountry();
+  const { pending, refresh: refreshPending } = usePendingRatifications();
   const [openingCode, setOpeningCode] = useState<string | null>(null);
-  const [pending, setPending] = useState<Eleicao[]>([]);
   const [ratifyingId, setRatifyingId] = useState<string | null>(null);
 
   const vacantCountries = Object.entries(memberCounts).filter(([code, count]) => count > 0 && (conselheiroCounts[code] ?? 0) === 0);
-
-  useEffect(() => {
-    const q = query(collection(db, 'eleicoes'), where('status', '==', 'aguardando_ratificacao'));
-    const unsubscribe = onSnapshot(q, (snap) => {
-      setPending(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Eleicao, 'id'>) })));
-    });
-    return () => unsubscribe();
-  }, []);
 
   async function handleOpen(code: string) {
     if (!auth.currentUser) return;
@@ -51,6 +42,7 @@ export default function VacanciaTotalPanel() {
     try {
       await ratifyPopularElection(eleicaoId, auth.currentUser.uid, approved);
       showAlert(approved ? 'Eleição ratificada.' : 'Eleição reprovada.', { type: approved ? 'success' : 'info' });
+      await refreshPending();
     } catch (error) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível decidir.', { type: 'error' });
     } finally {

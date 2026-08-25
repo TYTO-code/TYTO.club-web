@@ -2,6 +2,13 @@ import { isEligibleForTribuno, isEligibleForConselho } from './tierValidation';
 import type { Eleicao } from '../types/eleicao';
 import type { UserProfile } from '../types/userProfile';
 
+/**
+ * Só heurística de UI (mostrar/esconder botão de votar, candidatar-se, o
+ * glow do badge) — a autorização real agora é enforçada pela API externa de
+ * eleições (`electionService.ts`); uma chamada pode ser recusada mesmo que
+ * estas funções retornem `true`, se o estado no servidor já tiver mudado.
+ */
+
 /** Pode votar agora: está no roster congelado, não é candidato (impedimento), ainda não votou neste
  * turno, e já existe pelo menos um candidato pra votar — sem isso a tela não tem nenhum botão de
  * voto pra mostrar, então não conta como "acionável" pro glow da navbar (`useHasActionableEleicoes`). */
