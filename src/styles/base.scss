@@ -286,35 +286,121 @@ $c-steel: #94a3b8;
 /// trepidações — `steps(1, end)` faz o corte ser instantâneo (sem fade), então lê como mau contato
 /// batendo de vez em quando, não como sinalizador de alerta deliberado (esse seria um pulso rítmico
 /// o tempo todo, o oposto disto).
+/// Pontos reespaçados (85/89/93/97%, ~0.6s de vão entre um e outro) em vez dos 88/90/94/96% originais
+/// — o antigo vão de 2% (0.34s) não dava tempo da faísca cair até a base da página antes do próximo
+/// evento cortar a animação no meio do caminho.
 @keyframes hazard-blink {
-  0%, 87% { opacity: 0.6; }
-  88% { opacity: 0.05; }
-  89% { opacity: 0.6; }
-  90% { opacity: 0.05; }
-  91%, 93% { opacity: 0.6; }
-  94% { opacity: 0.05; }
-  95% { opacity: 0.6; }
-  96% { opacity: 0.05; }
-  97%, 100% { opacity: 0.6; }
+  0%, 84.9% { opacity: 0.6; }
+  85% { opacity: 0.05; }
+  85.3%, 88.9% { opacity: 0.6; }
+  89% { opacity: 0.05; }
+  89.3%, 92.9% { opacity: 0.6; }
+  93% { opacity: 0.05; }
+  93.3%, 96.9% { opacity: 0.6; }
+  97% { opacity: 0.05; }
+  97.3%, 100% { opacity: 0.6; }
 }
 
-/// Faísca — um flash branco/laranja que salta pra uma posição diferente a cada trepidação da
-/// `@keyframes hazard-blink` (mesmos pontos percentuais, 88/90/94/96%), como se a queda de contato
-/// arrancasse uma fagulha visível da fiação, não só escurecesse a linha.
+/// Faísca — várias, não uma só: em cada trepidação de `@keyframes hazard-blink`, um chuveiro de
+/// pontinhos brancos/laranja pisca ao redor de uma posição na faixa, via `box-shadow` com várias
+/// entradas (cada uma é um pontinho com seu próprio deslocamento) em vez de um `::after` por faísca
+/// — não precisa de nó de DOM extra pra cada uma. Só o clarão da ignição; a queda longa até a base
+/// da página é o `::before` logo abaixo (`hazard-spark-fall`), que carrega o "rastro" pra baixo.
 @keyframes hazard-spark {
-  0%, 87% { opacity: 0; left: 20%; transform: scale(0.3); box-shadow: none; }
-  88% { opacity: 1; left: 20%; transform: scale(1.6); box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.9), 0 0 20px 6px rgba($c-warbot-orange, 0.75); }
-  89% { opacity: 0; transform: scale(0.3); box-shadow: none; }
-  90% { opacity: 1; left: 62%; transform: scale(1.3); box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.85), 0 0 16px 5px rgba($c-warbot-orange, 0.65); }
-  91%, 93% { opacity: 0; transform: scale(0.3); box-shadow: none; }
-  94% { opacity: 1; left: 41%; transform: scale(1.5); box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.9), 0 0 18px 6px rgba($c-warbot-orange, 0.7); }
-  95% { opacity: 0; transform: scale(0.3); box-shadow: none; }
-  96% { opacity: 1; left: 78%; transform: scale(1.2); box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.8), 0 0 14px 5px rgba($c-warbot-orange, 0.6); }
-  97%, 100% { opacity: 0; left: 78%; transform: scale(0.3); box-shadow: none; }
+  0%, 84.9% { opacity: 0; left: 20%; transform: scale(0.3); box-shadow: none; }
+  85% {
+    opacity: 1;
+    left: 20%;
+    transform: scale(1.6);
+    box-shadow:
+      0 0 10px 3px rgba(255, 255, 255, 0.9),
+      0 0 20px 6px rgba($c-warbot-orange, 0.75),
+      9px -7px 6px 1px rgba(255, 255, 255, 0.9),
+      -7px 6px 5px 1px rgba($c-warbot-orange, 0.85),
+      13px 3px 4px 0 rgba(255, 255, 255, 0.8),
+      -11px -6px 5px 1px rgba($c-warbot-orange, 0.7);
+    animation-timing-function: ease-out;
+  }
+  85.3% { opacity: 0; transform: scale(0.3); box-shadow: none; }
+  89% {
+    opacity: 1;
+    left: 62%;
+    transform: scale(1.3);
+    box-shadow:
+      0 0 8px 2px rgba(255, 255, 255, 0.85),
+      0 0 16px 5px rgba($c-warbot-orange, 0.65),
+      -8px -5px 5px 1px rgba(255, 255, 255, 0.85),
+      10px 6px 4px 0 rgba($c-warbot-orange, 0.75),
+      -12px 4px 4px 0 rgba(255, 255, 255, 0.75);
+    animation-timing-function: ease-out;
+  }
+  89.3% { opacity: 0; transform: scale(0.3); box-shadow: none; }
+  93% {
+    opacity: 1;
+    left: 41%;
+    transform: scale(1.5);
+    box-shadow:
+      0 0 10px 3px rgba(255, 255, 255, 0.9),
+      0 0 18px 6px rgba($c-warbot-orange, 0.7),
+      11px 5px 5px 1px rgba(255, 255, 255, 0.85),
+      -9px -6px 5px 1px rgba($c-warbot-orange, 0.8),
+      7px -8px 4px 0 rgba(255, 255, 255, 0.75),
+      -13px 3px 4px 0 rgba($c-warbot-orange, 0.7);
+    animation-timing-function: ease-out;
+  }
+  93.3% { opacity: 0; transform: scale(0.3); box-shadow: none; }
+  97% {
+    opacity: 1;
+    left: 78%;
+    transform: scale(1.2);
+    box-shadow:
+      0 0 8px 2px rgba(255, 255, 255, 0.8),
+      0 0 14px 5px rgba($c-warbot-orange, 0.6),
+      -10px 4px 4px 0 rgba(255, 255, 255, 0.8),
+      8px -6px 4px 0 rgba($c-warbot-orange, 0.7);
+    animation-timing-function: ease-out;
+  }
+  97.3%, 100% { opacity: 0; left: 78%; transform: scale(0.3); box-shadow: none; }
+}
+
+/// Faísca elétrica caindo até a base da página — sai do mesmo ponto de cada ignição de
+/// `hazard-spark` e desce `100vh` (a altura da tela) com `ease-in` (acelera, como gravidade de
+/// verdade), encolhendo e apagando no caminho. Fica `position: absolute` dentro de `.hazard-blink`
+/// (não `fixed`) — como nada entre a faixa e o topo da página tem `transform`/`filter`, o
+/// `translateY` viaja livre por cima do conteúdo (a faixa já está no `z-50` do `<nav>`), sem
+/// precisar recalcular a posição relativa ao viewport.
+@keyframes hazard-spark-fall {
+  0%, 84.9% { opacity: 0; left: 20%; transform: translateY(0) scale(0.6); }
+  85% { opacity: 1; left: 20%; transform: translateY(0) scale(1); animation-timing-function: ease-in; }
+  88.5% { opacity: 0; left: 21%; transform: translateY(100vh) scale(0.15); }
+  88.9% { opacity: 0; left: 62%; transform: translateY(0) scale(0.6); }
+  89% { opacity: 1; left: 62%; transform: translateY(0) scale(1); animation-timing-function: ease-in; }
+  92.5% { opacity: 0; left: 63%; transform: translateY(100vh) scale(0.15); }
+  92.9% { opacity: 0; left: 41%; transform: translateY(0) scale(0.6); }
+  93% { opacity: 1; left: 41%; transform: translateY(0) scale(1); animation-timing-function: ease-in; }
+  96.5% { opacity: 0; left: 42%; transform: translateY(100vh) scale(0.15); }
+  96.9% { opacity: 0; left: 78%; transform: translateY(0) scale(0.6); }
+  97% { opacity: 1; left: 78%; transform: translateY(0) scale(1); animation-timing-function: ease-in; }
+  100% { opacity: 0; left: 78%; transform: translateY(100vh) scale(0.15); }
 }
 
 .hazard-blink {
   animation: hazard-blink 17s steps(1, end) infinite;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin-top: -2.5px;
+    margin-left: -2.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, $c-warbot-orange 55%, transparent 80%);
+    box-shadow: 0 0 6px 2px rgba($c-warbot-orange, 0.7);
+    pointer-events: none;
+    animation: hazard-spark-fall 17s steps(1, end) infinite;
+  }
 
   &::after {
     content: '';
