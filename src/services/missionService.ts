@@ -1,12 +1,9 @@
 import { auth } from './firebase';
+import { API_URL } from './api';
 import type { Mission } from '../types/mission';
 
 
 export type { Mission };
-
-const API_URL =
-  import.meta.env.VITE_API_URL ??
-  'http://localhost:3000';
 
 const MISSIONS_API =
   `${API_URL}/api/missions`;
