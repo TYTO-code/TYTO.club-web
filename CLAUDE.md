@@ -14,9 +14,11 @@ npm run dev       # start Vite dev server (http://localhost:5173)
 npm run build     # tsc -b (typecheck, no emit) && vite build
 npm run lint      # eslint .
 npm run preview   # preview the production build
+npm test          # run the unit test suite once (Vitest)
+npm run test:watch # run the unit test suite in watch mode
 ```
 
-There is no test suite in this repo (no test runner configured, no `*.test.*`/`*.spec.*` files).
+Unit tests (Vitest, config in `vitest.config.ts`) cover pure logic only — `src/utils/*.ts` and `src/constants/tiers.ts` — co-located as `*.test.ts` next to the file they test (e.g. `src/utils/companyTier.test.ts`). Nothing exercises React components, hooks, or Firebase yet; write new tests the same way, targeting pure functions extracted from components/services rather than mocking Firestore.
 
 Required env vars live in `.env` (see `.env.example`): `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_MEASUREMENT_ID`, and `VITE_API_URL` (see below).
 

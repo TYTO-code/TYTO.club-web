@@ -129,8 +129,21 @@ export function calculateProjectIpt(input: ProjectIptInput): ProjectIptResult {
   return { ipt: Math.round(ipt * 10) / 10, breakdown, coveredWeight: Math.round(coveredWeight * 100) };
 }
 
-/** Mapeia um IPT (Tiers 2-8) pro nome oficial — `null` se não houver IPT disponível (nunca chuta Tier 1/Oficina por falta de dado; Oficina é sobre fase do Projeto, não desempenho, e essa fase não é rastreada neste app ainda). */
+/**
+ * Mapeia um IPT (Tiers 2-8) pro nome oficial — `null` se não houver IPT disponível (nunca chuta
+ * Tier 1/Oficina por falta de dado; Oficina é sobre fase do Projeto, não desempenho, e essa fase
+ * não é rastreada neste app ainda).
+ *
+ * Compara só por `minIpt` (do maior pro menor), não por `ipt >= minIpt && ipt <= maxIpt` — os
+ * `maxIpt` da tabela são inteiros (Art. 9º §2º assume IPT inteiro), mas `calculateProjectIpt`
+ * arredonda pra 1 casa decimal; qualquer IPT como 14.5 (entre o Taberna=14 e o Empório=15) não
+ * batia em nenhuma faixa e caía no fallback `?? COMPANY_TIERS[length - 1]` — Império, o Tier mais
+ * alto, pra qualquer Projeto com IPT numa dessas frestas. Comparar só pelo piso elimina a fresta.
+ */
 export function tierFromIpt(ipt: number | null): CompanyTierDef | null {
   if (ipt === null) return null;
-  return COMPANY_TIERS.find((t) => ipt >= t.minIpt && ipt <= t.maxIpt) ?? COMPANY_TIERS[COMPANY_TIERS.length - 1];
+  for (let i = COMPANY_TIERS.length - 1; i >= 0; i--) {
+    if (ipt >= COMPANY_TIERS[i].minIpt) return COMPANY_TIERS[i];
+  }
+  return COMPANY_TIERS[0];
 }
