@@ -20,7 +20,8 @@ import { useMerchantAchievementEngine } from "./hooks/useMerchantAchievementEngi
 import { useDuxMentorshipPayout } from "./hooks/useDuxMentorshipPayout";
 import RequireMemberAccount from "./components/RequireMemberAccount";
 import SeasonEventOverlay from "./components/SeasonEventOverlay";
-import Login from './pages/Login';
+import { LoginDoorTransitionProvider } from "./contexts/LoginDoorTransitionContext";
+import LoginRoute from './components/LoginRoute';
 import Dashboard from './pages/Dashboard';
 import MerchantDashboard from './pages/MerchantDashboard';
 import SuspendedScreen from './pages/SuspendedScreen';
@@ -41,6 +42,8 @@ import PolisRankingPage from './pages/PolisRanking';
 import ConselheiroPanel from './pages/ConselheiroPanel';
 import CreditoPage from './pages/CreditoPage';
 import EleicoesPage from './pages/Eleicoes';
+import EleicoesServiceList from './pages/eleicoes-service/EleicoesServiceList';
+import EleicoesServiceDetail from './pages/eleicoes-service/EleicoesServiceDetail';
 import CarteiraDracmasPage from './pages/CarteiraDracmas';
 import SalesHub from './pages/SalesHub';
 import ResearchLab from './pages/ResearchLab';
@@ -176,8 +179,13 @@ const App = () => {
     return <SuspendedScreen onLogout={() => signOut(auth)} />;
   }
 
+  // A porta futurista (ver `LoginDoorTransitionProvider`) só pode abrir quando o Dashboard por
+  // trás dela já tem dados de verdade pra mostrar — não basta o Firebase Auth ter confirmado o
+  // usuário, o doc `users/{uid}` (via `onSnapshot`, ver useEffect acima) também precisa ter chegado.
+  const dashboardContentReady = !!user && !!userData;
+
   return (
-    <>
+    <LoginDoorTransitionProvider contentReady={dashboardContentReady} navigateTo="/">
       <SeasonEventOverlay userData={userData} />
       <Toaster
         position="top-right"
@@ -196,7 +204,7 @@ const App = () => {
       />
       <Routes>
         {/* --- ROTAS PÚBLICAS --- */}
-        <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
+        <Route path="/login" element={<LoginRoute user={user} />} />
         <Route path="/hierarquia" element={<HierarquiaPage />} />
 
         {/* --- ROTAS PRIVADAS --- */}
@@ -364,6 +372,30 @@ const App = () => {
             )
           }
         />
+        <Route
+          path="/eleicoes-service"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <EleicoesServiceList userData={userData} />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/eleicoes-service/:electionId"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <EleicoesServiceDetail userData={userData} />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
         <Route path="/study" element={user ? <StudyDashboard /> : <Navigate to="/login" />} />
         <Route path="/dev-tools" element={user ? <DeveloperTools /> : <Navigate to="/login" />} />
         <Route path="/sales-hub" element={user ? <SalesHub userData={userData} /> : <Navigate to="/login" />} />
@@ -372,7 +404,7 @@ const App = () => {
 
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>
-    </>
+    </LoginDoorTransitionProvider>
   );
 };
 

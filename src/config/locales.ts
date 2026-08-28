@@ -74,7 +74,12 @@ export const translations = {
       viewHierarchy: 'Ver Hierarquia',
       hidePassword: 'Ocultar senha',
       showPassword: 'Mostrar senha',
-      helpContact: 'Dúvidas sobre o acesso? Entre em contato com um administrador do Conselho.'
+      helpContact: 'Dúvidas sobre o acesso? Entre em contato com um administrador do Conselho.',
+      authenticating: 'Autenticando...',
+      accessGranted: 'Acesso Concedido',
+      loadingSystem: 'Carregando sistema...',
+      transitionError: 'Não foi possível carregar o sistema.',
+      tryAgain: 'Tentar novamente'
     },
     dashboard: {
       projectDashboard: 'Dashboard de Projetos',
@@ -559,7 +564,12 @@ export const translations = {
       viewHierarchy: 'View Hierarchy',
       hidePassword: 'Hide password',
       showPassword: 'Show password',
-      helpContact: 'Questions about access? Contact a Council administrator.'
+      helpContact: 'Questions about access? Contact a Council administrator.',
+      authenticating: 'Authenticating...',
+      accessGranted: 'Access Granted',
+      loadingSystem: 'Loading system...',
+      transitionError: 'Could not load the system.',
+      tryAgain: 'Try again'
     },
     dashboard: {
       projectDashboard: 'Project Dashboard',
@@ -1044,7 +1054,12 @@ export const translations = {
       viewHierarchy: 'Ver Jerarquía',
       hidePassword: 'Ocultar contraseña',
       showPassword: 'Mostrar contraseña',
-      helpContact: '¿Dudas sobre el acceso? Contacta a un administrador del Consejo.'
+      helpContact: '¿Dudas sobre el acceso? Contacta a un administrador del Consejo.',
+      authenticating: 'Autenticando...',
+      accessGranted: 'Acceso Concedido',
+      loadingSystem: 'Cargando sistema...',
+      transitionError: 'No se pudo cargar el sistema.',
+      tryAgain: 'Intentar de nuevo'
     },
     dashboard: {
       projectDashboard: 'Panel de Proyectos',

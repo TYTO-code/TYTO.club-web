@@ -20,7 +20,7 @@ export default function MerchantDashboard({ userData }: MerchantDashboardProps) 
 
       <Navbars />
 
-      <main className="container mx-auto px-4 py-12">
+      <main id="app-main-content" tabIndex={-1} className="container mx-auto px-4 py-12 focus:outline-none">
         <div className="w-full max-w-6xl mx-auto space-y-8">
           <div>
             <h1 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tighter">
