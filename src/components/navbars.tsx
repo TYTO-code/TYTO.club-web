@@ -32,6 +32,7 @@ import EditProfileModal from './EditProfileModal';
 import NotificationsPanel from './NotificationsPanel';
 import ReportIncidentModal from './ReportIncidentModal';
 import MoreOptionsModal from './MoreOptionsModal';
+import SparkEffect from './SparkEffect';
 
 interface Rank {
   name: string;
@@ -201,7 +202,8 @@ const Navbars = () => {
 
   return (
     <nav className="relative w-full bg-[#050b14]/90 backdrop-blur-md px-6 py-3 flex items-center justify-between z-50">
-      <div className="hazard-stripes hazard-blink absolute bottom-0 left-0 right-0 h-[3px]" />
+      <div className="hazard-stripes absolute bottom-0 left-0 right-0 h-[3px]" />
+      <SparkEffect />
 
       <style dangerouslySetInnerHTML={{__html: `
         @keyframes aurora-drift {

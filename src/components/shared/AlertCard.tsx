@@ -42,9 +42,9 @@ export default function AlertCard({ severity, icon: Icon, title, message }: Aler
         <p className={`text-xs mt-1 ${styles.message}`}>{message}</p>
       </div>
       {severity === 'critical' && (
-        // `.hazard-blink` (base.scss) faz a faísca cair `translateY(100vh)` — desenhado pro rodapé
-        // fixo do Navbar, não pra um card inline (estufaria a altura rolável da página). Aqui só o
-        // padrão de risco + pulso de opacidade contido, sem o par ::before/::after de faísca.
+        // `SparkEffect` (components/SparkEffect.tsx) assume que faíscas caem por cima da página
+        // inteira — desenhado pro rodapé fixo do Navbar, não pra um card inline (estufaria a altura
+        // rolável da página). Aqui só o padrão de risco + pulso de opacidade contido, sem faíscas.
         <div className="hazard-stripes animate-pulse absolute inset-x-0 bottom-0 h-[3px]" />
       )}
     </div>

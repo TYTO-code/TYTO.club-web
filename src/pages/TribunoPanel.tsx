@@ -371,9 +371,9 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                             {request.autoApproved ? ' · por silêncio' : ''}
                           </span>
                         </div>
-                        {/* `.hazard-blink` cai `translateY(100vh)` — feito pro rodapé fixo do Navbar, não
-                            pra um card inline (estufaria a altura rolável da página). Só o padrão de
-                            risco + pulso de opacidade contido aqui. */}
+                        {/* `SparkEffect` cobre a página inteira caindo do rodapé do Navbar — não cabe
+                            aqui dentro de um card inline (estufaria a altura rolável da página). Só o
+                            padrão de risco + pulso de opacidade contido aqui. */}
                         {isUrgent && <div className="hazard-stripes animate-pulse h-[3px] rounded-full" />}
                       </div>
                     );
