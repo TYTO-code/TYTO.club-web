@@ -89,7 +89,7 @@ export default function Dashboard({ userData }: DashboardProps) {
   }, [userData?.completedMissions]);
 
   return (
-    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-[#8C04EC]/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20"></div>
 
       <Navbars />
@@ -104,19 +104,35 @@ export default function Dashboard({ userData }: DashboardProps) {
             </div>
           <nav className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
             <div className="flex flex-wrap items-center gap-3">
-              <a href="/project-dashboard" className="mech-button flex items-center gap-2 text-cyan-300 px-3 py-2 text-xs font-bold uppercase tracking-widest transition-all">
+              <a
+                href="/project-dashboard"
+                className="inline-flex items-center gap-2 bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tyto-amber"
+                style={{ clipPath: "polygon(0px 0px, 100% 0px, 100% 100%, 14px 100%, 0px calc(100% - 14px))" }}
+              >
                 <ShieldAlert size={16} />
                 <span>{t.dashboard.projectDashboard}</span>
               </a>
-              <a href="/study" className="mech-button flex items-center gap-2 text-cyan-300 px-3 py-2 text-xs font-bold uppercase tracking-widest transition-all">
+              <a
+                href="/study"
+                className="inline-flex items-center gap-2 bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tyto-amber"
+                style={{ clipPath: "polygon(0px 0px, 100% 0px, 100% 100%, 14px 100%, 0px calc(100% - 14px))" }}
+              >
                 <ShieldAlert size={16} />
                 <span>Study Workspace</span>
               </a>
-              <a href="/dev-tools" className="mech-button flex items-center gap-2 text-cyan-300 px-3 py-2 text-xs font-bold uppercase tracking-widest transition-all">
+              <a
+                href="/dev-tools"
+                className="inline-flex items-center gap-2 bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tyto-amber"
+                style={{ clipPath: "polygon(0px 0px, 100% 0px, 100% 100%, 14px 100%, 0px calc(100% - 14px))" }}
+              >
                 <TerminalSquare size={16} />
                 <span>Developer Tools</span>
               </a>
-              <a href="/research-lab" className="mech-button flex items-center gap-2 text-cyan-300 px-3 py-2 text-xs font-bold uppercase tracking-widest transition-all">
+              <a
+                href="/research-lab"
+                className="inline-flex items-center gap-2 bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tyto-amber"
+                style={{ clipPath: "polygon(0px 0px, 100% 0px, 100% 100%, 14px 100%, 0px calc(100% - 14px))" }}
+              >
                 <FlaskConical size={16} />
                 <span>Lab</span>
               </a>
@@ -160,7 +176,7 @@ export default function Dashboard({ userData }: DashboardProps) {
 
             {loading ? (
               <div className="py-12 flex items-center justify-center text-slate-500 font-mono gap-2 text-xs uppercase tracking-widest">
-                <Loader2 className="w-4 h-4 animate-spin text-cyan-500" /> {t.dashboard.loadingContracts}
+                <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none text-[#8C04EC]" /> {t.dashboard.loadingContracts}
               </div>
             ) : completedMissions.length === 0 ? (
               <div className="p-12 rounded-xl bg-slate-900/20 border border-white/5 border-dashed text-center text-slate-500 font-mono text-xs uppercase tracking-wider">

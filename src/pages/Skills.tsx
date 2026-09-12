@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import SiteNav from "../components/SiteNav";
 
 interface Skill {
   id: string;
@@ -47,33 +47,7 @@ const SkillsPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-tyto-bg text-tyto-text font-body antialiased">
-      <nav className="border-b border-tyto-border">
-        <div className="mx-auto flex max-w-[720px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-4">
-          <Link to="/" className={`flex items-center gap-2 rounded ${focusRing}`}>
-            <img src="/owl.svg" alt="" className="h-6 w-6" />
-            <span className="font-heading text-base font-bold tracking-tight">
-              <span className="text-tyto-text">TYTO</span>
-              <span className="text-tyto-violet">.CODE</span>
-            </span>
-          </Link>
-
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 font-heading text-sm font-medium">
-            <a href="#" className={`rounded text-tyto-text/80 transition-colors hover:text-tyto-text motion-reduce:transition-none ${focusRing}`}>
-              Comunidade
-            </a>
-            <a href="#" className={`rounded text-tyto-text/80 transition-colors hover:text-tyto-text motion-reduce:transition-none ${focusRing}`}>
-              Agentes
-            </a>
-            <a
-              href="#skills"
-              aria-current="page"
-              className={`rounded border-b-2 border-tyto-violet pb-0.5 text-tyto-text ${focusRing}`}
-            >
-              Skills
-            </a>
-          </div>
-        </div>
-      </nav>
+      <SiteNav active="skills" />
 
       <main>
         <section className="relative mx-auto max-w-[720px] overflow-hidden px-6 pb-14 pt-16">

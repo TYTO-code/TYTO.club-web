@@ -136,7 +136,7 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#06080f] flex flex-col relative overflow-hidden font-sans text-slate-200">
+    <div className="min-h-screen bg-[#0D0A12] flex flex-col relative overflow-hidden font-sans text-slate-200">
       {/* Imagem de fundo (varia conforme a estação do ano atual) */}
       <div
         className="absolute inset-0 bg-cover bg-center scale-110 pointer-events-none blur-sm brightness-[0.4]"
@@ -147,13 +147,11 @@ export default function Login() {
 
       {/* Efeitos visuais */}
       <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-purple-600/15 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-[#00e5ff]/10 rounded-full blur-[120px]" />
         <div
           className="absolute inset-0 opacity-[0.05]"
           style={{
             backgroundImage:
-              'radial-gradient(#9B00FF 0.5px, transparent 0.9px)',
+              'radial-gradient(#8C04EC 0.5px, transparent 0.9px)',
             backgroundSize: '24px 24px',
           }}
         />
@@ -170,9 +168,9 @@ export default function Login() {
             onClick={() => {
               window.location.href = 'https://tytocode.com.br';
             }}
-            className="flex items-center gap-2 text-sm text-slate-400 hover:text-purple-400 transition-colors group"
+            className="flex items-center gap-2 text-sm text-slate-400 hover:text-[#9F1FF2] transition-colors motion-reduce:transition-none group"
           >
-            <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
+            <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 motion-reduce:group-hover:translate-x-0 transition-transform" />
             TYTO.code
           </button>
 
@@ -181,16 +179,16 @@ export default function Login() {
           <button
             type="button"
             onClick={() => navigate('/hierarquia')}
-            className="flex items-center gap-2 text-sm text-slate-400 hover:text-[#00e5ff] transition-colors group"
+            className="flex items-center gap-2 text-sm text-slate-400 hover:text-[#9F1FF2] transition-colors motion-reduce:transition-none group"
           >
-            <Users className="h-4 w-4 group-hover:scale-110 transition-transform" />
+            <Users className="h-4 w-4 group-hover:scale-110 motion-reduce:group-hover:scale-100 transition-transform" />
             {t.login.viewHierarchy}
           </button>
         </div>
 
-        <div className="flex items-center gap-2 bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20">
-          <Shield className="h-4 w-4 text-purple-400" />
-          <span className="text-[10px] font-bold uppercase tracking-widest text-purple-300">
+        <div className="flex items-center gap-2 bg-[#8C04EC]/10 px-3 py-1 rounded-full border border-[#8C04EC]/25">
+          <Shield className="h-4 w-4 text-[#8C04EC]" />
+          <span className="text-[10px] font-bold uppercase tracking-widest text-violet-300">
             {t.login.restrictedAccess || 'Acesso Restrito'}
           </span>
         </div>
@@ -202,9 +200,9 @@ export default function Login() {
           {/* Logo e título */}
           <div className="text-center mb-8">
             <div className="relative mx-auto w-24 h-24 mb-4">
-              <div className="absolute inset-0 rounded-full bg-purple-600/30 blur-xl animate-pulse" />
-              <div className="relative z-10 w-full h-full rounded-full border-2 border-purple-500/40 p-1 bg-slate-900">
-                <div className="w-full h-full rounded-full bg-[#06080f] flex items-center justify-center overflow-hidden relative">
+              <div className="absolute inset-0 rounded-full bg-[#8C04EC]/25 blur-xl motion-safe:animate-pulse" />
+              <div className="relative z-10 w-full h-full rounded-full border-2 border-[#8C04EC]/40 p-1 bg-slate-900">
+                <div className="w-full h-full rounded-full bg-[#0D0A12] flex items-center justify-center overflow-hidden relative">
                   <img
                     src="/simbolo.png"
                     alt="TYTO"
@@ -222,7 +220,7 @@ export default function Login() {
 
             <h1 className="text-3xl font-black text-white tracking-tighter uppercase">
               {t.login.memberArea || 'Área do '}{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-[#00e5ff]">
+              <span className="text-[#8C04EC]">
                 {t.login.memberLabel || ' Membro'}
               </span>
             </h1>
@@ -230,9 +228,9 @@ export default function Login() {
 
           {/* Card de autenticação */}
           <div className="relative group">
-            <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-b from-purple-600/50 to-[#00e5ff]/50 opacity-20 blur" />
+            <div className="absolute -inset-0.5 rounded-lg bg-[#8C04EC]/25 opacity-30 blur" />
 
-            <div className="relative bg-[#0b0e17]/85 backdrop-blur-md rounded-2xl border border-white/10 p-8 shadow-2xl">
+            <div className="relative bg-[#17121F]/90 backdrop-blur-md rounded-lg border border-[#332B41] p-8 shadow-2xl">
               <form onSubmit={handleSubmit} className="space-y-5">
                 {error && (
                   <div
@@ -267,7 +265,7 @@ export default function Login() {
                       autoComplete="email"
                       disabled={isLoading || isGoogleLoading}
                       required
-                      className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg text-white h-12 pl-10 pr-3 outline-none transition-all disabled:opacity-50"
+                      className="w-full bg-black/40 border border-white/5 focus:border-[#8C04EC]/60 rounded text-white h-12 pl-10 pr-3 outline-none transition-all motion-reduce:transition-none disabled:opacity-50"
                     />
                   </div>
                 </div>
@@ -296,7 +294,7 @@ export default function Login() {
                       minLength={6}
                       disabled={isLoading || isGoogleLoading}
                       required
-                      className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg text-white h-12 pl-10 pr-10 outline-none transition-all disabled:opacity-50"
+                      className="w-full bg-black/40 border border-white/5 focus:border-[#8C04EC]/60 rounded text-white h-12 pl-10 pr-10 outline-none transition-all motion-reduce:transition-none disabled:opacity-50"
                     />
                     <button
                       type="button"
@@ -305,7 +303,7 @@ export default function Login() {
                       aria-label={
                         showPassword ? t.login.hidePassword : t.login.showPassword
                       }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-purple-400 transition-colors disabled:opacity-50"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-[#9F1FF2] transition-colors motion-reduce:transition-none disabled:opacity-50"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" />
@@ -320,16 +318,14 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={isLoading || isGoogleLoading}
-                  className="w-full h-12 bg-gradient-to-r from-purple-600 via-[#00e5ff] to-purple-600 bg-[length:200%_auto] hover:bg-right text-white font-black uppercase tracking-widest rounded-lg shadow-[0_0_15px_rgba(147,51,234,0.4)] hover:shadow-[0_0_30px_rgba(0,229,255,0.8)] border border-purple-500/30 hover:border-[#00e5ff]/50 transition-all duration-500 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 relative overflow-hidden group/btn"
+                  style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px))" }}
+                  className="w-full h-12 bg-[#8C04EC] hover:bg-[#9F1FF2] text-white font-black uppercase tracking-widest transition-colors motion-reduce:transition-none flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0B429]"
                 >
-                  <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-out" />
-                  <span className="relative z-10">
-                    {isLoading ? (
-                      <Loader2 className="h-5 w-5 animate-spin" />
-                    ) : (
-                      t.login.enter || 'Entrar'
-                    )}
-                  </span>
+                  {isLoading ? (
+                    <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" />
+                  ) : (
+                    t.login.enter || 'Entrar'
+                  )}
                 </button>
               </form>
 

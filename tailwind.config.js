@@ -17,12 +17,24 @@ export default {
           muted: "#6B6178",
           "muted-alt": "#8D84A0",
           text: "#F4F2F7",
+          elevated: "#221C2E",
+          subtle: "#D9D3E0",
         },
       },
       fontFamily: {
+        sans: ['"Hanken Grotesk"', "system-ui", "sans-serif"],
         heading: ['"Chakra Petch"', "sans-serif"],
         body: ['"Hanken Grotesk"', "sans-serif"],
         mono: ['"JetBrains Mono"', "monospace"],
+      },
+      keyframes: {
+        "hero-rise": {
+          "0%": { opacity: "0", transform: "translateY(8px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+      },
+      animation: {
+        "hero-rise": "hero-rise 0.6s ease-out both",
       },
     },
   },

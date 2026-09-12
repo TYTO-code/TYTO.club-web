@@ -89,8 +89,8 @@ export default function MerchantSalesPanel({ merchantUid, merchantName }: Mercha
   return (
     <section className="bg-slate-900/40 p-6 rounded-xl border border-white/5">
       <div className="flex items-center gap-2 mb-6">
-        <Briefcase className="text-cyan-400 w-5 h-5" />
-        <h3 className="text-sm font-bold text-cyan-400/90 uppercase tracking-widest">Pipeline de Vendas</h3>
+        <Briefcase className="text-[#8C04EC] w-5 h-5" />
+        <h3 className="text-sm font-bold text-violet-300 uppercase tracking-widest">Pipeline de Vendas</h3>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
@@ -114,7 +114,7 @@ export default function MerchantSalesPanel({ merchantUid, merchantName }: Mercha
         <select
           value={form.kind}
           onChange={(e) => setForm((current) => ({ ...current, kind: e.target.value as MerchantSaleKind }))}
-          className="bg-black/50 border border-white/10 rounded-lg text-sm text-slate-200 h-11 px-3 outline-none focus:border-cyan-500/50"
+          className="bg-black/50 border border-white/10 rounded-lg text-sm text-slate-200 h-11 px-3 outline-none focus:border-[#8C04EC]/60"
         >
           <option value="saas_subscription">{KIND_LABELS.saas_subscription}</option>
           <option value="softhouse_service">{KIND_LABELS.softhouse_service}</option>
@@ -126,7 +126,7 @@ export default function MerchantSalesPanel({ merchantUid, merchantName }: Mercha
           value={form.clientName}
           onChange={(e) => setForm((current) => ({ ...current, clientName: e.target.value }))}
           required
-          className="bg-black/50 border border-white/10 rounded-lg text-sm text-white h-11 px-3 outline-none focus:border-cyan-500/50"
+          className="bg-black/50 border border-white/10 rounded-lg text-sm text-white h-11 px-3 outline-none focus:border-[#8C04EC]/60"
         />
 
         <input
@@ -137,13 +137,13 @@ export default function MerchantSalesPanel({ merchantUid, merchantName }: Mercha
           step="0.01"
           onChange={(e) => setForm((current) => ({ ...current, amount: Number(e.target.value) }))}
           required
-          className="bg-black/50 border border-white/10 rounded-lg text-sm text-white h-11 px-3 outline-none focus:border-cyan-500/50"
+          className="bg-black/50 border border-white/10 rounded-lg text-sm text-white h-11 px-3 outline-none focus:border-[#8C04EC]/60"
         />
 
         <select
           value={form.status}
           onChange={(e) => setForm((current) => ({ ...current, status: e.target.value as MerchantSaleStatus }))}
-          className="bg-black/50 border border-white/10 rounded-lg text-sm text-slate-200 h-11 px-3 outline-none focus:border-cyan-500/50"
+          className="bg-black/50 border border-white/10 rounded-lg text-sm text-slate-200 h-11 px-3 outline-none focus:border-[#8C04EC]/60"
         >
           {STATUS_OPTIONS.map((status) => (
             <option key={status} value={status}>{STATUS_LABELS[status]}</option>
@@ -154,13 +154,13 @@ export default function MerchantSalesPanel({ merchantUid, merchantName }: Mercha
           placeholder="Descrição (opcional)"
           value={form.description}
           onChange={(e) => setForm((current) => ({ ...current, description: e.target.value }))}
-          className="bg-black/50 border border-white/10 rounded-lg text-sm text-white p-3 outline-none focus:border-cyan-500/50 sm:col-span-2 min-h-[70px]"
+          className="bg-black/50 border border-white/10 rounded-lg text-sm text-white p-3 outline-none focus:border-[#8C04EC]/60 sm:col-span-2 min-h-[70px]"
         />
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="sm:col-span-2 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 h-11 rounded-lg font-bold uppercase tracking-widest text-white transition-colors flex items-center justify-center gap-2"
+          className="sm:col-span-2 bg-[#8C04EC] hover:bg-[#9F1FF2] disabled:opacity-50 h-11 rounded-lg font-bold uppercase tracking-widest text-white transition-colors flex items-center justify-center gap-2"
         >
           {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
           Registrar Venda
@@ -188,7 +188,7 @@ export default function MerchantSalesPanel({ merchantUid, merchantName }: Mercha
                 <select
                   value={sale.status}
                   onChange={(e) => void updateSaleStatus(sale.id, e.target.value as MerchantSaleStatus)}
-                  className="bg-black/50 border border-white/10 rounded-md text-xs text-slate-300 h-8 px-2 outline-none focus:border-cyan-500/50"
+                  className="bg-black/50 border border-white/10 rounded-md text-xs text-slate-300 h-8 px-2 outline-none focus:border-[#8C04EC]/60"
                 >
                   {STATUS_OPTIONS.map((status) => (
                     <option key={status} value={status}>{STATUS_LABELS[status]}</option>

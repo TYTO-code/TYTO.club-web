@@ -46,6 +46,7 @@ import SalesHub from './pages/SalesHub';
 import ResearchLab from './pages/ResearchLab';
 import VideosPage from './pages/Videos';
 import SkillsPage from './pages/Skills';
+import CommunityPage from './pages/Comunidade';
 
 
 /**
@@ -200,6 +201,7 @@ const App = () => {
         <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
         <Route path="/hierarquia" element={<HierarquiaPage />} />
         <Route path="/skills" element={<SkillsPage />} />
+        <Route path="/comunidade" element={<CommunityPage />} />
 
         {/* --- ROTAS PRIVADAS --- */}
         <Route

@@ -433,17 +433,37 @@ $c-steel: #94a3b8;
   @include armored-panel;
 }
 
+// ---------- Identidade TYTO.CODE (base do projeto) ----------
+// Paleta oficial da identidade visual (violeta/âmbar sobre preto-violeta), definida à parte da
+// paleta $c-* acima porque são sistemas diferentes: $c-violet etc. seguem alimentando os mixins de
+// glow/gradiente já usados página a página (glass-card, armored-panel...), enquanto estas variáveis
+// viram a fundação de todo o site — fundo, foco, seleção, scrollbar e tipografia de título/botão.
+$identity-violet: #8C04EC;
+$identity-amber: #F0B429;
+$identity-bg: #0D0A12;
+
 // ---------- Atmosfera global (todo o site) ----------
 // Diferente do resto deste arquivo (classes que cada componente escolhe usar), isto aplica sozinho
-// em todo o app, sem precisar editar cada página uma por uma: scrollbar, seleção de texto e o anel
-// de foco viram parte do "cockpit" — ciano, fino, sem cantos redondos.
+// em todo o app, sem precisar editar cada página uma por uma: fundo base, seleção de texto, anel de
+// foco, scrollbar e a fonte de títulos/botões — violeta/âmbar sobre preto-violeta, sem gradiente.
+body {
+  background-color: $identity-bg;
+}
+
+h1, h2, h3, h4, h5, h6,
+button,
+input[type="submit"],
+input[type="button"] {
+  font-family: "Chakra Petch", sans-serif;
+}
+
 ::selection {
-  background: rgba($c-cyan, 0.35);
+  background: rgba($identity-violet, 0.35);
   color: #fff;
 }
 
 :focus-visible {
-  outline: 2px solid rgba($c-cyan, 0.7);
+  outline: 2px solid $identity-amber;
   outline-offset: 2px;
 }
 
@@ -453,20 +473,20 @@ $c-steel: #94a3b8;
 }
 
 ::-webkit-scrollbar-track {
-  background: #05070d;
+  background: $identity-bg;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba($c-cyan, 0.35), rgba($c-warbot-orange, 0.25));
-  border: 2px solid #05070d;
+  background: linear-gradient(180deg, rgba($identity-violet, 0.45), rgba($identity-amber, 0.35));
+  border: 2px solid $identity-bg;
 
   &:hover {
-    background: linear-gradient(180deg, rgba($c-cyan, 0.55), rgba($c-warbot-orange, 0.4));
+    background: linear-gradient(180deg, rgba($identity-violet, 0.65), rgba($identity-amber, 0.55));
   }
 }
 
 * {
-  scrollbar-color: rgba($c-cyan, 0.4) #05070d;
+  scrollbar-color: rgba($identity-violet, 0.5) $identity-bg;
   scrollbar-width: thin;
 }
 
@@ -568,12 +588,9 @@ $c-steel: #94a3b8;
   100% { background-position: 200% 0; }
 }
 
-/// Fundo padrão de página — preto absoluto com um glow radial violeta/magenta bem contido no topo
-/// e no canto inferior, clima "noite de neon" sem comprometer o contraste dos cards por cima. Usar
-/// no lugar de `bg-black` puro no wrapper `min-h-screen` de cada página.
+/// Fundo padrão de página — preto com base violeta da identidade TYTO.CODE, chapado (sem gradiente:
+/// a identidade proíbe degradê violeta atrás de conteúdo). Usar no lugar de `bg-black` puro no
+/// wrapper `min-h-screen` de cada página.
 .bg-neon-abyss {
-  background-color: #000;
-  background-image:
-    radial-gradient(ellipse 70% 45% at 50% 0%, rgba($c-violet, 0.09), transparent 65%),
-    radial-gradient(ellipse 55% 40% at 100% 100%, rgba($c-neon-magenta, 0.05), transparent 60%);
+  background-color: $identity-bg;
 }

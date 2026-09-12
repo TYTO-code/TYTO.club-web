@@ -178,7 +178,7 @@ const Navbars = () => {
 
   if (loading) {
     return (
-      <nav className="w-full bg-[#050b14]/80 backdrop-blur-md border-b border-cyan-900/30 p-4 flex items-center justify-between">
+      <nav className="w-full bg-[#050b14]/80 backdrop-blur-md border-b border-[#332B41] p-4 flex items-center justify-between">
         <div className="h-8 w-48 bg-white/5 rounded animate-pulse" />
         <div className="h-8 w-32 bg-white/5 rounded animate-pulse" />
       </nav>
@@ -220,7 +220,7 @@ const Navbars = () => {
 
       {/* MODIFICADO: Container contendo apenas a logo redonda e a barra de progresso */}
       <div className="flex items-center gap-6 flex-1">
-        <a href="/" className="rivet-corners flex items-center shrink-0 group bg-slate-950 border border-cyan-500/25 p-1">
+        <a href="/" className="rivet-corners flex items-center shrink-0 group bg-slate-950 border border-[#8C04EC]/25 p-1">
           <img
             src="/simbolo.png"
             alt="Logo"
@@ -230,9 +230,9 @@ const Navbars = () => {
 
         {/* Barra de Progresso (Exibida apenas do desktop para cima) */}
         <div className="hidden md:flex items-center gap-4 flex-1">
-          <div className="w-full max-w-[200px] h-3 bg-gray-900 overflow-hidden border border-cyan-500/20">
+          <div className="w-full max-w-[200px] h-3 bg-gray-900 overflow-hidden border border-[#8C04EC]/20">
             <div
-              className="h-full bg-gradient-to-r from-cyan-500 to-cyan-300 shadow-[0_0_10px_#06b6d4] transition-all duration-500"
+              className="h-full bg-gradient-to-r from-[#8C04EC] to-[#9F1FF2] shadow-[0_0_10px_#8C04EC] transition-all duration-500"
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
@@ -245,20 +245,20 @@ const Navbars = () => {
       <div className="h-4 w-px bg-white/10 mx-2 hidden md:block" />
         
       <div className="hidden md:flex items-center justify-center gap-6 flex-1">
-        <a href="/" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+        <a href="/" className="flex items-center gap-2 text-slate-400 hover:text-[#9F1FF2] transition-colors text-xs font-bold uppercase tracking-widest">
           <Home size={16} />
           <span>{t.nav.domus}</span>
         </a>
         {!isMerchant && (
           <>
             <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-              <a href="/members" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+              <a href="/members" className="flex items-center gap-2 text-slate-400 hover:text-[#9F1FF2] transition-colors text-xs font-bold uppercase tracking-widest">
                 <Users size={16} />
                 <span>{t.nav.members}</span>
               </a>
             </button>
             <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-              <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+              <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-[#9F1FF2] transition-colors text-xs font-bold uppercase tracking-widest">
                 <Target size={16} />
                 <span>{t.nav.missions}</span>
               </a>
@@ -307,7 +307,7 @@ const Navbars = () => {
         )}
 
         <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-          <a href="/marketplace" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+          <a href="/marketplace" className="flex items-center gap-2 text-slate-400 hover:text-[#9F1FF2] transition-colors text-xs font-bold uppercase tracking-widest">
             <Handshake size={16} />
             <span>{t.nav.marketplace}</span>
           </a>
@@ -351,7 +351,7 @@ const Navbars = () => {
         <button
           onClick={() => setIsMoreOptionsOpen(true)}
           title="Mais opções"
-          className="p-2 text-slate-400 hover:text-cyan-400 transition-colors"
+          className="p-2 text-slate-400 hover:text-[#9F1FF2] transition-colors"
         >
           <Settings size={18} />
         </button>
@@ -368,7 +368,7 @@ const Navbars = () => {
           </div>
           
           <div
-            className="rivet-corners h-10 w-10 bg-cyan-500/10 flex items-center justify-center border border-cyan-500/30 cursor-pointer hover:border-cyan-400 transition-colors overflow-hidden"
+            className="rivet-corners h-10 w-10 bg-[#8C04EC]/10 flex items-center justify-center border border-[#8C04EC]/30 cursor-pointer hover:border-[#9F1FF2] transition-colors overflow-hidden"
             onClick={() => setIsModalOpen(true)}
           >
             {userData?.photoUrl ? (
@@ -378,7 +378,7 @@ const Navbars = () => {
                 className="w-full h-full object-cover"
               />
             ) : (
-              <User className="h-5 w-5 text-cyan-400" />
+              <User className="h-5 w-5 text-[#8C04EC]" />
             )}
           </div>
 
@@ -425,25 +425,25 @@ const Navbars = () => {
         <div className="absolute top-full left-0 w-full h-[calc(100vh-57px)] bg-[#02040a] p-5 flex flex-col gap-4 md:hidden z-50 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="hazard-stripes absolute top-0 left-0 right-0 h-[2px] opacity-60" />
 
-          <div 
-            className="absolute top-0 left-1/2 bg-gradient-to-b from-cyan-500/30 via-blue-600/5 to-transparent w-3/4 h-32 rounded-full pointer-events-none mix-blend-screen"
+          <div
+            className="absolute top-0 left-1/2 bg-gradient-to-b from-[#8C04EC]/30 via-[#9F1FF2]/5 to-transparent w-3/4 h-32 rounded-full pointer-events-none mix-blend-screen"
             style={{ animation: 'aurora-drift 5s ease-in-out infinite' }}
           />
-          <div 
-            className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent pointer-events-none"
+          <div
+            className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-gradient-to-r from-transparent via-[#8C04EC] to-transparent pointer-events-none"
             style={{ animation: 'pulse-line 3s ease-in-out infinite' }}
           />
 
-          <div 
+          <div
             onClick={() => {
               setIsModalOpen(true);
               setIsMobileMenuOpen(false);
             }}
-            className="hud-corners-cyan bg-white/[0.02] border border-cyan-500/10 backdrop-blur-md p-4 flex flex-col gap-4 cursor-pointer hover:bg-white/5 transition-colors group relative z-10"
+            className="hud-corners-violet bg-white/[0.02] border border-[#8C04EC]/10 backdrop-blur-md p-4 flex flex-col gap-4 cursor-pointer hover:bg-white/5 transition-colors group relative z-10"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="rivet-corners h-10 w-10 bg-cyan-500/10 flex items-center justify-center border border-cyan-500/30 group-hover:border-cyan-400 transition-colors overflow-hidden">
+                <div className="rivet-corners h-10 w-10 bg-[#8C04EC]/10 flex items-center justify-center border border-[#8C04EC]/30 group-hover:border-[#9F1FF2] transition-colors overflow-hidden">
                   {userData?.photoUrl ? (
                     <img
                       src={userData.photoUrl}
@@ -451,11 +451,11 @@ const Navbars = () => {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <User className="h-5 w-5 text-cyan-400" />
+                    <User className="h-5 w-5 text-[#8C04EC]" />
                   )}
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors">{userData?.name || 'Operador'}</p>
+                  <p className="text-sm font-bold text-white group-hover:text-violet-300 transition-colors">{userData?.name || 'Operador'}</p>
                   <p className={`text-[10px] uppercase tracking-widest font-semibold ${currentRank.color}`}>
                     {currentRank.name}
                   </p>
@@ -467,13 +467,13 @@ const Navbars = () => {
             </div>
 
             <div className="space-y-1.5 pt-2 border-t border-white/5">
-              <div className="w-full h-2 bg-black rounded-full overflow-hidden border border-cyan-500/10">
-                <div 
-                  className="h-full bg-gradient-to-r from-cyan-500 to-blue-600 shadow-[0_0_10px_#06b6d4] transition-all duration-500"
+              <div className="w-full h-2 bg-black rounded-full overflow-hidden border border-[#8C04EC]/10">
+                <div
+                  className="h-full bg-gradient-to-r from-[#8C04EC] to-[#9F1FF2] shadow-[0_0_10px_#8C04EC] transition-all duration-500"
                   style={{ width: `${progressPercentage}%` }}
                 />
               </div>
-              <div className="flex justify-between text-[10px] font-mono text-cyan-400/90">
+              <div className="flex justify-between text-[10px] font-mono text-violet-300">
                 <span className="text-[9px] uppercase tracking-wider text-slate-500">{t.nav.rankProgress}</span>
                 <span>{userXp.toLocaleString()} / {nextRank ? nextLevelXp.toLocaleString() : 'MAX'} XP</span>
               </div>
@@ -486,7 +486,7 @@ const Navbars = () => {
             <a 
               href="/" 
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+              className="flex items-center gap-3 text-slate-300 hover:text-[#9F1FF2] py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
             >
               <Home size={16} />
               <span>{t.nav.domus}</span>
@@ -496,7 +496,7 @@ const Navbars = () => {
                 <a
                   href="/members"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                  className="flex items-center gap-3 text-slate-300 hover:text-[#9F1FF2] py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                 >
                   <Users size={16} />
                   <span>{t.nav.members}</span>
@@ -504,7 +504,7 @@ const Navbars = () => {
                 <a
                   href="/missions"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                  className="flex items-center gap-3 text-slate-300 hover:text-[#9F1FF2] py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                 >
                   <Target size={16} />
                   <span>{t.nav.missions}</span>
@@ -567,7 +567,7 @@ const Navbars = () => {
             <a
               href="/marketplace"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+              className="flex items-center gap-3 text-slate-300 hover:text-[#9F1FF2] py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
             >
               <Briefcase size={16} />
               <span>{t.nav.projects}</span>

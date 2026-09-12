@@ -213,7 +213,7 @@ export default function StudyDashboard() {
   const activeNote = notes.find(n => n.id === activeNoteId);
 
   return (
-    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-[#8C04EC]/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20" />
 
       <Navbars />
@@ -226,7 +226,7 @@ export default function StudyDashboard() {
         <div className="flex items-center justify-between gap-4 flex-wrap mb-8">
           <div>
             <div className="flex items-center gap-3 mb-2">
-              <BookOpen className="w-7 h-7 text-cyan-400" />
+              <BookOpen className="w-7 h-7 text-[#8C04EC]" />
               <h1
                 className="glitch-text text-2xl sm:text-3xl font-black uppercase tracking-tight text-white"
                 data-text="Workspace de Estudos"
@@ -247,11 +247,11 @@ export default function StudyDashboard() {
 
           {/* COLUNA ESQUERDA (4 COLS): POMODORO */}
           <section className="lg:col-span-4 flex flex-col gap-6">
-            <div className="hud-panel-cyan p-6 relative overflow-hidden">
+            <div className="hud-panel-amber p-6 relative overflow-hidden">
               <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 transition-colors duration-500 ${isBreak ? 'bg-emerald-500' : 'bg-rose-500'}`} />
 
               <div className="flex items-center justify-between mb-4">
-                <h2 className="hud-label text-cyan-400">
+                <h2 className="hud-label text-amber-400">
                   <Clock className="w-3.5 h-3.5" /> Pomodoro Timer
                 </h2>
                 <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full font-mono uppercase tracking-wider border ${
@@ -272,7 +272,7 @@ export default function StudyDashboard() {
                     value={focusLength}
                     onChange={(e) => setFocusLength(Math.max(1, parseInt(e.target.value) || 1))}
                     disabled={isActive}
-                    className="w-full bg-black/50 text-white border border-white/10 rounded-lg px-2 py-1 text-xs font-mono focus:outline-none focus:border-cyan-500/50 disabled:opacity-50"
+                    className="w-full bg-black/50 text-white border border-white/10 rounded-lg px-2 py-1 text-xs font-mono focus:outline-none focus:border-amber-500/50 disabled:opacity-50"
                   />
                 </div>
                 <div>
@@ -323,7 +323,7 @@ export default function StudyDashboard() {
                   className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-lg font-bold uppercase tracking-widest text-xs transition-all ${
                     isActive
                       ? 'bg-amber-600 hover:bg-amber-500 text-white'
-                      : 'bg-cyan-600 hover:bg-cyan-500 text-white shadow-md shadow-cyan-900/30'
+                      : 'bg-[#8C04EC] hover:bg-[#9F1FF2] text-white shadow-md shadow-[#8C04EC]/30'
                   }`}
                 >
                   {isActive ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -343,7 +343,7 @@ export default function StudyDashboard() {
                 onClick={handleEnablePiP}
                 className="mech-button w-full mt-4 py-2.5 text-slate-300 text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2"
               >
-                <Tv className="w-4 h-4 text-cyan-400" /> Ativar monitor flutuante
+                <Tv className="w-4 h-4 text-amber-400" /> Ativar monitor flutuante
               </button>
             </div>
 

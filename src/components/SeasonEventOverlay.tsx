@@ -36,10 +36,6 @@ export default function SeasonEventOverlay({ userData }: SeasonEventOverlayProps
 
   return (
     <div className="fixed inset-0 pointer-events-none z-40 overflow-hidden">
-      {/* O `SnowEffect.tsx` (canvas) fica reservado só pras páginas de fora (Login, Hierarquia) e
-          o Mercado — aqui, em toda página logada, todas as 4 estações usam a mesma textura leve em
-          CSS puro (`.season-particles`), pra não pesar o app inteiro com o canvas. */}
-      <div className="season-particles" />
       {activeEventClasses.map((className) => (
         <div key={className} className={`event-overlay ${className}`} />
       ))}
