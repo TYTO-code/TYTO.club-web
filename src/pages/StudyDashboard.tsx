@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Play, Pause, RotateCcw, FileText, Plus, Code,
   Copy, Check, Trash2, BookOpen, Clock, Lightbulb,
-  Tv
+  Tv, ListChecks, Square, CheckSquare
 } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 
@@ -21,12 +21,28 @@ interface Snippet {
   language: string;
 }
 
+interface ChecklistItem {
+  id: string;
+  text: string;
+  completed: boolean;
+}
+
 const NOTES_STORAGE_KEY = 'tyto_study_notes_v1';
+const CHECKLIST_STORAGE_KEY = 'tyto_study_checklist_v1';
 
 function loadNotes(): Note[] {
   try {
     const raw = window.localStorage.getItem(NOTES_STORAGE_KEY);
     return raw ? (JSON.parse(raw) as Note[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadChecklist(): ChecklistItem[] {
+  try {
+    const raw = window.localStorage.getItem(CHECKLIST_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as ChecklistItem[]) : [];
   } catch {
     return [];
   }
@@ -56,6 +72,14 @@ export default function StudyDashboard() {
   useEffect(() => {
     window.localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
   }, [notes]);
+
+  // --- STATE: CHECKLIST (persistida em localStorage, só neste navegador) ---
+  const [checklist, setChecklist] = useState<ChecklistItem[]>(() => loadChecklist());
+  const [newChecklistText, setNewChecklistText] = useState('');
+
+  useEffect(() => {
+    window.localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(checklist));
+  }, [checklist]);
 
   // --- STATE: SNIPPETS (Mockups Removidos) ---
   const [snippets, setSnippets] = useState<Snippet[]>([]);
@@ -181,6 +205,29 @@ export default function StudyDashboard() {
     }
   };
 
+  // --- CHECKLIST LOGIC ---
+  const addChecklistItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newChecklistText.trim()) return;
+
+    const newItem: ChecklistItem = {
+      id: Date.now().toString(),
+      text: newChecklistText,
+      completed: false
+    };
+
+    setChecklist([newItem, ...checklist]);
+    setNewChecklistText('');
+  };
+
+  const toggleChecklistItem = (id: string) => {
+    setChecklist(checklist.map(item => item.id === id ? { ...item, completed: !item.completed } : item));
+  };
+
+  const deleteChecklistItem = (id: string) => {
+    setChecklist(checklist.filter(item => item.id !== id));
+  };
+
   // --- SNIPPETS LOGIC ---
   const addSnippet = (e: React.FormEvent) => {
     e.preventDefault();
@@ -211,6 +258,7 @@ export default function StudyDashboard() {
   };
 
   const activeNote = notes.find(n => n.id === activeNoteId);
+  const checklistDoneCount = checklist.filter(item => item.completed).length;
 
   return (
     <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-cyan-500/30">
@@ -247,11 +295,11 @@ export default function StudyDashboard() {
 
           {/* COLUNA ESQUERDA (4 COLS): POMODORO */}
           <section className="lg:col-span-4 flex flex-col gap-6">
-            <div className="hud-panel-cyan p-6 relative overflow-hidden">
+            <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 relative overflow-hidden">
               <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 transition-colors duration-500 ${isBreak ? 'bg-emerald-500' : 'bg-rose-500'}`} />
 
               <div className="flex items-center justify-between mb-4">
-                <h2 className="hud-label text-cyan-400">
+                <h2 className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-cyan-400">
                   <Clock className="w-3.5 h-3.5" /> Pomodoro Timer
                 </h2>
                 <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full font-mono uppercase tracking-wider border ${
@@ -291,7 +339,11 @@ export default function StudyDashboard() {
 
               {/* Display de Tempo */}
               <div className="text-center my-4">
-                <span className="neon-text text-7xl font-mono font-black tracking-tight select-none">
+                <span
+                  className={`text-7xl font-mono font-black tracking-tight select-none transition-colors duration-500 ${
+                    isBreak ? 'text-emerald-400' : 'text-rose-400'
+                  }`}
+                >
                   {formatTime(timeLeft)}
                 </span>
               </div>
@@ -341,17 +393,17 @@ export default function StudyDashboard() {
               {/* Botão de Sobreposição (PiP) */}
               <button
                 onClick={handleEnablePiP}
-                className="mech-button w-full mt-4 py-2.5 text-slate-300 text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2"
+                className="w-full mt-4 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 rounded-lg transition-colors text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2"
               >
                 <Tv className="w-4 h-4 text-cyan-400" /> Ativar monitor flutuante
               </button>
             </div>
 
             {/* DICA DE ESTUDO ACESSÓRIA */}
-            <div className="hud-corners-amber bg-amber-500/[0.06] border border-amber-500/20 p-5 flex gap-3.5 items-start">
+            <div className="bg-amber-500/[0.06] border border-amber-500/20 rounded-2xl p-5 flex gap-3.5 items-start">
               <Lightbulb className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <h4 className="hud-label text-amber-400 mb-1">Personalização Ativa</h4>
+                <h4 className="text-[10px] font-bold uppercase tracking-widest text-amber-400 mb-1">Personalização Ativa</h4>
                 <p className="text-xs text-slate-400 leading-relaxed">
                   Você pode ajustar a duração antes de iniciar o cronômetro. Seus tempos customizados também serão refletidos no monitor flutuante!
                 </p>
@@ -548,6 +600,75 @@ export default function StudyDashboard() {
                 ))
               )}
             </div>
+          </section>
+
+          {/* CHECKLIST DE ESTUDOS */}
+          <section className="lg:col-span-12 hud-panel-rose p-6">
+            <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+              <h2 className="hud-label text-rose-400">
+                <ListChecks className="w-3.5 h-3.5" /> Checklist de Estudos
+              </h2>
+              {checklist.length > 0 && (
+                <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400">
+                  {checklistDoneCount} / {checklist.length} concluídas
+                </span>
+              )}
+            </div>
+
+            <form onSubmit={addChecklistItem} className="flex gap-3 mb-4 bg-black/30 p-3 rounded-lg border border-white/5">
+              <input
+                type="text"
+                placeholder="Nova tarefa de estudo..."
+                value={newChecklistText}
+                onChange={(e) => setNewChecklistText(e.target.value)}
+                className="flex-1 bg-transparent text-xs text-white focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="bg-rose-600/10 hover:bg-rose-600/20 border border-rose-500/30 text-rose-300 text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" /> Adicionar
+              </button>
+            </form>
+
+            {checklist.length === 0 ? (
+              <p className="text-xs text-slate-500 font-mono italic p-2 text-center">Nenhuma tarefa cadastrada.</p>
+            ) : (
+              <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
+                {checklist.map(item => (
+                  <li
+                    key={item.id}
+                    className="flex items-center gap-2.5 bg-black/20 hover:bg-black/30 border border-white/5 rounded-lg px-3 py-2.5 group transition-all"
+                  >
+                    <button
+                      onClick={() => toggleChecklistItem(item.id)}
+                      className="shrink-0 text-slate-500 hover:text-rose-400 transition-colors"
+                      title={item.completed ? 'Marcar como pendente' : 'Marcar como concluída'}
+                    >
+                      {item.completed ? (
+                        <CheckSquare className="w-4 h-4 text-rose-400" />
+                      ) : (
+                        <Square className="w-4 h-4" />
+                      )}
+                    </button>
+                    <span
+                      className={`flex-1 text-xs break-words ${
+                        item.completed ? 'text-slate-500 line-through' : 'text-slate-200'
+                      }`}
+                    >
+                      {item.text}
+                    </span>
+                    <button
+                      onClick={() => deleteChecklistItem(item.id)}
+                      className="shrink-0 text-slate-500 hover:text-rose-400 transition-colors opacity-0 group-hover:opacity-100 p-0.5"
+                      title="Excluir tarefa"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
 
         </div>

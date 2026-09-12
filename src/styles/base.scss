@@ -282,89 +282,96 @@ $c-steel: #94a3b8;
   @include hazard-stripes;
 }
 
-/// Pisca como luz de alerta industrial — ritmo constante de liga/desliga, diferente do "mau
-/// contato" errático do `.neon-flicker`. Combinar com `.hazard-stripes` (ou qualquer elemento que
-/// deva chamar atenção de forma rítmica); controla `opacity` sozinho, então dispensa a utilidade
-/// `opacity-*` do Tailwind no mesmo elemento.
-/// Fica estável a maior parte do ciclo (17s) e só "quebra" perto do fim, num surto rápido de duas
-/// trepidações — `steps(1, end)` faz o corte ser instantâneo (sem fade), então lê como mau contato
-/// batendo de vez em quando, não como sinalizador de alerta deliberado (esse seria um pulso rítmico
-/// o tempo todo, o oposto disto).
-/// Pontos reespaçados (85/89/93/97%, ~0.6s de vão entre um e outro) em vez dos 88/90/94/96% originais
-/// — o antigo vão de 2% (0.34s) não dava tempo da faísca cair até a base da página antes do próximo
-/// evento cortar a animação no meio do caminho.
+/// Lâmpada morrendo, não sinalizador industrial: `.hazard-blink` junto com `hazard-spark`/
+/// `hazard-spark-fall` logo abaixo formam um único efeito de "fiação com mau contato". Janelas de
+/// estabilidade grandes entre os problemas — a faixa fica parada em 0.55 por longos trechos (~4.5s
+/// entre 18.5%/45% e ~4.85s entre 53.5%/82%, quase um terço do ciclo de 17s cada) — só 3 "momentos"
+/// de falha no total: um evento isolado (15%), uma "gagueira" (45%/50%, a mesma emenda ruim falhando
+/// duas vezes seguidas em 0.85s) e o estouro final (82%) antes do ciclo reiniciar. Cada queda de
+/// brilho (0.05) coincide exatamente com um evento de `hazard-spark`/`hazard-spark-fall`. `steps(1,
+/// end)` mantém os cortes instantâneos (sem fade), essencial pro "mau contato": um flicker de verdade
+/// nunca suaviza a transição.
 @keyframes hazard-blink {
-  0%, 84.9% { opacity: 0.6; }
-  85% { opacity: 0.05; }
-  85.3%, 88.9% { opacity: 0.6; }
-  89% { opacity: 0.05; }
-  89.3%, 92.9% { opacity: 0.6; }
-  93% { opacity: 0.05; }
-  93.3%, 96.9% { opacity: 0.6; }
-  97% { opacity: 0.05; }
-  97.3%, 100% { opacity: 0.6; }
+  0% { opacity: 0.55; }
+  15% { opacity: 0.05; }
+  15.3% { opacity: 0.55; }
+  45% { opacity: 0.05; }
+  45.3% { opacity: 0.5; }
+  50% { opacity: 0.05; }
+  50.3% { opacity: 0.55; }
+  82% { opacity: 0.05; }
+  82.4% { opacity: 0.55; }
+  100% { opacity: 0.55; }
 }
 
-/// Faísca — várias, não uma só: em cada trepidação de `@keyframes hazard-blink`, um chuveiro de
-/// pontinhos brancos/laranja pisca ao redor de uma posição na faixa, via `box-shadow` com várias
-/// entradas (cada uma é um pontinho com seu próprio deslocamento) em vez de um `::after` por faísca
-/// — não precisa de nó de DOM extra pra cada uma. Só o clarão da ignição; a queda longa até a base
-/// da página é o `::before` logo abaixo (`hazard-spark-fall`), que carrega o "rastro" pra baixo.
+/// Faísca — várias, não uma só: em cada um dos 4 eventos de `@keyframes hazard-blink` (15/45/50/82%,
+/// mesmos timestamps — ver comentário acima), um chuveiro de pontinhos brancos/laranja pisca via
+/// `box-shadow` com várias entradas (cada uma é um pontinho com seu próprio deslocamento) em vez de
+/// um `::after` por faísca — não precisa de nó de DOM extra pra cada uma. Todos os 4 eventos
+/// acontecem no mesmo `left: 45%` — de propósito: a ideia não é uma faixa cheia de pontos fracos
+/// espalhados, é UM ponto específico que queimou e continua pingando faísca (várias vezes ao longo
+/// do ciclo de 17s), sempre do mesmo lugar. O evento final (82%) é o maior/mais brilhante
+/// (`scale(1.1)`) — o estouro final antes da lâmpada "morrer" de vez e o ciclo reiniciar. Entre um
+/// evento e outro (grandes janelas de estabilidade, ver comentário de `hazard-blink`) fica tudo
+/// apagado. Só o clarão da ignição; a queda longa até a base da página é o `::before` logo abaixo
+/// (`hazard-spark-fall`), que carrega o "rastro" pra baixo — também sempre do mesmo `left`.
 @keyframes hazard-spark {
-  0%, 84.9% { opacity: 0; left: 20%; transform: scale(0.3); box-shadow: none; }
-  85% {
+  0%, 14.9% { opacity: 0; left: 45%; transform: scale(0.2); box-shadow: none; }
+  15% {
     opacity: 1;
-    left: 20%;
-    transform: scale(1.6);
+    left: 45%;
+    transform: scale(1);
     box-shadow:
-      0 0 10px 3px rgba(255, 255, 255, 0.9),
-      0 0 20px 6px rgba($c-warbot-orange, 0.75),
-      9px -7px 6px 1px rgba(255, 255, 255, 0.9),
-      -7px 6px 5px 1px rgba($c-warbot-orange, 0.85),
-      13px 3px 4px 0 rgba(255, 255, 255, 0.8),
-      -11px -6px 5px 1px rgba($c-warbot-orange, 0.7);
+      0 0 6px 2px rgba(255, 255, 255, 0.9),
+      0 0 12px 4px rgba($c-warbot-orange, 0.75),
+      5px -4px 4px 1px rgba(255, 255, 255, 0.9),
+      -4px 4px 3px 1px rgba($c-warbot-orange, 0.85),
+      8px 2px 2px 0 rgba(255, 255, 255, 0.8),
+      -7px -4px 3px 1px rgba($c-warbot-orange, 0.7);
     animation-timing-function: ease-out;
   }
-  85.3% { opacity: 0; transform: scale(0.3); box-shadow: none; }
-  89% {
+  15.3%, 44.9% { opacity: 0; left: 45%; transform: scale(0.2); box-shadow: none; }
+  45% {
     opacity: 1;
-    left: 62%;
-    transform: scale(1.3);
+    left: 45%;
+    transform: scale(0.85);
     box-shadow:
-      0 0 8px 2px rgba(255, 255, 255, 0.85),
-      0 0 16px 5px rgba($c-warbot-orange, 0.65),
-      -8px -5px 5px 1px rgba(255, 255, 255, 0.85),
-      10px 6px 4px 0 rgba($c-warbot-orange, 0.75),
-      -12px 4px 4px 0 rgba(255, 255, 255, 0.75);
+      0 0 5px 1px rgba(255, 255, 255, 0.85),
+      0 0 10px 3px rgba($c-warbot-orange, 0.65),
+      -5px -3px 3px 1px rgba(255, 255, 255, 0.85),
+      6px 4px 2px 0 rgba($c-warbot-orange, 0.75),
+      -7px 2px 2px 0 rgba(255, 255, 255, 0.75);
     animation-timing-function: ease-out;
   }
-  89.3% { opacity: 0; transform: scale(0.3); box-shadow: none; }
-  93% {
+  45.3%, 49.9% { opacity: 0; left: 45%; transform: scale(0.2); box-shadow: none; }
+  50% {
     opacity: 1;
-    left: 41%;
-    transform: scale(1.5);
+    left: 45%;
+    transform: scale(0.95);
     box-shadow:
-      0 0 10px 3px rgba(255, 255, 255, 0.9),
-      0 0 18px 6px rgba($c-warbot-orange, 0.7),
-      11px 5px 5px 1px rgba(255, 255, 255, 0.85),
-      -9px -6px 5px 1px rgba($c-warbot-orange, 0.8),
-      7px -8px 4px 0 rgba(255, 255, 255, 0.75),
-      -13px 3px 4px 0 rgba($c-warbot-orange, 0.7);
+      0 0 6px 2px rgba(255, 255, 255, 0.9),
+      0 0 11px 4px rgba($c-warbot-orange, 0.7),
+      7px 3px 3px 1px rgba(255, 255, 255, 0.85),
+      -5px -4px 3px 1px rgba($c-warbot-orange, 0.8),
+      4px -5px 2px 0 rgba(255, 255, 255, 0.75),
+      -8px 2px 2px 0 rgba($c-warbot-orange, 0.7);
     animation-timing-function: ease-out;
   }
-  93.3% { opacity: 0; transform: scale(0.3); box-shadow: none; }
-  97% {
+  50.3%, 81.9% { opacity: 0; left: 45%; transform: scale(0.2); box-shadow: none; }
+  82% {
     opacity: 1;
-    left: 78%;
-    transform: scale(1.2);
+    left: 45%;
+    transform: scale(1.1);
     box-shadow:
-      0 0 8px 2px rgba(255, 255, 255, 0.8),
-      0 0 14px 5px rgba($c-warbot-orange, 0.6),
-      -10px 4px 4px 0 rgba(255, 255, 255, 0.8),
-      8px -6px 4px 0 rgba($c-warbot-orange, 0.7);
+      0 0 7px 2px rgba(255, 255, 255, 0.95),
+      0 0 14px 5px rgba($c-warbot-orange, 0.85),
+      6px -5px 4px 1px rgba(255, 255, 255, 0.9),
+      -6px 5px 3px 1px rgba($c-warbot-orange, 0.85),
+      9px 3px 3px 0 rgba(255, 255, 255, 0.8),
+      -8px -5px 3px 1px rgba($c-warbot-orange, 0.75);
     animation-timing-function: ease-out;
   }
-  97.3%, 100% { opacity: 0; left: 78%; transform: scale(0.3); box-shadow: none; }
+  82.4%, 100% { opacity: 0; left: 45%; transform: scale(0.2); box-shadow: none; }
 }
 
 /// Faísca elétrica caindo até a base da página — sai do mesmo ponto de cada ignição de
@@ -373,19 +380,121 @@ $c-steel: #94a3b8;
 /// (não `fixed`) — como nada entre a faixa e o topo da página tem `transform`/`filter`, o
 /// `translateY` viaja livre por cima do conteúdo (a faixa já está no `z-50` do `<nav>`), sem
 /// precisar recalcular a posição relativa ao viewport.
+/// Mesmos 4 eventos de `hazard-spark` acima (15/45/50/82%), com as mesmas janelas de estabilidade
+/// grandes entre eles (ver comentário de `hazard-blink`). O clarão forte pisca nos primeiros 0.5s de
+/// cada faísca (2.94% de 17s), bem quando ela nasce, não na queda: dentro da janela de ignição (ex.:
+/// 15–17.94% pro 1º evento), o `box-shadow` de três camadas (núcleo branco quase opaco + dois halos
+/// laranja) alterna com `none` a cada ~0.42% (~71ms, ritmo de faísca elétrica sputterando) — 4
+/// trepidações liga/desliga antes de apagar de vez no frame final da janela. `opacity`/`transform`
+/// ficam constantes o tempo todo (só o brilho pisca, não a posição/tamanho do ponto), e como nenhum
+/// desses frames tem `animation-timing-function` própria, o passo padrão `steps(1, end)` da animação
+/// faz cada troca ser um corte instantâneo — sem interpolar `box-shadow` (caro, não
+/// GPU-compositável). Só a partir do frame final da janela (ex.: 17.94%, que já está com
+/// `box-shadow: none` e declara `ease-in` pra si) a faísca acelera e cai `100vh` até a base,
+/// encolhendo e apagando — como o `box-shadow` já é `none` dos dois lados dessa transição eased, só
+/// `transform`/`opacity` interpolam ali (baratos), evitando o travamento que animar `box-shadow`
+/// durante a queda causava. O evento final (82%) é maior (`scale(1.6)`, halo mais forte) pra combinar
+/// com o estouro final de `hazard-spark`. `box-shadow` é explícito em todo frame (antes só existia
+/// como estilo estático do `::before`) pra não depender de interpolação entre os poucos frames que o
+/// definiam.
 @keyframes hazard-spark-fall {
-  0%, 84.9% { opacity: 0; left: 20%; transform: translateY(0) scale(0.6); }
-  85% { opacity: 1; left: 20%; transform: translateY(0) scale(1); animation-timing-function: ease-in; }
-  88.5% { opacity: 0; left: 21%; transform: translateY(100vh) scale(0.15); }
-  88.9% { opacity: 0; left: 62%; transform: translateY(0) scale(0.6); }
-  89% { opacity: 1; left: 62%; transform: translateY(0) scale(1); animation-timing-function: ease-in; }
-  92.5% { opacity: 0; left: 63%; transform: translateY(100vh) scale(0.15); }
-  92.9% { opacity: 0; left: 41%; transform: translateY(0) scale(0.6); }
-  93% { opacity: 1; left: 41%; transform: translateY(0) scale(1); animation-timing-function: ease-in; }
-  96.5% { opacity: 0; left: 42%; transform: translateY(100vh) scale(0.15); }
-  96.9% { opacity: 0; left: 78%; transform: translateY(0) scale(0.6); }
-  97% { opacity: 1; left: 78%; transform: translateY(0) scale(1); animation-timing-function: ease-in; }
-  100% { opacity: 0; left: 78%; transform: translateY(100vh) scale(0.15); }
+  0% { opacity: 0; left: 45%; transform: translateY(0) scale(0.4); box-shadow: none; }
+  15%, 15.84%, 16.68%, 17.52% {
+    opacity: 1;
+    left: 45%;
+    transform: translateY(0) scale(1.4);
+    box-shadow:
+      0 0 10px 4px rgba(255, 255, 255, 1),
+      0 0 20px 8px rgba($c-warbot-orange, 0.9),
+      0 0 32px 12px rgba($c-warbot-orange, 0.5);
+  }
+  15.42%, 16.26%, 17.1% {
+    opacity: 1;
+    left: 45%;
+    transform: translateY(0) scale(1.4);
+    box-shadow: none;
+  }
+  17.94% {
+    opacity: 1;
+    left: 45%;
+    transform: translateY(0) scale(1.4);
+    box-shadow: none;
+    animation-timing-function: ease-in;
+  }
+  18.5% { opacity: 0; left: 46%; transform: translateY(100vh) scale(0.1); box-shadow: none; }
+  44.9% { opacity: 0; left: 45%; transform: translateY(0) scale(0.4); box-shadow: none; }
+  45%, 45.84%, 46.68%, 47.52% {
+    opacity: 1;
+    left: 45%;
+    transform: translateY(0) scale(1.4);
+    box-shadow:
+      0 0 10px 4px rgba(255, 255, 255, 1),
+      0 0 20px 8px rgba($c-warbot-orange, 0.9),
+      0 0 32px 12px rgba($c-warbot-orange, 0.5);
+  }
+  45.42%, 46.26%, 47.1% {
+    opacity: 1;
+    left: 45%;
+    transform: translateY(0) scale(1.4);
+    box-shadow: none;
+  }
+  47.94% {
+    opacity: 1;
+    left: 45%;
+    transform: translateY(0) scale(1.4);
+    box-shadow: none;
+    animation-timing-function: ease-in;
+  }
+  48.5% { opacity: 0; left: 46%; transform: translateY(100vh) scale(0.1); box-shadow: none; }
+  49.9% { opacity: 0; left: 45%; transform: translateY(0) scale(0.4); box-shadow: none; }
+  50%, 50.84%, 51.68%, 52.52% {
+    opacity: 1;
+    left: 45%;
+    transform: translateY(0) scale(1.4);
+    box-shadow:
+      0 0 10px 4px rgba(255, 255, 255, 1),
+      0 0 20px 8px rgba($c-warbot-orange, 0.9),
+      0 0 32px 12px rgba($c-warbot-orange, 0.5);
+  }
+  50.42%, 51.26%, 52.1% {
+    opacity: 1;
+    left: 45%;
+    transform: translateY(0) scale(1.4);
+    box-shadow: none;
+  }
+  52.94% {
+    opacity: 1;
+    left: 45%;
+    transform: translateY(0) scale(1.4);
+    box-shadow: none;
+    animation-timing-function: ease-in;
+  }
+  53.5% { opacity: 0; left: 46%; transform: translateY(100vh) scale(0.1); box-shadow: none; }
+  81.9% { opacity: 0; left: 45%; transform: translateY(0) scale(0.4); box-shadow: none; }
+  82%, 82.84%, 83.68%, 84.52% {
+    opacity: 1;
+    left: 45%;
+    transform: translateY(0) scale(1.6);
+    box-shadow:
+      0 0 13px 5px rgba(255, 255, 255, 1),
+      0 0 26px 10px rgba($c-warbot-orange, 0.95),
+      0 0 42px 16px rgba($c-warbot-orange, 0.55);
+  }
+  82.42%, 83.26%, 84.1% {
+    opacity: 1;
+    left: 45%;
+    transform: translateY(0) scale(1.6);
+    box-shadow: none;
+  }
+  84.94% {
+    opacity: 1;
+    left: 45%;
+    transform: translateY(0) scale(1.6);
+    box-shadow: none;
+    animation-timing-function: ease-in;
+  }
+  85.5% { opacity: 0; left: 46%; transform: translateY(100vh) scale(0.1); box-shadow: none; }
+  99.9%, 100% { opacity: 0; left: 45%; transform: translateY(0) scale(0.4); box-shadow: none; }
 }
 
 .hazard-blink {
@@ -395,14 +504,14 @@ $c-steel: #94a3b8;
     content: '';
     position: absolute;
     top: 50%;
-    width: 5px;
-    height: 5px;
-    margin-top: -2.5px;
-    margin-left: -2.5px;
+    width: 3px;
+    height: 3px;
+    margin-top: -1.5px;
+    margin-left: -1.5px;
     border-radius: 50%;
     background: radial-gradient(circle, #fff 0%, $c-warbot-orange 55%, transparent 80%);
-    box-shadow: 0 0 6px 2px rgba($c-warbot-orange, 0.7);
     pointer-events: none;
+    will-change: transform, opacity;
     animation: hazard-spark-fall 17s steps(1, end) infinite;
   }
 
@@ -410,10 +519,10 @@ $c-steel: #94a3b8;
     content: '';
     position: absolute;
     top: 50%;
-    width: 6px;
-    height: 6px;
-    margin-top: -3px;
-    margin-left: -3px;
+    width: 4px;
+    height: 4px;
+    margin-top: -2px;
+    margin-left: -2px;
     border-radius: 50%;
     background: radial-gradient(circle, #fff 0%, $c-warbot-orange 40%, transparent 72%);
     pointer-events: none;
@@ -576,4 +685,242 @@ $c-steel: #94a3b8;
   background-image:
     radial-gradient(ellipse 70% 45% at 50% 0%, rgba($c-violet, 0.09), transparent 65%),
     radial-gradient(ellipse 55% 40% at 100% 100%, rgba($c-neon-magenta, 0.05), transparent 60%);
+}
+
+// ---------- Transição de login — porta futurista bipartida ----------
+// Ver `src/hooks/loginDoorTransitionMachine.ts` (máquina de estados), `useLoginDoorTransition.ts`
+// (timers/navegação) e `LoginDoorTransition.tsx` (camada visual). Fluxo: o card de login (real,
+// classes `.login-card-*` abaixo) desaparece por dentro e mostra uma linha central — fase
+// "authorized" — depois disso uma camada `position: fixed` nasce exatamente no lugar/tamanho do
+// card (técnica FLIP) e cresce até cobrir a viewport (`.login-door`, fase "expanding"); ao cobrir
+// 100%, um pulso de luz confirma o acesso (fase "readyToOpen") e então as duas metades deslizam
+// pros lados (`.login-door--opening`) revelando o Dashboard já montado atrás. Durações
+// centralizadas aqui como variáveis CSS, espelhadas em `DOOR_TRANSITION_TIMINGS` (TS) — mudar um
+// lado sem o outro dessincroniza a transição visual dos timeouts de segurança.
+:root {
+  --door-content-fade-duration: 350ms;
+  --door-expand-duration: 1000ms;
+  --door-flash-duration: 300ms;
+  --door-open-duration: 1100ms;
+  --portal-purple: #9333ea;
+  --portal-violet: #7c3aed;
+  --portal-blue: #3b82f6;
+  --portal-cyan: #22d3ee;
+  --portal-surface: #080b16;
+  --portal-surface-secondary: #0d1220;
+}
+
+/// Borda/linha central que aparecem ainda dentro do card real (fase "authorized"), antes de a
+/// camada fullscreen sequer existir — dá o "acesso concedido" sem esperar o FLIP nascer.
+.login-card-glow {
+  transition: box-shadow 300ms ease, border-color 300ms ease;
+}
+
+.login-card-glow--active {
+  border-color: rgba($c-cyan, 0.5) !important;
+  box-shadow:
+    0 0 0 1px rgba($c-violet, 0.4),
+    0 0 40px rgba($c-cyan, 0.35),
+    0 0 70px rgba($c-violet, 0.25);
+}
+
+.login-card-seam {
+  position: absolute;
+  top: 14%;
+  bottom: 14%;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, var(--portal-violet), var(--portal-cyan));
+  box-shadow: 0 0 10px 2px rgba($c-cyan, 0.5), 0 0 20px 4px rgba($c-violet, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--door-content-fade-duration) ease;
+}
+
+.login-card-seam--visible {
+  opacity: 1;
+}
+
+/// Tremor discreto no card em caso de falha de autenticação — replay a cada erro novo porque o
+/// `key` do elemento muda em `Login.tsx` (mesmo truque de `.glitch-flash` mais acima).
+@keyframes login-card-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+
+.login-card-shake {
+  animation: login-card-shake 320ms ease-in-out 1;
+}
+
+/// Camada fullscreen (fixed) — nasce no tamanho/posição do card real e anima até `100vw`/`100dvh`
+/// via propriedades de layout (não `transform`): o alvo pedido é literalmente `top/left/width/
+/// height/border-radius: 0`, e são elas que precisam interpolar pra dar a sensação de "a própria
+/// superfície do card crescendo", não um clone escalado.
+.login-door {
+  position: fixed;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: auto;
+  background: var(--portal-surface);
+  box-shadow: 0 0 0 1px rgba($c-violet, 0.3), 0 25px 80px -20px rgba(0, 0, 0, 0.85);
+  transition:
+    top var(--door-expand-duration) cubic-bezier(0.65, 0, 0.35, 1),
+    left var(--door-expand-duration) cubic-bezier(0.65, 0, 0.35, 1),
+    width var(--door-expand-duration) cubic-bezier(0.65, 0, 0.35, 1),
+    height var(--door-expand-duration) cubic-bezier(0.65, 0, 0.35, 1),
+    border-radius var(--door-expand-duration) cubic-bezier(0.65, 0, 0.35, 1);
+  will-change: top, left, width, height, border-radius;
+}
+
+/// Metades da porta — puramente `width: 50%` do pai, sem transition própria: seguem o crescimento
+/// do `.login-door` automaticamente porque percentual recalcula a cada frame do layout do pai.
+/// Só ganham `transition`/`transform` própria na fase de abertura (compositor puro, sem reflow).
+.login-door__panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background:
+    linear-gradient(180deg, rgba($c-violet, 0.1), transparent 30%, transparent 70%, rgba($c-cyan, 0.08)),
+    linear-gradient(90deg, var(--portal-surface), var(--portal-surface-secondary) 55%, var(--portal-surface));
+  transition: transform var(--door-open-duration) cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+
+  /// Textura sutil — linhas horizontais quase invisíveis, não uma imagem de porta pronta.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 48px
+    );
+  }
+}
+
+.login-door__panel--left {
+  left: 0;
+  transform: translateX(0);
+  border-right: 1px solid rgba($c-violet, 0.5);
+}
+
+.login-door__panel--right {
+  right: 0;
+  transform: translateX(0);
+  border-left: 1px solid rgba($c-cyan, 0.5);
+}
+
+/// `102%` (não `100%`) pra não sobrar 1px de linha visível nas bordas em telas com devicePixelRatio
+/// fracionário.
+.login-door--opening .login-door__panel--left {
+  transform: translateX(-102%);
+}
+
+.login-door--opening .login-door__panel--right {
+  transform: translateX(102%);
+}
+
+/// Linha de energia central — visível assim que a camada nasce (a fase "authorized" já cuidou do
+/// fade-in equivalente no card real, ver `.login-card-seam`), some rápido ao abrir.
+.login-door__seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, var(--portal-violet), var(--portal-cyan));
+  box-shadow: 0 0 12px 2px rgba($c-cyan, 0.6), 0 0 24px 4px rgba($c-violet, 0.35);
+  opacity: 1;
+  transition: opacity calc(var(--door-open-duration) * 0.4) ease;
+}
+
+.login-door--opening .login-door__seam {
+  opacity: 0;
+}
+
+/// Pulso único confirmando "acesso concedido" assim que a porta cobre a tela — a fase
+/// "readyToOpen" acrescenta esta classe, o keyframe dispara uma vez (a classe é nova no DOM desta
+/// montagem, não precisa de `key` pra "resetar").
+@keyframes door-flash-pulse {
+  0% { opacity: 1; filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.5)); }
+  45% { opacity: 1; filter: drop-shadow(0 0 26px rgba(255, 255, 255, 0.95)); transform: translateX(-50%) scaleX(2.4); }
+  100% { opacity: 1; filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.4)); transform: translateX(-50%) scaleX(1); }
+}
+
+.login-door--flash .login-door__seam {
+  animation: door-flash-pulse var(--door-flash-duration) ease-out 1;
+}
+
+.login-door__error {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  padding: 0 24px;
+
+  p {
+    color: rgba($c-red, 0.9);
+    font-size: 13px;
+    max-width: 320px;
+  }
+
+  button {
+    padding: 10px 24px;
+    border-radius: 8px;
+    border: 1px solid rgba($c-cyan, 0.4);
+    background: rgba($c-cyan, 0.08);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba($c-cyan, 0.18);
+      border-color: rgba($c-cyan, 0.7);
+    }
+  }
+}
+
+.login-door__loading-text {
+  position: absolute;
+  bottom: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba($c-cyan, 0.8);
+  font-size: 11px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba($c-cyan, 0.5);
+}
+
+/// `prefers-reduced-motion`: nada de crescimento FLIP nem metades deslizando — só um fade bem
+/// curto (durações de transição/animação caem pra 1ms, o suficiente pra `transitionend`/
+/// `animationend` ainda dispararem e a máquina de estados seguir seu fluxo normal).
+@media (prefers-reduced-motion: reduce) {
+  .login-door,
+  .login-door__panel,
+  .login-door__seam,
+  .login-card-shake {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
 }
