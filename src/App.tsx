@@ -45,6 +45,7 @@ import CarteiraDracmasPage from './pages/CarteiraDracmas';
 import SalesHub from './pages/SalesHub';
 import ResearchLab from './pages/ResearchLab';
 import VideosPage from './pages/Videos';
+import SkillsPage from './pages/Skills';
 
 
 /**
@@ -198,6 +199,7 @@ const App = () => {
         {/* --- ROTAS PÚBLICAS --- */}
         <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
         <Route path="/hierarquia" element={<HierarquiaPage />} />
+        <Route path="/skills" element={<SkillsPage />} />
 
         {/* --- ROTAS PRIVADAS --- */}
         <Route
