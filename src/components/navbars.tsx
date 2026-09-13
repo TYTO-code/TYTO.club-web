@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   User,
   Users,
@@ -147,6 +147,7 @@ const getDynamicProgress = (userXp: number) => {
 const Navbars = () => {
   const { userData, loading } = useUserData();
   const { t } = useTranslation();
+  const stripRef = useRef<HTMLDivElement>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -202,8 +203,8 @@ const Navbars = () => {
 
   return (
     <nav className="relative w-full bg-[#050b14]/90 backdrop-blur-md px-6 py-3 flex items-center justify-between z-50">
-      <div className="hazard-stripes absolute bottom-0 left-0 right-0 h-[3px]" />
-      <SparkEffect />
+      <div ref={stripRef} className="hazard-stripes absolute bottom-0 left-0 right-0 h-[3px]" />
+      <SparkEffect stripRef={stripRef} />
 
       <style dangerouslySetInnerHTML={{__html: `
         @keyframes aurora-drift {

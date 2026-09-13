@@ -4,7 +4,7 @@ import { createNotificationsForUsers } from './notificationService';
 import { findSittingConselheiros, findSittingRex, grantConselheiro, grantRex } from './conselhoService';
 import { assignTribuno } from './polisService';
 import { addDays } from '../utils/loanEngine';
-import { isEligibleForConselho, isEligibleForTribuno } from '../utils/tierValidation';
+import { isEligibleForConselho } from '../utils/tierValidation';
 import { evaluateConselhoRound1, evaluateRound2, evaluateTribunoRound1 } from '../utils/eleicaoEngine';
 import { ABSTENCAO } from '../types/eleicao';
 import type { Eleicao, EleicaoResolution, EleicaoType } from '../types/eleicao';
@@ -23,143 +23,10 @@ async function hasActiveElection(field: 'polisId' | 'countryCode', value: string
   });
 }
 
-interface OpenTribunoInput {
-  polisId: string;
-  polisName: string;
-  countryCode: string;
-  openedByUid: string;
-  openedByName: string;
-}
-
-/**
- * Abre eleição de Tribuno (Art. V) para uma Polis sem titular — disparável
- * por qualquer Conselheiro/admin do país, a partir do painel "Polis (Art. I
- * / Art. V)". Congela o roster de Conselheiros votantes na abertura e
- * notifica tanto os membros elegíveis daquela Polis (com o convite a se
- * candidatar) quanto os próprios Conselheiros que vão votar.
- */
-export async function openTribunoElection(input: OpenTribunoInput): Promise<string> {
-  const polisSnap = await getDoc(doc(db, 'polis', input.polisId));
-  if (!polisSnap.exists()) throw new Error('Polis não encontrada.');
-  if (polisSnap.data()?.tribunoUid) throw new Error('Esta Polis já tem um Tribuno.');
-
-  if (await hasActiveElection('polisId', input.polisId, 'tribuno')) {
-    throw new Error('Já existe uma eleição de Tribuno em andamento para esta Polis.');
-  }
-
-  const eligibleVoterUids = await findSittingConselheiros(input.countryCode);
-
-  const eleicaoRef = await addDoc(collection(db, 'eleicoes'), {
-    type: 'tribuno',
-    countryCode: input.countryCode,
-    polisId: input.polisId,
-    polisName: input.polisName,
-    status: 'candidatura_votacao',
-    round: 1,
-    openedByUid: input.openedByUid,
-    openedByName: input.openedByName,
-    openedAt: serverTimestamp(),
-    closesAt: roundCloseTimestamp(),
-    eligibleVoterUids,
-    candidates: {},
-    votesRound1: {},
-    createdAt: serverTimestamp(),
-  });
-
-  const eligibleSnap = await getDocs(query(collection(db, 'users'), where('polisId', '==', input.polisId)));
-  const eligibleCandidateUids = eligibleSnap.docs
-    .filter((d) => {
-      const data = d.data();
-      return data.accountType !== 'merchant' && data.suspended !== true && isEligibleForTribuno(data.tier ?? '');
-    })
-    .map((d) => d.id);
-
-  if (eligibleCandidateUids.length > 0) {
-    await createNotificationsForUsers(eligibleCandidateUids, {
-      title: 'Vaga de Tribuno aberta',
-      message: `A Polis ${input.polisName} está com uma vaga de Tribuno em aberto — você é elegível. Acesse Eleições para se candidatar em até 7 dias.`,
-      type: 'info',
-    });
-  }
-
-  if (eligibleVoterUids.length > 0) {
-    await createNotificationsForUsers(eligibleVoterUids, {
-      title: 'Eleição de Tribuno aberta',
-      message: `Uma eleição de Tribuno foi aberta para ${input.polisName}. Vote em Eleições assim que houver candidatos.`,
-      type: 'alert',
-    });
-  }
-
-  return eleicaoRef.id;
-}
-
 interface OpenConselhoInput {
   countryCode: string;
   openedByUid: string;
   openedByName: string;
-}
-
-/**
- * Abre eleição para uma nova cadeira do Conselho Nacional (Art. IV) —
- * disparável por qualquer Conselheiro/admin do país quando
- * `assentos(país) > Conselheiros assentados`. Ao contrário de Tribuno,
- * qualquer membro elegível do país inteiro (não só de uma Polis) pode se
- * candidatar.
- */
-export async function openConselhoElection(input: OpenConselhoInput): Promise<string> {
-  if (await hasActiveElection('countryCode', input.countryCode, 'conselho')) {
-    throw new Error('Já existe uma eleição de Conselheiro em andamento para este país.');
-  }
-
-  const eligibleVoterUids = await findSittingConselheiros(input.countryCode);
-
-  const eleicaoRef = await addDoc(collection(db, 'eleicoes'), {
-    type: 'conselho',
-    countryCode: input.countryCode,
-    polisId: null,
-    polisName: null,
-    status: 'candidatura_votacao',
-    round: 1,
-    openedByUid: input.openedByUid,
-    openedByName: input.openedByName,
-    openedAt: serverTimestamp(),
-    closesAt: roundCloseTimestamp(),
-    eligibleVoterUids,
-    candidates: {},
-    votesRound1: {},
-    createdAt: serverTimestamp(),
-  });
-
-  const eligibleSnap = await getDocs(query(collection(db, 'users'), where('countryCode', '==', input.countryCode)));
-  const eligibleCandidateUids = eligibleSnap.docs
-    .filter((d) => {
-      const data = d.data();
-      return (
-        data.accountType !== 'merchant' &&
-        data.suspended !== true &&
-        data.conselheiro !== true &&
-        isEligibleForConselho(data.tier ?? '')
-      );
-    })
-    .map((d) => d.id);
-
-  if (eligibleCandidateUids.length > 0) {
-    await createNotificationsForUsers(eligibleCandidateUids, {
-      title: 'Vaga no Conselho aberta',
-      message: 'Uma nova cadeira do Conselho Nacional foi aberta no seu país — você é elegível. Acesse Eleições para se candidatar em até 7 dias.',
-      type: 'info',
-    });
-  }
-
-  if (eligibleVoterUids.length > 0) {
-    await createNotificationsForUsers(eligibleVoterUids, {
-      title: 'Eleição de Conselheiro aberta',
-      message: 'Uma nova cadeira do Conselho foi aberta. Vote em Eleições assim que houver candidatos.',
-      type: 'alert',
-    });
-  }
-
-  return eleicaoRef.id;
 }
 
 /**

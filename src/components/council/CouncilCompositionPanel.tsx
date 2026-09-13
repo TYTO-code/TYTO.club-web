@@ -6,7 +6,8 @@ import { useCountryMemberCounts } from '../../hooks/useCountryMemberCounts';
 import { useConselheiroCountsByCountry } from '../../hooks/useConselheiroCountsByCountry';
 import { useReinoStatus } from '../../hooks/useReinoStatus';
 import { calculateCouncilSeats } from '../../utils/councilFormulas';
-import { openConselhoElection } from '../../services/electionService';
+import { openElection } from '../../services/eleicaoApiService';
+import { addDays } from '../../utils/loanEngine';
 import { openConselhoExclusionVote } from '../../services/conselhoExclusionService';
 import { COUNTRY_OPTIONS } from '../../constants/countries';
 import { useAlertModal } from '../AlertModalProvider';
@@ -81,11 +82,11 @@ export default function CouncilCompositionPanel() {
                               if (!auth.currentUser) return;
                               setOpeningElectionCode(code);
                               try {
-                                const meSnap = await getDoc(doc(db, 'users', auth.currentUser.uid));
-                                await openConselhoElection({
-                                  countryCode: code,
-                                  openedByUid: auth.currentUser.uid,
-                                  openedByName: meSnap.data()?.name ?? 'Conselheiro',
+                                await openElection({
+                                  type: 'CONSELHO',
+                                  reinoId: code,
+                                  openedByMemberId: auth.currentUser.uid,
+                                  firstRoundDeadline: addDays(new Date(), 7).toISOString(),
                                 });
                                 showAlert('Eleição de Conselheiro aberta.', { type: 'success' });
                               } catch (error) {

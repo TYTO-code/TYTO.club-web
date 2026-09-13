@@ -23,7 +23,8 @@ import { calculateCouncilSeats } from '../utils/councilFormulas';
 import { usePolisList } from '../hooks/usePolisList';
 import { createPolis } from '../services/polisService';
 import { revokeLegacyAdmin } from '../services/conselhoService';
-import { openConselhoElection, openTribunoElection } from '../services/electionService';
+import { openElection } from '../services/eleicaoApiService';
+import { addDays } from '../utils/loanEngine';
 import PolisBudgetApprovalQueue from './PolisBudgetApprovalQueue';
 import PolisMediationContestQueue from './PolisMediationContestQueue';
 import PolisCouncilRequestApprovalQueue from './PolisCouncilRequestApprovalQueue';
@@ -746,11 +747,11 @@ export default function AdminPanel() {
                                     if (!auth.currentUser) return;
                                     setOpeningElectionId(`conselho-${code}`);
                                     try {
-                                      const meSnap = await getDoc(doc(db, 'users', auth.currentUser.uid));
-                                      await openConselhoElection({
-                                        countryCode: code,
-                                        openedByUid: auth.currentUser.uid,
-                                        openedByName: meSnap.data()?.name ?? 'Conselheiro',
+                                      await openElection({
+                                        type: 'CONSELHO',
+                                        reinoId: code,
+                                        openedByMemberId: auth.currentUser.uid,
+                                        firstRoundDeadline: addDays(new Date(), 7).toISOString(),
                                       });
                                       showAlert('Eleição de Conselheiro aberta.', { type: 'success' });
                                     } catch (error) {
@@ -867,13 +868,12 @@ export default function AdminPanel() {
                                   if (!auth.currentUser) return;
                                   setOpeningElectionId(`tribuno-${polis.id}`);
                                   try {
-                                    const meSnap = await getDoc(doc(db, 'users', auth.currentUser.uid));
-                                    await openTribunoElection({
+                                    await openElection({
+                                      type: 'TRIBUNO',
                                       polisId: polis.id,
-                                      polisName: polis.name,
-                                      countryCode: polis.countryCode,
-                                      openedByUid: auth.currentUser.uid,
-                                      openedByName: meSnap.data()?.name ?? 'Conselheiro',
+                                      reinoId: polis.countryCode,
+                                      openedByMemberId: auth.currentUser.uid,
+                                      firstRoundDeadline: addDays(new Date(), 7).toISOString(),
                                     });
                                     showAlert('Eleição de Tribuno aberta.', { type: 'success' });
                                   } catch (error) {

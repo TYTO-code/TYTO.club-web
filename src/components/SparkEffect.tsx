@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import type { RefObject } from 'react';
 
 interface Particle {
   x: number;
@@ -20,15 +21,35 @@ interface Flash {
 interface SparkEffectProps {
   /** Altura (px) da área de queda abaixo do elemento pai — precisa caber a vida inteira de uma faísca. */
   heightPx?: number;
+  /** Elemento da faixa de risco (`.hazard-stripes`) que deve piscar em sincronia com cada surto. */
+  stripRef?: RefObject<HTMLElement | null>;
 }
 
 // Frações fixas da largura — pontos de "mau contato" que faíscam de tempos em tempos, cada um no
 // seu próprio ritmo aleatório, em vez de uma faísca só varrendo posições roteirizadas.
-const FAULT_POINTS = [0.1, 0.34, 0.58, 0.82];
+const FAULT_POINTS = [4.1, 1.34, 7.58, 19.82];
 const GRAVITY = 520;
 const SPARK_COLOR = '240, 180, 41'; // #F0B429 em rgb
 
-export default function SparkEffect({ heightPx = 460 }: SparkEffectProps) {
+// Duração do clarão de ignição (usada pelo `flashes.push` abaixo) — a piscada da faixa é derivada
+// dela mesma (ver `FLICKER_STEPS`), então as duas ficam sincronizadas por construção: a faixa some
+// e reacende dentro da mesma janela de tempo em que o clarão da faísca está visível, não num
+// número mágico independente.
+const FLASH_DURATION_MS = 220;
+
+// Sequência de opacidade da faixa a cada surto — duas trepidações rápidas (mau contato) antes de
+// voltar ao normal, no mesmo espírito do antigo `@keyframes hazard-blink`, só que disparada pelo
+// evento real da faísca em vez de casada com uma linha do tempo fixa de 17s. Os instantes são
+// frações de `FLASH_DURATION_MS`, então a última trepidação termina exatamente quando o clarão
+// correspondente já apagou.
+const FLICKER_STEPS: Array<[delayMs: number, opacity: number]> = [
+  [0, 0.15],
+  [FLASH_DURATION_MS * 0.25, 1],
+  [FLASH_DURATION_MS * 0.55, 0.2],
+  [FLASH_DURATION_MS, 1],
+];
+
+export default function SparkEffect({ heightPx = 460, stripRef }: SparkEffectProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -42,6 +63,8 @@ export default function SparkEffect({ heightPx = 460 }: SparkEffectProps) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const stripEl = stripRef?.current ?? null;
+
     let width = (canvas.width = canvas.clientWidth);
     let height = (canvas.height = canvas.clientHeight);
 
@@ -53,7 +76,24 @@ export default function SparkEffect({ heightPx = 460 }: SparkEffectProps) {
 
     const particles: Particle[] = [];
     const flashes: Flash[] = [];
-    const nextBurstAt = FAULT_POINTS.map(() => performance.now() + 300 + Math.random() * 2500);
+    const nextBurstAt = FAULT_POINTS.map(() => performance.now() + 1000 + Math.random() * 4000);
+    const flickerTimeouts: ReturnType<typeof setTimeout>[] = [];
+
+    const flickerStrip = () => {
+      if (!stripEl) return;
+      FLICKER_STEPS.forEach(([delay, opacity]) => {
+        flickerTimeouts.push(
+          setTimeout(() => {
+            stripEl.style.opacity = String(opacity);
+          }, delay)
+        );
+      });
+      flickerTimeouts.push(
+        setTimeout(() => {
+          stripEl.style.opacity = '';
+        }, FLICKER_STEPS[FLICKER_STEPS.length - 1][0] + 40)
+      );
+    };
 
     const spawnBurst = (originX: number) => {
       const count = 12 + Math.floor(Math.random() * 10);
@@ -72,7 +112,8 @@ export default function SparkEffect({ heightPx = 460 }: SparkEffectProps) {
           trail: [],
         });
       }
-      flashes.push({ x: originX, life: 0, maxLife: 0.2 });
+      flashes.push({ x: originX, life: 0, maxLife: FLASH_DURATION_MS / 1000 });
+      flickerStrip();
     };
 
     let lastTime = performance.now();
@@ -87,7 +128,7 @@ export default function SparkEffect({ heightPx = 460 }: SparkEffectProps) {
       FAULT_POINTS.forEach((frac, i) => {
         if (time >= nextBurstAt[i]) {
           spawnBurst(frac * width);
-          nextBurstAt[i] = time + 2000 + Math.random() * 3800;
+          nextBurstAt[i] = time + 4000 + Math.random() * 6000;
         }
       });
 
@@ -181,8 +222,10 @@ export default function SparkEffect({ heightPx = 460 }: SparkEffectProps) {
     return () => {
       cancelAnimationFrame(animationId);
       window.removeEventListener('resize', handleResize);
+      flickerTimeouts.forEach(clearTimeout);
+      if (stripEl) stripEl.style.opacity = '';
     };
-  }, []);
+  }, [stripRef]);
 
   return (
     <canvas

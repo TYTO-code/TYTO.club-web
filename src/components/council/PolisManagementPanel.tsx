@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Building2, Loader2 } from 'lucide-react';
-import { doc, getDoc } from 'firebase/firestore';
-import { db, auth } from '../../services/firebase';
+import { auth } from '../../services/firebase';
 import { usePolisList } from '../../hooks/usePolisList';
 import { createPolis } from '../../services/polisService';
-import { openTribunoElection } from '../../services/electionService';
+import { openElection } from '../../services/eleicaoApiService';
+import { addDays } from '../../utils/loanEngine';
 import { useReinoStatus } from '../../hooks/useReinoStatus';
 import { COUNTRY_OPTIONS } from '../../constants/countries';
 import { useAlertModal } from '../AlertModalProvider';
@@ -132,13 +132,12 @@ export default function PolisManagementPanel({ countryCode, isAdmin = false }: P
                             if (!auth.currentUser) return;
                             setOpeningElectionPolisId(polis.id);
                             try {
-                              const meSnap = await getDoc(doc(db, 'users', auth.currentUser.uid));
-                              await openTribunoElection({
+                              await openElection({
+                                type: 'TRIBUNO',
                                 polisId: polis.id,
-                                polisName: polis.name,
-                                countryCode: polis.countryCode,
-                                openedByUid: auth.currentUser.uid,
-                                openedByName: meSnap.data()?.name ?? 'Conselheiro',
+                                reinoId: polis.countryCode,
+                                openedByMemberId: auth.currentUser.uid,
+                                firstRoundDeadline: addDays(new Date(), 7).toISOString(),
                               });
                               showAlert('Eleição de Tribuno aberta.', { type: 'success' });
                             } catch (error) {
