@@ -12,6 +12,7 @@ export interface UserProfile {
   photoUrl?: string;
   locale?: string;
   clickupEmail?: string;
+  discordId?: string;
   accountType?: 'member' | 'merchant';
   duxVecturium?: boolean;
   conselheiro?: boolean;
