@@ -2,12 +2,12 @@ import { CLAN_TIERS } from '../constants/tiers';
 
 /** Elegibilidade mínima por cargo institucional (Carta Institucional, Art. III/V). */
 export const TRIBUNO_MIN_TIER = 'Centurião';
-export const CONSELHO_MIN_TIER = 'Comandante de Linha';
+export const CONSELHO_MIN_TIER = 'Comandante';
 
 /**
  * Checks if a user has the required tier to accept a mission.
- * @param userTierLabel The current tier label of the user (e.g., 'Barão')
- * @param requiredTierLabel The minimum tier label required by the mission (e.g., 'Elite')
+ * @param userTierLabel The current tier label of the user (e.g., 'Lorde')
+ * @param requiredTierLabel The minimum tier label required by the mission (e.g., 'Dom')
  * @returns boolean True if the user's level is greater than or equal to the requirement.
  */
 export const checkAccess = (userTierLabel: string, requiredTierLabel: string): boolean => {

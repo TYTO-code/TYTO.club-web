@@ -6,7 +6,7 @@ import {
   PROJECT_LOAN_INTEREST_RATE_PERCENT,
 } from '../constants/economy';
 
-/** Eixo 1 (XP): posição do tier atual na escada — 0 (Neófito) a 1 (Dominador). */
+/** Eixo 1 (XP): posição do tier atual na escada — 0 (Neófito) a 1 (Omni). */
 export function xpTierFactor(xp: number): number {
   const tier = getUserTier(xp);
   return (tier.level - 1) / (CLAN_TIERS.length - 1);

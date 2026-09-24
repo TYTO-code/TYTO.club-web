@@ -15,71 +15,23 @@ import {
   DialogDescription,
 } from '../components/ui/dialog'
 import {
-  Crown, Gem, Infinity, Scroll, Swords, Shield, Medal, Tent,
-  Gavel, Sword, Hammer, Wrench, Backpack, PenTool, Star, Zap, User, Info, CheckCircle2, X, ArrowLeft
+  Swords, Medal, Scroll, Star, Zap, User, Info, CheckCircle2, X, ArrowLeft
 } from 'lucide-react'
+import { getTiersGroupedForDisplay, type TierGroupId } from '../constants/tiers'
 
-const hierarchyTiers = [
-  {
-    id: 'divine' as const,
-    color: 'text-fuchsia-400',
-    borderColor: 'border-fuchsia-500/50',
-    ranks: [
-      { id: 'omni' as const, icon: Infinity, xp: 214748364800, color: 'text-cyan-300' },
-      { id: 'renovek' as const, icon: Gem, xp: 53687091200, color: 'text-violet-300' },
-      { id: 'dominador' as const, icon: Crown, xp: 13421772800, color: 'text-amber-400' },
-    ],
-  },
-  {
-    id: 'highCommand' as const,
-    color: 'text-amber-500',
-    borderColor: 'border-amber-500/40',
-    ranks: [
-      { id: 'monarca' as const, icon: Crown, xp: 3355443200, color: 'text-yellow-400' },
-      { id: 'suserano' as const, icon: Scroll, xp: 838860800, color: 'text-orange-400' },
-      { id: 'senhorDaGuerra' as const, icon: Swords, xp: 209715200, color: 'text-red-400' },
-    ],
-  },
-  {
-    id: 'nobility' as const,
-    color: 'text-indigo-400',
-    borderColor: 'border-indigo-500/30',
-    ranks: [
-      { id: 'barao' as const, icon: Gavel, xp: 52428800, color: 'text-indigo-300' },
-      { id: 'dom' as const, icon: Medal, xp: 13107200, color: 'text-blue-400' },
-      { id: 'comandante' as const, icon: Tent, xp: 3276800, color: 'text-teal-400' },
-    ],
-  },
-  {
-    id: 'fieldOfficers' as const,
-    color: 'text-emerald-400',
-    borderColor: 'border-emerald-500/30',
-    ranks: [
-      { id: 'centuriao' as const, icon: Swords, xp: 819200, color: 'text-emerald-300' },
-      { id: 'oficial' as const, icon: Shield, xp: 204800, color: 'text-green-400' },
-      { id: 'desafianteLegionario' as const, icon: Star, xp: 51200, color: 'text-lime-400' },
-    ],
-  },
-  {
-    id: 'combatLevels' as const,
-    color: 'text-slate-200',
-    borderColor: 'border-slate-500/30',
-    ranks: [
-      { id: 'mestreDeArmas' as const, icon: Sword, xp: 12800, color: 'text-slate-200' },
-      { id: 'veterano' as const, icon: Hammer, xp: 3200, color: 'text-slate-300' },
-      { id: 'armeiro' as const, icon: Wrench, xp: 800, color: 'text-slate-400' },
-    ],
-  },
-  {
-    id: 'trainingLevels' as const,
-    color: 'text-slate-300',
-    borderColor: 'border-slate-700',
-    ranks: [
-      { id: 'escudeiro' as const, icon: Backpack, xp: 200, color: 'text-slate-300' },
-      { id: 'neofito' as const, icon: PenTool, xp: 50, color: 'text-slate-400' },
-    ],
-  },
-]
+const GROUP_STYLES: Record<TierGroupId, { color: string; borderColor: string }> = {
+  divine: { color: 'text-fuchsia-400', borderColor: 'border-fuchsia-500/50' },
+  highCommand: { color: 'text-amber-500', borderColor: 'border-amber-500/40' },
+  nobility: { color: 'text-indigo-400', borderColor: 'border-indigo-500/30' },
+  fieldOfficers: { color: 'text-emerald-400', borderColor: 'border-emerald-500/30' },
+  combatLevels: { color: 'text-slate-200', borderColor: 'border-slate-500/30' },
+  trainingLevels: { color: 'text-slate-300', borderColor: 'border-slate-700' },
+}
+
+const hierarchyTiers = getTiersGroupedForDisplay().map((group) => ({
+  ...group,
+  ...GROUP_STYLES[group.id],
+}))
 
 const ascendCardIcons = [Swords, Scroll, Medal]
 const ascendCardKeys = ['challenges', 'missions', 'events'] as const
@@ -174,7 +126,7 @@ export default function HierarquiaPage() {
                               <span className="block text-[10px] font-black uppercase text-slate-500">{t.hierarchy.requires}</span>
                               <div className="flex items-center gap-1.5">
                                 <Zap className="h-4 w-4 text-yellow-400 fill-yellow-400/20" />
-                                <span className="font-mono font-bold text-white text-base tracking-tighter">{numberFormatter.format(rank.xp)}</span>
+                                <span className="font-mono font-bold text-white text-base tracking-tighter">{numberFormatter.format(rank.minXp)}</span>
                               </div>
                             </div>
                             <Info className="h-5 w-5 text-slate-600 group-hover:text-primary transition-colors" />
@@ -217,7 +169,7 @@ export default function HierarquiaPage() {
 
                 <div className="flex items-center gap-2 mt-2 bg-white/5 px-4 py-1 rounded-full border border-white/10">
                   <Zap className="h-4 w-4 text-yellow-400" />
-                  <span className="text-sm font-mono font-bold text-slate-200">{numberFormatter.format(selectedRank.xp)} {t.hierarchy.xpRequired}</span>
+                  <span className="text-sm font-mono font-bold text-slate-200">{numberFormatter.format(selectedRank.minXp)} {t.hierarchy.xpRequired}</span>
                 </div>
               </DialogHeader>
 

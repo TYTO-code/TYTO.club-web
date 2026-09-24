@@ -23,107 +23,35 @@ import { useNotifications } from '../hooks/useNotifications';
 import { useHasActionableEleicoes } from '../hooks/useHasActionableEleicoes';
 import { useMyPolis } from '../hooks/useMyPolis';
 import { useTranslation } from '../hooks/useTranslation';
+import type { TranslationType } from '../config/locales';
 import { signOut } from 'firebase/auth';
 import { auth } from '../services/firebase';
+import { CLAN_TIERS, type TierConfig } from '../constants/tiers';
 import EditProfileModal from './EditProfileModal';
 import NotificationsPanel from './NotificationsPanel';
 
-interface Rank {
-  name: string;
-  xp: string | number;
-  color: string;
-  desc: string;
-  perks: string[];
-}
+const getDynamicProgress = (userXp: number, t: TranslationType) => {
+  const withName = (tier: TierConfig) => ({ ...tier, name: t.hierarchyData.ranks[tier.id].name });
 
-interface Tier {
-  title: string;
-  ranks: Rank[];
-}
-
-const hierarchyTiers: Tier[] = [
-  {
-    title: 'Nível Divino',
-    ranks: [
-      { name: 'Omni', xp: '214.748.364.800', color: 'text-cyan-300', desc: 'A autoridade máxima.', perks: [] },
-      { name: 'Renovek', xp: '53.687.091.200', color: 'text-violet-300', desc: 'Ápice da estabilidade.', perks: [] },
-      { name: 'Dominador', xp: '13.421.772.800', color: 'text-amber-400', desc: 'Controle completo.', perks: [] }
-    ]
-  },
-  {
-    title: 'Alto Comando',
-    ranks: [
-      { name: 'Monarca', xp: '3.355.443.200', color: 'text-yellow-400', desc: 'Líder supremo.', perks: [] },
-      { name: 'Suserano', xp: '838.860.800', color: 'text-orange-400', desc: 'Ditador das regras.', perks: [] },
-      { name: 'Senhor da Guerra', xp: '209.715.200', color: 'text-red-400', desc: 'Líder de equipes.', perks: [] }
-    ]
-  },
-  {
-    title: 'Nobreza',
-    ranks: [
-      { name: 'Barão', xp: '52.428.800', color: 'text-indigo-300', desc: 'Você dita as regras.', perks: [] },
-      { name: 'Dom', xp: '13.107.200', color: 'text-blue-400', desc: 'O padrão de ouro.', perks: [] },
-      { name: 'Comandante', xp: '3.276.800', color: 'text-teal-400', desc: 'Líder de esquadrão.', perks: [] }
-    ]
-  },
-  {
-    title: 'Oficiais de Campo',
-    ranks: [
-      { name: 'Centurião', xp: '819.200', color: 'text-emerald-300', desc: 'Líder de equipe.', perks: [] },
-      { name: 'Oficial', xp: '204.800', color: 'text-green-400', desc: 'Executor experiente.', perks: [] },
-      { name: 'Desafiante Legionário', xp: '51.200', color: 'text-lime-400', desc: 'Início da fase financeira.', perks: [] }
-    ]
-  },
-  {
-    title: 'Níveis de Combate',
-    ranks: [
-      { name: 'Mestre de Armas', xp: '12.800', color: 'text-slate-200', desc: 'Domínio de habilidades.', perks: [] },
-      { name: 'Veterano', xp: '3.200', color: 'text-slate-300', desc: 'Membro com experiência.', perks: [] },
-      { name: 'Armeiro', xp: '800', color: 'text-slate-400', desc: 'Construtor de soluções.', perks: [] }
-    ]
-  },
-  {
-    title: 'Níveis de Formação',
-    ranks: [
-      { name: 'Escudeiro', xp: '200', color: 'text-slate-300', desc: 'Auxiliar.', perks: [] },
-      { name: 'Neófito', xp: '50', color: 'text-slate-400', desc: 'O primeiro passo.', perks: [] }
-    ]
-  }
-];
-
-const parseXpValue = (xp: string | number): number => {
-  if (typeof xp === 'number') return xp;
-  return parseInt(xp.replace(/\./g, ''), 10);
-};
-
-const getDynamicProgress = (userXp: number) => {
-  const flatRanks = hierarchyTiers
-    .flatMap((tier) => tier.ranks)
-    .map((rank) => ({
-      ...rank,
-      numericXp: parseXpValue(rank.xp)
-    }))
-    .sort((a, b) => a.numericXp - b.numericXp);
-
-  let currentRankIndex = 0;
-  for (let i = 0; i < flatRanks.length; i++) {
-    if (userXp >= flatRanks[i].numericXp) {
-      currentRankIndex = i;
+  let currentTierIndex = 0;
+  for (let i = 0; i < CLAN_TIERS.length; i++) {
+    if (userXp >= CLAN_TIERS[i].minXp) {
+      currentTierIndex = i;
     } else {
       break;
     }
   }
 
-  const currentRank = flatRanks[currentRankIndex];
-  const nextRank = currentRankIndex < flatRanks.length - 1 ? flatRanks[currentRankIndex + 1] : null;
+  const currentTier = CLAN_TIERS[currentTierIndex];
+  const nextTier = currentTierIndex < CLAN_TIERS.length - 1 ? CLAN_TIERS[currentTierIndex + 1] : null;
 
   let progressPercentage = 100;
-  let nextLevelXp = currentRank.numericXp;
+  let nextLevelXp = currentTier.minXp;
 
-  if (nextRank) {
-    nextLevelXp = nextRank.numericXp;
-    const currentLevelFloor = currentRank.numericXp;
-    
+  if (nextTier) {
+    nextLevelXp = nextTier.minXp;
+    const currentLevelFloor = currentTier.minXp;
+
     const totalXpInSegment = nextLevelXp - currentLevelFloor;
     const userXpInSegment = userXp - currentLevelFloor;
 
@@ -131,8 +59,8 @@ const getDynamicProgress = (userXp: number) => {
   }
 
   return {
-    currentRank,
-    nextRank,
+    currentRank: withName(currentTier),
+    nextRank: nextTier ? withName(nextTier) : null,
     nextLevelXp,
     progressPercentage
   };
@@ -182,7 +110,7 @@ const Navbars = () => {
     nextRank, 
     nextLevelXp, 
     progressPercentage 
-  } = getDynamicProgress(userXp);
+  } = getDynamicProgress(userXp, t);
 
   const resolvedGithubUrl = userData?.githubUrl
     ? (userData.githubUrl.startsWith('http') ? userData.githubUrl : `https://github.com/${userData.githubUrl}`)

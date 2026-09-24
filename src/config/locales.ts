@@ -261,8 +261,8 @@ export const translations = {
           longDesc: 'Lidera os maiores desafios de programação, justas e torneios internos.',
           perks: ['Notebook de até R$6.000', 'Escolher liderar qualquer time em competições', 'Capa de perfil exclusiva']
         },
-        barao: {
-          name: 'Barão',
+        lorde: {
+          name: 'Lorde',
           desc: 'Mais equipes, mais confiança, mais recursos. Você dita as regras.',
           longDesc: 'Reconhecido por sua consistência e apoio aos novos membros.',
           perks: ['Drone de até R$3000', 'Acesso ao fórum de Nobres', 'Cupom mensal na loja TYTO']
@@ -745,8 +745,8 @@ export const translations = {
           longDesc: 'Leads the biggest programming challenges, duels and internal tournaments.',
           perks: ['Laptop worth up to R$6,000', 'Choose to lead any team in competitions', 'Exclusive profile banner']
         },
-        barao: {
-          name: 'Baron',
+        lorde: {
+          name: 'Lord',
           desc: 'More teams, more trust, more resources. You call the shots.',
           longDesc: 'Recognized for consistency and support of new members.',
           perks: ['Drone worth up to R$3,000', 'Access to the Nobility forum', 'Monthly coupon in the TYTO store']
@@ -1229,8 +1229,8 @@ export const translations = {
           longDesc: 'Lidera los mayores desafíos de programación, duelos y torneos internos.',
           perks: ['Notebook de hasta R$6.000', 'Puede elegir liderar cualquier equipo en competiciones', 'Portada de perfil exclusiva']
         },
-        barao: {
-          name: 'Barón',
+        lorde: {
+          name: 'Lord',
           desc: 'Más equipos, más confianza, más recursos. Tú dictas las reglas.',
           longDesc: 'Reconocido por su constancia y apoyo a los nuevos miembros.',
           perks: ['Dron de hasta R$3.000', 'Acceso al foro de la Nobleza', 'Cupón mensual en la tienda TYTO']

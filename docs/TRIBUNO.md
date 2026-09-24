@@ -28,7 +28,7 @@
 ```
 Neófito · Escudeiro · Armeiro · Veterano · Mestre de Armas · Desafiante Legionário · Oficial
 ────────────────────────────────────────────────────────────────────────────────────────────
-Centurião ✓ · Comandante ✓ · Dom ✓ · Barão ✓ · Senhor da Guerra ✓ · Suserano ✓ · Monarca ✓ · Dominador ✓ · Renovek ✓ · Omni ✓
+Centurião ✓ · Comandante ✓ · Dom ✓ · Lorde ✓ · Senhor da Guerra ✓ · Suserano ✓ · Monarca ✓ · Dominador ✓ · Renovek ✓ · Omni ✓
 ```
 
 Centurião é propositalmente mais acessível que a cadeira de Conselheiro (Comandante) — a Polis é a

@@ -208,13 +208,13 @@ service cloud.firestore {
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.countryCode == countryCode;
     }
 
-    /** Elegibilidade mínima por patente (Carta Institucional, Art. III/V) — regras não importam `tierValidation.ts`, então a escada é repetida aqui (mesmo padrão já usado por `marketplace_services` abaixo). */
+    /** Elegibilidade mínima por patente (Carta Institucional, Art. III/V; escala oficial em docs/XP.md Art. 2º / `src/constants/tiers.ts`) — regras não importam `tierValidation.ts`, então a escada é repetida aqui (mesmo padrão já usado por `marketplace_services` abaixo). */
     function tribunoEligibleTiers() {
-      return ['Centurião', 'Comandante de Linha', 'Elite', 'Barão', 'Senhor da Guerra', 'Suserano', 'Monarca', 'Dominador'];
+      return ['Centurião', 'Comandante', 'Dom', 'Lorde', 'Senhor da Guerra', 'Suserano', 'Monarca', 'Dominador', 'Renovek', 'Omni'];
     }
 
     function conselhoEligibleTiers() {
-      return ['Comandante de Linha', 'Elite', 'Barão', 'Senhor da Guerra', 'Suserano', 'Monarca', 'Dominador'];
+      return ['Comandante', 'Dom', 'Lorde', 'Senhor da Guerra', 'Suserano', 'Monarca', 'Dominador', 'Renovek', 'Omni'];
     }
 
     // Pote Nacional — tesouro em Dracmas de cada país, alimentado pelo MINT
