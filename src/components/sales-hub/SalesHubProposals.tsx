@@ -331,31 +331,31 @@ function ProposalPreviewModal({ proposal, onClose }: { proposal: SalesProposal; 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-      <div className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-white text-slate-900 p-8 space-y-5">
+      <div className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#0b0e17] text-slate-200 p-8 space-y-5 shadow-2xl">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xl font-black text-violet-700">TYTO<span className="text-fuchsia-600">.code</span></p>
+            <p className="text-xl font-black text-violet-300">TYTO<span className="text-fuchsia-400">.code</span></p>
             <p className="text-xs text-slate-500 font-mono mt-1">Proposta {proposal.code}</p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-900"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="text-slate-500 hover:text-white"><X className="w-5 h-5" /></button>
         </div>
 
         <div className="grid grid-cols-2 gap-4 text-sm">
-          <div className="border border-violet-100 rounded-lg p-3">
-            <p className="text-[10px] uppercase tracking-widest text-violet-600 font-bold">Cliente</p>
-            <p className="font-bold">{proposal.companyName}</p>
+          <div className="border border-violet-500/20 rounded-lg p-3 bg-white/[0.02]">
+            <p className="text-[10px] uppercase tracking-widest text-violet-300 font-bold">Cliente</p>
+            <p className="font-bold text-white">{proposal.companyName}</p>
             <p>{proposal.clientName}</p>
           </div>
-          <div className="border border-violet-100 rounded-lg p-3">
-            <p className="text-[10px] uppercase tracking-widest text-violet-600 font-bold">Vendedor</p>
-            <p className="font-bold">{proposal.sellerName}</p>
+          <div className="border border-violet-500/20 rounded-lg p-3 bg-white/[0.02]">
+            <p className="text-[10px] uppercase tracking-widest text-violet-300 font-bold">Vendedor</p>
+            <p className="font-bold text-white">{proposal.sellerName}</p>
             <p>Válida até {proposal.validUntil}</p>
           </div>
         </div>
 
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-[10px] uppercase tracking-widest text-slate-500 border-b border-slate-200">
+            <tr className="text-left text-[10px] uppercase tracking-widest text-slate-500 border-b border-white/10">
               <th className="py-2">Produto</th><th>Qtd.</th><th className="text-right">Valor</th><th className="text-right">Total</th>
             </tr>
           </thead>
@@ -363,11 +363,11 @@ function ProposalPreviewModal({ proposal, onClose }: { proposal: SalesProposal; 
             {proposal.items.map((item) => {
               const net = item.unitPrice * item.quantity * (1 - item.discountPercent / 100);
               return (
-                <tr key={item.id} className="border-b border-slate-100">
+                <tr key={item.id} className="border-b border-white/5">
                   <td className="py-2">{item.productName}</td>
                   <td>{item.quantity}</td>
                   <td className="text-right">{formatCurrencyBRL(item.unitPrice)}</td>
-                  <td className="text-right font-semibold">{formatCurrencyBRL(net)}</td>
+                  <td className="text-right font-semibold text-slate-100">{formatCurrencyBRL(net)}</td>
                 </tr>
               );
             })}
@@ -376,23 +376,23 @@ function ProposalPreviewModal({ proposal, onClose }: { proposal: SalesProposal; 
 
         <div className="ml-auto w-64 space-y-1 text-sm">
           <div className="flex justify-between"><span>Subtotal</span><span>{formatCurrencyBRL(totals.grossTotal)}</span></div>
-          <div className="flex justify-between text-rose-600"><span>Descontos</span><span>-{formatCurrencyBRL(totals.itemDiscountTotal + totals.extraDiscountAmount)}</span></div>
-          <div className="flex justify-between text-lg font-black text-violet-700 border-t border-violet-200 pt-2 mt-1"><span>Total</span><span>{formatCurrencyBRL(totals.finalTotal)}</span></div>
+          <div className="flex justify-between text-rose-400"><span>Descontos</span><span>-{formatCurrencyBRL(totals.itemDiscountTotal + totals.extraDiscountAmount)}</span></div>
+          <div className="flex justify-between text-lg font-black text-violet-300 border-t border-white/10 pt-2 mt-1"><span>Total</span><span>{formatCurrencyBRL(totals.finalTotal)}</span></div>
         </div>
 
-        <div className="text-xs text-slate-600 space-y-1 pt-3 border-t border-slate-100">
-          <p><strong>Prazo:</strong> {proposal.term || '—'}</p>
-          <p><strong>Pagamento:</strong> {proposal.paymentConditions || '—'}</p>
-          {proposal.notes && <p><strong>Observações:</strong> {proposal.notes}</p>}
+        <div className="text-xs text-slate-400 space-y-1 pt-3 border-t border-white/5">
+          <p><strong className="text-slate-300">Prazo:</strong> {proposal.term || '—'}</p>
+          <p><strong className="text-slate-300">Pagamento:</strong> {proposal.paymentConditions || '—'}</p>
+          {proposal.notes && <p><strong className="text-slate-300">Observações:</strong> {proposal.notes}</p>}
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
-          <button onClick={() => openProposalPrintWindow(proposal)} className="inline-flex items-center gap-2 rounded-lg bg-violet-600 hover:bg-violet-500 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white">
+          <button onClick={() => openProposalPrintWindow(proposal)} className={buttonPrimaryClass}>
             <Printer className="w-3.5 h-3.5" /> Exportar PDF
           </button>
           <button
             onClick={() => navigator.clipboard.writeText(`${window.location.origin}/sales-hub/propostas/${proposal.shareToken}`)}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-600 hover:bg-slate-50"
+            className={buttonGhostClass}
           >
             <Copy className="w-3.5 h-3.5" /> Copiar Link
           </button>

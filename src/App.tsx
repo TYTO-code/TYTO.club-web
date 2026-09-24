@@ -41,6 +41,7 @@ import EleicoesPage from './pages/Eleicoes';
 import CarteiraDracmasPage from './pages/CarteiraDracmas';
 import SalesHub from './pages/SalesHub';
 import ResearchLab from './pages/ResearchLab';
+import CandidaturaPage from './pages/Candidatura';
 
 
 /**
@@ -193,6 +194,7 @@ const App = () => {
         {/* --- ROTAS PÚBLICAS --- */}
         <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
         <Route path="/hierarquia" element={<HierarquiaPage />} />
+        <Route path="/candidatura" element={<CandidaturaPage />} />
 
         {/* --- ROTAS PRIVADAS --- */}
         <Route

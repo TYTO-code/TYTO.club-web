@@ -32,7 +32,7 @@ A escala oficial tem 17 patamares, do ingresso à autoridade máxima:
 
 ```
 Neófito → Escudeiro → Armeiro → Veterano → Mestre de Armas → Desafiante Legionário → Oficial → Centurião
-→ Comandante → Dom → Barão → Senhor da Guerra → Suserano → Monarca → Dominador → Renovek → Omni
+→ Comandante → Dom → Lorde → Senhor da Guerra → Suserano → Monarca → Dominador → Renovek → Omni
 ```
 
 | # | Patamar | Limiar de XP |
@@ -47,7 +47,7 @@ Neófito → Escudeiro → Armeiro → Veterano → Mestre de Armas → Desafian
 | 8 | Centurião | 425.000+ |
 | 9 | Comandante | 1,7M+ |
 | 10 | Dom | 6,8M+ |
-| 11 | Barão | 27M+ |
+| 11 | Lorde | 27M+ |
 | 12 | Senhor da Guerra | 108M+ |
 | 13 | Suserano | 435M+ |
 | 14 | Monarca | 1,7B+ |
