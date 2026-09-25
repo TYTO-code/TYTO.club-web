@@ -13,6 +13,8 @@ export interface UserProfile {
   locale?: string;
   clickupEmail?: string;
   discordId?: string;
+  /** false = não recebe e-mails de notificação nem comunicados do Conselho (e-mails de conta continuam). */
+  emailNotifications?: boolean;
   accountType?: 'member' | 'merchant';
   duxVecturium?: boolean;
   conselheiro?: boolean;
