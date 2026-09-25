@@ -10,6 +10,7 @@ import { Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, Fol
 import CreateProjectModal from './CreateProjectModal';
 import CMTPanel from './CMTPanel';
 import CMTVisibilityDashboard from './cmt-dashboard/CMTVisibilityDashboard';
+import EmailBroadcastPanel from './EmailBroadcastPanel';
 import { MISSION_CATEGORIES_LIST } from '../constants/registry';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 import { useAlertModal } from './AlertModalProvider';
@@ -28,7 +29,7 @@ import { openConselhoElection, openTribunoElection } from '../services/electionS
 export default function AdminPanel() {
   const { showAlert, showConfirm } = useAlertModal();
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'missions' | 'users' | 'projects' | 'suspended' | 'council' | 'cmt' | 'cmt-dashboard'>('missions');
+  const [activeTab, setActiveTab] = useState<'missions' | 'users' | 'projects' | 'suspended' | 'council' | 'cmt' | 'cmt-dashboard' | 'email'>('missions');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCreateProjectModalOpen, setIsCreateProjectModalOpen] = useState(false);
 
@@ -351,6 +352,18 @@ export default function AdminPanel() {
               <LineChart className="w-3.5 h-3.5" />
               Visibilidade
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('email')}
+              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
+                activeTab === 'email'
+                  ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Mail className="w-3.5 h-3.5" />
+              Comunicado
+            </button>
           </div>
         </div>
 
@@ -643,6 +656,8 @@ export default function AdminPanel() {
           </div>
         </div>
       )}
+
+      {activeTab === 'email' && <EmailBroadcastPanel />}
 
       {activeTab === 'suspended' && (
         <div className="flex flex-col gap-3">

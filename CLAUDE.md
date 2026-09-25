@@ -18,7 +18,7 @@ npm run preview   # preview the production build
 
 There is no test suite in this repo (no test runner configured, no `*.test.*`/`*.spec.*` files).
 
-Required env vars live in `.env` (see `.env.example`): `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_MEASUREMENT_ID`, and `VITE_API_URL` (see below).
+Required env vars live in `.env` (see `.env.example`): `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_MEASUREMENT_ID`, `VITE_API_URL` (see below), and `VITE_EMAIL_API_URL` (URL of the `emailApi` Cloud Function from the separate `TYTO-email` repo, used by `src/services/emailService.ts` for Council email broadcasts).
 
 ## Architecture
 

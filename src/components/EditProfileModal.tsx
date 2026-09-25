@@ -53,6 +53,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
   const [websiteUrl, setWebsiteUrl] = useState(userData?.websiteUrl || ''); // Novo Estado para o Website
   const [clickupEmail, setClickupEmail] = useState(userData?.clickupEmail || '');
   const [discordId, setDiscordId] = useState(userData?.discordId || '');
+  const [emailNotifications, setEmailNotifications] = useState(userData?.emailNotifications !== false);
   const [techStack, setTechStack] = useState<string[]>(userData?.techStack || []);
   const [techInput, setTechInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -111,6 +112,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
       setWebsiteUrl(userData.websiteUrl || ''); // Sincroniza o website vindo do banco
       setClickupEmail(userData.clickupEmail || '');
       setDiscordId(userData.discordId || '');
+      setEmailNotifications(userData.emailNotifications !== false);
       setTechStack(userData.techStack || []);
     }
   }, [userData]);
@@ -157,6 +159,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
         websiteUrl: websiteUrl.trim(), // Salvando o website no Firestore
         clickupEmail: clickupEmail.trim(),
         discordId: discordId.trim(),
+        emailNotifications,
         techStack
       });
 
@@ -426,6 +429,25 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
             </div>
             <p className="mt-1 text-[10px] text-slate-500 ml-0.5">Usado para vincular sua conta ao servidor do Discord.</p>
           </div>
+
+          {/* Notificações por e-mail */}
+          <label className="flex items-start gap-3 bg-black/40 border border-white/5 rounded-lg px-3 py-2.5 cursor-pointer hover:border-purple-500/30 transition-colors">
+            <input
+              type="checkbox"
+              checked={emailNotifications}
+              onChange={(e) => setEmailNotifications(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-purple-500 cursor-pointer"
+            />
+            <span>
+              <span className="flex items-center gap-2 text-sm text-white font-bold">
+                <Mail size={14} className="text-slate-400" />
+                Receber notificações por e-mail
+              </span>
+              <span className="block mt-0.5 text-[10px] text-slate-500">
+                Notificações do app e comunicados do Conselho. Avisos sobre a sua conta são sempre enviados.
+              </span>
+            </span>
+          </label>
 
           {/* GitHub Username */}
           <div>
