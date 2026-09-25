@@ -24,6 +24,7 @@ import { bootstrapUser } from '../services/userService';
 import { useTranslation } from '../hooks/useTranslation';
 import { getSeasonBackground } from '../utils/season';
 import SnowEffect from '../components/SnowEffect';
+import ForgotPasswordForm from '../components/ForgotPasswordForm';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -33,6 +34,7 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [error, setError] = useState('');
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
 
   const [formData, setFormData] = useState({
     email: '',
@@ -233,6 +235,12 @@ export default function Login() {
             <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-b from-purple-600/50 to-[#00e5ff]/50 opacity-20 blur" />
 
             <div className="relative bg-[#0b0e17]/85 backdrop-blur-md rounded-2xl border border-white/10 p-8 shadow-2xl">
+              {isResettingPassword ? (
+                <ForgotPasswordForm
+                  initialEmail={formData.email}
+                  onBack={() => setIsResettingPassword(false)}
+                />
+              ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 {error && (
                   <div
@@ -314,6 +322,16 @@ export default function Login() {
                       )}
                     </button>
                   </div>
+                  <div className="text-right">
+                    <button
+                      type="button"
+                      onClick={() => setIsResettingPassword(true)}
+                      disabled={isLoading || isGoogleLoading}
+                      className="text-[11px] text-slate-500 hover:text-purple-400 transition-colors disabled:opacity-50"
+                    >
+                      {t.login.forgotPassword || 'Esqueci minha senha'}
+                    </button>
+                  </div>
                 </div>
 
                 {/* Submeter */}
@@ -332,6 +350,7 @@ export default function Login() {
                   </span>
                 </button>
               </form>
+              )}
 
               <div className="mt-6 pt-6 border-t border-white/5 text-center">
                 <p className="text-[11px] text-slate-500">

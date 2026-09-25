@@ -73,7 +73,11 @@ export const translations = {
       viewHierarchy: 'Ver Hierarquia',
       hidePassword: 'Ocultar senha',
       showPassword: 'Mostrar senha',
-      helpContact: 'Dúvidas sobre o acesso? Entre em contato com um administrador do Conselho.'
+      helpContact: 'Dúvidas sobre o acesso? Entre em contato com um administrador do Conselho.',
+      forgotPassword: 'Esqueci minha senha',
+      forgotPasswordHint: 'Informe o e-mail da sua conta. Vamos enviar um link para você criar uma nova senha.',
+      sendResetLink: 'Enviar link',
+      backToLogin: 'Voltar para o login'
     },
     dashboard: {
       projectDashboard: 'Dashboard de Projetos',
@@ -557,7 +561,11 @@ export const translations = {
       viewHierarchy: 'View Hierarchy',
       hidePassword: 'Hide password',
       showPassword: 'Show password',
-      helpContact: 'Questions about access? Contact a Council administrator.'
+      helpContact: 'Questions about access? Contact a Council administrator.',
+      forgotPassword: 'Forgot my password',
+      forgotPasswordHint: 'Enter your account email. We will send you a link to create a new password.',
+      sendResetLink: 'Send link',
+      backToLogin: 'Back to sign in'
     },
     dashboard: {
       projectDashboard: 'Project Dashboard',
@@ -1041,7 +1049,11 @@ export const translations = {
       viewHierarchy: 'Ver Jerarquía',
       hidePassword: 'Ocultar contraseña',
       showPassword: 'Mostrar contraseña',
-      helpContact: '¿Dudas sobre el acceso? Contacta a un administrador del Consejo.'
+      helpContact: '¿Dudas sobre el acceso? Contacta a un administrador del Consejo.',
+      forgotPassword: 'Olvidé mi contraseña',
+      forgotPasswordHint: 'Ingresa el correo de tu cuenta. Te enviaremos un enlace para crear una nueva contraseña.',
+      sendResetLink: 'Enviar enlace',
+      backToLogin: 'Volver al inicio de sesión'
     },
     dashboard: {
       projectDashboard: 'Panel de Proyectos',
