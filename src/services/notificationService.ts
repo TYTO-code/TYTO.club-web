@@ -1,5 +1,5 @@
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { db } from './firebase';
+import { auth, db } from './firebase';
 import type { NotificationType } from '../hooks/useNotifications';
 
 interface CreateNotificationInput {
@@ -10,6 +10,13 @@ interface CreateNotificationInput {
 }
 
 export async function createNotification({ userId, title, message, type }: CreateNotificationInput): Promise<void> {
+  const createdBy = auth.currentUser?.uid;
+
+  if (!createdBy) {
+    throw new Error('Você precisa estar autenticado.');
+  }
+
+  // Formato exigido pelas regras do Firestore (ver `isValidNotificationCreate` em firestore.rules).
   await addDoc(collection(db, 'notifications'), {
     userId,
     title,
@@ -17,6 +24,7 @@ export async function createNotification({ userId, title, message, type }: Creat
     type,
     read: false,
     createdAt: serverTimestamp(),
+    createdBy,
   });
 }
 
