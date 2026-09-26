@@ -1,72 +1,59 @@
 import React, { useMemo, useState } from 'react';
-import { collection, getDocs } from 'firebase/firestore';
 import { Loader2, Mail, Search, Send, Users } from 'lucide-react';
-import { db } from '../services/firebase';
-import { sendBroadcastEmail } from '../services/emailService';
+import {
+  listBroadcastRecipients,
+  sendBroadcastEmail,
+  type BroadcastRecipient,
+} from '../services/emailService';
 import { useAlertModal } from './AlertModalProvider';
 
-const MAX_SUBJECT = 150;
-const MAX_MESSAGE = 5000;
-
-interface MemberOption {
-  id: string;
-  name: string;
-  email?: string;
-}
-
-/** Comunicado do Conselho por e-mail — para todos os membros ou para membros escolhidos. */
+/**
+ * Comunicado do Conselho por e-mail. Quem pode enviar, limites, quem recebe
+ * e o resumo do envio são decididos pela API de e-mails — aqui só renderizamos.
+ */
 export default function EmailBroadcastPanel() {
   const { showAlert, showConfirm } = useAlertModal();
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [mode, setMode] = useState<'all' | 'selected'>('all');
-  const [members, setMembers] = useState<MemberOption[]>([]);
-  const [loadingMembers, setLoadingMembers] = useState(false);
+  const [recipients, setRecipients] = useState<BroadcastRecipient[] | null>(null);
+  const [loadingRecipients, setLoadingRecipients] = useState(false);
   const [search, setSearch] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isSending, setIsSending] = useState(false);
 
-  const loadMembers = () => {
-    if (members.length > 0 || loadingMembers) return;
+  const loadRecipients = () => {
+    if (recipients !== null || loadingRecipients) return;
 
-    setLoadingMembers(true);
-    getDocs(collection(db, 'users'))
-      .then((snapshot) => {
-        setMembers(
-          snapshot.docs
-            .map((docSnap) => ({
-              id: docSnap.id,
-              name: docSnap.data().name || docSnap.data().email || 'Sem nome',
-              email: docSnap.data().email,
-            }))
-            .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
-        );
-      })
+    setLoadingRecipients(true);
+    listBroadcastRecipients()
+      .then((data) => setRecipients(data.recipients))
       .catch((error) => {
-        console.error('Erro ao carregar membros:', error);
-        showAlert('Não foi possível carregar a lista de membros.', { type: 'error' });
+        console.error('Erro ao carregar destinatários:', error);
+        showAlert(error instanceof Error ? error.message : 'Não foi possível carregar os membros.', { type: 'error' });
       })
-      .finally(() => setLoadingMembers(false));
+      .finally(() => setLoadingRecipients(false));
   };
 
   const selectMode = (value: 'all' | 'selected') => {
     setMode(value);
-    if (value === 'selected') loadMembers();
+    if (value === 'selected') loadRecipients();
   };
 
-  const filteredMembers = useMemo(() => {
+  const filteredRecipients = useMemo(() => {
     const term = search.trim().toLowerCase();
-    if (!term) return members;
-    return members.filter(
-      (member) => member.name.toLowerCase().includes(term) || member.email?.toLowerCase().includes(term)
+    if (!recipients || !term) return recipients ?? [];
+    return recipients.filter(
+      (recipient) =>
+        recipient.name.toLowerCase().includes(term) || recipient.email?.toLowerCase().includes(term)
     );
-  }, [members, search]);
+  }, [recipients, search]);
 
-  const toggleMember = (id: string) => {
+  const toggleRecipient = (uid: string) => {
     setSelectedIds((current) => {
       const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (next.has(uid)) next.delete(uid);
+      else next.add(uid);
       return next;
     });
   };
@@ -74,20 +61,10 @@ export default function EmailBroadcastPanel() {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!subject.trim() || !message.trim()) {
-      showAlert('Preencha o assunto e a mensagem do comunicado.', { type: 'warning' });
-      return;
-    }
-
-    if (mode === 'selected' && selectedIds.size === 0) {
-      showAlert('Escolha pelo menos um membro.', { type: 'warning' });
-      return;
-    }
-
     const audience =
       mode === 'all'
         ? 'TODOS os membros'
-        : `${selectedIds.size} membro${selectedIds.size > 1 ? 's' : ''}`;
+        : `${selectedIds.size} membro${selectedIds.size === 1 ? '' : 's'} escolhido${selectedIds.size === 1 ? '' : 's'}`;
 
     const confirmed = await showConfirm(`Enviar este comunicado por e-mail para ${audience}?`, {
       confirmLabel: 'Enviar',
@@ -98,15 +75,12 @@ export default function EmailBroadcastPanel() {
 
     try {
       const result = await sendBroadcastEmail({
-        subject: subject.trim(),
-        message: message.trim(),
+        subject,
+        message,
         ...(mode === 'selected' ? { userIds: [...selectedIds] } : {}),
       });
 
-      showAlert(
-        `Comunicado enviado para a fila: ${result.queued} e-mail${result.queued > 1 ? 's' : ''}. Quem desativou os e-mails de notificação não recebe.`,
-        { type: 'success' }
-      );
+      showAlert(result.message, { type: 'success' });
       setSubject('');
       setMessage('');
       setSelectedIds(new Set());
@@ -157,26 +131,33 @@ export default function EmailBroadcastPanel() {
             />
           </div>
           <div className="max-h-56 overflow-y-auto space-y-1">
-            {loadingMembers ? (
+            {loadingRecipients ? (
               <p className="text-sm text-slate-500 font-mono text-center py-4">Carregando membros...</p>
-            ) : filteredMembers.length === 0 ? (
+            ) : filteredRecipients.length === 0 ? (
               <p className="text-sm text-slate-500 font-mono text-center py-4">Nenhum membro encontrado.</p>
             ) : (
-              filteredMembers.map((member) => (
+              filteredRecipients.map((recipient) => (
                 <label
-                  key={member.id}
+                  key={recipient.uid}
                   className="flex items-center gap-3 px-2 py-1.5 rounded-md hover:bg-white/[0.03] cursor-pointer"
                 >
                   <input
                     type="checkbox"
-                    checked={selectedIds.has(member.id)}
-                    onChange={() => toggleMember(member.id)}
+                    checked={selectedIds.has(recipient.uid)}
+                    onChange={() => toggleRecipient(recipient.uid)}
                     className="h-4 w-4 accent-red-500"
                   />
-                  <span className="min-w-0">
-                    <span className="block text-sm text-white truncate">{member.name}</span>
-                    {member.email && <span className="block text-[10px] text-slate-500 font-mono truncate">{member.email}</span>}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm text-white truncate">{recipient.name}</span>
+                    {recipient.email && (
+                      <span className="block text-[10px] text-slate-500 font-mono truncate">{recipient.email}</span>
+                    )}
                   </span>
+                  {!recipient.receivesEmail && (
+                    <span className="shrink-0 text-[9px] uppercase tracking-widest font-bold text-slate-500 border border-white/10 rounded px-1.5 py-0.5">
+                      E-mails desativados
+                    </span>
+                  )}
                 </label>
               ))
             )}
@@ -191,9 +172,7 @@ export default function EmailBroadcastPanel() {
           type="text"
           placeholder="Ex: Assembleia do Conselho no sábado"
           value={subject}
-          maxLength={MAX_SUBJECT}
           onChange={(e) => setSubject(e.target.value)}
-          required
           className="w-full bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-white h-11 px-3 outline-none transition-all"
         />
       </div>
@@ -203,13 +182,10 @@ export default function EmailBroadcastPanel() {
         <textarea
           placeholder="Escreva o comunicado. Deixe uma linha em branco para separar parágrafos."
           value={message}
-          maxLength={MAX_MESSAGE}
           onChange={(e) => setMessage(e.target.value)}
-          required
           rows={8}
           className="w-full bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-white p-3 outline-none transition-all resize-y"
         />
-        <p className="text-[10px] text-slate-500 font-mono text-right">{message.length}/{MAX_MESSAGE}</p>
       </div>
 
       <button
