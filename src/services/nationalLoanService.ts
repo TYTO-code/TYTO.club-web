@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  getDoc,
   getDocs,
   increment,
   query,
@@ -21,7 +22,7 @@ import {
   PROTECTION_CREDIT_INTEREST_RATE_PERCENT,
   PROTECTION_CREDIT_TERM_DAYS,
 } from '../constants/economy';
-import type { NationalLoan } from '../types/nationalLoan';
+import { LOAN_DEFAULT_SUSPENSION_REASON, type NationalLoan } from '../types/nationalLoan';
 
 async function findConselheiroUids(countryCode: string): Promise<string[]> {
   const snap = await getDocs(
@@ -273,6 +274,24 @@ export async function requestRepayment(loanId: string): Promise<void> {
  */
 export async function repayLoan(loanId: string, executorUid: string): Promise<LoanDecisionResult> {
   const loanRef = doc(db, 'national_loans', loanId);
+  const loanPreview = await getDoc(loanRef);
+  const borrowerUidPreview = loanPreview.data()?.borrowerUid as string | undefined;
+
+  // O SDK web não lê queries dentro de transação — os outros empréstimos
+  // inadimplentes do tomador são lidos antes, só pra decidir a reativação.
+  const otherDefaultedLoanIds = borrowerUidPreview
+    ? (
+        await getDocs(
+          query(
+            collection(db, 'national_loans'),
+            where('borrowerUid', '==', borrowerUidPreview),
+            where('status', '==', 'defaulted')
+          )
+        )
+      ).docs
+        .map((d) => d.id)
+        .filter((id) => id !== loanId)
+    : [];
 
   const result = await runTransaction(db, async (transaction) => {
     const loanSnap = await transaction.get(loanRef);
@@ -304,7 +323,26 @@ export async function repayLoan(loanId: string, executorUid: string): Promise<Lo
       sourceRef: { type: 'loan', id: loanId },
     });
 
-    transaction.update(borrowerRef, { dracmas: increment(-loan.totalDue) });
+    // Suspensão por inadimplência (backend, `suspendedReason: 'loan_default'`)
+    // termina ao quitar o último empréstimo inadimplente; outras suspensões ficam.
+    const borrowerData = borrowerSnap.data();
+    const reactivate =
+      borrowerData?.suspended === true &&
+      borrowerData?.suspendedReason === LOAN_DEFAULT_SUSPENSION_REASON &&
+      otherDefaultedLoanIds.length === 0;
+
+    transaction.update(borrowerRef, {
+      dracmas: increment(-loan.totalDue),
+      ...(reactivate
+        ? {
+            suspended: false,
+            suspendedAt: null,
+            suspendedReason: null,
+            reactivatedAt: new Date().toISOString(),
+            reactivatedBy: executorUid,
+          }
+        : {}),
+    });
     transaction.set(doc(db, 'national_pots', loan.countryCode), { balance: increment(loan.totalDue) }, { merge: true });
 
     const ledgerSequence = ledgerMeta.nextSequence;

@@ -42,6 +42,7 @@ import CarteiraDracmasPage from './pages/CarteiraDracmas';
 import SalesHub from './pages/SalesHub';
 import ResearchLab from './pages/ResearchLab';
 import CandidaturaPage from './pages/Candidatura';
+import DuelosPage from './pages/Duelos';
 
 
 /**
@@ -170,7 +171,7 @@ const App = () => {
   }
 
   if (userData?.suspended === true) {
-    return <SuspendedScreen onLogout={() => signOut(auth)} />;
+    return <SuspendedScreen onLogout={() => signOut(auth)} reason={userData.suspendedReason} />;
   }
 
   return (
@@ -331,6 +332,18 @@ const App = () => {
             user ? (
               <RequireMemberAccount userData={userData}>
                 <EleicoesPage userData={userData} />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/duelos"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <DuelosPage userData={userData} />
               </RequireMemberAccount>
             ) : (
               <Navigate to="/login" />

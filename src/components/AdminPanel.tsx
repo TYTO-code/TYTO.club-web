@@ -33,7 +33,7 @@ export default function AdminPanel() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCreateProjectModalOpen, setIsCreateProjectModalOpen] = useState(false);
 
-  const [suspendedUsers, setSuspendedUsers] = useState<Array<{ id: string; name?: string; email?: string; dracmas?: number }>>([]);
+  const [suspendedUsers, setSuspendedUsers] = useState<Array<{ id: string; name?: string; email?: string; dracmas?: number; suspendedReason?: string | null }>>([]);
   const { disputes: pendingDisputes, loading: disputesLoading } = useMyDisputes(activeTab === 'council' ? auth.currentUser?.uid : undefined);
   const [votingDisputeId, setVotingDisputeId] = useState<string | null>(null);
   const { counts: countryMemberCounts, loading: loadingCountryCounts } = useCountryMemberCounts();
@@ -668,7 +668,11 @@ export default function AdminPanel() {
               <div key={suspendedUser.id} className="flex items-center justify-between gap-4 bg-black/30 border border-white/5 rounded-lg p-4">
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-white truncate">{suspendedUser.name || suspendedUser.email}</p>
-                  <p className="text-xs text-rose-400 font-mono">Saldo: {suspendedUser.dracmas ?? 0} Ð</p>
+                  <p className="text-xs text-rose-400 font-mono">
+                    Saldo: {suspendedUser.dracmas ?? 0} Ð
+                    {suspendedUser.suspendedReason === 'negative_balance' && ' · saldo negativo'}
+                    {suspendedUser.suspendedReason === 'loan_default' && ' · empréstimo inadimplente (reativa sozinha ao quitar)'}
+                  </p>
                 </div>
                 <button
                   type="button"

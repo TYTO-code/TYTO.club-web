@@ -2,9 +2,17 @@ import { Ban } from 'lucide-react';
 
 interface SuspendedScreenProps {
   onLogout: () => void;
+  reason?: string | null;
 }
 
-export default function SuspendedScreen({ onLogout }: SuspendedScreenProps) {
+const REASON_TEXT: Record<string, string> = {
+  negative_balance:
+    'Sua conta foi suspensa automaticamente por saldo de Dracmas negativo. Entre em contato com um administrador do Conselho para regularizar a situação e reativar o acesso.',
+  loan_default:
+    'Sua conta foi suspensa porque um empréstimo do Pote Nacional venceu sem saldo para a quitação. Assim que houver saldo na sua conta, o empréstimo é cobrado automaticamente e o acesso volta sozinho. Fale com um Conselheiro do seu país se precisar de ajuda.',
+};
+
+export default function SuspendedScreen({ onLogout, reason }: SuspendedScreenProps) {
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 flex items-center justify-center p-4">
       <div className="max-w-md w-full text-center bg-slate-900/40 border border-rose-500/20 rounded-2xl p-8">
@@ -13,8 +21,8 @@ export default function SuspendedScreen({ onLogout }: SuspendedScreenProps) {
         </div>
         <h1 className="text-xl font-black text-white uppercase tracking-tight mb-2">Conta Suspensa</h1>
         <p className="text-sm text-slate-400 leading-relaxed mb-6">
-          Sua conta foi suspensa automaticamente por saldo de Dracmas negativo. Entre em contato com um
-          administrador do Conselho para regularizar a situação e reativar o acesso.
+          {REASON_TEXT[reason ?? ''] ??
+            'Sua conta foi suspensa pelo Conselho. Entre em contato com um administrador do Conselho para regularizar a situação e reativar o acesso.'}
         </p>
         <button
           type="button"
