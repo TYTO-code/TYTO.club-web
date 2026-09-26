@@ -170,7 +170,7 @@ const App = () => {
   }
 
   if (userData?.suspended === true) {
-    return <SuspendedScreen onLogout={() => signOut(auth)} />;
+    return <SuspendedScreen onLogout={() => signOut(auth)} reason={userData.suspendedReason} />;
   }
 
   return (

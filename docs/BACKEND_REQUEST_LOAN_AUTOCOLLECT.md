@@ -5,8 +5,9 @@
 > `LOAN_AUTOCOLLECT_INTERVAL_HOURS`, padrão 24h). Um admin também pode disparar a varredura na hora
 > com `POST /api/economy/loans/collect-due`. O estado de inadimplência adotado é `'defaulted'`
 > (`src/types/nationalLoan.ts`). Um empréstimo `defaulted` continua na fila "Repagamentos a
-> Confirmar" e é cobrado automaticamente assim que houver saldo. A política aplicada ao membro
-> inadimplente continua sendo decisão do Conselho/Dominatium. O texto abaixo é o pedido original.
+> Confirmar" e é cobrado automaticamente assim que houver saldo. Política decidida: a conta do
+> inadimplente fica **suspensa até a quitação** (`suspendedReason: 'loan_default'`) e é reativada
+> sozinha quando o último empréstimo inadimplente é quitado. O texto abaixo é o pedido original.
 
 > Documento de pedido, não de implementação. O front-end (`src/services/nationalLoanService.ts`,
 > `src/components/CMTPanel.tsx`) já funciona sem isto — um Conselheiro/Representante confirma o

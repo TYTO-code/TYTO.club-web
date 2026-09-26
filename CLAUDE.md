@@ -44,7 +44,7 @@ Required env vars live in `.env` (see `.env.example`): `VITE_FIREBASE_API_KEY`, 
 
 ### Projects & access control
 
-Projects have a `members: { [uid]: 'leader' | 'partner' | 'contributor' }` map (see `src/config/projectCodex.ts`). `firestore.rules` derives permissions from this map plus a top-level `admins/{uid}` collection for global admins — project reads require membership or admin, writes require leader/admin, and project-scoped missions are additionally region-locked via `targetCountries` vs. the user's `countryCode`.
+Projects have a `members: { [uid]: 'leader' | 'partner' | 'contributor' }` map (see `src/config/projectCodex.ts`). `firestore.rules` derives permissions from this map plus the `users/{uid}.admin == true` flag for global admins (same check as the backend's `requireAdmin`) — project reads require membership or admin, writes require leader/admin, and project-scoped missions are additionally region-locked via `targetCountries` vs. the user's `countryCode`.
 
 ### Developer Tools page (`src/pages/DeveloperTools.tsx`)
 

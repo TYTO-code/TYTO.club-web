@@ -21,7 +21,7 @@ export interface UserProfile {
   dominatium?: boolean;
   suspended?: boolean;
   suspendedAt?: unknown;
-  suspendedReason?: 'negative_balance' | string;
+  suspendedReason?: 'negative_balance' | 'loan_default' | string;
   reactivatedAt?: unknown;
   reactivatedBy?: string;
   [key: string]: string | number | boolean | undefined | null | unknown;

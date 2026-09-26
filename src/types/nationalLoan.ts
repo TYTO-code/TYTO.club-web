@@ -2,9 +2,16 @@ export type LoanKind = 'protection' | 'project';
 /**
  * `defaulted`: venceu sem saldo para a cobrança automática do backend
  * (docs/BACKEND_REQUEST_LOAN_AUTOCOLLECT.md) — continua sendo cobrado quando
- * houver saldo. A política para o inadimplente é decisão institucional.
+ * houver saldo, e a conta do tomador fica suspensa até a quitação.
  */
 export type LoanStatus = 'pending_approval' | 'active' | 'repaid' | 'vetoed' | 'defaulted';
+
+/**
+ * `users/{uid}.suspendedReason` gravado pelo backend quando um empréstimo
+ * fica inadimplente — a conta fica suspensa até a quitação (automática ou
+ * pela fila "Repagamentos a Confirmar"), e só esse motivo é reativado sozinho.
+ */
+export const LOAN_DEFAULT_SUSPENSION_REASON = 'loan_default';
 
 /**
  * Empréstimo do Pote Nacional (credor exclusivo) — Crédito de Proteção
