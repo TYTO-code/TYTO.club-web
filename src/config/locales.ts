@@ -47,7 +47,8 @@ export const translations = {
       dominatium: 'Dominatium',
       carteira: 'Carteira',
       eleicoes: 'Eleições',
-      tribuno: 'Tribuno'
+      tribuno: 'Tribuno',
+      duelos: 'Duelos'
     },
     login: {
       restrictedAccess: 'Acesso Restrito',
@@ -535,7 +536,8 @@ export const translations = {
       dominatium: 'Dominatium',
       carteira: 'Wallet',
       eleicoes: 'Elections',
-      tribuno: 'Tribune'
+      tribuno: 'Tribune',
+      duelos: 'Duels'
     },
     login: {
       restrictedAccess: 'Restricted Access',
@@ -1023,7 +1025,8 @@ export const translations = {
       dominatium: 'Dominatium',
       carteira: 'Carteira',
       eleicoes: 'Eleições',
-      tribuno: 'Tribuno'
+      tribuno: 'Tribuno',
+      duelos: 'Duelos'
     },
     login: {
       restrictedAccess: 'Acceso Restringido',

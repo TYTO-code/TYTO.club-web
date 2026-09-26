@@ -16,7 +16,8 @@ import {
   Handshake,
   HandCoins,
   Vote,
-  Gavel
+  Gavel,
+  Swords
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
@@ -183,6 +184,11 @@ const Navbars = () => {
             <a href="/carteira" className="flex items-center gap-2 text-slate-400 hover:text-amber-400 transition-colors text-xs font-bold uppercase tracking-widest">
               <HandCoins size={16} />
               <span>{t.nav.carteira}</span>
+            </a>
+
+            <a href="/duelos" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
+              <Swords size={16} />
+              <span>{t.nav.duelos}</span>
             </a>
 
             {showEleicoesLink && (
@@ -403,6 +409,14 @@ const Navbars = () => {
                 >
                   <ShieldCheck size={16} />
                   <span>{t.nav.carteira}</span>
+                </a>
+                <a
+                  href="/duelos"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                >
+                  <Swords size={16} />
+                  <span>{t.nav.duelos}</span>
                 </a>
                 {showEleicoesLink && (
                   <a
