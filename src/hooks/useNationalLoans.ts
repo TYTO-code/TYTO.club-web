@@ -63,14 +63,14 @@ export function usePendingProtectionCredits() {
   return { loans, loading };
 }
 
-/** Empréstimos ativos em TODOS os países, aguardando repagamento — fila global da aba "CMT". */
+/** Empréstimos ativos ou inadimplentes em TODOS os países, aguardando repagamento — fila global da aba "CMT". */
 export function useLoansAwaitingRepayment() {
   const [loans, setLoans] = useState<NationalLoan[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const unsubscribe = onSnapshot(
-      query(collection(db, 'national_loans'), where('status', '==', 'active')),
+      query(collection(db, 'national_loans'), where('status', 'in', ['active', 'defaulted'])),
       (snapshot) => {
         setLoans(snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...(docSnap.data() as Omit<NationalLoan, 'id'>) })));
         setLoading(false);

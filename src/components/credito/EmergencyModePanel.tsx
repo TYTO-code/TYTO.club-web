@@ -30,6 +30,7 @@ const STATUS_LABELS: Record<string, string> = {
   active: 'Ativo',
   repaid: 'Quitado',
   vetoed: 'Vetado',
+  defaulted: 'Inadimplente',
 };
 
 export default function EmergencyModePanel({ uid, name, countryCode, dracmas }: EmergencyModePanelProps) {

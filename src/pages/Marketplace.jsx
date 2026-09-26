@@ -349,7 +349,10 @@ export default function Marketplace() {
   // --- Checkout: pagamento da carteira pessoal (chamado pelo CheckoutModal) ---
 
   const payForRequestListing = async (listing) => {
-    const result = await transferDracmas(listing.sellerId, listing.priceInDracmas);
+    const result = await transferDracmas(listing.sellerId, listing.priceInDracmas, {
+      context: 'marketplace',
+      listingId: listing.id,
+    });
     const cadence = listing.billingCadence || 'once';
 
     await updateDoc(doc(db, 'marketplaceListings', listing.id), {
@@ -376,7 +379,10 @@ export default function Marketplace() {
 
   const purchaseOfferListing = async (listing) => {
     const existingPurchase = purchaseByListingId[listing.id];
-    const result = await transferDracmas(listing.offererId, listing.priceInDracmas);
+    const result = await transferDracmas(listing.offererId, listing.priceInDracmas, {
+      context: 'marketplace',
+      listingId: listing.id,
+    });
     const paidUntil = listing.billingCadence === 'monthly' ? Timestamp.fromDate(addMonths(new Date(), 1)) : null;
 
     if (existingPurchase) {

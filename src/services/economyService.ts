@@ -15,6 +15,14 @@ interface TransferResult {
   amount: number;
   senderBalance: number;
   receiverBalance: number;
+  /** `LDG-...` gravado pelo backend quando a transferência é um pagamento do Marketplace. */
+  ledgerTransactionId?: string;
+}
+
+/** Marca a transferência como pagamento de um anúncio do Marketplace — o backend confere o anúncio e grava a entrada no Ledger Central. */
+export interface MarketplaceTransferContext {
+  context: "marketplace";
+  listingId: string;
 }
 
 interface PurchaseResult {
@@ -160,12 +168,13 @@ export async function applyMonthlyFee(): Promise<MonthlyFeeResult> {
 
 export async function transferDracmas(
   toUserId: string,
-  amount: number
+  amount: number,
+  transferContext?: MarketplaceTransferContext
 ): Promise<TransferResult> {
   const response = await fetch(`${ECONOMY_API}/transfer`, {
     method: "POST",
     headers: await getAuthHeaders(),
-    body: JSON.stringify({ toUserId, amount }),
+    body: JSON.stringify({ toUserId, amount, ...transferContext }),
   });
 
   return parseApiResponse<TransferResult>(response);
