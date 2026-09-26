@@ -582,8 +582,9 @@ export default function CMTPanel() {
           Repagamentos a Confirmar
         </h4>
         <p className="text-xs text-slate-500 mb-4">
-          Empréstimos ativos do Pote (Proteção ou Financiamento de Projeto). Confirme quando o tomador
-          já tiver o valor — o total (principal + juros) sai do saldo dele e volta pro Pote na mesma
+          Empréstimos ativos ou inadimplentes do Pote (Proteção ou Financiamento de Projeto). Com a
+          cobrança automática do backend ligada, quem tem saldo é cobrado sozinho na Data Acordada;
+          confirme aqui para liquidar manualmente — o total (principal + juros) sai do saldo do tomador e volta pro Pote na mesma
           transação.
         </p>
         {loadingRepayments ? (
@@ -600,6 +601,7 @@ export default function CMTPanel() {
                   </p>
                   <p className="text-xs text-slate-400">
                     Devido: {loan.totalDue.toLocaleString('pt-BR')} Ð
+                    {loan.status === 'defaulted' && <span className="text-rose-400"> · inadimplente</span>}
                     {loan.repaymentRequestedAt && <span className="text-emerald-400"> · sinalizado pelo tomador</span>}
                   </p>
                 </div>

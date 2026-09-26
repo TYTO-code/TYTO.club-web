@@ -1,5 +1,13 @@
 # Pedido ao Backend — Cobrança Automática de Empréstimos na Data Acordada
 
+> **Status: implementado** na `TYTO.club-API` (`LoanCollectionService`), **desligado por padrão**:
+> só roda com `LOAN_AUTOCOLLECT_ENABLED=true` no ambiente da API (varredura a cada
+> `LOAN_AUTOCOLLECT_INTERVAL_HOURS`, padrão 24h). Um admin também pode disparar a varredura na hora
+> com `POST /api/economy/loans/collect-due`. O estado de inadimplência adotado é `'defaulted'`
+> (`src/types/nationalLoan.ts`). Um empréstimo `defaulted` continua na fila "Repagamentos a
+> Confirmar" e é cobrado automaticamente assim que houver saldo. A política aplicada ao membro
+> inadimplente continua sendo decisão do Conselho/Dominatium. O texto abaixo é o pedido original.
+
 > Documento de pedido, não de implementação. O front-end (`src/services/nationalLoanService.ts`,
 > `src/components/CMTPanel.tsx`) já funciona sem isto — um Conselheiro/Representante confirma o
 > repagamento manualmente hoje. Nada aqui bloqueia o Simulador de Crédito Nacional

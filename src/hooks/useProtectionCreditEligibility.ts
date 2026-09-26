@@ -30,7 +30,7 @@ export function useProtectionCreditEligibility(uid?: string, dracmas?: number): 
     const unsubscribe = onSnapshot(
       query(collection(db, 'national_loans'), where('borrowerUid', '==', uid), where('kind', '==', 'protection')),
       (snapshot) => {
-        setHasOpenRequest(snapshot.docs.some((d) => ['pending_approval', 'active'].includes(d.data().status)));
+        setHasOpenRequest(snapshot.docs.some((d) => ['pending_approval', 'active', 'defaulted'].includes(d.data().status)));
         setLoading(false);
       },
       (error) => {

@@ -1,5 +1,13 @@
 # Pedido ao Backend — Ledger no pagamento pessoa-a-pessoa do Marketplace
 
+> **Status: implementado** na `TYTO.club-API`. O frontend manda
+> `{ toUserId, amount, context: 'marketplace', listingId }` em `transferDracmas()` a partir de
+> `src/pages/Marketplace.jsx`; a API confere o anúncio em `marketplaceListings` (destinatário, preço
+> e, num pedido, se quem paga é o solicitante) e grava a entrada `TRANSFER` no Ledger na mesma
+> transação da transferência. O motivo gravado usa o `resourceName` lido do anúncio, e não um nome
+> enviado pelo cliente. A resposta traz também o `ledgerTransactionId`. O texto abaixo é o pedido
+> original.
+
 > Documento de pedido, não de implementação. O front-end (`src/pages/Marketplace.jsx`,
 > `src/components/marketplace/CheckoutModal.tsx`) já está pronto para o dia em que isto existir —
 > nada aqui bloqueia o funcionamento atual do Marketplace, que continua processando pagamentos

@@ -1,5 +1,10 @@
 export type LoanKind = 'protection' | 'project';
-export type LoanStatus = 'pending_approval' | 'active' | 'repaid' | 'vetoed';
+/**
+ * `defaulted`: venceu sem saldo para a cobrança automática do backend
+ * (docs/BACKEND_REQUEST_LOAN_AUTOCOLLECT.md) — continua sendo cobrado quando
+ * houver saldo. A política para o inadimplente é decisão institucional.
+ */
+export type LoanStatus = 'pending_approval' | 'active' | 'repaid' | 'vetoed' | 'defaulted';
 
 /**
  * Empréstimo do Pote Nacional (credor exclusivo) — Crédito de Proteção
@@ -34,6 +39,10 @@ export interface NationalLoan {
   /** O tomador sinaliza "já tenho o valor" — não move nada sozinho, só notifica quem pode liquidar. */
   repaymentRequestedAt?: unknown;
   repaidAt?: unknown;
+  /** Uid de quem liquidou, ou `SYSTEM:LOAN_AUTOCOLLECT` na cobrança automática. */
   repaidByUid?: string;
   ledgerRepaymentTransactionId?: string;
+  /** `true` quando quitado pela cobrança automática do backend na Data Acordada. */
+  autoCollected?: boolean;
+  defaultedAt?: unknown;
 }

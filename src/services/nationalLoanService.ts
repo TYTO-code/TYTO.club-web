@@ -49,7 +49,7 @@ export async function hasOpenProtectionCredit(borrowerUid: string): Promise<bool
   const snap = await getDocs(
     query(collection(db, 'national_loans'), where('borrowerUid', '==', borrowerUid), where('kind', '==', 'protection'))
   );
-  return snap.docs.some((d) => ['pending_approval', 'active'].includes(d.data().status));
+  return snap.docs.some((d) => ['pending_approval', 'active', 'defaulted'].includes(d.data().status));
 }
 
 interface ProposeProtectionInput {
@@ -267,8 +267,9 @@ export async function requestRepayment(loanId: string): Promise<void> {
  * Liquida o empréstimo — sempre admin (mesma restrição de `national_pots`).
  * O principal volta ao Pote e os juros ficam como ganho líquido: o total
  * (principal+juros) sai do tomador e entra inteiro no Pote na mesma
- * transação. Ver docs/BACKEND_REQUEST_LOAN_AUTOCOLLECT.md pra cobrança
- * automática de verdade na Data Acordada.
+ * transação. Também aceita `defaulted` (vencido sem saldo) — a cobrança
+ * automática na Data Acordada roda no backend, ver
+ * docs/BACKEND_REQUEST_LOAN_AUTOCOLLECT.md.
  */
 export async function repayLoan(loanId: string, executorUid: string): Promise<LoanDecisionResult> {
   const loanRef = doc(db, 'national_loans', loanId);
@@ -278,7 +279,7 @@ export async function repayLoan(loanId: string, executorUid: string): Promise<Lo
     if (!loanSnap.exists()) throw new Error('Empréstimo não encontrado.');
 
     const loan = { id: loanSnap.id, ...(loanSnap.data() as Omit<NationalLoan, 'id'>) };
-    if (loan.status !== 'active') {
+    if (loan.status !== 'active' && loan.status !== 'defaulted') {
       throw new Error('Este empréstimo não está ativo.');
     }
 
