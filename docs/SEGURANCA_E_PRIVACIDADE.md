@@ -30,9 +30,9 @@ configura nada.
 Tirei o `measurementId` da configuração. Não há Google Analytics, Tag Manager, Sentry, Hotjar, Clarity nem pixel de
 terceiros. Não há fontes externas: as fontes vêm do próprio bundle.
 
-`src/api/clickup/tasks/route.ts` lê `VITE_CLICKUP_API_TOKEN` e chama a API do ClickUp direto do navegador. Hoje
-nenhum arquivo importa esse módulo, então ele não entra no bundle. Se um dia for importado, o token vai junto
-para o navegador de qualquer visitante: essa chamada precisa passar pelo backend.
+O antigo `src/api/clickup/tasks/route.ts` (que lia `VITE_CLICKUP_API_TOKEN` e chamaria o ClickUp direto do
+navegador, expondo o token) foi removido. A integração com o ClickUp agora passa só pela TYTO.club-API, que guarda o
+token cifrado (ver `docs/CLICKUP_MISSOES.md` na TYTO.club-API).
 
 ### Onde o IP do membro é capturado
 - **TYTO-email** (`POST /api/email/password-reset`): guardava um SHA-256 truncado do IP e do e-mail em

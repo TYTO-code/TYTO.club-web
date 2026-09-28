@@ -33,6 +33,8 @@ import {
 } from "../constants/registry";
 import { createDispute } from "../services/disputeService";
 import DisputeMissionModal from "./modals/DisputeMissionModal";
+import MissionTaskPanel from "./clickup/MissionTaskPanel";
+import MissionTaskProgressBar from "./clickup/MissionTaskProgressBar";
 
 interface MissionBoardUser {
   tier?: string;
@@ -53,6 +55,8 @@ interface MissionBoardProps {
     id: string;
     title?: string;
   }[];
+  /** Projetos em que o usuário é líder: pode gerenciar as tasks do ClickUp das missões. */
+  leaderProjectIds?: string[];
   showCompleted: boolean;
 }
 
@@ -75,10 +79,19 @@ export default function MissionBoard({
   missionScope,
   selectedProject,
   userProjects,
+  leaderProjectIds = [],
   showCompleted,
 }: MissionBoardProps) {
-  const [selectedMission, setSelectedMission] =
-    useState<Mission | null>(null);
+  // Guarda só o id: depois de recarregar (ex.: tasks vinculadas), o modal
+  // mostra a versão nova da missão sem precisar sincronizar estado.
+  const [selectedMissionId, setSelectedMissionId] =
+    useState<string | null>(null);
+  const selectedMission = useMemo(
+    () => missions.find((mission) => mission.id === selectedMissionId) ?? null,
+    [missions, selectedMissionId]
+  );
+  const setSelectedMission = (mission: Mission | null) =>
+    setSelectedMissionId(mission?.id ?? null);
 
   const { participants: missionParticipants, loading: loadingParticipants } =
     useMissionParticipants(
@@ -443,6 +456,10 @@ export default function MissionBoard({
                     {mission.description}
                   </p>
 
+                  {mission.clickupProgress && (
+                    <MissionTaskProgressBar progress={mission.clickupProgress} />
+                  )}
+
                   {completed &&
                     mission.completedBy && (
                       <p className="mt-3 text-xs text-yellow-500/80 font-mono">
@@ -581,6 +598,17 @@ export default function MissionBoard({
                   </span>
                 </div>
               </div>
+
+              <MissionTaskPanel
+                mission={selectedMission}
+                canManage={
+                  Boolean(auth.currentUser?.uid) &&
+                  (selectedMission.donatedBy === auth.currentUser?.uid ||
+                    (typeof selectedMission.projectId === "string" &&
+                      leaderProjectIds.includes(selectedMission.projectId)))
+                }
+                onChanged={refreshMissions}
+              />
 
               {!selectedMissionCompleted && (
                 <div className="p-4 bg-white/5 rounded-xl border border-white/5">

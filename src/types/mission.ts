@@ -4,6 +4,36 @@ export interface MissionCompletedBy {
   [key: string]: unknown;
 }
 
+/** Pesos da escala fixa das tasks (pontos do ClickUp). */
+export const TASK_WEIGHTS = [1, 2, 3, 5, 8] as const;
+export type TaskWeight = (typeof TASK_WEIGHTS)[number];
+
+export interface MissionTaskCompletion {
+  uid: string | null;
+  name: string;
+  clickupUserId: string | null;
+  clickupEmail: string | null;
+}
+
+/** Task do ClickUp vinculada à missão (snapshot gravado pela API). */
+export interface MissionTask {
+  name: string;
+  url: string;
+  status: string;
+  statusType: string;
+  weight: TaskWeight;
+  weightLocked: boolean;
+  completedBy: MissionTaskCompletion | null;
+  completedAt?: { seconds?: number } | null;
+}
+
+export interface MissionTaskProgress {
+  taskCount: number;
+  doneCount: number;
+  totalWeight: number;
+  doneWeight: number;
+}
+
 export interface Mission {
   id: string;
   title?: string;
@@ -29,6 +59,14 @@ export interface Mission {
   type?: string;
   timeframe?: string;
   done?: boolean;
+
+  /** Quem financiou a missão (criador). */
+  donatedBy?: string;
+
+  /** Tasks do ClickUp vinculadas — só a API grava estes campos. */
+  clickupTasks?: Record<string, MissionTask>;
+  clickupProgress?: MissionTaskProgress;
+  clickupFrozen?: boolean;
 
   [key: string]: unknown;
 }

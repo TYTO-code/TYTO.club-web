@@ -41,6 +41,13 @@ service cloud.firestore {
              (data.get('admin', false) == false && data.get('tier', 'Iniciante') == 'Iniciante');
     }
 
+    // Campos da integração com o ClickUp e do pote dividido: só a TYTO.club-API
+    // (Admin SDK) grava. Nem admin nem líder alteram pelo cliente.
+    function touchesServerOnlyMissionFields() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(['clickupTasks', 'clickupProgress', 'clickupFrozen', 'clickupPayouts', 'clickupSettledAt']);
+    }
+
     function suspendedTransitionOk() {
       return !(resource.data.suspended == true && request.resource.data.suspended != true);
     }
@@ -60,13 +67,25 @@ service cloud.firestore {
           )
         );
 
-      allow create: if isAdmin() ||
+      allow create: if !request.resource.data.keys().hasAny(['clickupTasks', 'clickupProgress', 'clickupFrozen', 'clickupPayouts', 'clickupSettledAt']) &&
         (
-          request.resource.data.projectId != null &&
-          getProjectRole(getProjectData(request.resource.data.projectId)) == 'leader'
+          isAdmin() ||
+          (
+            request.resource.data.projectId != null &&
+            getProjectRole(getProjectData(request.resource.data.projectId)) == 'leader'
+          )
         );
 
-      allow update, delete: if isAdmin() ||
+      allow update: if !touchesServerOnlyMissionFields() &&
+        (
+          isAdmin() ||
+          (
+            resource.data.projectId != null &&
+            getProjectRole(getProjectData(resource.data.projectId)) == 'leader'
+          )
+        );
+
+      allow delete: if isAdmin() ||
         (
           resource.data.projectId != null &&
           getProjectRole(getProjectData(resource.data.projectId)) == 'leader'
@@ -128,12 +147,20 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // `tier` (1–8, docs/EMPRESAS.md Art. 9º) define o XP das missões do projeto
+    // (docs/XP.md Art. 3º §1º): só admin grava. `clickupConnected` é gravado pela
+    // API ao conectar/desconectar o ClickUp.
     match /project_stats/{statsId} {
       allow read: if isAuthenticated();
-      allow create: if isAdmin() || getProjectRole(request.resource.data) == 'leader';
-      allow update: if isAdmin() || getProjectRole(resource.data) == 'leader';
+      allow create: if !request.resource.data.keys().hasAny(['clickupConnected']) &&
+        (isAdmin() || (getProjectRole(request.resource.data) == 'leader' && !request.resource.data.keys().hasAny(['tier'])));
+      allow update: if !request.resource.data.diff(resource.data).affectedKeys().hasAny(['clickupConnected']) &&
+        (isAdmin() || (getProjectRole(resource.data) == 'leader' && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['tier'])));
       allow delete: if isAdmin();
     }
+
+    // project_integrations, clickup_webhooks e clickup_events guardam token e
+    // segredos do ClickUp cifrados: sem regra aqui = acesso negado ao cliente.
 
     // Solicitação de um membro comum pra se vincular a um projeto como
     // vendedor — ganha Dracmas por venda aprovada, ver `project_sales`
