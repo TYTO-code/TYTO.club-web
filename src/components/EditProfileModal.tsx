@@ -156,7 +156,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
         linkedinUrl: linkedinUrl.trim(),
         status: status,
         websiteUrl: websiteUrl.trim(), // Salvando o website no Firestore
-        clickupEmail: clickupEmail.trim(),
+        clickupEmail: clickupEmail.trim().toLowerCase(),
         discordId: discordId.trim(),
         techStack
       });

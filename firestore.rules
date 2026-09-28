@@ -31,14 +31,14 @@ service cloud.firestore {
 
 
     function isNotModifyingSensitiveFields() {
-      let sensitiveFields = ['admin', 'tier', 'role', 'saldo', 'dracmas', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium'];
+      let sensitiveFields = ['admin', 'tier', 'role', 'saldo', 'dracmas', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium', 'clickupUserId'];
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(sensitiveFields);
     }
 
     function hasNoSensitiveFieldsOnCreate() {
       let data = request.resource.data;
-      return !(data.keys().hasAny(['admin', 'tier', 'role', 'saldo', 'dracmas', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium'])) ||
-             (data.get('admin', false) == false && data.get('tier', 'Iniciante') == 'Iniciante');
+      return !data.keys().hasAny(['clickupUserId']) && (!(data.keys().hasAny(['admin', 'tier', 'role', 'saldo', 'dracmas', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium'])) ||
+             (data.get('admin', false) == false && data.get('tier', 'Iniciante') == 'Iniciante'));
     }
 
     // Campos da integração com o ClickUp e do pote dividido: só a TYTO.club-API
