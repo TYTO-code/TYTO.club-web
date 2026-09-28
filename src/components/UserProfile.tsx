@@ -72,7 +72,7 @@ export default function UserProfile({ user }: UserProfileProps) {
       <div className="flex items-center gap-4">
         <div className="relative h-16 w-16">
           <img 
-            src={user.photoURL || 'https://github.com/shadcn.png'} 
+            src={user.photoURL || '/logocirculo2.png'} 
             className="h-full w-full rounded-full border-2 border-cyan-500/50 object-cover"
             alt="Avatar"
           />
