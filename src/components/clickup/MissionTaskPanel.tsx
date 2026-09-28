@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, CircleDashed, ExternalLink, Loader2, Lock, PlayCircle } from "lucide-react";
 import { TASK_WEIGHTS, type Mission, type MissionTask, type TaskWeight } from "../../types/mission";
 import {
+  assignMissionTaskCompleter,
   listAvailableClickUpTasks,
   setMissionClickUpTasks,
   setMissionTaskWeight,
   type AvailableClickUpTask,
 } from "../../services/clickupService";
+import { getProjectMembers, type ProjectTeamMember } from "../../services/projectService";
 import { useAlertModal } from "../AlertModalProvider";
 
 interface Props {
@@ -38,6 +40,25 @@ export default function MissionTaskPanel({ mission, canManage, onChanged }: Prop
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [members, setMembers] = useState<ProjectTeamMember[]>([]);
+  const [assignee, setAssignee] = useState<Record<string, string>>({});
+
+  const hasPending = tasks.some(([, task]) => isDone(task) && !task.completedBy?.uid);
+  const projectId = typeof mission.projectId === "string" ? mission.projectId : "";
+
+  // Membros do projeto só são buscados quando há task concluída a atribuir.
+  useEffect(() => {
+    if (!canManage || !hasPending || !projectId) return;
+    let active = true;
+    getProjectMembers(projectId)
+      .then((list) => {
+        if (active) setMembers(list);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [canManage, hasPending, projectId]);
 
   const fail = (error: unknown) =>
     showAlert(error instanceof Error ? error.message : "Erro inesperado.", { type: "error" });
@@ -78,6 +99,25 @@ export default function MissionTaskPanel({ mission, canManage, onChanged }: Prop
       fail(error);
     }
   }
+
+  async function assign(taskId: string) {
+    const uid = assignee[taskId];
+    if (!uid) return;
+    try {
+      await assignMissionTaskCompleter(mission.id, taskId, uid);
+      await onChanged();
+    } catch (error) {
+      fail(error);
+    }
+  }
+
+  const names: Record<string, string> = {};
+  for (const [, task] of tasks) {
+    if (task.completedBy?.uid) names[task.completedBy.uid] = task.completedBy.name;
+  }
+  const payouts = Object.entries(mission.clickupPayouts ?? {}).filter(
+    ([, payout]) => payout.paidDracmas > 0 || payout.paidXp > 0
+  );
 
   if (tasks.length === 0 && !canManage) return null;
 
@@ -164,9 +204,41 @@ export default function MissionTaskPanel({ mission, canManage, onChanged }: Prop
                 {task.name}
                 <ExternalLink className="inline w-3 h-3 ml-1 opacity-50" aria-hidden="true" />
               </a>
-              <span className="text-[10px] font-mono text-slate-500 shrink-0">
-                {isDone(task) && task.completedBy ? task.completedBy.name : task.status}
-              </span>
+              {isDone(task) && !task.completedBy?.uid ? (
+                canManage ? (
+                  <span className="flex items-center gap-1 shrink-0">
+                    <select
+                      aria-label={`Quem concluiu ${task.name}`}
+                      value={assignee[taskId] ?? ""}
+                      onChange={(event) => setAssignee({ ...assignee, [taskId]: event.target.value })}
+                      className="bg-black/40 border border-amber-500/30 rounded text-[11px] text-slate-200 px-1 py-0.5 max-w-[9rem]"
+                    >
+                      <option value="">
+                        {task.completedBy?.name ? `${task.completedBy.name} → quem?` : "Atribuir a..."}
+                      </option>
+                      {members.map((member) => (
+                        <option key={member.uid} value={member.uid}>
+                          {member.name}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      disabled={!assignee[taskId]}
+                      onClick={() => void assign(taskId)}
+                      className="text-[11px] font-bold text-amber-400 disabled:opacity-40"
+                    >
+                      OK
+                    </button>
+                  </span>
+                ) : (
+                  <span className="text-[10px] font-mono text-amber-400 shrink-0">aguardando atribuição</span>
+                )
+              ) : (
+                <span className="text-[10px] font-mono text-slate-500 shrink-0">
+                  {isDone(task) && task.completedBy ? task.completedBy.name : task.status}
+                </span>
+              )}
               {editable && !task.weightLocked ? (
                 <select
                   aria-label={`Peso da task ${task.name}`}
@@ -192,6 +264,28 @@ export default function MissionTaskPanel({ mission, canManage, onChanged }: Prop
             </li>
           ))}
         </ul>
+      )}
+
+      {payouts.length > 0 && (
+        <div className="mt-4 pt-3 border-t border-white/5">
+          <span className="text-[10px] text-slate-500 uppercase font-bold">Divisão do pote</span>
+          <ul className="mt-2 space-y-1">
+            {payouts.map(([uid, payout]) => (
+              <li key={uid} className="flex justify-between text-xs font-mono">
+                <span className="text-slate-300">{names[uid] ?? "membro"}</span>
+                <span className="text-slate-400">
+                  <span className="text-emerald-400">{payout.paidDracmas} dracmas</span>
+                  {payout.paidXp > 0 && <span className="text-cyan-400"> · {payout.paidXp} XP</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {!mission.clickupSettledAt && (
+            <p className="mt-2 text-[10px] text-slate-500">
+              O XP é pago quando todas as tasks forem concluídas. Reabrir uma task estorna os dracmas dela.
+            </p>
+          )}
+        </div>
       )}
     </div>
   );

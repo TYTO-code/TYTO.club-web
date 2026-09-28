@@ -67,6 +67,9 @@ export interface Mission {
   clickupTasks?: Record<string, MissionTask>;
   clickupProgress?: MissionTaskProgress;
   clickupFrozen?: boolean;
+  /** O que cada membro já recebeu do pote (dracmas pagos a cada conclusão; XP no fechamento). */
+  clickupPayouts?: Record<string, { weightDone: number; paidDracmas: number; paidXp: number }>;
+  clickupSettledAt?: { seconds?: number };
 
   [key: string]: unknown;
 }

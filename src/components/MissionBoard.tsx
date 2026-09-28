@@ -578,9 +578,9 @@ export default function MissionBoard({
 
                   <span className="text-cyan-400 font-black flex items-center gap-1 text-lg">
                     <Star className="w-4 h-4 fill-cyan-400" />
-                    {
-                      selectedMission.rewardXp
-                    }
+                    {selectedMission.clickupProgress
+                      ? "pelo Tier do projeto"
+                      : selectedMission.rewardXp}
                   </span>
                 </div>
 

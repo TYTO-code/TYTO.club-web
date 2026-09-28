@@ -90,3 +90,15 @@ export function setMissionTaskWeight(
     { method: "PATCH", body: { weight } }
   );
 }
+
+/** Atribui a um membro do projeto uma task concluída sem autor identificado. */
+export function assignMissionTaskCompleter(
+  missionId: string,
+  taskId: string,
+  uid: string
+): Promise<{ assigned: string }> {
+  return request(
+    `/missions/${encodeURIComponent(missionId)}/clickup/tasks/${encodeURIComponent(taskId)}/assignee`,
+    { method: "POST", body: { uid } }
+  );
+}
