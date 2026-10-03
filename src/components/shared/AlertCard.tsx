@@ -35,12 +35,18 @@ export default function AlertCard({ severity, icon: Icon, title, message }: Aler
   const styles = SEVERITY_STYLES[severity];
 
   return (
-    <div className={`flex items-start gap-3 p-4 rounded-xl border ${styles.container}`}>
+    <div className={`relative overflow-hidden flex items-start gap-3 p-4 rounded-xl border ${styles.container}`}>
       <Icon className={`w-5 h-5 shrink-0 mt-0.5 ${styles.icon}`} />
       <div>
         <p className={`text-sm font-bold uppercase tracking-wide ${styles.title}`}>{title}</p>
         <p className={`text-xs mt-1 ${styles.message}`}>{message}</p>
       </div>
+      {severity === 'critical' && (
+        // `SparkEffect` (components/SparkEffect.tsx) assume que faíscas caem por cima da página
+        // inteira — desenhado pro rodapé fixo do Navbar, não pra um card inline (estufaria a altura
+        // rolável da página). Aqui só o padrão de risco + pulso de opacidade contido, sem faíscas.
+        <div className="hazard-stripes animate-pulse absolute inset-x-0 bottom-0 h-[3px]" />
+      )}
     </div>
   );
 }

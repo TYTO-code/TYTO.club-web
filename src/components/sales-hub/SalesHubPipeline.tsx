@@ -109,7 +109,7 @@ function PipelineCard({ lead, onDragStart, onDragEnd }: { lead: SalesLead; onDra
     >
       <p className="text-xs font-bold text-slate-100 truncate">{lead.companyName}</p>
       <p className="text-[10px] text-slate-500 truncate">{lead.contactName}</p>
-      <p className="text-[10px] text-violet-300 truncate mt-1">{lead.productInterest || '—'}</p>
+      <p className="text-[10px] text-violet-300 truncate mt-1">{lead.productInterest || '-'}</p>
       <div className="flex items-center justify-between mt-2 pt-2 border-t border-white/10 text-[10px] font-mono">
         <span className="text-emerald-400 font-bold">{formatCurrencyBRL(lead.potentialValue)}</span>
         <span className="text-slate-500">{lead.conversionProbability}%</span>

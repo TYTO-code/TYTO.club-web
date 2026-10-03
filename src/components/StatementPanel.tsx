@@ -131,7 +131,7 @@ export default function StatementPanel({ uid, dracmas, suspended }: StatementPan
 
       <p className="mt-6 flex items-center gap-2 text-[11px] text-slate-500 font-mono">
         <Lock className="w-3.5 h-3.5" />
-        Registros imutáveis — correções aparecem como novos lançamentos de estorno (REFUND), nunca
+        Registros imutáveis - correções aparecem como novos lançamentos de estorno (REFUND), nunca
         como edição do histórico.
       </p>
 

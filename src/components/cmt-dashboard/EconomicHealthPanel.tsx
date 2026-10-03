@@ -59,7 +59,7 @@ export default function EconomicHealthPanel({ velocity, tei, concentration, hist
         <h3 className="text-sm font-bold text-white">Saúde Econômica</h3>
       </div>
       <p className="text-xs text-slate-500 mb-5">
-        Indicadores calculados no instante atual — escopo Ledger/CMT, não a economia completa.
+        Indicadores calculados no instante atual - escopo Ledger/CMT, não a economia completa.
       </p>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
@@ -69,11 +69,11 @@ export default function EconomicHealthPanel({ velocity, tei, concentration, hist
           value={velocity.toFixed(2)}
           hint="Volume do Ledger (30d) / circulante"
         />
-        <KpiCard icon={Activity} label="TEI" value={tei.score.toFixed(1)} hint="TYTO Economic Index — v1, proposta" />
+        <KpiCard icon={Activity} label="TEI" value={tei.score.toFixed(1)} hint="TYTO Economic Index - v1, proposta" />
         <KpiCard
           icon={inflation && inflation.changePercent >= 0 ? TrendingUp : TrendingDown}
           label="Inflação Interna"
-          value={inflation ? `${inflation.changePercent >= 0 ? '+' : ''}${inflation.changePercent.toFixed(1)}%` : '—'}
+          value={inflation ? `${inflation.changePercent >= 0 ? '+' : ''}${inflation.changePercent.toFixed(1)}%` : '-'}
           hint={inflation ? `desde ${inflation.fromDate}` : 'sem histórico ainda'}
         />
         <KpiCard
@@ -101,7 +101,7 @@ export default function EconomicHealthPanel({ velocity, tei, concentration, hist
         ) : (
           <div className="h-full flex items-center justify-center text-center px-6">
             <p className="text-xs text-slate-600 font-mono">
-              Aguardando histórico do Backend — ver docs/CMT_DASHBOARD.md ("Pendência de Backend").
+              Aguardando histórico do Backend - ver docs/CMT_DASHBOARD.md ("Pendência de Backend").
               <br />
               Os 4 indicadores acima já funcionam com o instante atual; só a tendência depende do endpoint pendente.
             </p>
@@ -111,7 +111,7 @@ export default function EconomicHealthPanel({ velocity, tei, concentration, hist
 
       {showConcentration && (
         <BreakdownModal
-          title="Concentração Monetária — Maiores Detentores"
+          title="Concentração Monetária - Maiores Detentores"
           subtitle={`Top 1%: ${concentration.top1PctShare.toFixed(1)}% · Top 5%: ${concentration.top5PctShare.toFixed(1)}% · Top 10%: ${concentration.top10PctShare.toFixed(1)}%`}
           rows={concentration.topHolders.map((holder) => ({
             label: holder.name ?? holder.id,

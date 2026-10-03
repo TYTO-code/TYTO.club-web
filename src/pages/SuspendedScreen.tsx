@@ -14,7 +14,7 @@ const REASON_TEXT: Record<string, string> = {
 
 export default function SuspendedScreen({ onLogout, reason }: SuspendedScreenProps) {
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 flex items-center justify-center p-4">
       <div className="max-w-md w-full text-center bg-slate-900/40 border border-rose-500/20 rounded-2xl p-8">
         <div className="mx-auto mb-4 w-14 h-14 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center">
           <Ban className="w-7 h-7 text-rose-400" />

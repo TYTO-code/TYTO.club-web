@@ -24,7 +24,13 @@ import { calculateCouncilSeats } from '../utils/councilFormulas';
 import { usePolisList } from '../hooks/usePolisList';
 import { createPolis } from '../services/polisService';
 import { revokeLegacyAdmin } from '../services/conselhoService';
-import { openConselhoElection, openTribunoElection } from '../services/electionService';
+import { openElection } from '../services/eleicaoApiService';
+import { addDays } from '../utils/loanEngine';
+import PolisBudgetApprovalQueue from './PolisBudgetApprovalQueue';
+import PolisMediationContestQueue from './PolisMediationContestQueue';
+import PolisCouncilRequestApprovalQueue from './PolisCouncilRequestApprovalQueue';
+import VacanciaTotalPanel from './council/VacanciaTotalPanel';
+import MetropoleAssignmentPanel from './council/MetropoleAssignmentPanel';
 
 export default function AdminPanel() {
   const { showAlert, showConfirm } = useAlertModal();
@@ -253,13 +259,16 @@ export default function AdminPanel() {
         className="flex items-center gap-2 px-4 py-2 bg-red-500/10 border border-red-500/50 text-red-500 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all w-full sm:w-auto justify-center"
       >
         <ShieldCheck className="w-4 h-4" />
-        Painel do Conselheiro
+        Painel Administrativo
       </button>
     );
   }
 
   return (
-    <div className="w-full p-4 sm:p-6 bg-slate-900/90 border border-red-500/30 rounded-xl mb-8 font-sans text-slate-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div className="absolute inset-0 -z-10" onClick={() => setIsOpen(false)} />
+
+      <div className="w-full max-w-6xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 bg-slate-900/90 border border-red-500/30 rounded-2xl shadow-2xl font-sans text-slate-200">
       <div className="flex flex-col gap-4 mb-6 pb-4 border-b border-white/5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6 w-full sm:w-auto">
           <h3 className="text-white font-black uppercase tracking-tighter flex items-center gap-2 text-sm sm:text-base whitespace-nowrap">
@@ -709,6 +718,9 @@ export default function AdminPanel() {
 
       {activeTab === 'council' && (
         <div className="flex flex-col gap-6">
+          <VacanciaTotalPanel />
+          <MetropoleAssignmentPanel />
+
           <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
             <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
               <Globe className="w-4 h-4 text-red-400" />
@@ -754,11 +766,11 @@ export default function AdminPanel() {
                                     if (!auth.currentUser) return;
                                     setOpeningElectionId(`conselho-${code}`);
                                     try {
-                                      const meSnap = await getDoc(doc(db, 'users', auth.currentUser.uid));
-                                      await openConselhoElection({
-                                        countryCode: code,
-                                        openedByUid: auth.currentUser.uid,
-                                        openedByName: meSnap.data()?.name ?? 'Conselheiro',
+                                      await openElection({
+                                        type: 'CONSELHO',
+                                        reinoId: code,
+                                        openedByMemberId: auth.currentUser.uid,
+                                        firstRoundDeadline: addDays(new Date(), 7).toISOString(),
                                       });
                                       showAlert('Eleição de Conselheiro aberta.', { type: 'success' });
                                     } catch (error) {
@@ -782,6 +794,10 @@ export default function AdminPanel() {
             )}
           </div>
 
+          <PolisBudgetApprovalQueue approverUid={auth.currentUser?.uid} />
+          <PolisCouncilRequestApprovalQueue decidedByUid={auth.currentUser?.uid} />
+          <PolisMediationContestQueue decidedByUid={auth.currentUser?.uid} />
+
           <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
             <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
               <Building2 className="w-4 h-4 text-red-400" />
@@ -789,7 +805,7 @@ export default function AdminPanel() {
             </h4>
             <p className="text-xs text-slate-500 mb-4">
               Cidades dentro de um país. A criação continua restrita a admins; o Tribuno de cada uma é
-              decidido por eleição dos Conselheiros do país (Art. V) — ver "abrir eleição" abaixo, ou a
+              decidido por eleição dos Conselheiros do país (Art. V) - ver "abrir eleição" abaixo, ou a
               página Eleições.
             </p>
 
@@ -871,13 +887,12 @@ export default function AdminPanel() {
                                   if (!auth.currentUser) return;
                                   setOpeningElectionId(`tribuno-${polis.id}`);
                                   try {
-                                    const meSnap = await getDoc(doc(db, 'users', auth.currentUser.uid));
-                                    await openTribunoElection({
+                                    await openElection({
+                                      type: 'TRIBUNO',
                                       polisId: polis.id,
-                                      polisName: polis.name,
-                                      countryCode: polis.countryCode,
-                                      openedByUid: auth.currentUser.uid,
-                                      openedByName: meSnap.data()?.name ?? 'Conselheiro',
+                                      reinoId: polis.countryCode,
+                                      openedByMemberId: auth.currentUser.uid,
+                                      firstRoundDeadline: addDays(new Date(), 7).toISOString(),
                                     });
                                     showAlert('Eleição de Tribuno aberta.', { type: 'success' });
                                   } catch (error) {
@@ -907,14 +922,14 @@ export default function AdminPanel() {
               Meu Status de Conselheiro
             </h4>
             <p className="text-xs text-slate-500 mb-3">
-              Não é mais autoatribuível — só vira Conselheiro (e, com isso, admin) quem for
+              Não é mais autoatribuível - só vira Conselheiro (e, com isso, admin) quem for
               concedido por um admin existente em Membros, Art. III.
             </p>
             {myConselheiroStatus === null ? (
               <p className="text-sm text-slate-500 font-mono">Carregando...</p>
             ) : myConselheiroStatus.conselheiro ? (
               <p className="text-sm text-emerald-400 font-mono">
-                Você é Conselheiro — país: {COUNTRY_OPTIONS.find((o) => o.code === myConselheiroStatus.countryCode)?.label ?? myConselheiroStatus.countryCode ?? '—'}
+                Você é Conselheiro - país: {COUNTRY_OPTIONS.find((o) => o.code === myConselheiroStatus.countryCode)?.label ?? myConselheiroStatus.countryCode ?? '-'}
               </p>
             ) : (
               <p className="text-sm text-slate-500 font-mono">Você não é Conselheiro.</p>
@@ -933,7 +948,7 @@ export default function AdminPanel() {
             {loadingLegacyAdmins ? (
               <p className="text-sm text-slate-500 font-mono">Carregando...</p>
             ) : legacyAdmins.length === 0 ? (
-              <p className="text-sm text-emerald-400 font-mono">Nenhuma — todos os admins atuais são Conselheiros.</p>
+              <p className="text-sm text-emerald-400 font-mono">Nenhuma - todos os admins atuais são Conselheiros.</p>
             ) : (
               <div className="flex flex-col gap-2">
                 {legacyAdmins.map((admin) => {
@@ -1064,6 +1079,7 @@ export default function AdminPanel() {
           showAlert(`Projeto "${projectId}" criado com sucesso!`, { type: 'success' });
         }}
       />
+      </div>
     </div>
   );
 }

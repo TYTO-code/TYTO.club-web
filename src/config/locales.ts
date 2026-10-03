@@ -48,7 +48,8 @@ export const translations = {
       carteira: 'Carteira',
       eleicoes: 'Eleições',
       tribuno: 'Tribuno',
-      duelos: 'Duelos'
+      duelos: 'Duelos',
+      conselho: 'Conselho'
     },
     login: {
       restrictedAccess: 'Acesso Restrito',
@@ -154,8 +155,8 @@ export const translations = {
       editProject: 'Editar projeto',
       technicalSpec: 'Especificação Técnica e Escopo',
       noProjectDescription: 'Sem descrição disponível para este projeto.',
-      clickupPlaceholder: 'Ex: 12345abcde',
-      clickupHelp: 'Atualize o ClickUp Workspace ID (team_id) para que o rastreador de demandas conecte ao Workspace inteiro.',
+      clickupPlaceholder: 'Cole a URL do ClickUp ou o Workspace ID',
+      clickupHelp: 'Cole qualquer link do ClickUp (lista, board, espaço) - o Workspace ID é extraído automaticamente da URL.',
       iptMetricsTitle: 'Métricas do IPT (Índice de Progresso do Projeto)',
       retentionLabel: 'Retenção (%)',
       runwayLabel: 'Runway (meses)',
@@ -196,7 +197,7 @@ export const translations = {
     },
     specialRoles: {
       title: 'Ordens e Cargos Especiais',
-      description: 'Bem-vindo à área de elite do clube. Conheça as 8 posições de maior prestígio, onde dedicação, conhecimento e liderança são forjados.'
+      description: 'Bem-vindo à área de elite do clube. Conheça os 5 cargos reconhecidos pela Carta Institucional, onde dedicação, conhecimento e liderança são forjados.'
     },
     hierarchy: {
       goToLogin: 'Ir para Login',
@@ -537,7 +538,8 @@ export const translations = {
       carteira: 'Wallet',
       eleicoes: 'Elections',
       tribuno: 'Tribune',
-      duelos: 'Duels'
+      duelos: 'Duels',
+      conselho: 'Council'
     },
     login: {
       restrictedAccess: 'Restricted Access',
@@ -643,8 +645,8 @@ export const translations = {
       editProject: 'Edit project',
       technicalSpec: 'Technical Specification and Scope',
       noProjectDescription: 'No description available for this project.',
-      clickupPlaceholder: 'E.g.: 12345abcde',
-      clickupHelp: 'Update the ClickUp Workspace ID (team_id) so the task tracker connects to the entire Workspace.',
+      clickupPlaceholder: 'Paste the ClickUp URL or the Workspace ID',
+      clickupHelp: 'Paste any ClickUp link (list, board, space) - the Workspace ID is extracted from the URL automatically.',
       iptMetricsTitle: 'IPT Metrics (Project Progress Index)',
       retentionLabel: 'Retention (%)',
       runwayLabel: 'Runway (months)',
@@ -685,7 +687,7 @@ export const translations = {
     },
     specialRoles: {
       title: 'Special Orders and Roles',
-      description: 'Welcome to the elite area of the club. Discover the 8 most prestigious positions where dedication, knowledge and leadership are forged.'
+      description: 'Welcome to the elite area of the club. Discover the 5 roles recognized by the Institutional Charter, where dedication, knowledge and leadership are forged.'
     },
     hierarchy: {
       goToLogin: 'Go to Login',
@@ -1026,7 +1028,8 @@ export const translations = {
       carteira: 'Carteira',
       eleicoes: 'Eleições',
       tribuno: 'Tribuno',
-      duelos: 'Duelos'
+      duelos: 'Duelos',
+      conselho: 'Conselho'
     },
     login: {
       restrictedAccess: 'Acceso Restringido',
@@ -1132,8 +1135,8 @@ export const translations = {
       editProject: 'Editar proyecto',
       technicalSpec: 'Especificación Técnica y Alcance',
       noProjectDescription: 'Sin descripción disponible para este proyecto.',
-      clickupPlaceholder: 'Ej: 12345abcde',
-      clickupHelp: 'Actualiza el ClickUp Workspace ID (team_id) para que el rastreador de tareas se conecte a todo el Workspace.',
+      clickupPlaceholder: 'Pega la URL de ClickUp o el Workspace ID',
+      clickupHelp: 'Pega cualquier enlace de ClickUp (lista, board, espacio) - el Workspace ID se extrae automáticamente de la URL.',
       iptMetricsTitle: 'Métricas del IPT (Índice de Progreso del Proyecto)',
       retentionLabel: 'Retención (%)',
       runwayLabel: 'Runway (meses)',
@@ -1174,7 +1177,7 @@ export const translations = {
     },
     specialRoles: {
       title: 'Órdenes y Cargos Especiales',
-      description: 'Bienvenido al área de élite del club. Descubre las 8 posiciones de mayor prestigio, donde se forjan la dedicación, el conocimiento y el liderazgo.'
+      description: 'Bienvenido al área de élite del club. Descubre los 5 cargos reconocidos por la Carta Institucional, donde se forjan la dedicación, el conocimiento y el liderazgo.'
     },
     hierarchy: {
       goToLogin: 'Ir a Iniciar Sesión',

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Settings, Check, FlaskConical, Palette, Languages, Loader2 } from 'lucide-react';
+import { Settings, Check, FlaskConical, Palette, Languages, Loader2, Film } from 'lucide-react';
 import { doc, updateDoc } from 'firebase/firestore';
 import Navbars from '../components/navbars.tsx';
 import { useTheme } from '../hooks/useTheme';
@@ -135,6 +135,19 @@ export default function ConfiguracoesPage() {
 
           <section className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 mt-6">
             <EmailPreferencesSection />
+          </section>
+
+          <section className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 mt-6">
+            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">
+              Mais opções
+            </h2>
+            <a
+              href="/videos"
+              className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 hover:bg-white/5 transition-colors text-sm font-bold uppercase tracking-widest px-3 py-2.5 rounded-lg"
+            >
+              <Film className="w-4 h-4" />
+              Vídeos
+            </a>
           </section>
         </div>
       </main>

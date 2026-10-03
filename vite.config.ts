@@ -17,6 +17,12 @@ function securityHeaders(env: Record<string, string>): Plugin {
     },
   };
 }
+// Em GitHub Codespaces o frontend e cada API rodam em Codespaces (containers) separados,
+// cada um exposto por um domínio público próprio (`https://<codespace>-<porta>.app.github.dev`).
+// Por isso não há mais proxy de `/api` para um backend local: os services em src/services/*
+// já montam URLs absolutas a partir de VITE_API_URL (ver .env.example). O servidor Vite só
+// precisa aceitar conexões de fora do container e reconhecer o host forwarded do Codespaces.
+const isCodespaces = process.env.CODESPACES === "true";
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -26,13 +32,13 @@ export default defineConfig(({ mode }) => ({
     },
   },
   server: {
-    proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:3001', // 👈 Alterado de localhost para 127.0.0.1
-        changeOrigin: true,
-        secure: false,
-      },
-    },
+    host: true,
+    allowedHosts: [".app.github.dev"],
+    hmr: isCodespaces
+      ? {
+          clientPort: 443,
+        }
+      : undefined,
   },
   plugins: [
     react({

@@ -1,0 +1,12 @@
+// Inverno (Jun-Ago, Hemisfério Sul) — sem partículas próprias: a neve de verdade é o
+// `SnowEffect.tsx` já existente (canvas), reservado só pras páginas de fora (Login, Hierarquia) e
+// o Mercado — ver `SeasonEventOverlay.tsx` e essas páginas. Aqui, dentro do app, só o tom frio de
+// fundo, pra combinar com o HUD ciano já dominante no resto do app.
+body.theme-season-inverno::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.03), transparent 30%);
+  pointer-events: none;
+  z-index: 0;
+}

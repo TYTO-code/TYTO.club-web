@@ -49,11 +49,12 @@ export function contentSecurityPolicy(env: Env): string {
     // apis.google.com: o Firebase Auth carrega o gapi para o login com Google.
     "script-src": lista(["'self'", "https://apis.google.com", ...recaptchaScripts]),
     // 'unsafe-inline' só em estilos: react-hot-toast injeta <style> em runtime.
-    "style-src": "'self' 'unsafe-inline'",
+    // fonts.googleapis.com: o index.html carrega Chakra Petch / Hanken Grotesk / JetBrains Mono.
+    "style-src": "'self' 'unsafe-inline' https://fonts.googleapis.com",
     // https: porque a foto de perfil aceita URL externa digitada pelo membro
     // (ver "Decisões pendentes" no doc). data:/blob: cobrem fotos enviadas.
     "img-src": "'self' data: blob: https:",
-    "font-src": "'self' data:",
+    "font-src": "'self' data: https://fonts.gstatic.com",
     // O áudio da ponte do Discord toca num <audio> ligado a um MediaStream.
     "media-src": "'self' blob: mediastream:",
     "connect-src": lista([
@@ -70,7 +71,8 @@ export function contentSecurityPolicy(env: Env): string {
       appCheck ? "https://www.google.com" : null,
     ]),
     // O Firebase Auth usa um iframe em https://<authDomain>/__/auth/iframe.
-    "frame-src": lista([authDomain ? `https://${authDomain}` : null, ...recaptchaFrames]) || "'none'",
+    // youtube.com: a página de Vídeos incorpora o player (explainerVideoService.getVideoEmbedUrl).
+    "frame-src": lista([authDomain ? `https://${authDomain}` : null, "https://www.youtube.com", ...recaptchaFrames]),
     "object-src": "'none'",
     "base-uri": "'self'",
     "form-action": "'self'",

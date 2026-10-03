@@ -52,7 +52,7 @@ export default function MintApprovalQueue({ countryCode, representativeUid, pot,
       await vetoNationalMintRequest(requestId, representativeUid, vetoReason.trim());
       setVetoingId(null);
       setVetoReason('');
-      showAlert('Solicitação vetada — a reserva voltou ao Pote.', { type: 'info' });
+      showAlert('Solicitação vetada - a reserva voltou ao Pote.', { type: 'info' });
     } catch (error) {
       console.error('Erro ao vetar mint nacional:', error);
       showAlert(error instanceof Error ? error.message : 'Não foi possível vetar.', { type: 'error' });
@@ -62,17 +62,17 @@ export default function MintApprovalQueue({ countryCode, representativeUid, pot,
   };
 
   return (
-    <div className="p-5 rounded-xl bg-rose-500/[0.04] border border-rose-500/20">
+    <div className="hud-corners-amber p-5 bg-rose-500/[0.04] border border-rose-500/20">
       <div className="flex items-center justify-between mb-1">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 text-rose-400" />
-          Aprovação de Gasto — Mint Nacional
+          Aprovação de Gasto - Mint Nacional
         </h3>
         <span className="text-[10px] font-mono uppercase tracking-widest text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded-md">
           {requests.length} pendente(s)
         </span>
       </div>
-      <p className="text-xs text-slate-500 mb-4">Decisão sua — não é monitoramento, é aprovação de recurso nacional.</p>
+      <p className="text-xs text-slate-500 mb-4">Decisão sua - não é monitoramento, é aprovação de recurso nacional.</p>
 
       {loading ? (
         <p className="text-sm text-slate-500 font-mono text-center py-6">Carregando...</p>

@@ -19,6 +19,7 @@ import { useAchievementEngine } from "./hooks/useAchievementEngine";
 import { useMerchantAchievementEngine } from "./hooks/useMerchantAchievementEngine";
 import { useDuxMentorshipPayout } from "./hooks/useDuxMentorshipPayout";
 import RequireMemberAccount from "./components/RequireMemberAccount";
+import SeasonEventOverlay from "./components/SeasonEventOverlay";
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import MerchantDashboard from './pages/MerchantDashboard';
@@ -36,6 +37,8 @@ import TeamsPage from './pages/Teams';
 import VagasPage from './pages/Vagas';
 import DominatiumCentral from './pages/DominatiumCentral';
 import TribunoPanel from './pages/TribunoPanel';
+import PolisRankingPage from './pages/PolisRanking';
+import ConselheiroPanel from './pages/ConselheiroPanel';
 import CreditoPage from './pages/CreditoPage';
 import EleicoesPage from './pages/Eleicoes';
 import CarteiraDracmasPage from './pages/CarteiraDracmas';
@@ -45,6 +48,9 @@ import CandidaturaPage from './pages/Candidatura';
 import HalftoneLab from './pages/HalftoneLab';
 import DuelosPage from './pages/Duelos';
 import ConfiguracoesPage from './pages/Configuracoes';
+import VideosPage from './pages/Videos';
+import SkillsPage from './pages/Skills';
+import CommunityPage from './pages/Comunidade';
 
 
 /**
@@ -166,7 +172,7 @@ const App = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#020617] flex items-center justify-center">
+      <div className="min-h-screen bg-neon-abyss flex items-center justify-center">
         <div className="w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -178,6 +184,7 @@ const App = () => {
 
   return (
     <>
+      <SeasonEventOverlay userData={userData} />
       <Toaster
         position="top-right"
         toastOptions={{
@@ -199,6 +206,8 @@ const App = () => {
         <Route path="/hierarquia" element={<HierarquiaPage />} />
         <Route path="/candidatura" element={<CandidaturaPage />} />
         <Route path="/halftone-lab" element={<HalftoneLab />} />
+        <Route path="/skills" element={<SkillsPage />} />
+        <Route path="/comunidade" element={<CommunityPage />} />
 
         {/* --- ROTAS PRIVADAS --- */}
         <Route
@@ -306,6 +315,30 @@ const App = () => {
           }
         />
         <Route
+          path="/conselho"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <ConselheiroPanel userData={userData} />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/polis-ranking"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <PolisRankingPage />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
           path="/credito"
           element={
             user ? (
@@ -358,6 +391,7 @@ const App = () => {
         <Route path="/dev-tools" element={user ? <DeveloperTools /> : <Navigate to="/login" />} />
         <Route path="/sales-hub" element={user ? <SalesHub userData={userData} /> : <Navigate to="/login" />} />
         <Route path="/research-lab" element={user ? <ResearchLab userData={userData} /> : <Navigate to="/login" />} />
+        <Route path="/videos" element={user ? <VideosPage /> : <Navigate to="/login" />} />
 
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>

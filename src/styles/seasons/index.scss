@@ -1,0 +1,4 @@
+// Módulo de estilos por estação do ano — ver `src/hooks/useSeasonTheme.ts` pra como a classe
+// `theme-season-*` chega no `<body>`. Só o inverno tem estilo próprio hoje (tom frio de fundo);
+// as demais estações não aplicam nada além do rótulo textual no `SeasonEventOverlay.tsx`.
+@use 'inverno';

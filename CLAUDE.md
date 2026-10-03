@@ -14,9 +14,11 @@ npm run dev       # start Vite dev server (http://localhost:5173)
 npm run build     # tsc -b (typecheck, no emit) && vite build
 npm run lint      # eslint .
 npm run preview   # preview the production build
+npm test          # run the unit test suite once (Vitest)
+npm run test:watch # run the unit test suite in watch mode
 ```
 
-There is no test suite in this repo (no test runner configured, no `*.test.*`/`*.spec.*` files).
+Unit tests (Vitest, config in `vitest.config.ts`) cover pure logic only — `src/utils/*.ts` and `src/constants/tiers.ts` — co-located as `*.test.ts` next to the file they test (e.g. `src/utils/companyTier.test.ts`). Nothing exercises React components, hooks, or Firebase yet; write new tests the same way, targeting pure functions extracted from components/services rather than mocking Firestore.
 
 Required env vars live in `.env` (see `.env.example`): `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_API_URL` (see below), `VITE_EMAIL_API_URL` (URL of the `emailApi` Cloud Function from the separate `TYTO-email` repo, used by `src/services/emailService.ts` for Council email broadcasts), and `VITE_DUEL_API_URL` (base URL of the separately-deployed Duels service from the `TYTO-duel` repo, used by `src/services/duelService.ts` and the `/duelos` page). Optional: `VITE_FIREBASE_APPCHECK_SITE_KEY` (reCAPTCHA Enterprise key; turns on Firebase App Check). Optional: `VITE_BRIDGE_URL` (public URL of the separately-deployed `tyto-discord-bridge` service; shows the "Discord" button in the navbar, which opens `DiscordBridgeModal` for text and voice — state lives in `src/hooks/useDiscordBridge.ts`, mounted in `Navbars` so a call survives closing the modal; WebSocket/mic/player code in `src/services/discordBridge/`). The bridge authenticates the Firebase ID token and only lets UIDs on its `BRIDGE_ALLOWED_UIDS` allowlist in; the CSP `connect-src` (derived from this var) must include both `https://` and `wss://` of the bridge, and `Permissions-Policy` must allow `microphone=(self)` — both are handled in `security/headers.ts`.
 

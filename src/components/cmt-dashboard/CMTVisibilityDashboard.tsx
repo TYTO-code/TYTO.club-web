@@ -78,7 +78,7 @@ export default function CMTVisibilityDashboard() {
       list.push({
         id: 'scarcity',
         severity: 'critical',
-        title: `Escassez — ${(supplyRatio * 100).toFixed(1)}% do teto monetário`,
+        title: `Escassez - ${(supplyRatio * 100).toFixed(1)}% do teto monetário`,
         message: `Oferta global: ${supply.totalIssued.toLocaleString('pt-BR')} / ${supply.cap.toLocaleString('pt-BR')} Ð.`,
       });
     }

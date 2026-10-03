@@ -138,7 +138,7 @@ export default function LedgerEntryDetailModal({ transactionId, onClose }: Ledge
             </div>
             <p className="flex items-center gap-2 text-[11px] text-slate-500 font-mono pt-1">
               <Lock className="w-3.5 h-3.5" />
-              Registro imutável — sequência #{entry.sequence}.
+              Registro imutável - sequência #{entry.sequence}.
             </p>
           </div>
         )}

@@ -1,6 +1,11 @@
-export type EleicaoType = 'tribuno' | 'conselho';
+export type EleicaoType = 'tribuno' | 'conselho' | 'rex';
 
-export type EleicaoStatus = 'candidatura_votacao' | 'segundo_turno' | 'resolvida' | 'empate_pendente_sorteio';
+export type EleicaoStatus =
+  | 'candidatura_votacao'
+  | 'segundo_turno'
+  | 'resolvida'
+  | 'empate_pendente_sorteio'
+  | 'aguardando_ratificacao';
 
 export const ABSTENCAO = 'abster-se' as const;
 
@@ -44,4 +49,9 @@ export interface Eleicao {
   drawnAt?: unknown;
   drawSeed?: number;
   createdAt?: unknown;
+  /** Vacância total do Conselho (Art. IV) — voto popular direto dos membros, sujeito a ratificação do Dominatium antes da posse. */
+  popularVote?: boolean;
+  ratifiedByUid?: string;
+  ratifiedAt?: unknown;
+  ratificationRejectedReason?: string;
 }

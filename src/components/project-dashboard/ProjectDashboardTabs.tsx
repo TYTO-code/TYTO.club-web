@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Clock, UserMinus } from 'lucide-react';
+import { Plus, Clock, UserMinus, Trash2, Loader2 } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
 import ProjectSellersPanel from './ProjectSellersPanel';
 
@@ -31,6 +31,8 @@ interface ProjectDashboardTabsProps {
   isSavingClient: boolean;
   handleCreateClient: (e: React.FormEvent) => Promise<void>;
   handleClientFormChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => void;
+  deletingClientIndex: number | null;
+  handleDeleteClient: (index: number) => void;
   assignableUsers: any[];
   newMemberId: string;
   setNewMemberId: (id: string) => void;
@@ -58,6 +60,8 @@ export default function ProjectDashboardTabs({
   isSavingClient,
   handleCreateClient,
   handleClientFormChange,
+  deletingClientIndex,
+  handleDeleteClient,
   assignableUsers,
   newMemberId,
   setNewMemberId,
@@ -383,15 +387,28 @@ export default function ProjectDashboardTabs({
               ) : (
                 <div className="space-y-3">
                   {clients.map((client, index) => (
-                    <div key={`${client.name}-${index}`} className="rounded-lg border border-white/10 bg-slate-950/70 p-4">
+                    <div key={`${client.name}-${index}`} className="hud-corners-cyan rounded-lg border border-cyan-500/10 bg-slate-950/70 p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <h3 className="text-sm font-semibold text-slate-100">{client.name}</h3>
                           <p className="text-xs text-slate-400 mt-1">{client.description}</p>
                         </div>
-                        <span className="rounded-full bg-cyan-500/10 px-2 py-1 text-[10px] font-mono text-cyan-400">
-                          {client.status || 'Prospect'}
-                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="rounded-full bg-cyan-500/10 px-2 py-1 text-[10px] font-mono text-cyan-400">
+                            {client.status || 'Prospect'}
+                          </span>
+                          {isProjectLeader && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteClient(index)}
+                              disabled={deletingClientIndex === index}
+                              title="Remover cliente"
+                              className="p-1 text-slate-500 hover:text-amber-400 disabled:opacity-40 transition-colors"
+                            >
+                              {deletingClientIndex === index ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                            </button>
+                          )}
+                        </div>
                       </div>
                       <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-mono text-slate-500">
                         <span className="rounded bg-white/5 px-2 py-1">{t.projectDashboard.size}: {client.size}</span>

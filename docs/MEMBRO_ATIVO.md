@@ -16,7 +16,13 @@ naturalmente quem para de participar — sem saldo suficiente para pagar a taxa 
 suspensa automaticamente. Um membro que se engaja o bastante para manter o saldo positivo é, por
 definição, ativo.
 
-## Artigo 2 — Suspensão remove da contagem
+## Artigo 2 — Comunidade não é Membro
+
+Uma conta de Comunidade (`docs/COMUNIDADE_E_CLUBE.md` Art. 1º) tem cadastro na plataforma e saldo de
+Dracmas, mas não é "membro" para efeito deste Regulamento nem de nenhuma fórmula que dele dependa
+(Art. 5º) — só a filiação plena ao Clube satisfaz o Art. 1º §1º acima.
+
+## Artigo 3 — Suspensão remove da contagem
 
 **§1º.** No instante em que uma conta é suspensa (`docs/DRACMAS.md` §4 — saldo negativo, incluindo
 não pagamento da mensalidade), o membro deixa de contar como ativo em toda fórmula institucional
@@ -25,7 +31,7 @@ que dependa desse número — a mudança é imediata, não espera o próximo cic
 **§2º.** A reversão da suspensão (saldo regularizado) devolve o membro à contagem de ativos
 imediatamente.
 
-## Artigo 3 — Exclusão definitiva
+## Artigo 4 — Exclusão definitiva
 
 **§1º.** Se a suspensão não for regularizada em 90 dias, o membro é excluído definitivamente da
 plataforma — mesmo prazo já usado pelo Regimento Interno §6.1 para arquivamento de membros de
@@ -35,7 +41,7 @@ nível de entrada, generalizado aqui para qualquer patente.
 irrevogável (`docs/XP.md` Art. 1º) mesmo quando a participação ativa termina. Exclusão encerra
 participação, nunca apaga mérito já registrado.
 
-## Artigo 4 — Onde esta contagem é usada
+## Artigo 5 — Onde esta contagem é usada
 
 | Fórmula | Onde |
 |---|---|

@@ -20,8 +20,8 @@ function formatDateTime(raw: unknown): string {
 
 const STATUS_LABELS: Record<Dispute['status'], string> = {
   pending: 'Em votação pelo Conselho',
-  resolved_uphold: 'Aceita — conclusão revertida',
-  resolved_dismiss: 'Rejeitada — conclusão mantida',
+  resolved_uphold: 'Aceita - conclusão revertida',
+  resolved_dismiss: 'Rejeitada - conclusão mantida',
 };
 
 interface DisputeDetailModalProps {

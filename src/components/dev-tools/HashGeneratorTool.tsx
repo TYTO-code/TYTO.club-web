@@ -52,7 +52,7 @@ export default function HashGeneratorTool() {
                 <CopyButton getText={() => hashes[algorithm]} className={!hashes[algorithm] ? 'opacity-40 pointer-events-none' : ''} />
               </div>
               <code className="block w-full rounded-lg border border-white/10 bg-black/30 p-3 text-xs font-mono text-violet-300 break-all min-h-[2.75rem]">
-                {hashes[algorithm] || '—'}
+                {hashes[algorithm] || '-'}
               </code>
             </div>
           ))}

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Navbars from '../components/navbars.tsx';
-import { Users, User, Search, Shield, Zap, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check, Settings, Swords } from 'lucide-react';
+import { Users, User, Search, Shield, Zap, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check, Settings, Crown, Landmark, Gavel, Swords } from 'lucide-react';
 // MODIFICADO: Importado o 'auth' do seu serviço Firebase
 import { db, auth } from '../services/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -11,7 +11,7 @@ import { usePolisList } from '../hooks/usePolisList';
 import DuxMentorshipModal from '../components/modals/DuxMentorshipModal';
 import MemberDetailModal from '../components/modals/MemberDetailModal';
 import ChallengeDuelModal from '../components/modals/ChallengeDuelModal';
-import { grantConselheiro, revokeConselheiro } from '../services/conselhoService';
+import { grantConselheiro, revokeConselheiro, grantRex, revokeRex, findSittingRex } from '../services/conselhoService';
 import { checkAccess, CONSELHO_MIN_TIER as CONSELHEIRO_MIN_TIER } from '../utils/tierValidation';
 import { RESEARCH_FIELDS, getResearchField } from '../config/researchFields';
 
@@ -33,6 +33,7 @@ interface Member {
   polisId?: string;
   duxVecturium?: boolean;
   conselheiro?: boolean;
+  dominatium?: boolean;
   researchField?: string | null;
 }
 
@@ -58,6 +59,7 @@ export default function MembersPage() {
   const [polisIdInput, setPolisIdInput] = useState('');
   const [duxVecturiumInput, setDuxVecturiumInput] = useState(false);
   const [conselheiroInput, setConselheiroInput] = useState(false);
+  const [rexInput, setRexInput] = useState(false);
   const [researchFieldInput, setResearchFieldInput] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const { polisList } = usePolisList();
@@ -142,6 +144,7 @@ export default function MembersPage() {
 
     const normalizedCountryCode = countryCodeInput.trim().toUpperCase();
     const wasConselheiro = selectedMember.conselheiro || false;
+    const wasRex = selectedMember.dominatium || false;
 
     if (conselheiroInput && !checkAccess(selectedMember.tier, CONSELHEIRO_MIN_TIER)) {
       showAlert(`Só membros de patente ${CONSELHEIRO_MIN_TIER} ou superior podem ser Conselheiros (Art. III).`, { type: 'warning' });
@@ -150,6 +153,11 @@ export default function MembersPage() {
 
     if (conselheiroInput && !normalizedCountryCode) {
       showAlert('Defina o país do membro antes de concedê-lo Conselheiro.', { type: 'warning' });
+      return;
+    }
+
+    if (rexInput && !conselheiroInput) {
+      showAlert('Rex precisa ser um Conselheiro em exercício (Art. II).', { type: 'warning' });
       return;
     }
 
@@ -166,9 +174,20 @@ export default function MembersPage() {
 
       if (conselheiroInput !== wasConselheiro) {
         if (conselheiroInput) {
-          await grantConselheiro(selectedMember.id, normalizedCountryCode);
+          await grantConselheiro(selectedMember.id, normalizedCountryCode, selectedMember.name, selectedMember.tier);
         } else {
+          // `revokeConselheiro` já revoga o Rex automaticamente (Art. II — não sobrevive
+          // sozinho à perda do assento que o originou), então não repete a escrita aqui.
           await revokeConselheiro(selectedMember.id);
+        }
+      }
+
+      if (rexInput !== wasRex && !(conselheiroInput !== wasConselheiro && !conselheiroInput)) {
+        if (rexInput) {
+          const previousRexUid = await findSittingRex(normalizedCountryCode);
+          await grantRex(selectedMember.id, normalizedCountryCode, selectedMember.name, selectedMember.tier, previousRexUid ?? undefined);
+        } else {
+          await revokeRex(selectedMember.id);
         }
       }
 
@@ -190,6 +209,7 @@ export default function MembersPage() {
     setPolisIdInput(member.polisId || '');
     setDuxVecturiumInput(member.duxVecturium || false);
     setConselheiroInput(member.conselheiro || false);
+    setRexInput(member.dominatium || false);
     setResearchFieldInput(member.researchField || '');
   };
 
@@ -226,6 +246,10 @@ export default function MembersPage() {
     ...Array.from(new Set(members.map((member) => member.status).filter(Boolean))).sort()
   ], [members]);
   const tierOptions = useMemo(() => ['ALL', ...Array.from(new Set(members.map((member) => member.tier))).sort()], [members]);
+  const tribunoUids = useMemo(
+    () => new Set(polisList.filter((polis) => polis.tribunoUid).map((polis) => polis.tribunoUid as string)),
+    [polisList]
+  );
   const totalXp = useMemo(() => members.reduce((acc, member) => acc + (member.xp || 0), 0), [members]);
   const activeProjectCount = useMemo(() => {
     const projectNames = new Set<string>();
@@ -249,7 +273,7 @@ export default function MembersPage() {
   }), [members, searchQuery, statusFilter, tierFilter]);
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30 relative overflow-x-hidden">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-cyan-500/30 relative overflow-x-hidden">
       <div 
         className="fixed inset-0 bg-cover bg-center scale-110 pointer-events-none blur-sm brightness-[0.4] z-0"
         style={{
@@ -293,16 +317,16 @@ export default function MembersPage() {
               <div className="flex flex-wrap gap-3 justify-start lg:justify-end">
                 <a
                   href="/specialroles"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
+                  className="mech-button inline-flex items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
                 >
-                  <Shield className="w-4 h-4 text-violet-300" />
+                  <Shield className="w-4 h-4 text-cyan-300" />
                   {t.members.specialRoles}
                 </a>
                 <a
                   href="/projects"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
+                  className="mech-button inline-flex items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
                 >
-                  <Briefcase className="w-4 h-4 text-violet-300" />
+                  <Briefcase className="w-4 h-4 text-cyan-300" />
                   {t.members.projects}
                 </a>
                 <a
@@ -314,9 +338,9 @@ export default function MembersPage() {
                 </a>
                 <a
                   href="/vagas"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
+                  className="mech-button inline-flex items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
                 >
-                  <BriefcaseBusiness className="w-4 h-4 text-violet-300" />
+                  <BriefcaseBusiness className="w-4 h-4 text-cyan-300" />
                   {t.nav.vagas}
                 </a>
               </div>
@@ -406,26 +430,26 @@ export default function MembersPage() {
                 <div
                   key={member.id}
                   onClick={() => setDetailMember(member)}
-                  className="p-6 rounded-xl bg-slate-900/40 border border-white/5 transition-all duration-300 group flex flex-col relative overflow-hidden backdrop-blur-sm select-none cursor-pointer hover:border-cyan-500/30 hover:bg-slate-900/60"
+                  className="hud-corners-cyan p-6 bg-slate-900/40 border border-white/5 transition-all duration-300 group flex flex-col relative overflow-hidden backdrop-blur-sm select-none cursor-pointer hover:border-cyan-500/30 hover:bg-slate-900/60"
                 >
                   <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyan-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
                   <div className="flex justify-between items-start gap-4 mb-6">
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center border border-white/10 group-hover:border-cyan-500/50 transition-colors shrink-0 overflow-hidden">
+                      <div className="rivet-corners w-12 h-12 bg-slate-800 flex items-center justify-center border border-cyan-500/20 group-hover:border-cyan-500/50 transition-colors shrink-0 overflow-hidden">
                         {member.photoUrl ? (
-                          <img 
-                            src={member.photoUrl} 
-                            alt={member.name} 
-                            className="w-full h-full object-cover rounded-full"
+                          <img
+                            src={member.photoUrl}
+                            alt={member.name}
+                            className="w-full h-full object-cover"
                           />
                         ) : (
-                          <User className="w-5 h-5 text-purple-400" />
+                          <User className="w-5 h-5 text-cyan-400" />
                         )}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="text-lg font-bold text-white group-hover:text-cyan-400 transition-colors leading-tight">
+                          <h3 className="glitch-text text-lg font-bold text-white group-hover:text-cyan-400 transition-colors leading-tight" data-text={member.name}>
                             {member.name}
                           </h3>
                           
@@ -468,7 +492,26 @@ export default function MembersPage() {
                           </div>
 
                         </div>
-                        <p className="text-xs font-mono text-cyan-500/80 mt-0.5">{member.role}</p>
+
+                        {(member.dominatium || member.conselheiro || tribunoUids.has(member.id)) && (
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            {member.dominatium && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-wider bg-violet-500/10 border-violet-500/30 text-violet-300">
+                                <Crown className="w-3 h-3" /> Rex
+                              </span>
+                            )}
+                            {member.conselheiro && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-wider bg-red-500/10 border-red-500/30 text-red-300">
+                                <Landmark className="w-3 h-3" /> Conselheiro
+                              </span>
+                            )}
+                            {tribunoUids.has(member.id) && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 border-emerald-500/30 text-emerald-300">
+                                <Gavel className="w-3 h-3" /> Tribuno
+                              </span>
+                            )}
+                          </div>
+                        )}
 
                         {getResearchField(member.researchField) && (
                           <span className={`inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-wider ${getResearchField(member.researchField)!.badgeClass}`}>
@@ -487,7 +530,7 @@ export default function MembersPage() {
                         </div>
                         {member.polisId && (
                           <p className="text-[10px] font-mono text-slate-500 mt-0.5 truncate max-w-[150px]">
-                            Polis: {polisList.find((polis) => polis.id === member.polisId)?.name ?? '—'}
+                            Polis: {polisList.find((polis) => polis.id === member.polisId)?.name ?? '-'}
                           </p>
                         )}
                       </div>
@@ -726,6 +769,22 @@ export default function MembersPage() {
                 </p>
               )}
 
+              <label className="flex items-center gap-2.5 text-xs text-slate-300 font-mono cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={rexInput}
+                  onChange={(e) => setRexInput(e.target.checked)}
+                  disabled={isSaving || (!rexInput && !conselheiroInput)}
+                  className="w-4 h-4 rounded border-white/20 bg-slate-900/80 accent-amber-500"
+                />
+                Rex - Representante no Dominatium (Art. II)
+              </label>
+              {!conselheiroInput && !rexInput && (
+                <p className="text-[10px] text-slate-500 -mt-2">
+                  Precisa ser Conselheiro primeiro - só um Rex por país, concedê-lo revoga o titular anterior.
+                </p>
+              )}
+
               <div className="flex items-center gap-3 justify-end pt-2">
                 <button
                   type="button"
@@ -738,7 +797,7 @@ export default function MembersPage() {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-cyan-400/20 hover:from-cyan-500/30 hover:to-cyan-400/30 border border-cyan-500/30 text-cyan-300 text-xs font-bold uppercase tracking-widest transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_15px_rgba(6,180,212,0.05)]"
+                  className="mech-button inline-flex items-center gap-2 px-5 py-2.5 text-cyan-300 text-xs font-bold uppercase tracking-widest transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSaving ? (
                     <>

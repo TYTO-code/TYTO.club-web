@@ -70,7 +70,7 @@ export default function SqlValidatorTool() {
       setError(null);
       setFormatted('');
       setValidMessage(
-        `SQL válido para ${DIALECTS.find((d) => d.value === dialect)?.label} — ${statementCount} instrução${statementCount === 1 ? '' : 'ões'} encontrada${statementCount === 1 ? '' : 's'}.`
+        `SQL válido para ${DIALECTS.find((d) => d.value === dialect)?.label} - ${statementCount} instrução${statementCount === 1 ? '' : 'ões'} encontrada${statementCount === 1 ? '' : 's'}.`
       );
     } catch (parseError) {
       setValidMessage(null);

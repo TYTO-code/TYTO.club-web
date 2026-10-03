@@ -75,17 +75,17 @@ export default function SupplyHeadroomPanel({
   };
 
   const bucketSubtitles: Record<BucketKey, string> = {
-    circulating: 'Soma de users.dracmas de todo membro não-suspenso/não-Mercador — inclui saldo emitido pelo backend externo.',
+    circulating: 'Soma de users.dracmas de todo membro não-suspenso/não-Mercador - inclui saldo emitido pelo backend externo.',
     reserve: 'Saldo disponível nos Potes Nacionais (tesouro institucional por país).',
     locked: 'Reservado em solicitações de Mint Nacional aguardando aprovação do Representante.',
-    burned: 'Entradas BURN do Ledger — cada uma pode ser auditada individualmente.',
+    burned: 'Entradas BURN do Ledger - cada uma pode ser auditada individualmente.',
   };
 
   return (
     <div className="p-5 rounded-xl bg-white/[0.03] border border-white/10">
       <div className="flex items-center gap-2 mb-1">
         <Gauge className="w-4 h-4 text-violet-400" />
-        <h3 className="text-sm font-bold text-white">Oferta Monetária — Teto de 7B DRC</h3>
+        <h3 className="text-sm font-bold text-white">Oferta Monetária - Teto de 7B DRC</h3>
       </div>
       <p className="text-xs text-slate-500 mb-5">
         Termômetro do teto fixado pela CMT e composição estimada da oferta em 4 baldes.
@@ -135,7 +135,7 @@ export default function SupplyHeadroomPanel({
       </div>
 
       <p className="text-[10px] text-slate-600 font-mono mt-4">
-        Total dos 4 baldes: {composition.total.toLocaleString('pt-BR')} Ð — pode divergir do teto de 7B porque Circulante
+        Total dos 4 baldes: {composition.total.toLocaleString('pt-BR')} Ð - pode divergir do teto de 7B porque Circulante
         inclui saldo emitido fora da CMT (ver docs/CMT_DASHBOARD.md).
       </p>
 

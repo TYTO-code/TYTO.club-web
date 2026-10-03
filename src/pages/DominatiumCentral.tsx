@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Landmark } from 'lucide-react';
+import { Landmark, ShieldOff } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
+import CommunityEventPanel from '../components/CommunityEventPanel';
 import MandateHeader from '../components/dominatium/MandateHeader';
 import MintApprovalQueue from '../components/dominatium/MintApprovalQueue';
 import LoanApprovalQueue from '../components/dominatium/LoanApprovalQueue';
 import GlobalMintFeed from '../components/dominatium/GlobalMintFeed';
 import InstitutionalAlerts from '../components/dominatium/InstitutionalAlerts';
+import DominatiumCasesPanel from '../components/dominatium/DominatiumCasesPanel';
 import LedgerEntryDetailModal from '../components/modals/LedgerEntryDetailModal';
 import EconomicDisputeModal from '../components/modals/EconomicDisputeModal';
 import { useMyDominatiumWeight } from '../hooks/useCountryDominatiumWeights';
@@ -15,12 +17,15 @@ import { checkAndNotifyScarcity } from '../services/scarcityAlertService';
 import type { LedgerEntry } from '../types/ledger';
 
 interface DominatiumCentralProps {
-  userData: { uid?: string; id?: string; name?: string; countryCode?: string };
+  userData: { uid?: string; id?: string; name?: string; countryCode?: string; dominatium?: boolean };
 }
 
 export default function DominatiumCentral({ userData }: DominatiumCentralProps) {
   const uid = userData?.uid || userData?.id;
   const countryCode = userData?.countryCode;
+  // Só Rex em exercício — a página nunca teve esse controle (só o botão do Navbar ficava
+  // escondido), mesmo classe de bug já corrigida no Tribuno/Conselheiro por pedido explícito.
+  const hasAccess = userData?.dominatium === true;
 
   const weight = useMyDominatiumWeight(countryCode);
   const { pots } = useNationalPots();
@@ -37,43 +42,70 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
   }, [supply.totalIssued, supply.cap]);
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-violet-500/30">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-violet-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20" />
 
       <Navbars />
 
       <main className="container mx-auto px-4 py-12">
-        <div className="flex items-center gap-3 mb-2">
-          <Landmark className="w-7 h-7 text-violet-400" />
-          <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
-            Central do Representante — Dominatium
+        <p className="hud-label text-violet-400 mb-3">Autoridade Máxima - Carta Institucional, Art. II</p>
+        <div className="flex items-center gap-4 mb-3">
+          <Landmark className="w-9 h-9 sm:w-10 sm:h-10 text-violet-400 shrink-0" />
+          <h1
+            className="glitch-text text-3xl sm:text-5xl font-black uppercase tracking-tight text-white leading-none"
+            data-text="Central do Rex - Dominatium"
+          >
+            Central do Rex - Dominatium
           </h1>
         </div>
+        <div className="holo-divider mb-5" />
         <p className="text-sm text-slate-500 mb-8">
           Fluxo de aprovação de recursos e exercício do direito de contestação (Carta Institucional, Art. II).
         </p>
 
-        <MandateHeader countryCode={countryCode} weight={weight} pot={pot} />
+        {!hasAccess ? (
+          <div className="hud-panel-violet p-8 flex flex-col items-center text-center gap-3">
+            <ShieldOff className="w-8 h-8 text-slate-500" />
+            <p className="text-sm text-slate-400 max-w-md">
+              Esta central é restrita ao Rex em exercício de um país. Você não ocupa essa cadeira no
+              momento.
+            </p>
+          </div>
+        ) : (
+          <>
+            <MandateHeader countryCode={countryCode} weight={weight} pot={pot} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <MintApprovalQueue
-            countryCode={countryCode}
-            representativeUid={uid}
-            pot={pot}
-            onAuditLedger={setAuditTransactionId}
-          />
-          <InstitutionalAlerts countryCode={countryCode} representativeUid={uid} supply={supply} />
-        </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+              <MintApprovalQueue
+                countryCode={countryCode}
+                representativeUid={uid}
+                pot={pot}
+                onAuditLedger={setAuditTransactionId}
+              />
+              <InstitutionalAlerts countryCode={countryCode} representativeUid={uid} supply={supply} />
+            </div>
 
-        <div className="mb-6">
-          <LoanApprovalQueue countryCode={countryCode} representativeUid={uid} onAuditLedger={setAuditTransactionId} />
-        </div>
+            <div className="mb-6">
+              <LoanApprovalQueue countryCode={countryCode} representativeUid={uid} onAuditLedger={setAuditTransactionId} />
+            </div>
 
-        <GlobalMintFeed
-          myCountryCode={countryCode}
-          onOpenDispute={setDisputeTarget}
-          onAuditLedger={setAuditTransactionId}
-        />
+            <div className="mb-6">
+              <DominatiumCasesPanel currentUid={uid} currentName={userData?.name} countryCode={countryCode} />
+            </div>
+
+            {uid && (
+              <div className="mb-6">
+                <CommunityEventPanel scope="global" currentUid={uid} currentName={userData?.name ?? 'Rex'} />
+              </div>
+            )}
+
+            <GlobalMintFeed
+              myCountryCode={countryCode}
+              onOpenDispute={setDisputeTarget}
+              onAuditLedger={setAuditTransactionId}
+            />
+          </>
+        )}
       </main>
 
       <LedgerEntryDetailModal transactionId={auditTransactionId} onClose={() => setAuditTransactionId(null)} />

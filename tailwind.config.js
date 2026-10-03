@@ -6,16 +6,6 @@ export default {
   ],
   theme: {
     extend: {
-      // Cores semânticas, resolvidas a partir das custom properties que o
-      // ThemeProvider escreve em runtime (ver src/hooks/useTheme.tsx e
-      // src/config/themes.ts). O padrão `rgb(var(--x) / <alpha-value>)`
-      // preserva opacidade nas classes, ex. `bg-surface/40`, `border-border/10`
-      // — mesmo uso que o app já faz hoje com `bg-white/5`, `bg-slate-900/40`.
-      //
-      // Nenhuma tela usa essas classes ainda; isto é só a infraestrutura.
-      // `primary`/`primary-foreground` existem como alias de `accent`/
-      // `on-accent` pra compatibilidade com os componentes em
-      // src/components/ui/ (escritos no padrão shadcn, que esperam esses nomes).
       colors: {
         background: 'rgb(var(--color-background) / <alpha-value>)',
         surface: 'rgb(var(--color-surface) / <alpha-value>)',
@@ -37,11 +27,34 @@ export default {
         warning: 'rgb(var(--color-warning) / <alpha-value>)',
         danger: 'rgb(var(--color-danger) / <alpha-value>)',
         info: 'rgb(var(--color-info) / <alpha-value>)',
+        tyto: {
+          violet: "#8C04EC",
+          "violet-hover": "#9F1FF2",
+          amber: "#F0B429",
+          bg: "#0D0A12",
+          surface: "#17121F",
+          border: "#332B41",
+          muted: "#6B6178",
+          "muted-alt": "#8D84A0",
+          text: "#F4F2F7",
+          elevated: "#221C2E",
+          subtle: "#D9D3E0",
+        },
       },
       fontFamily: {
         sans: 'var(--font-sans)',
-        heading: 'var(--font-heading)',
+        heading: ['"Chakra Petch"', "sans-serif"],
+        body: ['"Hanken Grotesk"', "sans-serif"],
         mono: 'var(--font-mono)',
+      },
+      keyframes: {
+        "hero-rise": {
+          "0%": { opacity: "0", transform: "translateY(8px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+      },
+      animation: {
+        "hero-rise": "hero-rise 0.6s ease-out both",
       },
     },
   },

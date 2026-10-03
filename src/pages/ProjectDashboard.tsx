@@ -2,8 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import { ShieldAlert } from 'lucide-react';
-import { doc, updateDoc, arrayUnion, deleteField, onSnapshot } from 'firebase/firestore';
-import { useUserData } from '../hooks/useUserData';
+import { doc, setDoc, arrayUnion, deleteField, onSnapshot } from 'firebase/firestore';
 import { useUserProfile } from '../hooks/useUserProfile';
 import { useUsers } from '../hooks/useUsers';
 import { useMissions } from '../hooks/useMissions';
@@ -19,6 +18,7 @@ import ProjectDashboardOverview from '../components/project-dashboard/ProjectDas
 import ProjectDashboardTabs from '../components/project-dashboard/ProjectDashboardTabs';
 import { useTranslation } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
+import { calculateProjectIpt } from '../utils/companyTier';
 
 export interface ProjectStatsWithId extends ProjectStats {
   id: string;
@@ -39,7 +39,7 @@ interface ProjectClient {
 
 export default function ProjectDashboard() {
   const { t, locale } = useTranslation();
-  const { showAlert } = useAlertModal();
+  const { showAlert, showConfirm } = useAlertModal();
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
@@ -52,30 +52,49 @@ export default function ProjectDashboard() {
     budget: '',
   });
   const [isSavingClient, setIsSavingClient] = useState(false);
+  const [deletingClientIndex, setDeletingClientIndex] = useState<number | null>(null);
   const [newMemberId, setNewMemberId] = useState('');
   const [newMemberRole, setNewMemberRole] = useState<'partner' | 'contributor'>('contributor');
   const [isAddingMember, setIsAddingMember] = useState(false);
   const [removingMemberId, setRemovingMemberId] = useState<string | null>(null);
   const [memberActionError, setMemberActionError] = useState<string | null>(null);
+  const [isEditingMetrics, setIsEditingMetrics] = useState(false);
+  const [metricsForm, setMetricsForm] = useState({
+    mrr: '',
+    arr: '',
+    growth: '',
+    retentionRate: '',
+    roi: '',
+    cac: '',
+    ltv: '',
+    burnRate: '',
+    runwayMonths: '',
+  });
+  const [isSavingMetrics, setIsSavingMetrics] = useState(false);
+  const [metricsError, setMetricsError] = useState<string | null>(null);
 
   // --- HOOKS DE CONEXÃO REAL COM O FIREBASE ---
-  const { userData, loading: userDataLoading } = useUserData();
-  const { profile: userProfile, loading: userProfileLoading, error: userProfileError } = useUserProfile();
+  // `userData` vem do Firestore (`useUserProfile`, mesmo padrão de identidade usado no resto do
+  // app via `onSnapshot(users/{uid})`) — não do backend externo de usuários (`useUserData` antigo,
+  // fora deste repo por padrão do `CLAUDE.md`). Depender do backend externo pra saber "quem sou eu"
+  // fazia `isProjectLeader` falhar sempre que esse backend estivesse fora do ar, bloqueando líderes
+  // de verdade de cadastrar clientes/gerenciar equipe mesmo sendo donos do Projeto.
+  const { profile: userData, loading: userDataLoading, error: userProfileError } = useUserProfile();
   const { users, loading: usersLoading } = useUsers(userData?.uid);
   const { projects, loading: projectsLoading, refreshProjects } = useProjectStats();
   const isAdmin = userData?.admin === true;
+  // Só projetos dos quais o usuário é membro — sem bypass de admin, por pedido explícito: o
+  // Dashboard de Projetos mostra o que é seu, não todo o portfólio da plataforma.
   const availableProjects = useMemo(() => {
-    const allProjects = projects || [];
-    if (isAdmin) return allProjects;
     if (!userData?.uid) return [];
-    return allProjects.filter((project) => Boolean(project.members?.[userData.uid]));
-  }, [projects, isAdmin, userData?.uid]);
+    return (projects || []).filter((project) => Boolean(project.members?.[userData.uid]));
+  }, [projects, userData?.uid]);
   const { teamMembers: projectTeamMembers, loading: projectTeamLoading, refreshTeamMembers } = useProjectTeamMembers(selectedProjectId);
   const { missions, loading: missionsLoading } = useMissions(
     selectedProjectId || null,
-    userProfile?.countryCode || userData?.countryCode || ''
+    userData?.countryCode || ''
   );
-  const { activeContracts, loading: contractsLoading } = useActiveContracts(userData?.uid);
+  const { loading: contractsLoading } = useActiveContracts(userData?.uid);
 
   useEffect(() => {
     if (availableProjects.length === 0) return;
@@ -91,7 +110,7 @@ export default function ProjectDashboard() {
     day: 'numeric'
   });
 
-  const isLoading = userDataLoading || userProfileLoading || usersLoading || projectsLoading || projectTeamLoading || missionsLoading || contractsLoading;
+  const isLoading = userDataLoading || usersLoading || projectsLoading || projectTeamLoading || missionsLoading || contractsLoading;
 
   // Filtro puro do projeto ativo
   const activeProject = useMemo(() => {
@@ -194,19 +213,6 @@ export default function ProjectDashboard() {
     ];
   }, [missions, activeProject?.id]);
 
-  const missionRewardTotal = useMemo(
-    () => {
-      if (!activeProject) return 0;
-      const projectMissions = (missions || []).filter(m => {
-        if (m.isPublic) return true;
-        if (m.projectId === activeProject.id) return true;
-        return false;
-      });
-      return projectMissions.reduce((sum, mission) => sum + Number(mission.rewardDracmas || 0), 0);
-    },
-    [missions, activeProject?.id]
-  );
-
   const dashboardCards = useMemo(() => {
     const financials = effectiveProject?.financials || { mrr: 0, arr: 0, growth: 0, burnRate: 0, runwayMonths: 0 };
     const productMetrics = effectiveProject?.productMetrics || { dau: 0, mau: 0, retentionRate: 0, churnRate: 0 };
@@ -214,7 +220,7 @@ export default function ProjectDashboard() {
     const currency = locale === 'en' ? 'en-US' : 'pt-BR';
 
     return [
-      { title: t.projectDashboard.mrr, val: `R$ ${(financials.mrr || 0).toLocaleString(currency)}`, change: financials.growth ? `+${financials.growth}%` : '—', up: (financials.growth || 0) >= 0 },
+      { title: t.projectDashboard.mrr, val: `R$ ${(financials.mrr || 0).toLocaleString(currency)}`, change: financials.growth ? `+${financials.growth}%` : '-', up: (financials.growth || 0) >= 0 },
       { title: t.projectDashboard.arr, val: `R$ ${(financials.arr || 0).toLocaleString(currency)}`, change: t.projectDashboard.annual, up: true },
       { title: t.projectDashboard.health, val: `${effectiveProject?.healthScore ?? 0}/100`, change: t.projectDashboard.performance, up: (effectiveProject?.healthScore ?? 0) >= 70 },
       { title: t.projectDashboard.dau, val: `${productMetrics.dau || 0}`, change: `${t.projectDashboard.retention} ${productMetrics.retentionRate ?? 0}%`, up: (productMetrics.retentionRate ?? 0) >= 70 },
@@ -225,16 +231,24 @@ export default function ProjectDashboard() {
     ];
   }, [effectiveProject, users, locale, t]);
 
-  const calculatedTytoPowerIndex = useMemo(() => {
-    const safeMissionsLength = missions?.length || 0;
-    const safeUsersLength = users?.length || 0;
-    const baseRevenue = missionRewardTotal || 72000;
-    const growthFactor = safeMissionsLength > 0 ? Math.min(35, safeMissionsLength * 2) : 22;
-    const retentionRate = Math.min(98, safeUsersLength ? 80 + safeUsersLength : 94);
-    const deliveryRate = activeContracts?.length ? Math.min(95, 70 + activeContracts.length) : 88;
-    const score = Math.round((baseRevenue / 1000) * 0.35 + growthFactor * 1.4 + retentionRate * 0.25 + deliveryRate * 0.2);
-    return Math.min(score, 100);
-  }, [missionRewardTotal, missions, users, activeContracts]);
+  // Era calculado a partir de dados globais/do usuário logado (todos os membros da plataforma,
+  // contratos do próprio líder — nenhum dos dois escopado ao Projeto ativo) com fallback pra um
+  // valor fixo (72000) sempre que o Projeto não tinha missão vinculada — por isso todo Projeto sem
+  // missões mostrava o mesmo "IPT" na tela, mesmo com clientes/receita bem diferentes entre si (bug
+  // relatado). Substituído pelo IPT v1 real (`utils/companyTier.ts`), o mesmo usado no ranking do
+  // Conselheiro/Tribuno — assim os dois "IPT" do app deixam de ser números diferentes por trás do
+  // mesmo nome.
+  const projectIpt = useMemo(() => {
+    if (!effectiveProject) return null;
+    return calculateProjectIpt({
+      financials: effectiveProject.financials,
+      productMetrics: effectiveProject.productMetrics,
+      roi: effectiveProject.roi,
+      cac: effectiveProject.cac,
+      ltv: effectiveProject.ltv,
+      clients: effectiveProject.clients,
+    });
+  }, [effectiveProject]);
 
   const teamMembers = useMemo(
     () => projectTeamMembers || [],
@@ -249,6 +263,81 @@ export default function ProjectDashboard() {
 
     return memberRole === 'leader' || leaderName === userData.name || leaderName === userData.displayName || leaderName === userData.uid;
   }, [effectiveProject, userData]);
+
+  useEffect(() => {
+    if (!effectiveProject) {
+      setIsEditingMetrics(false);
+      return;
+    }
+    setMetricsForm({
+      mrr: String(effectiveProject.financials?.mrr ?? ''),
+      arr: String(effectiveProject.financials?.arr ?? ''),
+      growth: String(effectiveProject.financials?.growth ?? ''),
+      retentionRate: String(effectiveProject.productMetrics?.retentionRate ?? ''),
+      roi: String(effectiveProject.roi ?? ''),
+      cac: String(effectiveProject.cac ?? ''),
+      ltv: String(effectiveProject.ltv ?? ''),
+      burnRate: String(effectiveProject.financials?.burnRate ?? ''),
+      runwayMonths: String(effectiveProject.financials?.runwayMonths ?? ''),
+    });
+    setMetricsError(null);
+  }, [effectiveProject]);
+
+  const handleMetricsFormChange = (field: keyof typeof metricsForm, value: string) => {
+    setMetricsForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleSaveMetrics = async () => {
+    if (!activeProject || !isProjectLeader || !userData?.uid) return;
+
+    const parseNumber = (value: string): number => {
+      const parsed = Number(value.replace(',', '.'));
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
+
+    setIsSavingMetrics(true);
+    setMetricsError(null);
+
+    try {
+      // `setDoc(..., {merge:true})`, não `updateDoc` — mesmo raciocínio de `handleCreateClient`
+      // logo acima: alguns Projetos nunca tiveram `project_stats/{id}` criado no Firestore, e
+      // reafirmar a própria entrada de líder no mesmo write garante que a regra de criação passe
+      // mesmo quando o documento ainda não existe.
+      await setDoc(
+        doc(db, 'project_stats', activeProject.id),
+        {
+          title: activeProject.title,
+          members: { [userData.uid]: 'leader' },
+          financials: {
+            ...activeProject.financials,
+            mrr: parseNumber(metricsForm.mrr),
+            arr: parseNumber(metricsForm.arr),
+            growth: parseNumber(metricsForm.growth),
+            burnRate: parseNumber(metricsForm.burnRate),
+            runwayMonths: parseNumber(metricsForm.runwayMonths),
+          },
+          productMetrics: {
+            ...activeProject.productMetrics,
+            retentionRate: parseNumber(metricsForm.retentionRate),
+          },
+          roi: parseNumber(metricsForm.roi),
+          cac: parseNumber(metricsForm.cac),
+          ltv: parseNumber(metricsForm.ltv),
+        },
+        { merge: true }
+      );
+
+      showAlert('Métricas atualizadas.', { type: 'success' });
+      setIsEditingMetrics(false);
+    } catch (error) {
+      console.error('Erro ao salvar métricas do projeto:', error);
+      const message = error instanceof Error ? error.message : 'Tente novamente.';
+      setMetricsError(message);
+      showAlert(`Não foi possível salvar as métricas: ${message}`, { type: 'error' });
+    } finally {
+      setIsSavingMetrics(false);
+    }
+  };
 
   const clients = useMemo(() => {
     const rawClients = (effectiveProject?.clients || []) as Array<Record<string, unknown>>;
@@ -282,21 +371,30 @@ export default function ProjectDashboard() {
       setMemberActionError('Selecione um membro para adicionar.');
       return;
     }
+    if (!userData?.uid) return;
 
     setIsAddingMember(true);
 
     try {
       const projectRef = doc(db, 'project_stats', activeProject.id);
-      await updateDoc(projectRef, {
-        [`members.${newMemberId}`]: newMemberRole,
-      });
+      // `setDoc(..., { merge: true })`, não `updateDoc` — alguns Projetos criados só pelo backend
+      // externo nunca tiveram um documento `project_stats/{id}` escrito no Firestore; `updateDoc`
+      // falha com "not-found" nesse caso (bug relatado: líder de verdade não conseguia gerenciar a
+      // equipe). Reafirmar a própria entrada de líder no mesmo write garante que a regra de
+      // criação (`getProjectRole(request.resource.data) == 'leader'`) passe mesmo quando o
+      // documento ainda não existe.
+      await setDoc(
+        projectRef,
+        { title: activeProject.title, members: { [userData.uid]: 'leader', [newMemberId]: newMemberRole } },
+        { merge: true }
+      );
 
       setNewMemberId('');
       setNewMemberRole('contributor');
       await Promise.all([refreshProjects(), refreshTeamMembers()]);
     } catch (error) {
       console.error('Erro ao adicionar membro:', error);
-      setMemberActionError('Não foi possível adicionar o membro. Tente novamente.');
+      setMemberActionError(error instanceof Error ? `Não foi possível adicionar o membro: ${error.message}` : 'Não foi possível adicionar o membro. Tente novamente.');
     } finally {
       setIsAddingMember(false);
     }
@@ -314,19 +412,22 @@ export default function ProjectDashboard() {
       setMemberActionError('O líder não pode remover a si mesmo do projeto.');
       return;
     }
+    if (!userData?.uid) return;
 
     setRemovingMemberId(uid);
 
     try {
       const projectRef = doc(db, 'project_stats', activeProject.id);
-      await updateDoc(projectRef, {
-        [`members.${uid}`]: deleteField(),
-      });
+      await setDoc(
+        projectRef,
+        { title: activeProject.title, members: { [userData.uid]: 'leader', [uid]: deleteField() } },
+        { merge: true }
+      );
 
       await Promise.all([refreshProjects(), refreshTeamMembers()]);
     } catch (error) {
       console.error('Erro ao remover membro:', error);
-      setMemberActionError('Não foi possível remover o membro. Tente novamente.');
+      setMemberActionError(error instanceof Error ? `Não foi possível remover o membro: ${error.message}` : 'Não foi possível remover o membro. Tente novamente.');
     } finally {
       setRemovingMemberId(null);
     }
@@ -354,22 +455,31 @@ export default function ProjectDashboard() {
       showAlert('Preencha o nome, descrição e um orçamento válido.', { type: 'warning' });
       return;
     }
+    if (!userData?.uid) return;
 
     setIsSavingClient(true);
 
     try {
       const projectRef = doc(db, 'project_stats', activeProject.id);
-      await updateDoc(projectRef, {
-        clients: arrayUnion({
-          name,
-          description,
-          size: clientForm.size,
-          segment: clientForm.segment.trim() || 'Não informado',
-          budget,
-          status: 'Prospect',
-          createdAt: new Date().toISOString(),
-        }),
-      });
+      // `setDoc(..., { merge: true })`, não `updateDoc` — ver comentário em `handleAddMember`
+      // sobre Projetos sem `project_stats/{id}` ainda escrito no Firestore.
+      await setDoc(
+        projectRef,
+        {
+          title: activeProject.title,
+          members: { [userData.uid]: 'leader' },
+          clients: arrayUnion({
+            name,
+            description,
+            size: clientForm.size,
+            segment: clientForm.segment.trim() || 'Não informado',
+            budget,
+            status: 'Prospect',
+            createdAt: new Date().toISOString(),
+          }),
+        },
+        { merge: true }
+      );
 
       setClientForm({
         name: '',
@@ -382,15 +492,45 @@ export default function ProjectDashboard() {
       showAlert('Cliente cadastrado com sucesso.', { type: 'success' });
     } catch (error) {
       console.error('Erro ao cadastrar cliente:', error);
-      showAlert('Não foi possível salvar o cliente. Tente novamente.', { type: 'error' });
+      showAlert(error instanceof Error ? `Não foi possível salvar o cliente: ${error.message}` : 'Não foi possível salvar o cliente. Tente novamente.', { type: 'error' });
     } finally {
       setIsSavingClient(false);
     }
   };
 
+  const handleDeleteClient = async (index: number) => {
+    if (!activeProject || !isProjectLeader || !userData?.uid) return;
+
+    const confirmed = await showConfirm('Remover este cliente? A ação não pode ser desfeita.', { confirmLabel: 'Remover', tone: 'danger' });
+    if (!confirmed) return;
+
+    setDeletingClientIndex(index);
+    try {
+      // Reescreve o array inteiro sem o índice removido — `arrayRemove` exige um match exato do
+      // objeto armazenado, frágil demais aqui; reescrever é a forma confiável de remover um
+      // elemento específico de um array no Firestore.
+      const currentClients = (activeProject.clients ?? []) as Record<string, unknown>[];
+      const updatedClients = currentClients.filter((_, i) => i !== index);
+
+      await setDoc(
+        doc(db, 'project_stats', activeProject.id),
+        { title: activeProject.title, members: { [userData.uid]: 'leader' }, clients: updatedClients },
+        { merge: true }
+      );
+
+      await refreshProjects();
+      showAlert('Cliente removido.', { type: 'success' });
+    } catch (error) {
+      console.error('Erro ao remover cliente:', error);
+      showAlert(error instanceof Error ? `Não foi possível remover o cliente: ${error.message}` : 'Não foi possível remover o cliente. Tente novamente.', { type: 'error' });
+    } finally {
+      setDeletingClientIndex(null);
+    }
+  };
+
   if (userProfileError) {
     return (
-      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex flex-col">
+      <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans flex flex-col">
         <Navbars />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
@@ -404,7 +544,7 @@ export default function ProjectDashboard() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex flex-col">
+      <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans flex flex-col">
         <Navbars />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
@@ -418,7 +558,7 @@ export default function ProjectDashboard() {
 
   if (!activeProject || !effectiveProject) {
     return (
-      <div className="min-h-screen bg-[#020617] text-slate-200 font-sans flex flex-col">
+      <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans flex flex-col">
         <Navbars />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
@@ -431,7 +571,7 @@ export default function ProjectDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-cyan-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-10"></div>
 
       <div className="flex flex-col h-screen relative z-10">
@@ -451,7 +591,7 @@ export default function ProjectDashboard() {
               availableProjects={availableProjects}
               selectedProjectId={selectedProjectId}
               setSelectedProjectId={setSelectedProjectId}
-              calculatedTytoPowerIndex={calculatedTytoPowerIndex}
+              projectIpt={projectIpt?.ipt ?? null}
             />
 
             <main className="flex-1 p-6 space-y-6 max-w-[1600px] w-full mx-auto">
@@ -467,6 +607,13 @@ export default function ProjectDashboard() {
                   kanbanTasks={kanbanTasks}
                   missions={missions}
                   isProjectLeader={isProjectLeader}
+                  isEditingMetrics={isEditingMetrics}
+                  onToggleEditMetrics={() => setIsEditingMetrics((prev) => !prev)}
+                  metricsForm={metricsForm}
+                  onMetricsFormChange={handleMetricsFormChange}
+                  onSaveMetrics={handleSaveMetrics}
+                  isSavingMetrics={isSavingMetrics}
+                  metricsError={metricsError}
                 />
               ) : (
                 <ProjectDashboardTabs
@@ -484,6 +631,8 @@ export default function ProjectDashboard() {
                   isSavingClient={isSavingClient}
                   handleCreateClient={handleCreateClient}
                   handleClientFormChange={handleClientFormChange}
+                  deletingClientIndex={deletingClientIndex}
+                  handleDeleteClient={handleDeleteClient}
                   assignableUsers={assignableUsers}
                   newMemberId={newMemberId}
                   setNewMemberId={setNewMemberId}

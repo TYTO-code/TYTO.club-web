@@ -10,11 +10,16 @@ export function potAccountId(countryCode: string): string {
   return `POT:${countryCode}`;
 }
 
+/** Prefixo de destino/origem para o orçamento de uma Polis (`docs/ADMINISTRACAO_POLIS.md` Art. 1º). */
+export function polisAccountId(polisId: string): string {
+  return `POLIS:${polisId}`;
+}
+
 /** Aponta de volta pro registro que originou a entrada — usado pelo "clique
  * para auditar" do Extrato do membro. Opcional: nem toda entrada tem uma
  * origem auditável (ex.: doações não apontam pra nada além de si mesmas). */
 export interface LedgerSourceRef {
-  type: 'mission' | 'dispute' | 'marketplace' | 'loan' | 'project_sale';
+  type: 'mission' | 'dispute' | 'marketplace' | 'loan' | 'project_sale' | 'guarda_pretoriana';
   id: string;
 }
 

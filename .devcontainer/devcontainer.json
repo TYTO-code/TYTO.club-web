@@ -1,0 +1,28 @@
+{
+  "name": "TYTO.club Frontend",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {}
+  },
+  "postCreateCommand": "npm install",
+  "postStartCommand": "echo 'Lembrete: defina VITE_API_URL no .env apontando para a URL pública do Codespace de cada API (ex.: https://<nome-do-codespace-da-api>-3001.app.github.dev) antes de rodar npm run dev.'",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": {
+      "label": "Frontend (Vite)",
+      "onAutoForward": "openPreview"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss"
+      ]
+    }
+  },
+  "remoteEnv": {
+    "BROWSER": "none"
+  }
+}

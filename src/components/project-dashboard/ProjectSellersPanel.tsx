@@ -78,7 +78,7 @@ export default function ProjectSellersPanel({ projectId, approverUid, isAdmin }:
       <div>
         <h2 className="text-lg font-black text-white uppercase tracking-wider">Vendedores</h2>
         <p className="text-xs font-mono text-slate-400">
-          Aprove vínculos de vendedores e vendas registradas para este projeto — cada venda aprovada credita Dracmas ao vendedor.
+          Aprove vínculos de vendedores e vendas registradas para este projeto - cada venda aprovada credita Dracmas ao vendedor.
         </p>
       </div>
 

@@ -12,7 +12,7 @@ export default function CreditoPage() {
   const [mode, setMode] = useState<CreditoMode>('emergency');
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-emerald-500/30">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-emerald-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20" />
 
       <Navbars />
@@ -26,7 +26,7 @@ export default function CreditoPage() {
             </h1>
           </div>
           <p className="text-sm text-slate-500 mb-8">
-            O Pote Nacional do seu país como credor exclusivo — proteção contra suspensão e financiamento de
+            O Pote Nacional do seu país como credor exclusivo - proteção contra suspensão e financiamento de
             projetos, sempre com juros retornando integralmente ao Pote.
           </p>
 

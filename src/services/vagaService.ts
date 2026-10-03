@@ -1,7 +1,7 @@
 import { auth } from './firebase';
+import { API_URL } from './api';
 import type { Vaga } from '../types/vaga';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 const VAGAS_API = `${API_URL}/api/vagas`;
 
 interface ApiResponse<T> {

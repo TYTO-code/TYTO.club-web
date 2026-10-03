@@ -14,7 +14,7 @@ function formatDueDate(dueDate: unknown): string {
   if (dueDate && typeof dueDate === 'object' && 'toDate' in dueDate && typeof (dueDate as { toDate: unknown }).toDate === 'function') {
     return (dueDate as { toDate: () => Date }).toDate().toLocaleDateString('pt-BR');
   }
-  return '—';
+  return '-';
 }
 
 /** Fila de aprovação de Financiamento de Projeto (Simulador de Crédito Nacional) — mesmo padrão de `MintApprovalQueue.tsx`, mas o Ledger grava `GRANT`, não `TRANSFER`. */
@@ -67,17 +67,17 @@ export default function LoanApprovalQueue({ countryCode, representativeUid, onAu
   };
 
   return (
-    <div className="p-5 rounded-xl bg-violet-500/[0.04] border border-violet-500/20">
+    <div className="hud-corners-cyan p-5 bg-violet-500/[0.04] border border-violet-500/20">
       <div className="flex items-center justify-between mb-1">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
           <Landmark className="w-4 h-4 text-violet-400" />
-          Financiamento de Projeto — Simulador de Crédito Nacional
+          Financiamento de Projeto - Simulador de Crédito Nacional
         </h3>
         <span className="text-[10px] font-mono uppercase tracking-widest text-violet-400 bg-violet-500/10 border border-violet-500/20 px-2 py-0.5 rounded-md">
           {loans.length} pendente(s)
         </span>
       </div>
-      <p className="text-xs text-slate-500 mb-4">Empréstimo do Pote ao membro — juros retornam integralmente ao Pote no repagamento.</p>
+      <p className="text-xs text-slate-500 mb-4">Empréstimo do Pote ao membro - juros retornam integralmente ao Pote no repagamento.</p>
 
       {loading ? (
         <p className="text-sm text-slate-500 font-mono text-center py-6">Carregando...</p>

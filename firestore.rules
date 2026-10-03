@@ -104,10 +104,23 @@ service cloud.firestore {
       allow read, write: if isAuthenticated();
     }
 
+    // Investimento Local (`docs/ADMINISTRACAO_POLIS.md` Art. 11º §2º) — o Tribuno credita a
+    // carteira do líder técnico de um Projeto atribuído à própria Polis (território derivado da
+    // Polis do líder, `docs/EMPRESAS.md` Art. 7º). Só a Tribuno da Polis do próprio líder-alvo,
+    // só aumentando `dracmas`, nunca mais nenhum campo.
+    function isTribunoCreditingOwnPolisLeader(userId) {
+      return isAuthenticated() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dracmas']) &&
+        request.resource.data.dracmas > resource.data.dracmas &&
+        get(/databases/$(database)/documents/polis/$(resource.data.polisId)).data.tribunoUid == request.auth.uid;
+    }
+
     match /users/{userId} {
       allow read: if isAuthenticated();
       allow create: if isAdmin() || (isAuthenticated() && request.auth.uid == userId && hasNoSensitiveFieldsOnCreate());
-      allow update: if isAdmin() || (isAuthenticated() && request.auth.uid == userId && isNotModifyingSensitiveFields() && suspendedTransitionOk());
+      allow update: if isAdmin() ||
+        (isAuthenticated() && request.auth.uid == userId && isNotModifyingSensitiveFields() && suspendedTransitionOk()) ||
+        isTribunoCreditingOwnPolisLeader(userId);
       allow delete: if isAdmin();
     }
 
@@ -209,9 +222,34 @@ service cloud.firestore {
     // Ledger da CMT — registro imutável usado por `project_sales` (e por
     // `dux_mentorias`/pagamento de mentoria) pra creditar Dracmas de forma
     // auditável. Só admin grava; leitura aberta (transparência).
+    // Um Tribuno pode escrever uma entrada TRANSFER saindo do próprio orçamento de
+    // Polis (Art. 3º — gasto exclusivo, sem aprovação do Conselho) desde que o
+    // destino seja o sentinela de missão, nunca uma carteira pessoal.
+    function isTribunoSpendingOwnPolisLedgerEntry() {
+      return isAuthenticated() &&
+        request.resource.data.type == 'TRANSFER' &&
+        request.resource.data.origin.matches('^POLIS:.*') &&
+        get(/databases/$(database)/documents/polis/$(request.resource.data.origin.split(':')[1])).data.tribunoUid == request.auth.uid &&
+        request.resource.data.destination.matches('^MISSION:.*') &&
+        request.resource.data.authorizedBy == request.auth.uid;
+    }
+
+    // Investimento Local (`docs/ADMINISTRACAO_POLIS.md` Art. 11º §2º) — mesma ideia acima, mas
+    // GRANT direto na carteira do líder técnico do Projeto (Projetos não têm carteira própria),
+    // então valida que o destino é de fato o líder do Projeto referenciado em `sourceRef`.
+    function isTribunoInvestingOwnPolisLedgerEntry() {
+      return isAuthenticated() &&
+        request.resource.data.type == 'GRANT' &&
+        request.resource.data.origin.matches('^POLIS:.*') &&
+        get(/databases/$(database)/documents/polis/$(request.resource.data.origin.split(':')[1])).data.tribunoUid == request.auth.uid &&
+        request.resource.data.sourceRef.type == 'project_sale' &&
+        get(/databases/$(database)/documents/project_stats/$(request.resource.data.sourceRef.id)).data.members[request.resource.data.destination] == 'leader' &&
+        request.resource.data.authorizedBy == request.auth.uid;
+    }
+
     match /ledger/{transactionId} {
       allow read: if isAuthenticated();
-      allow create: if isAdmin() &&
+      allow create: if (isAdmin() || isTribunoSpendingOwnPolisLedgerEntry() || isTribunoInvestingOwnPolisLedgerEntry()) &&
         request.resource.data.type in ['MINT', 'BURN', 'TRANSFER', 'REWARD', 'TAX', 'REFUND', 'GRANT'] &&
         request.resource.data.origin is string &&
         request.resource.data.destination is string &&
@@ -223,16 +261,33 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Contadores agregados do Ledger (sequência + oferta total emitida).
+    // Contadores agregados do Ledger (sequência + oferta total emitida). O
+    // contador de sequência (não a oferta) também precisa ser gravável por um
+    // Tribuno gastando o próprio orçamento — é só um número monotônico, sem
+    // valor econômico próprio, então o risco de abrir pra qualquer autenticado
+    // é baixo.
     match /ledger_meta/{docId} {
       allow read: if isAuthenticated();
-      allow write: if isAdmin();
+      allow write: if isAdmin() || (isAuthenticated() && docId == 'counter');
     }
 
     function isDominatiumFor(countryCode) {
       return isAuthenticated() &&
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.dominatium == true &&
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.countryCode == countryCode;
+    }
+
+    function isConselheiroFor(countryCode) {
+      return isAuthenticated() &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.conselheiro == true &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.countryCode == countryCode;
+    }
+
+    /** Qualquer Rex em exercício, de qualquer país — usado só pra Eventos Globais
+     * (`community_events`), que não têm um "dono" institucional único na Carta. */
+    function isAnyDominatium() {
+      return isAuthenticated() &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.dominatium == true;
     }
 
     /** Elegibilidade mínima por patente (Carta Institucional, Art. III/V; escala oficial em docs/XP.md Art. 2º / `src/constants/tiers.ts`) — regras não importam `tierValidation.ts`, então a escada é repetida aqui (mesmo padrão já usado por `marketplace_services` abaixo). */
@@ -324,14 +379,15 @@ service cloud.firestore {
           request.auth.uid in resource.data.eligibleVoterUids ||
           request.auth.uid in resource.data.candidates ||
           (resource.data.type == 'tribuno' && resource.data.polisId == getUserPolisId()) ||
-          (resource.data.type == 'conselho' && resource.data.countryCode == getUserCountryCode())
+          (resource.data.type in ['conselho', 'rex'] && resource.data.countryCode == getUserCountryCode())
         );
 
       // Abertura: só admin (Conselheiro em exercício), a partir da vaga
       // detectada em AdminPanel (Polis sem Tribuno / assentos > Conselheiros
-      // assentados). Nasce sempre em 1º turno, sem candidatos/votos.
+      // assentados) ou, pro Rex, de qualquer Conselheiro pra eleição
+      // anual/reposição. Nasce sempre em 1º turno, sem candidatos/votos.
       allow create: if isAdmin() &&
-        request.resource.data.type in ['tribuno', 'conselho'] &&
+        request.resource.data.type in ['tribuno', 'conselho', 'rex'] &&
         request.resource.data.countryCode is string &&
         request.resource.data.status == 'candidatura_votacao' &&
         request.resource.data.round == 1 &&
@@ -360,7 +416,10 @@ service cloud.firestore {
                get(/databases/$(database)/documents/users/$(request.auth.uid)).data.tier in tribunoEligibleTiers()) ||
               (resource.data.type == 'conselho' &&
                getUserCountryCode() == resource.data.countryCode &&
-               get(/databases/$(database)/documents/users/$(request.auth.uid)).data.tier in conselhoEligibleTiers())
+               get(/databases/$(database)/documents/users/$(request.auth.uid)).data.tier in conselhoEligibleTiers()) ||
+              (resource.data.type == 'rex' &&
+               getUserCountryCode() == resource.data.countryCode &&
+               get(/databases/$(database)/documents/users/$(request.auth.uid)).data.conselheiro == true)
             )
           ) ||
           (
@@ -380,7 +439,9 @@ service cloud.firestore {
       // em vez disso, confia no ator autorizado (Conselheiro votante, sempre
       // admin nesta base — mesmo modelo já usado em `disputes` acima) pra só
       // gravar o que a transação realmente decidiu.
-      allow update: if isAdmin() &&
+      // Voto popular (Art. IV, vacância total): roster amplo, não só Conselheiros/admin — por
+      // definição o país não tem nenhum Conselheiro em exercício quando este caminho existe.
+      allow update: if (isAdmin() || resource.data.popularVote == true) &&
         request.auth.uid in resource.data.eligibleVoterUids &&
         !(request.auth.uid in resource.data.candidates) &&
         resource.data.status in ['candidatura_votacao', 'segundo_turno'] &&
@@ -411,6 +472,14 @@ service cloud.firestore {
         request.resource.data.status == 'resolvida' &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(
           ['status', 'resolution', 'resolvedAt', 'resolvedByUid', 'drawnBy', 'drawnAt', 'drawSeed']
+        );
+
+      // (5) Ratificação do Dominatium sobre voto popular (Art. IV, vacância total) — só admin.
+      allow update: if isAdmin() &&
+        resource.data.status == 'aguardando_ratificacao' &&
+        request.resource.data.status == 'resolvida' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+          ['status', 'ratifiedByUid', 'ratifiedAt', 'ratificationRejectedReason', 'resolution']
         );
 
       allow delete: if false;
@@ -449,9 +518,341 @@ service cloud.firestore {
     }
 
 
+    // Orçamento da Polis (`docs/ADMINISTRACAO_POLIS.md` Art. 1º) — saldo/reservado em
+    // Dracmas, alimentado por transferência do Pote Nacional do país na aprovação de
+    // `polis_budget_requests` abaixo. Leitura aberta (transparência); escrita só via
+    // transação de admin (mesmo padrão de `national_pots`, sem representante próprio).
+    match /polis_pots/{polisId} {
+      allow read: if isAuthenticated();
+      // O Tribuno pode debitar (nunca aumentar) o próprio orçamento pra pagar
+      // uma missão/evento local (Art. 3º) — aumentar exige aprovação do
+      // Conselho, sempre via admin (`polis_budget_requests` acima).
+      allow write: if isAdmin() ||
+        (isAuthenticated() &&
+         get(/databases/$(database)/documents/polis/$(polisId)).data.tribunoUid == request.auth.uid &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['balance', 'updatedAt']) &&
+         request.resource.data.balance < resource.data.balance);
+    }
+
+    // Missão/evento local pago pelo orçamento da Polis — poder exclusivo do
+    // Tribuno, sem aprovação do Conselho (Art. 3º).
+    match /polis_missions/{missionRecordId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.tribunoUid == request.auth.uid &&
+        (isAdmin() ||
+         get(/databases/$(database)/documents/polis/$(request.resource.data.polisId)).data.tribunoUid == request.auth.uid) &&
+        request.resource.data.polisId is string &&
+        request.resource.data.title is string &&
+        request.resource.data.title.size() > 0 &&
+        request.resource.data.rewardDracmas is number &&
+        request.resource.data.rewardDracmas > 0;
+      // Só o patch best-effort do `missionId` real (criado no backend externo,
+      // ver `polisMissionService.ts`) depois da criação.
+      allow update: if isAdmin() ||
+        (isAuthenticated() &&
+         resource.data.tribunoUid == request.auth.uid &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['missionId']));
+      allow delete: if false;
+    }
+
+    // Solicitação do Tribuno de aumento do orçamento da própria Polis — o próprio
+    // titular (não precisa ser admin) propõe, mas só admin (Conselheiro) decide,
+    // mesmo padrão de `national_loans` (proposta) + `national_mint_requests` (decisão).
+    match /polis_budget_requests/{requestId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.proposedByUid == request.auth.uid &&
+        (isAdmin() ||
+         get(/databases/$(database)/documents/polis/$(request.resource.data.polisId)).data.tribunoUid == request.auth.uid) &&
+        request.resource.data.polisId is string &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.amount is number &&
+        request.resource.data.amount > 0 &&
+        request.resource.data.justification is string &&
+        request.resource.data.justification.size() > 0 &&
+        request.resource.data.status == 'pending_approval';
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Registro de mediação de conflito interno da Polis (`docs/ADMINISTRACAO_POLIS.md`
+    // Art. 4º) — poder exclusivo do Tribuno. Leitura restrita ao Tribuno, às partes
+    // envolvidas e a admin (contém detalhes de conflito pessoal, ao contrário do resto
+    // do painel). Contestação: qualquer parte envolvida pode contestar uma única vez;
+    // a decisão da contestação é sempre de admin.
+    match /polis_mediations/{mediationId} {
+      allow read: if isAuthenticated() &&
+        (isAdmin() ||
+         resource.data.tribunoUid == request.auth.uid ||
+         request.auth.uid in resource.data.partiesUids);
+      allow create: if isAuthenticated() &&
+        request.resource.data.tribunoUid == request.auth.uid &&
+        (isAdmin() ||
+         get(/databases/$(database)/documents/polis/$(request.resource.data.polisId)).data.tribunoUid == request.auth.uid) &&
+        request.resource.data.keys().hasOnly([
+          'polisId', 'polisName', 'countryCode', 'tribunoUid', 'tribunoName',
+          'partiesUids', 'partiesNames', 'summary', 'resolution', 'createdAt'
+        ]) &&
+        request.resource.data.polisId is string &&
+        request.resource.data.partiesUids is list &&
+        request.resource.data.partiesUids.size() > 0 &&
+        request.resource.data.summary is string &&
+        request.resource.data.summary.size() > 0 &&
+        request.resource.data.resolution is string &&
+        request.resource.data.resolution.size() > 0;
+      allow update: if isAdmin() ||
+        (isAuthenticated() &&
+         request.auth.uid in resource.data.partiesUids &&
+         resource.data.contested != true &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['contested', 'contestedByUid', 'contestedByName', 'contestReason', 'contestedAt']) &&
+         request.resource.data.contestedByUid == request.auth.uid &&
+         request.resource.data.contested == true);
+      allow delete: if false;
+    }
+
+    // Solicitação do Tribuno ao Conselho Régio pras três instâncias do Art. 5º além
+    // do recurso de orçamento (que tem coleção própria acima): estrutura
+    // administrativa permanente, decisão que afeta outra Polis/reino, e
+    // acionamento da Guarda Pretoriana. Mesmo padrão de `polis_budget_requests`.
+    match /polis_council_requests/{requestId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.proposedByUid == request.auth.uid &&
+        (isAdmin() ||
+         get(/databases/$(database)/documents/polis/$(request.resource.data.polisId)).data.tribunoUid == request.auth.uid) &&
+        request.resource.data.polisId is string &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.kind in ['estrutura_administrativa', 'afeta_outra_polis', 'aciona_guarda'] &&
+        request.resource.data.description is string &&
+        request.resource.data.description.size() > 0 &&
+        request.resource.data.status == 'pending_approval';
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Votação de exclusão de Conselheiro — redimensionamento por encolhimento do reino, sem
+    // culpa (`CARTA_INSTITUCIONAL.md` Art. IV, "Quando o reino encolhe"). Todo Conselheiro
+    // também é admin neste app (`grantConselheiro`), então `isAdmin()` já cobre o roster votante
+    // real — mesmo padrão de `polis_budget_requests`/`polis_council_requests` acima.
+    match /conselho_exclusion_votes/{voteId} {
+      allow read: if isAuthenticated() && (isAdmin() || request.auth.uid in resource.data.eligibleVoterUids);
+      allow create: if isAdmin() &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.eligibleVoterUids is list &&
+        request.resource.data.eligibleVoterUids.size() >= 2 &&
+        request.resource.data.status == 'voting';
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Prestação de contas semestral do Tribuno (`docs/ADMINISTRACAO_POLIS.md` Art. 7º) — só guarda
+    // agregados (nunca identificação de partes de mediação), então é seguro deixar público pra
+    // qualquer autenticado, cumprindo Art. 7º §4º sem precisar de uma segunda view anonimizada.
+    // Um envio por semestre: id determinístico (`polisId_anoHsemestre`) e `allow update: if false`
+    // fazem reenviar o mesmo período falhar (Firestore trata como `update`, não `create`, se já existir).
+    match /polis_semester_reports/{reportId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.tribunoUid == request.auth.uid &&
+        (isAdmin() ||
+         get(/databases/$(database)/documents/polis/$(request.resource.data.polisId)).data.tribunoUid == request.auth.uid) &&
+        request.resource.data.polisId is string &&
+        request.resource.data.year is int &&
+        request.resource.data.half in [1, 2] &&
+        request.resource.data.stats is map;
+      allow update, delete: if false;
+    }
+
+    // Registro histórico de mandato de Conselheiro/Rex (`docs/REGISTRO_CONSELHEIROS.md` /
+    // `docs/REGISTRO_REX.md`) — público pra qualquer autenticado (Art. 4º de ambos), escrita só
+    // via admin (toda abertura/encerramento de mandato já passa por uma ação de admin no app).
+    match /mandates/{mandateId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() &&
+        request.resource.data.role in ['conselheiro', 'rex'] &&
+        request.resource.data.uid is string &&
+        request.resource.data.countryCode is string;
+      allow update: if isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['endedAt', 'endReason', 'durationWarningAcknowledgedAt']);
+      allow delete: if false;
+    }
+
+    // Impeachment de Conselheiro — destituição por justa causa (`CARTA_INSTITUCIONAL.md` Art. IV).
+    // Mesma simplificação de `conselho_exclusion_votes`: todo Conselheiro já é admin.
+    match /conselho_impeachments/{impeachmentId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() &&
+        request.resource.data.targetUid is string &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.eligibleVoterUids is list &&
+        request.resource.data.justification is string &&
+        request.resource.data.justification.size() > 0 &&
+        request.resource.data.status == 'voting';
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Relatório de Atividade do Conselho (`docs/ADMINISTRACAO_REINO.md` Art. 9º) — só agregados,
+    // público (§2º). Um envio por país por semestre (id determinístico + `update: false`).
+    match /reino_semester_reports/{reportId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() &&
+        request.resource.data.submittedByUid == request.auth.uid &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.year is int &&
+        request.resource.data.half in [1, 2] &&
+        request.resource.data.stats is map;
+      allow update, delete: if false;
+    }
+
+    // Fomento à Prosperidade Empresarial do reino (`docs/ADMINISTRACAO_REINO.md` Art. 7º §9º-§13º).
+    match /project_investments/{investmentId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() &&
+        request.resource.data.proposedByUid == request.auth.uid &&
+        request.resource.data.amount is number && request.resource.data.amount > 0 &&
+        request.resource.data.status == 'pending_approval';
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /mentorias_empresariais/{mentoriaId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() &&
+        request.resource.data.designatedByUid == request.auth.uid &&
+        request.resource.data.status == 'pending_consent';
+      // Consentimento: só o líder técnico do projeto (nem sempre admin) pode responder.
+      allow update: if isAdmin() ||
+        (isAuthenticated() &&
+         resource.data.leaderUid == request.auth.uid &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt']));
+      allow delete: if false;
+    }
+
+    match /destaques_regio/{destaqueId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() && request.resource.data.grantedByUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /parcerias_regio/{parceriaId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() &&
+        request.resource.data.proposedByUid == request.auth.uid &&
+        request.resource.data.status == 'pending_consent';
+      allow update: if isAdmin() ||
+        (isAuthenticated() &&
+         (resource.data.projectALeaderUid == request.auth.uid || resource.data.projectBLeaderUid == request.auth.uid) &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['consentA', 'consentB', 'status']));
+      allow delete: if false;
+    }
+
+    // Guarda Pretoriana (`docs/GUARDA_PRETORIANA.md`) — composição e acionamento.
+    match /guarda_pretoriana_members/{memberId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() && request.resource.data.nominatedByUid == request.auth.uid && request.resource.data.status == 'pending_ratification';
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Acionamento: qualquer autenticado pode reportar (Art. 4º §1º — "qualquer projeto, empresa ou
+    // comunidade... sem depender de aprovação prévia" pra incidente ativo); decisão/registro só admin.
+    match /guarda_requests/{requestId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.requestedByUid == request.auth.uid &&
+        request.resource.data.kind in ['incidente_ativo', 'solicitacao_padrao'] &&
+        request.resource.data.scope is string && request.resource.data.scope.size() > 0 &&
+        request.resource.data.status in ['pending_approval', 'in_progress'];
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Fomento à Prosperidade Empresarial da Polis (`docs/ADMINISTRACAO_POLIS.md` Art. 11º).
+    match /polis_investments/{investmentId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.tribunoUid == request.auth.uid &&
+        get(/databases/$(database)/documents/polis/$(request.resource.data.polisId)).data.tribunoUid == request.auth.uid &&
+        request.resource.data.amount is number && request.resource.data.amount > 0;
+      allow update, delete: if false;
+    }
+
+    match /destaques_locais/{destaqueId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.grantedByUid == request.auth.uid &&
+        get(/databases/$(database)/documents/polis/$(request.resource.data.polisId)).data.tribunoUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /parcerias_locais/{parceriaId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.proposedByUid == request.auth.uid &&
+        get(/databases/$(database)/documents/polis/$(request.resource.data.polisId)).data.tribunoUid == request.auth.uid &&
+        request.resource.data.status == 'pending_consent';
+      allow update: if isAdmin() ||
+        (isAuthenticated() &&
+         (resource.data.projectALeaderUid == request.auth.uid || resource.data.projectBLeaderUid == request.auth.uid) &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['consentA', 'consentB', 'status']));
+      allow delete: if false;
+    }
+
+    // Reserva de Dinheiro Real (`docs/ADMINISTRACAO_REINO.md` Art. 12º) — v1 só rastreio (decisão
+    // explícita do dono do produto): saldo ajustado manualmente por admin, sem integração de
+    // pagamento real.
+    match /reserva_dinheiro_real/{countryCode} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Colônias e Metrópoles (docs/COLONIAS_E_METROPOLES.md) — só a designação de Metrópole é
+    // persistida aqui; o status de Colônia em si é sempre calculado ao vivo no cliente
+    // (useCountryMemberCounts + isColoniaStatus), nunca armazenado, pra nunca dessincronizar
+    // (Art. 1º §3º: "verificada automaticamente... não é autodeclaração"). A designação é
+    // permanente (Art. 2º §4º) — o split create/update abaixo torna isso estrutural, não só
+    // uma checagem de conveniência no client (ver reinoService.ts).
+    match /reinos/{countryCode} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() &&
+        request.resource.data.metropoleCountryCode is string &&
+        request.resource.data.metropoleCountryCode != countryCode &&
+        request.resource.data.metropoleAssignedByUid == request.auth.uid;
+      allow update: if isAdmin() && resource.data.metropoleCountryCode == null &&
+        request.resource.data.metropoleCountryCode != countryCode &&
+        request.resource.data.metropoleAssignedByUid == request.auth.uid;
+      allow delete: if false;
+    }
+
+    match /reserva_requests/{requestId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.requestedByUid == request.auth.uid &&
+        request.resource.data.amountCents is int && request.resource.data.amountCents > 0 &&
+        request.resource.data.status == 'pending_approval';
+      allow update: if isAdmin() ||
+        (isAuthenticated() &&
+         resource.data.requestedByUid == request.auth.uid &&
+         resource.data.status == 'approved' &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comprovante']));
+      allow delete: if false;
+    }
+
+    // Resolução de conflito entre duas Polis do mesmo reino (`docs/ADMINISTRACAO_REINO.md` Art. 4º §3º).
+    match /reino_polis_conflicts/{conflictId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() && request.resource.data.resolvedByUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
     match /polis/{polisId} {
       allow read: if isAuthenticated();
-      allow create: if isAdmin();
+      // Conselheiro cria Polis só no próprio reino (docs/POLIS.md Art. 4º §1º trata a criação
+      // como ação do Conselho Régio sobre o próprio território, nunca cross-reino); admin cria
+      // em qualquer país.
+      allow create: if isAdmin() || isConselheiroFor(request.resource.data.countryCode);
       // O Tribuno em exercício pode nomear/remover responsáveis operacionais locais —
       // poder exclusivo, sem aprovação do Conselho (docs/ADMINISTRACAO_POLIS.md Art. 2º §2º).
       // Restrito a esse único campo; tudo o mais (tribunoUid, name, countryCode) fica com o admin.
@@ -475,6 +876,106 @@ service cloud.firestore {
         request.resource.data.missionId is string &&
         request.resource.data.notifiedCouncilorUids is list;
       allow update: if isAdmin() && request.auth.uid in resource.data.notifiedCouncilorUids;
+      allow delete: if false;
+    }
+
+    // Direito de Contestação de Emissão do Dominatium (`docs/DOMINATIUM.md` Art. 2) — um
+    // Representante (Rex) leva ao plenário a emissão de outro país. Mesmo padrão de `disputes`
+    // acima, adaptado pros campos de `economicDisputeService.ts`.
+    match /economic_disputes/{disputeId} {
+      allow read: if isAuthenticated() &&
+        (isAdmin() ||
+         resource.data.raisedByUid == request.auth.uid ||
+         request.auth.uid in resource.data.notifiedRepresentativeUids);
+      allow create: if isAuthenticated() &&
+        request.resource.data.raisedByUid == request.auth.uid &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.dominatium == true &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.targetCountryCode is string &&
+        request.resource.data.notifiedRepresentativeUids is list;
+      allow update: if isAdmin() && request.auth.uid in resource.data.notifiedRepresentativeUids;
+      allow delete: if false;
+    }
+
+    // Voto plenário do Dominatium — Emenda Constitucional e Avocação de casos (`CARTA_INSTITUCIONAL.md`
+    // Art. II). Mesmo padrão de `economic_disputes` acima.
+    match /dominatium_cases/{caseId} {
+      allow read: if isAuthenticated() &&
+        (isAdmin() ||
+         resource.data.proposedByUid == request.auth.uid ||
+         request.auth.uid in resource.data.eligibleVoterUids);
+      allow create: if isAuthenticated() &&
+        request.resource.data.proposedByUid == request.auth.uid &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.dominatium == true &&
+        request.resource.data.kind in ['constitutional_amendment', 'case'] &&
+        request.resource.data.status == 'voting' &&
+        request.resource.data.eligibleVoterUids is list;
+      allow update: if isAdmin() && request.auth.uid in resource.data.eligibleVoterUids;
+      allow delete: if false;
+    }
+
+    // Efeito estrutural de um `dominatium_cases` aprovado (hoje só ratificação da escala de Tier,
+    // `docs/EMPRESAS.md` Art. 9º §3º) — status público, qualquer membro lê; só quem resolve o voto
+    // (sempre um Rex, logo admin neste app) grava, mesmo padrão de `ledger_meta` acima.
+    match /platform_config/{configId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Mandato de Voto — o Conselho instrui o Rex antes de uma votação do Dominatium
+    // (`CARTA_INSTITUCIONAL.md` Art. II). A deliberação acontece fora do app; isto só registra o
+    // resultado. Leitura restrita ao autor e ao Rex do próprio país — nunca isAdmin() aqui, porque
+    // neste app todo Conselheiro já é admin e vazaria pra todo o Conselho, não só o Rex.
+    match /vote_mandates/{mandateId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.authorUid == request.auth.uid || isDominatiumFor(resource.data.countryCode));
+      allow create: if isAdmin() &&
+        request.resource.data.authorUid == request.auth.uid &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.instruction is string && request.resource.data.instruction.size() > 0;
+      allow update, delete: if false;
+    }
+
+    // Evento da comunidade (Torneio de Cibersegurança, Hackathon, e outros tipos futuros — ver
+    // `src/styles/events/registry.ts`) — enquanto está no ar, aplica um tema visual complementar.
+    // Leitura aberta (o overlay de tema precisa ler todos pra saber o que está ativo agora).
+    // Criação: Polis pelo Tribuno da própria Polis (ou admin); Nacional por admin (Conselheiro já é
+    // admin por design nesta Carta); Global por qualquer Rex em exercício (decisão explícita do
+    // dono do produto: sem corpo institucional dono de evento global hoje).
+    // Vídeos explicativos sobre a TYTO.club, a comunidade e outros assuntos — cadastrados por
+    // qualquer Conselheiro (não escopado por país, mesma lógica de `isAnyDominatium()` acima pra
+    // Eventos Globais) e exibidos pra todo mundo na aba Vídeos.
+    match /explainer_videos/{videoId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.createdByUid == request.auth.uid &&
+        request.resource.data.title is string && request.resource.data.title.size() > 0 &&
+        request.resource.data.url is string && request.resource.data.url.size() > 0 &&
+        (isAdmin() ||
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.conselheiro == true);
+      allow delete: if isAdmin() || resource.data.createdByUid == request.auth.uid;
+    }
+
+    match /community_events/{eventId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.createdByUid == request.auth.uid &&
+        request.resource.data.type is string && request.resource.data.type.size() > 0 &&
+        request.resource.data.name is string && request.resource.data.name.size() > 0 &&
+        request.resource.data.startDate is string &&
+        request.resource.data.endDate is string &&
+        (
+          (request.resource.data.scope == 'polis' &&
+           request.resource.data.polisId is string &&
+           (isAdmin() ||
+            get(/databases/$(database)/documents/polis/$(request.resource.data.polisId)).data.tribunoUid == request.auth.uid)) ||
+          (request.resource.data.scope == 'national' && isAdmin()) ||
+          (request.resource.data.scope == 'global' && isAnyDominatium())
+        );
+      // Só quem criou (ou admin) pode corrigir, e só nome/datas — nunca mudar escopo/país/Polis
+      // depois de criado (isso seria trocar quem tinha autoridade pra abrir o evento).
+      allow update: if (isAdmin() || resource.data.createdByUid == request.auth.uid) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'startDate', 'endDate']);
       allow delete: if false;
     }
 

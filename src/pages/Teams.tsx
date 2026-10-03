@@ -58,7 +58,7 @@ export default function TeamsPage() {
   }, [projects])
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-cyan-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20"></div>
 
       <Navbars />
@@ -80,7 +80,7 @@ export default function TeamsPage() {
               <div>
                 <h1 className="text-3xl font-black text-white uppercase tracking-tighter">Equipes</h1>
                 <p className="text-xs font-mono text-slate-400 mt-1">
-                  Ranking de projetos pelo IPT (Índice de Progresso do Projeto) — ARR, growth, retenção, ROI, CAC/LTV e eficiência de caixa.
+                  Ranking de projetos pelo IPT (Índice de Progresso do Projeto) - ARR, growth, retenção, ROI, CAC/LTV e eficiência de caixa.
                 </p>
               </div>
             </div>
@@ -103,7 +103,7 @@ export default function TeamsPage() {
               {ranking.map(({ project, result }, index) => (
                 <div
                   key={project.id}
-                  className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-amber-500/30 transition-all"
+                  className="hud-corners-amber p-5 bg-white/[0.03] border border-amber-500/15 hover:border-amber-500/40 transition-all"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:justify-between">
                     <div className="flex items-center gap-4 min-w-0">

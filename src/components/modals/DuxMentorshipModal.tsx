@@ -49,7 +49,7 @@ export default function DuxMentorshipModal({ dux, mentee, onClose }: DuxMentorsh
         </div>
         <p className="text-xs text-slate-400 mb-5">
           Escolha uma missão em que {mentee.name} está inscrito(a). Ao registrar, você recebe
-          +40% do XP e +40% dos Dracmas da missão quando ela for concluída — mas só depois que{' '}
+          +40% do XP e +40% dos Dracmas da missão quando ela for concluída - mas só depois que{' '}
           {mentee.name} confirmar a mentoria.
         </p>
 

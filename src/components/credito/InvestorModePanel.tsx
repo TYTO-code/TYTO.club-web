@@ -143,7 +143,7 @@ export default function InvestorModePanel({ uid, name, countryCode, xp, isConsel
           <h3 className="text-sm font-bold text-white">Simulador de Financiamento de Projeto</h3>
         </div>
         <p className="text-xs text-slate-500 mb-5">
-          O limite é calculado pelo IPT do projeto e pelo seu XP — quanto melhor o desempenho técnico, maior a
+          O limite é calculado pelo IPT do projeto e pelo seu XP - quanto melhor o desempenho técnico, maior a
           "garantia" de que o projeto vai gerar valor pra pagar o empréstimo.
         </p>
 

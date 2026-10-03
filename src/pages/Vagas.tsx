@@ -22,7 +22,7 @@ export default function VagasPage() {
   const [selectedVaga, setSelectedVaga] = useState<Vaga | null>(null);
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-cyan-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20"></div>
 
       <Navbars />
@@ -72,10 +72,10 @@ export default function VagasPage() {
                   <button
                     key={vaga.id}
                     onClick={() => setSelectedVaga(vaga)}
-                    className={`text-left p-5 rounded-xl border transition-all group relative overflow-hidden ${
+                    className={`text-left p-5 border transition-all group relative overflow-hidden ${
                       isClosed
                         ? 'bg-black/20 border-white/5 opacity-60'
-                        : 'bg-white/5 border-white/10 hover:border-cyan-500/50 hover:bg-white/[0.07]'
+                        : 'hud-corners-cyan bg-white/5 border-cyan-500/15 hover:border-cyan-500/50 hover:bg-white/[0.07]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3 mb-3">
@@ -190,7 +190,7 @@ export default function VagasPage() {
                 href={selectedVaga.applyUrl ?? `mailto:${selectedVaga.contactEmail}`}
                 target={selectedVaga.applyUrl ? '_blank' : undefined}
                 rel="noopener noreferrer"
-                className="w-full flex items-center justify-center gap-2 py-4 bg-cyan-600 hover:bg-cyan-500 text-white font-black uppercase tracking-widest rounded-xl transition-all"
+                className="mech-button w-full flex items-center justify-center gap-2 py-4 text-cyan-300 font-black uppercase tracking-widest transition-all"
               >
                 <Mail className="w-4 h-4" />
                 {selectedVaga.applyUrl ? t.vagas.apply : t.vagas.contact}
