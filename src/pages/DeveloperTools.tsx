@@ -15,6 +15,8 @@ import {
   Clock,
   Wand2,
   Database,
+  Palette,
+  Dot,
 } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import JsonFormatterTool from '../components/dev-tools/JsonFormatterTool';
@@ -25,6 +27,8 @@ import Base64Tool from '../components/dev-tools/Base64Tool';
 import TimestampConverterTool from '../components/dev-tools/TimestampConverterTool';
 import FakeDataGeneratorTool from '../components/dev-tools/FakeDataGeneratorTool';
 import SqlValidatorTool from '../components/dev-tools/SqlValidatorTool';
+import ThemeSwitcherTool from '../components/dev-tools/ThemeSwitcherTool';
+import HalftoneLabLauncherTool from '../components/dev-tools/HalftoneLabLauncherTool';
 
 interface DevToolDefinition {
   id: string;
@@ -90,6 +94,20 @@ const DEV_TOOLS: DevToolDefinition[] = [
     description: 'Valide a sintaxe e formate consultas SQL em diferentes dialetos.',
     icon: Database,
     Component: SqlValidatorTool,
+  },
+  {
+    id: 'theme',
+    name: 'Seletor de Tema',
+    description: 'Troque entre os temas visuais registrados e veja uma prévia ao vivo.',
+    icon: Palette,
+    Component: ThemeSwitcherTool,
+  },
+  {
+    id: 'halftone-lab',
+    name: 'Halftone Lab',
+    description: 'Demonstração completa do tema Halftone Dots: formação, distorção, botões, scroll reveal.',
+    icon: Dot,
+    Component: HalftoneLabLauncherTool,
   },
 ];
 

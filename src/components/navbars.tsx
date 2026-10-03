@@ -18,7 +18,8 @@ import {
   Vote,
   Gavel,
   Swords,
-  Headphones
+  Headphones,
+  Settings
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
@@ -34,6 +35,7 @@ import NotificationsPanel from './NotificationsPanel';
 import DiscordBridgeModal from './DiscordBridgeModal';
 import { useDiscordBridge } from '../hooks/useDiscordBridge';
 import { BRIDGE_ENABLED } from '../services/discordBridge/config';
+import SettingsModal from './modals/SettingsModal';
 
 const getDynamicProgress = (userXp: number, t: TranslationType) => {
   const withName = (tier: TierConfig) => ({ ...tier, name: t.hierarchyData.ranks[tier.id].name });
@@ -75,6 +77,7 @@ const Navbars = () => {
   const { userData, loading } = useUserData();
   const { t } = useTranslation();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   // Ponte com o Discord: o hook vive aqui para a call continuar com o modal fechado.
@@ -317,7 +320,15 @@ const Navbars = () => {
             )}
           </div>
 
-          <button 
+          <button
+            onClick={() => setIsSettingsOpen(true)}
+            title="Configurações"
+            className="p-2 text-slate-400 hover:text-violet-400 transition-colors"
+          >
+            <Settings size={16} />
+          </button>
+
+          <button
             onClick={() => signOut(auth)}
             className="p-2 text-slate-400 hover:text-red-400 transition-colors"
           >
@@ -325,7 +336,7 @@ const Navbars = () => {
           </button>
         </div>
 
-        <button 
+        <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           className="md:hidden p-2 text-slate-400 hover:text-white transition-colors focus:outline-none"
         >
@@ -337,13 +348,15 @@ const Navbars = () => {
         )}
 
         {isModalOpen && (
-          <EditProfileModal 
-            isOpen={isModalOpen} 
-            onClose={() => setIsModalOpen(false)} 
+          <EditProfileModal
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
             userData={userData}
             userId={auth.currentUser?.uid}
           />
         )}
+
+        {isSettingsOpen && <SettingsModal onClose={() => setIsSettingsOpen(false)} />}
       </div>
 
       {isMobileMenuOpen && (
@@ -535,12 +548,23 @@ const Navbars = () => {
               <span>{t.nav.clickup}</span>
             </a>
             
-            <button 
+            <button
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                setIsSettingsOpen(true);
+              }}
+              className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest text-left mt-2"
+            >
+              <Settings size={16} />
+              <span>Configurações</span>
+            </button>
+
+            <button
               onClick={() => {
                 setIsMobileMenuOpen(false);
                 signOut(auth);
               }}
-              className="flex items-center gap-3 text-red-500/70 hover:text-red-400 py-2 text-xs font-bold uppercase tracking-widest text-left mt-2 pb-8"
+              className="flex items-center gap-3 text-red-500/70 hover:text-red-400 py-2 text-xs font-bold uppercase tracking-widest text-left pb-8"
             >
               <LogOut size={16} />
               <span>{t.nav.logout}</span>
