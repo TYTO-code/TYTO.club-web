@@ -19,6 +19,16 @@ function origem(url: string | undefined): string | null {
   }
 }
 
+/**
+ * Origem HTTP e a do WebSocket correspondente. `connect-src 'https://x'` NÃO
+ * cobre `wss://x`: sem as duas, o navegador bloqueia o WebSocket da ponte.
+ */
+function origemComWebSocket(url: string | undefined): string[] {
+  const http = origem(url);
+  if (!http) return [];
+  return [http, http.replace(/^http/, "ws")];
+}
+
 function lista(valores: (string | null | undefined)[]): string {
   return [...new Set(valores.filter((v): v is string => Boolean(v)))].join(" ");
 }
@@ -44,11 +54,14 @@ export function contentSecurityPolicy(env: Env): string {
     // (ver "Decisões pendentes" no doc). data:/blob: cobrem fotos enviadas.
     "img-src": "'self' data: blob: https:",
     "font-src": "'self' data:",
+    // O áudio da ponte do Discord toca num <audio> ligado a um MediaStream.
+    "media-src": "'self' blob: mediastream:",
     "connect-src": lista([
       "'self'",
       origem(env.VITE_API_URL),
       origem(env.VITE_DUEL_API_URL),
       origem(env.VITE_EMAIL_API_URL),
+      ...origemComWebSocket(env.VITE_BRIDGE_URL),
       "https://identitytoolkit.googleapis.com",
       "https://securetoken.googleapis.com",
       "https://www.googleapis.com",
@@ -78,7 +91,8 @@ export const PERMISSIONS_POLICY = [
   "geolocation=()",
   "gyroscope=()",
   "magnetometer=()",
-  "microphone=()",
+  // A ponte com o Discord usa o microfone: liberado só para o próprio site, nunca para iframes de terceiros.
+  "microphone=(self)",
   "midi=()",
   "payment=()",
   "usb=()",
