@@ -42,6 +42,7 @@ import CarteiraDracmasPage from './pages/CarteiraDracmas';
 import SalesHub from './pages/SalesHub';
 import ResearchLab from './pages/ResearchLab';
 import CandidaturaPage from './pages/Candidatura';
+import HalftoneLab from './pages/HalftoneLab';
 import DuelosPage from './pages/Duelos';
 
 
@@ -196,6 +197,7 @@ const App = () => {
         <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
         <Route path="/hierarquia" element={<HierarquiaPage />} />
         <Route path="/candidatura" element={<CandidaturaPage />} />
+        <Route path="/halftone-lab" element={<HalftoneLab />} />
 
         {/* --- ROTAS PRIVADAS --- */}
         <Route

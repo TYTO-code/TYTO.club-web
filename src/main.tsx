@@ -5,15 +5,18 @@ import App from './App.tsx'
 import './index.css'
 import { LanguageProvider } from './hooks/useTranslation'
 import { AlertModalProvider } from './components/AlertModalProvider'
+import { ThemeProvider } from './hooks/useTheme'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <LanguageProvider>
-      <AlertModalProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </AlertModalProvider>
-    </LanguageProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <AlertModalProvider>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </AlertModalProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   </StrictMode>,
 )
