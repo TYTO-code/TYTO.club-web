@@ -1,3 +1,45 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/**
+ * Fallback do tema — mesmos valores do tema "cyberpunk" em
+ * src/config/themes.ts. É só o estado inicial antes do ThemeProvider montar
+ * e escrever os valores reais via JS (ver src/hooks/useTheme.tsx); evita um
+ * flash de cores erradas no primeiro paint. Se o tema padrão mudar, troque
+ * aqui também.
+ */
+:root {
+  --color-background: 2 6 23;
+  --color-surface: 15 23 42;
+  --color-border: 255 255 255;
+  --color-text-primary: 255 255 255;
+  --color-text-secondary: 203 213 225;
+  --color-text-muted: 100 116 139;
+  --color-accent: 6 182 212;
+  --color-accent-secondary: 139 92 246;
+  --color-on-accent: 255 255 255;
+  --color-success: 16 185 129;
+  --color-warning: 245 158 11;
+  --color-danger: 244 63 94;
+  --color-info: 6 182 212;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --pattern-background-image: none;
+  --pattern-background-size: auto;
+  --pattern-opacity: 0;
+}
+
+/**
+ * Camada de textura do tema ativo (pontos, grade etc. — ver `pattern` em
+ * cada ThemeDefinition). Uso: uma div absolute/fixed cobrindo a área
+ * desejada com className="theme-pattern pointer-events-none".
+ */
+.theme-pattern {
+  background-image: var(--pattern-background-image);
+  background-size: var(--pattern-background-size);
+  opacity: var(--pattern-opacity);
+}
