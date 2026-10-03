@@ -172,9 +172,9 @@ const Navbars = () => {
 
         {/* Barra de Progresso (Exibida apenas do desktop para cima) */}
         <div className="hidden md:flex items-center gap-4 flex-1">
-          <div className="w-full max-w-[200px] h-3 bg-gray-900 overflow-hidden border border-[#8C04EC]/20">
+          <div className="cmd-bar w-full max-w-[200px] h-3">
             <div
-              className="h-full bg-gradient-to-r from-[#8C04EC] to-[#9F1FF2] shadow-[0_0_10px_#8C04EC] transition-all duration-500"
+              className="cmd-bar-fill"
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
@@ -425,9 +425,9 @@ const Navbars = () => {
             </div>
 
             <div className="space-y-1.5 pt-2 border-t border-white/5">
-              <div className="w-full h-2 bg-black rounded-full overflow-hidden border border-[#8C04EC]/10">
+              <div className="cmd-bar w-full h-2">
                 <div
-                  className="h-full bg-gradient-to-r from-[#8C04EC] to-[#9F1FF2] shadow-[0_0_10px_#8C04EC] transition-all duration-500"
+                  className="cmd-bar-fill"
                   style={{ width: `${progressPercentage}%` }}
                 />
               </div>

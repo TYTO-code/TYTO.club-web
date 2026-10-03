@@ -101,8 +101,8 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
               <span className="neon-text text-5xl font-black tracking-tight">{activeProject?.healthScore ?? 0}</span>
               <span className="text-slate-500 font-mono text-xs">/100</span>
             </div>
-            <div className="w-full bg-slate-950 h-1.5 mt-4 overflow-hidden p-[1px] border border-cyan-500/20">
-              <div className="bg-gradient-to-r from-cyan-500 to-cyan-300 h-full" style={{ width: `${activeProject?.healthScore ?? 0}%` }}></div>
+            <div className="cmd-bar w-full h-1.5 mt-4">
+              <div className="cmd-bar-fill" style={{ width: `${activeProject?.healthScore ?? 0}%` }}></div>
             </div>
           </div>
           <div className="holo-divider my-4 opacity-60" />

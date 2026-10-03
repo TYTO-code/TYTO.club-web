@@ -103,8 +103,8 @@ export default function SalesHubDashboard() {
                 <span className="text-slate-400">Progresso</span>
                 <span className="font-bold text-white">{formatCurrencyBRL(monthRevenue)} / {formatCurrencyBRL(goal.targetValue)}</span>
               </div>
-              <div className="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-white/10">
-                <div className="bg-gradient-to-r from-violet-500 to-fuchsia-600 h-full rounded-full transition-all" style={{ width: `${goal.progressPercent}%` }} />
+              <div className="cmd-bar w-full h-2.5">
+                <div className="cmd-bar-fill" style={{ width: `${goal.progressPercent}%` }} />
               </div>
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <StatTile label="Percentual Atingido" value={`${goal.progressPercent.toFixed(0)}%`} tone="violet" />

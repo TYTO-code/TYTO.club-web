@@ -122,9 +122,9 @@ export default function UserProfile({ user }: UserProfileProps) {
           )}
         </div>
         
-        <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-800">
+        <div className="cmd-bar relative h-2 w-full">
           <div 
-            className="h-full bg-gradient-to-r from-cyan-600 to-cyan-400 transition-all duration-1000 ease-out shadow-[0_0_10px_rgba(6,182,212,0.5)]"
+            className="cmd-bar-fill"
             style={{ width: `${progress}%` }}
           />
         </div>

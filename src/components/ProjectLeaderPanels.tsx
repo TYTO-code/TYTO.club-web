@@ -110,9 +110,9 @@ export default function ProjectLeaderPanels({ activeProject, teamMembers, users 
                         <span>ENGAJAMENTO</span>
                         <span className="text-cyan-400">{safeEngagement}%</span>
                       </div>
-                      <div className="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden p-[1px] border border-white/10">
+                      <div className="cmd-bar w-full h-1.5">
                         <div 
-                          className="bg-gradient-to-r from-indigo-500 to-cyan-400 h-full rounded-full transition-all duration-500" 
+                          className="cmd-bar-fill" 
                           style={{ width: `${safeEngagement}%` }}
                         ></div>
                       </div>

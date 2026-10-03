@@ -311,7 +311,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
               <div
                 key={project.id}
                 onClick={() => setSelectedProject(project)}
-                className="hud-corners-cyan p-6 bg-slate-900/40 border border-white/5 hover:border-cyan-500/30 hover:bg-slate-900/60 transition-all duration-300 group cursor-pointer flex flex-col h-full relative overflow-hidden backdrop-blur-sm"
+                className="cmd-metal p-6 hover:brightness-110 transition-all duration-300 group cursor-pointer flex flex-col h-full overflow-hidden"
               >
                 {/* Linha de brilho sutil no hover */}
                 <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyan-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />

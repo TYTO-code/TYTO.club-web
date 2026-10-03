@@ -418,7 +418,7 @@ export default function MissionBoard({
                     completed
                       ? "bg-amber-500/5 border-amber-500/20 opacity-80"
                       : isUnlocked
-                        ? "hud-corners-cyan bg-white/5 border-cyan-500/15 hover:border-cyan-500/50 hover:bg-white/[0.07]"
+                        ? "cmd-metal border-0 hover:brightness-110"
                         : "bg-black/20 border-white/5 opacity-60 grayscale"
                   }`}
                 >

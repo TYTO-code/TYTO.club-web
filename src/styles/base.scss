@@ -500,11 +500,24 @@ $cmd-bevel: 10px;
   border: 1px solid #3a3a42;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -2px 0 rgb(0 0 0 / 0.25);
   @include cmd-bevel();
+
+  // O conteúdo foi escrito para fundo escuro (text-white, text-slate-*, cores de estado claras).
+  // Em cima do metal claro essas cores somem, então os descendentes são remapeados para tons
+  // escuros equivalentes. Seletor de descendente (0,2,0) vence as utilitárias do Tailwind (0,1,0).
+  [class*='text-cyan-'], [class*='text-violet-'], [class*='text-purple-'], [class*='text-indigo-'] { color: #5b21b6; }
+  [class*='text-emerald-'], [class*='text-green-'] { color: #047857; }
+  [class*='text-yellow-'], [class*='text-amber-'], [class*='text-orange-'] { color: #92400e; }
+  [class*='text-rose-'], [class*='text-red-'] { color: #b91c1c; }
+  [class*='text-blue-'] { color: #1d4ed8; }
+  // Por último: o texto base vence variantes como group-hover:text-cyan-400 no mesmo elemento.
+  .text-white, .text-slate-100, .text-slate-200, .text-slate-300 { color: #15151a; }
+  .text-slate-400, .text-slate-500, .text-slate-600, .text-gray-400 { color: #3b3c46; }
+  .border-white\/5, .border-white\/10 { border-color: rgb(0 0 0 / 0.25); }
 }
 
 /// Barra de progresso do HUD — trilho escuro, preenchimento violeta com brilho.
 .cmd-bar {
-  height: 0.5rem;
+  // A altura vem das classes h-* de cada uso (h-1.5, h-2, h-3...).
   background: rgb(0 0 0 / 0.6);
   border: 1px solid rgb(var(--color-accent-secondary) / 0.3);
   overflow: hidden;

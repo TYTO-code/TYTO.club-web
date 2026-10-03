@@ -48,8 +48,8 @@ export default function SalesHubGoals() {
         {!session.canSeeAllSellers && myRow && (
           <SectionCard icon={Target} title="Sua Meta do Mês">
             <div className="space-y-3">
-              <div className="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-white/10">
-                <div className="bg-gradient-to-r from-violet-500 to-fuchsia-600 h-full rounded-full" style={{ width: `${myRow.progressPercent}%` }} />
+              <div className="cmd-bar w-full h-2.5">
+                <div className="cmd-bar-fill" style={{ width: `${myRow.progressPercent}%` }} />
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <StatTile label="Meta" value={formatCurrencyBRL(myRow.target)} />
@@ -79,8 +79,8 @@ export default function SalesHubGoals() {
                       />
                     </div>
                   </div>
-                  <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-white/10">
-                    <div className="bg-gradient-to-r from-violet-500 to-fuchsia-600 h-full rounded-full" style={{ width: `${row.progressPercent}%` }} />
+                  <div className="cmd-bar w-full h-2">
+                    <div className="cmd-bar-fill" style={{ width: `${row.progressPercent}%` }} />
                   </div>
                   <div className="flex justify-between text-[11px] text-slate-400 font-mono">
                     <span>{formatCurrencyBRL(row.revenue)} realizado</span>

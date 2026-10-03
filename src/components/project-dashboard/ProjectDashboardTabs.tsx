@@ -505,8 +505,8 @@ export default function ProjectDashboardTabs({
                     <span>{t.common.progress ?? 'Progress'}</span>
                     <span>{course.progress || 0}%</span>
                   </div>
-                  <div className="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden border border-white/10">
-                    <div className="bg-cyan-500 h-full rounded-full transition-all" style={{ width: `${course.progress || 0}%` }}></div>
+                  <div className="cmd-bar w-full h-1.5">
+                    <div className="cmd-bar-fill" style={{ width: `${course.progress || 0}%` }}></div>
                   </div>
                 </div>
               </div>
