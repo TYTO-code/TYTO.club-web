@@ -128,7 +128,7 @@ export default function InvestorModePanel({ uid, name, countryCode, xp, isConsel
 
   if (leaderProjects.length === 0) {
     return (
-      <div className="p-8 rounded-xl bg-white/[0.03] border border-white/10 text-center">
+      <div className="p-8 text-center cmd-card">
         <TrendingUp className="w-8 h-8 text-slate-600 mx-auto mb-3" />
         <p className="text-sm text-slate-400">Você precisa liderar um projeto pra simular um Financiamento de Projeto.</p>
       </div>
@@ -137,7 +137,7 @@ export default function InvestorModePanel({ uid, name, countryCode, xp, isConsel
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="p-5 rounded-xl bg-white/[0.03] border border-white/10">
+      <div className="p-5 cmd-card">
         <div className="flex items-center gap-2 mb-1">
           <Landmark className="w-4 h-4 text-violet-400" />
           <h3 className="text-sm font-bold text-white">Simulador de Financiamento de Projeto</h3>
@@ -249,7 +249,7 @@ export default function InvestorModePanel({ uid, name, countryCode, xp, isConsel
       </div>
 
       {projectLoans.length > 0 && (
-        <div className="p-5 rounded-xl bg-white/[0.03] border border-white/10">
+        <div className="p-5 cmd-card">
           <h4 className="text-sm font-bold text-white mb-4">Meus Financiamentos</h4>
           <div className="space-y-2">
             {projectLoans.map((loan) => (

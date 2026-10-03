@@ -118,7 +118,7 @@ export default function GuardaPretorianaPanel({ countryCode, currentUid, current
                 className="w-full bg-black/50 border border-white/10 rounded-lg text-sm text-white h-9 px-3 outline-none"
               />
               {nomineeSearch.trim().length > 0 && !nomineeUid && (
-                <div className="absolute z-50 w-full mt-1 bg-slate-900 border border-white/10 rounded-lg shadow-xl shadow-black/40 max-h-48 overflow-y-auto">
+                <div className="absolute z-50 w-full mt-1 shadow-xl shadow-black/40 max-h-48 overflow-y-auto cmd-card">
                   {nomineeMatches.length === 0 ? (
                     <div className="p-3 text-slate-500 text-xs">Nenhum membro encontrado.</div>
                   ) : (

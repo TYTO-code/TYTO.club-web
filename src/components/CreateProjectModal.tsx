@@ -515,7 +515,7 @@ export default function CreateProjectModal({
                 Connected Members ({connectedMembers.length})
               </label>
               {connectedMembers.length === 0 ? (
-                <div className="p-4 rounded-lg bg-slate-950/50 border border-dashed border-white/10 text-slate-500 text-sm text-center font-mono">
+                <div className="p-4 border-dashed text-slate-500 text-sm text-center font-mono cmd-card">
                   No members connected yet
                 </div>
               ) : (

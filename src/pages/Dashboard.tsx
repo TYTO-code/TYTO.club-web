@@ -179,7 +179,7 @@ export default function Dashboard({ userData }: DashboardProps) {
                 <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none text-[#8C04EC]" /> {t.dashboard.loadingContracts}
               </div>
             ) : completedMissions.length === 0 ? (
-              <div className="p-12 rounded-xl bg-slate-900/20 border border-white/5 border-dashed text-center text-slate-500 font-mono text-xs uppercase tracking-wider">
+              <div className="p-12 border-dashed text-center text-slate-500 font-mono text-xs uppercase tracking-wider cmd-card">
                 {t.dashboard.noCompletedContracts}
               </div>
             ) : (

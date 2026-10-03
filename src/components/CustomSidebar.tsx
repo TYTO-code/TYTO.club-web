@@ -87,7 +87,7 @@ export default function CustomSidebar({ userId, links = [] }: CustomSidebarProps
 
   return (
     <aside className="group/sidebar w-full lg:w-14 lg:hover:w-56 shrink-0 lg:sticky lg:top-24 lg:overflow-hidden transition-all duration-300 ease-in-out">
-      <div className="rounded-xl bg-slate-900/50 border border-white/5 p-4 space-y-3">
+      <div className="p-4 space-y-3 cmd-card">
         <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2 px-1 whitespace-nowrap">
           <Link2 className="w-3.5 h-3.5 shrink-0" /> <span className="lg:hidden lg:group-hover/sidebar:inline">Meus atalhos</span>
         </h3>

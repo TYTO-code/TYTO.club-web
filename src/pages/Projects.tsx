@@ -449,14 +449,14 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
                     className="w-full resize-none rounded-2xl border border-white/10 bg-slate-900/80 p-4 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
                   />
                 ) : (
-                  <p className="text-slate-300 leading-relaxed font-light text-sm bg-slate-900/40 p-4 rounded-xl border border-white/5">
+                  <p className="text-slate-300 leading-relaxed font-light text-sm p-4 cmd-card">
                     {selectedProject.description ||
                       t.projects.noProjectDescription}
                   </p>
                 )}
 
                 {canEditProject && editMode && (
-                  <div className="mt-5 rounded-2xl border border-white/10 bg-slate-900/80 p-4">
+                  <div className="mt-5 p-4 cmd-card">
                     <label className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-2 inline-block">
                       ClickUp Workspace ID
                     </label>
@@ -490,7 +490,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Container do Líder */}
-                <div className="bg-slate-900/20 p-4 rounded-xl border border-white/5 flex flex-col justify-center">
+                <div className="p-4 flex flex-col justify-center cmd-card">
                   <h4 className="text-[9px] font-mono font-bold uppercase tracking-widest text-slate-500 mb-2.5">
                     {t.projects.operationalLeadership}
                   </h4>
@@ -505,7 +505,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
                 </div>
 
                 {/* Container da Stack */}
-                <div className="bg-slate-900/20 p-4 rounded-xl border border-white/5">
+                <div className="p-4 cmd-card">
                   <h4 className="text-[9px] font-mono font-bold uppercase tracking-widest text-slate-500 mb-2 flex items-center gap-1.5">
                     <Code2 className="w-3 h-3 text-cyan-400" /> {t.projects.infrastructureStack}
                   </h4>

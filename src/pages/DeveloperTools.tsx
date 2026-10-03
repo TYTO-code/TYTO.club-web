@@ -164,7 +164,7 @@ export default function DeveloperTools() {
 
           {!activeTool ? (
             filteredTools.length === 0 ? (
-              <div className="p-12 rounded-xl bg-white/[0.02] border border-white/5 border-dashed text-center text-slate-500 font-mono text-xs uppercase tracking-wider">
+              <div className="p-12 border-dashed text-center text-slate-500 font-mono text-xs uppercase tracking-wider cmd-card">
                 Nenhuma ferramenta encontrada para "{search}".
               </div>
             ) : (
@@ -174,7 +174,7 @@ export default function DeveloperTools() {
                     key={tool.id}
                     type="button"
                     onClick={() => setActiveToolId(tool.id)}
-                    className="group text-left p-5 rounded-2xl border border-white/10 bg-white/[0.03] hover:border-violet-500/50 hover:bg-violet-500/[0.06] hover:shadow-[0_0_30px_rgba(139,92,246,0.15)] transition-all animate-in fade-in duration-300"
+                    className="group text-left p-5 hover:border-violet-500/50 hover:bg-violet-500/[0.06] hover:shadow-[0_0_30px_rgba(139,92,246,0.15)] transition-all animate-in fade-in duration-300 cmd-card"
                   >
                     <div className="flex items-center justify-between mb-4">
                       <div className="p-2.5 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-300 group-hover:bg-violet-500/20 transition-colors">

@@ -135,7 +135,7 @@ export default function ProjectSellerLinkPanel({ sellerUid, sellerName }: Projec
   };
 
   return (
-    <section className="bg-slate-900/40 p-6 rounded-xl border border-white/5 space-y-8">
+    <section className="p-6 space-y-8 cmd-card">
       <div className="flex items-center gap-2">
         <Link2 className="text-[#8C04EC] w-5 h-5" />
         <h3 className="text-sm font-bold text-violet-300 uppercase tracking-widest">Vínculo com Projetos</h3>

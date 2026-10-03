@@ -41,7 +41,7 @@ export default function ResearchLabTopbar({ title, userName, onOpenTool, onNewEx
         </div>
 
         {query.trim() && (
-          <div className="absolute z-30 top-full mt-1 w-full max-w-md bg-slate-900 border border-white/10 rounded-lg shadow-xl shadow-black/40 max-h-80 overflow-y-auto">
+          <div className="absolute z-30 top-full mt-1 w-full max-w-md shadow-xl shadow-black/40 max-h-80 overflow-y-auto cmd-card">
             {results.length === 0 ? (
               <p className="p-3 text-xs text-slate-500">Nenhuma ferramenta encontrada.</p>
             ) : (

@@ -109,7 +109,7 @@ export default function MentoriasPanel({ userId }: MentoriasPanelProps) {
           {otherMentorias.map((mentoria) => {
             const isDuxRole = mentoria.duxUid === userId;
             return (
-              <div key={mentoria.id} className="p-4 rounded-xl bg-slate-900/50 border border-white/5">
+              <div key={mentoria.id} className="p-4 cmd-card">
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <span className="text-[9px] font-mono uppercase bg-slate-950 text-slate-400 px-2 py-0.5 rounded border border-white/5 tracking-wider">
                     {isDuxRole ? 'Como Dux' : 'Como mentorado'}

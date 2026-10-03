@@ -56,7 +56,7 @@ export default function ResearchLabDashboard({ onOpenCategory, onOpenTool }: Res
       {(favoriteTools.length > 0 || recentTools.length > 0) && (
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {recentTools.length > 0 && (
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+            <div className="p-5 cmd-card">
               <div className="flex items-center gap-2 mb-4">
                 <Clock className="w-4 h-4 text-violet-400" />
                 <h3 className="text-xs font-black uppercase tracking-widest text-white">Continue Trabalhando</h3>
@@ -73,7 +73,7 @@ export default function ResearchLabDashboard({ onOpenCategory, onOpenTool }: Res
           )}
 
           {favoriteTools.length > 0 && (
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+            <div className="p-5 cmd-card">
               <div className="flex items-center gap-2 mb-4">
                 <Star className="w-4 h-4 text-amber-400" />
                 <h3 className="text-xs font-black uppercase tracking-widest text-white">Favoritos</h3>
@@ -104,7 +104,7 @@ export default function ResearchLabDashboard({ onOpenCategory, onOpenTool }: Res
               <button
                 key={category.id}
                 onClick={() => onOpenCategory(category.id)}
-                className="text-left rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:border-violet-500/40 hover:bg-white/[0.05] transition-all group"
+                className="text-left p-5 hover:border-violet-500/40 hover:bg-white/[0.05] transition-all group cmd-card"
               >
                 <div className="flex items-start justify-between mb-3">
                   <span className="text-3xl">{category.icon}</span>

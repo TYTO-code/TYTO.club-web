@@ -22,7 +22,7 @@ export default function AchievementsPanel({ unlockedAchievements = [] }: Achieve
   const hasAchievements = userAchievementsFullData.length > 0;
 
   return (
-    <section className="bg-slate-900/40 p-6 rounded-xl border border-white/5 flex flex-col h-[600px]">
+    <section className="p-6 flex flex-col h-[600px] cmd-card">
       <h3 className="text-sm font-bold text-yellow-500/80 uppercase mb-4 tracking-widest">
         Conquistas ({userAchievementsFullData.length})
       </h3>

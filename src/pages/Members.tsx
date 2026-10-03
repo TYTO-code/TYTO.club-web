@@ -298,7 +298,7 @@ export default function MembersPage() {
       <main className="container mx-auto px-4 py-12 flex flex-col items-center relative z-10">
         <div className="w-full max-w-6xl space-y-8">
           
-          <section className="rounded-3xl border border-white/5 bg-slate-950/40 p-6 shadow-2xl backdrop-blur-xl">
+          <section className="p-6 cmd-card">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-center gap-4">
                 <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl shadow-[0_0_15px_rgba(6,180,212,0.1)]">
@@ -347,22 +347,22 @@ export default function MembersPage() {
             </div>
 
             <div className="grid gap-4 mt-6 xl:grid-cols-4">
-              <div className="rounded-3xl border border-white/5 bg-slate-900/60 p-5">
+              <div className="p-5 cmd-card">
                 <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.membersCount}</p>
                 <p className="text-3xl font-black text-white mt-4">{members.length}</p>
                 <p className="text-sm text-slate-400 mt-2">{t.members.totalRegistered}</p>
               </div>
-              <div className="rounded-3xl border border-white/5 bg-slate-900/60 p-5">
+              <div className="p-5 cmd-card">
                 <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.availableCount}</p>
                 <p className="text-3xl font-black text-white mt-4">{availableCount}</p>
                 <p className="text-sm text-slate-400 mt-2">{t.members.readyForMission}</p>
               </div>
-              <div className="rounded-3xl border border-white/5 bg-slate-900/60 p-5">
+              <div className="p-5 cmd-card">
                 <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.activeProjects}</p>
                 <p className="text-3xl font-black text-white mt-4">{activeProjectCount}</p>
                 <p className="text-sm text-slate-400 mt-2">{t.members.involvedProjects}</p>
               </div>
-              <div className="rounded-3xl border border-white/5 bg-slate-900/60 p-5">
+              <div className="p-5 cmd-card">
                 <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.totalXp}</p>
                 <p className="text-3xl font-black text-white mt-4">{totalXp.toLocaleString()}</p>
                 <p className="text-sm text-slate-400 mt-2">{t.members.communityXp}</p>
@@ -370,7 +370,7 @@ export default function MembersPage() {
             </div>
           </section>
 
-          <section className="rounded-3xl border border-white/5 bg-slate-950/40 p-6 shadow-2xl backdrop-blur-xl">
+          <section className="p-6 cmd-card">
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px] items-end">
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 <div className="flex flex-col gap-2">

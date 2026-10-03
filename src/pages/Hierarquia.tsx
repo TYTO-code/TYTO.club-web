@@ -182,7 +182,7 @@ export default function HierarquiaPage() {
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-white/[0.03] border border-white/5 p-5">
+                <div className="p-5 cmd-card">
                   <h5 className="text-xs font-black uppercase tracking-[0.2em] text-emerald-400 mb-4 flex items-center gap-2">
                     <Star className="h-4 w-4" /> {t.hierarchy.privileges}
                   </h5>

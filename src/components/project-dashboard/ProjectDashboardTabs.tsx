@@ -142,7 +142,7 @@ export default function ProjectDashboardTabs({
         </div>
 
         {isProjectLeader && (
-          <div className="p-5 rounded-xl bg-white/[0.03] border border-white/10 space-y-4">
+          <div className="p-5 space-y-4 cmd-card">
             <h3 className="text-xs font-mono uppercase tracking-widest text-slate-200">Gerenciar Membros</h3>
 
             {memberActionError && (
@@ -194,7 +194,7 @@ export default function ProjectDashboardTabs({
               teamMembers.map((member: any, index: number) => {
                 const memberUid = member.uid || member.id;
                 return (
-                <div key={memberUid || index} className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div key={memberUid || index} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cmd-card">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center font-mono text-xs text-indigo-400 font-bold">
                       {(member.name || 'M').split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase()}
@@ -243,7 +243,7 @@ export default function ProjectDashboardTabs({
             )}
           </div>
 
-          <div className="p-6 rounded-2xl bg-white/[0.03] border border-white/10">
+          <div className="p-6 cmd-card">
             <h3 className="text-xs font-mono uppercase tracking-widest text-slate-200 mb-4 flex items-center gap-2">
               <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 text-amber-400">
                 <path d="M12 2L14.9 8.2L22 9L16.7 13.6L18.6 20.4L12 16.7L5.4 20.4L7.3 13.6L2 9L9.1 8.2L12 2Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -288,7 +288,7 @@ export default function ProjectDashboardTabs({
           </div>
         ) : (
           <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_0.9fr] gap-6">
-            <form onSubmit={handleCreateClient} className="p-6 rounded-xl bg-white/[0.03] border border-white/10 space-y-4">
+            <form onSubmit={handleCreateClient} className="p-6 space-y-4 cmd-card">
               <div className="flex items-center gap-2 text-sm font-bold text-white uppercase tracking-wider">
                 <Plus className="w-4 h-4 text-cyan-400" /> {t.projectDashboard.newClient}
               </div>
@@ -372,7 +372,7 @@ export default function ProjectDashboardTabs({
               </button>
             </form>
 
-            <div className="p-6 rounded-xl bg-white/[0.03] border border-white/10">
+            <div className="p-6 cmd-card">
               <div className="flex items-center gap-2 text-sm font-bold text-white uppercase tracking-wider mb-4">
                 <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 text-indigo-400">
                   <path d="M7 4h10M7 12h10M7 20h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -387,7 +387,7 @@ export default function ProjectDashboardTabs({
               ) : (
                 <div className="space-y-3">
                   {clients.map((client, index) => (
-                    <div key={`${client.name}-${index}`} className="hud-corners-cyan rounded-lg border border-cyan-500/10 bg-slate-950/70 p-4">
+                    <div key={`${client.name}-${index}`} className="hud-corners-cyan p-4 cmd-card">
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <h3 className="text-sm font-semibold text-slate-100">{client.name}</h3>
@@ -451,7 +451,7 @@ export default function ProjectDashboardTabs({
             <div className="xl:col-span-3 p-12 text-center text-xs font-mono text-slate-600 border border-dashed border-white/10 rounded-xl uppercase">{t.projectDashboard.noTacticalContracts}</div>
           ) : (
             groupedMissions.map((group: any, index: number) => (
-              <div key={index} className="p-5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
+              <div key={index} className="p-5 flex flex-col justify-between cmd-card">
                 <div>
                   <h3 className="text-sm font-bold text-white mb-4 font-mono uppercase tracking-wider border-b border-white/10 pb-2">{group.title}</h3>
                   <div className="space-y-3">
@@ -492,7 +492,7 @@ export default function ProjectDashboardTabs({
             <div className="col-span-full p-12 text-center text-xs font-mono text-slate-600 border border-dashed border-white/10 rounded-xl uppercase">{t.projectDashboard.noCertificationsAvailable}</div>
           ) : (
             courses.map((course: any, idx: number) => (
-              <div key={idx} className="p-5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
+              <div key={idx} className="p-5 flex flex-col justify-between cmd-card">
                 <div>
                   <div className="flex justify-between items-center mb-3">
                     <span className="text-[9px] font-mono bg-slate-950 border border-white/10 px-2 py-0.5 rounded text-slate-400 uppercase">{course.badge || 'Trilha'}</span>

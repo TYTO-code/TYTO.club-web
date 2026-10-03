@@ -122,7 +122,7 @@ export default function DonateModal({
             />
 
             {search.length > 0 && !selectedUser && (
-                <div className="absolute z-50 top-full left-0 w-full mt-1 bg-slate-900 border border-white/10 rounded-lg shadow-xl shadow-black/40 max-h-48 overflow-y-auto">
+                <div className="absolute z-50 top-full left-0 w-full mt-1 shadow-xl shadow-black/40 max-h-48 overflow-y-auto cmd-card">
                 {filteredUsers.length === 0 ? (
                     <div className="p-3 text-slate-500 text-sm">
                     Nenhum usuário encontrado

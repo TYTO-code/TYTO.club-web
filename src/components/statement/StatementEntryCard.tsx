@@ -48,7 +48,7 @@ export default function StatementEntryCard({ entry, onAudit }: StatementEntryCar
   const isPositive = entry.signedAmount >= 0;
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-4 rounded-xl bg-white/[0.03] border border-white/10">
+    <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-4 cmd-card">
       <div className={`shrink-0 w-10 h-10 rounded-lg border flex items-center justify-center ${TYPE_STYLES[entry.visualType]}`}>
         <Icon className="w-5 h-5" />
       </div>

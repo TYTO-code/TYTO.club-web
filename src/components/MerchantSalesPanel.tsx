@@ -87,7 +87,7 @@ export default function MerchantSalesPanel({ merchantUid, merchantName }: Mercha
   };
 
   return (
-    <section className="bg-slate-900/40 p-6 rounded-xl border border-white/5">
+    <section className="p-6 cmd-card">
       <div className="flex items-center gap-2 mb-6">
         <Briefcase className="text-[#8C04EC] w-5 h-5" />
         <h3 className="text-sm font-bold text-violet-300 uppercase tracking-widest">Pipeline de Vendas</h3>

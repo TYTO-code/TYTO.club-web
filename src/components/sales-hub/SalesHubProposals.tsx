@@ -175,7 +175,7 @@ export default function SalesHubProposals({ initialProductId, onConsumeInitialPr
             {visibleProposals.map((proposal) => {
               const totals = computeProposalTotals(proposal.items, proposal.extraDiscountPercent);
               return (
-                <div key={proposal.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+                <div key={proposal.id} className="p-4 flex flex-col sm:flex-row sm:items-center gap-4 cmd-card">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="text-sm font-bold text-white truncate">{proposal.companyName}</p>
@@ -341,12 +341,12 @@ function ProposalPreviewModal({ proposal, onClose }: { proposal: SalesProposal; 
         </div>
 
         <div className="grid grid-cols-2 gap-4 text-sm">
-          <div className="border border-violet-500/20 rounded-lg p-3 bg-white/[0.02]">
+          <div className="p-3 cmd-card">
             <p className="text-[10px] uppercase tracking-widest text-violet-300 font-bold">Cliente</p>
             <p className="font-bold text-white">{proposal.companyName}</p>
             <p>{proposal.clientName}</p>
           </div>
-          <div className="border border-violet-500/20 rounded-lg p-3 bg-white/[0.02]">
+          <div className="p-3 cmd-card">
             <p className="text-[10px] uppercase tracking-widest text-violet-300 font-bold">Vendedor</p>
             <p className="font-bold text-white">{proposal.sellerName}</p>
             <p>Válida até {proposal.validUntil}</p>

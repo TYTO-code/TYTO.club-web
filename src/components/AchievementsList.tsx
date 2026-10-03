@@ -83,7 +83,7 @@ export const AchievementsList: React.FC<AchievementsListProps> = ({
   if (visibleAchievements.length === 0) return null;
 
   return (
-    <section className="bg-slate-900/40 p-6 rounded-xl border border-white/5 backdrop-blur-sm flex flex-col justify-between">
+    <section className="p-6 flex flex-col justify-between cmd-card">
       <div>
         <h3 className="text-sm font-bold text-yellow-500/80 uppercase mb-4 tracking-widest flex items-center gap-2">
           <Trophy className="w-4 h-4" /> Conquistas

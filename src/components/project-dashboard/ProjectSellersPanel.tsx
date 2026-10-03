@@ -82,7 +82,7 @@ export default function ProjectSellersPanel({ projectId, approverUid, isAdmin }:
         </p>
       </div>
 
-      <div className="p-5 rounded-xl bg-white/[0.03] border border-white/10 space-y-4">
+      <div className="p-5 space-y-4 cmd-card">
         <h3 className="text-xs font-mono uppercase tracking-widest text-slate-200 flex items-center gap-2">
           <UserCheck className="w-4 h-4 text-cyan-400" /> Solicitações de Vínculo ({pendingRequests.length})
         </h3>
@@ -125,7 +125,7 @@ export default function ProjectSellersPanel({ projectId, approverUid, isAdmin }:
         )}
       </div>
 
-      <div className="p-5 rounded-xl bg-white/[0.03] border border-white/10 space-y-4">
+      <div className="p-5 space-y-4 cmd-card">
         <h3 className="text-xs font-mono uppercase tracking-widest text-slate-200 flex items-center gap-2">
           <ShoppingCart className="w-4 h-4 text-emerald-400" /> Vendas Aguardando Aprovação ({pendingSales.length})
         </h3>
@@ -180,7 +180,7 @@ export default function ProjectSellersPanel({ projectId, approverUid, isAdmin }:
         )}
       </div>
 
-      <div className="p-5 rounded-xl bg-white/[0.03] border border-white/10 space-y-3">
+      <div className="p-5 space-y-3 cmd-card">
         <h3 className="text-xs font-mono uppercase tracking-widest text-slate-200">Vendedores Vinculados</h3>
         {approvedSellers.length === 0 ? (
           <p className="text-xs font-mono text-slate-600 italic">Nenhum vendedor vinculado ainda.</p>

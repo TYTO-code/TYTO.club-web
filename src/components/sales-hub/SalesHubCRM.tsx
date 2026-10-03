@@ -259,7 +259,7 @@ export default function SalesHubCRM() {
               <button
                 key={lead.id}
                 onClick={() => setSelectedLeadId(lead.id)}
-                className="text-left rounded-xl border border-white/10 bg-white/[0.03] p-4 hover:border-violet-500/40 transition-colors"
+                className="text-left p-4 hover:border-violet-500/40 transition-colors cmd-card"
               >
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="min-w-0">

@@ -550,3 +550,17 @@ $cmd-bevel: 10px;
     box-shadow: 0 0 8px rgb(var(--color-accent) / 0.9);
   }
 }
+
+/// Card do estilo Command para listas e painéis de conteúdo — mesma linguagem do `.cmd-panel`,
+/// mas sem clip-path (não corta menus, tooltips e sombras de elementos filhos) e com cantos quase
+/// retos. Substitui o padrão antigo `bg-white/[0.03] border border-white/10 rounded-2xl`.
+.cmd-card {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgb(var(--color-text-primary) / 0.035), transparent 40%),
+    rgb(var(--color-surface) / 0.85);
+  border: 1px solid rgb(var(--color-accent-secondary) / 0.22);
+  border-top-color: rgb(var(--color-accent-secondary) / 0.5);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.45), inset 0 0 22px rgb(var(--color-accent) / 0.06);
+}

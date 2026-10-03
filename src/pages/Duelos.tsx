@@ -232,7 +232,7 @@ export default function DuelosPage({ userData }: DuelosPageProps) {
   const renderDuel = (duel: Duel, actions: React.ReactNode) => {
     const opponentName = duel.challengerId === uid ? duel.opponentName : duel.challengerName;
     return (
-      <div key={duel.id} className="bg-white/[0.03] border border-white/10 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div key={duel.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cmd-card">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-1">
             <p className="text-sm font-bold text-white truncate">

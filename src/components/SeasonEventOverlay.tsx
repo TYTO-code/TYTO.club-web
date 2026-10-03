@@ -3,7 +3,6 @@ import { Sparkles } from 'lucide-react';
 import { useSeasonTheme } from '../hooks/useSeasonTheme';
 import { useActiveCommunityEvents } from '../hooks/useActiveCommunityEvents';
 import { getEventThemeDef } from '../styles/events/registry';
-import { SEASON_LABEL } from '../utils/season';
 
 interface SeasonEventOverlayProps {
   userData: { countryCode?: string | null; polisId?: string | null } | null;
@@ -16,7 +15,7 @@ interface SeasonEventOverlayProps {
  * clique em nada por baixo) — decorativa + um selo discreto avisando o que está ativo.
  */
 export default function SeasonEventOverlay({ userData }: SeasonEventOverlayProps) {
-  const season = useSeasonTheme();
+  useSeasonTheme();
   const activeEvents = useActiveCommunityEvents({
     countryCode: userData?.countryCode,
     polisId: userData?.polisId,
@@ -53,9 +52,6 @@ export default function SeasonEventOverlay({ userData }: SeasonEventOverlayProps
         </div>
       )}
 
-      <span className="fixed bottom-4 left-4 text-[9px] font-mono uppercase tracking-widest text-slate-600">
-        {SEASON_LABEL[season]}
-      </span>
     </div>
   );
 }
