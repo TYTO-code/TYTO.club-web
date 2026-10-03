@@ -105,25 +105,34 @@ const CYBERPUNK: ThemeDefinition = {
  * o seletor em /dev-tools já mostrar algo diferente entre temas. Arte e
  * paleta definitivas ficam para quando entrarmos no design de cada um.
  */
+/**
+ * Halftone Dots — paleta definitiva: preto e branco puros (grayscale, sem
+ * matiz nenhum — ver spec completa do pedido). Nada de cor; hierarquia de
+ * texto vem só de tons de cinza (ainda "preto e branco", não cor) e de
+ * densidade de ponto. A imagem/textura de halftone "de verdade" (dots com
+ * raio variável por luminância, formação/dissolução/distorção) é o motor
+ * em src/components/halftone/ — este `pattern` aqui é só a textura de
+ * fundo ambiente usada em superfícies comuns.
+ */
 const HALFTONE_DOTS: ThemeDefinition = {
   id: 'halftone',
   name: 'Halftone Dots',
-  description: 'Rascunho — padrão de pontos (meio-tom), estética de impressão/quadrinho.',
+  description: 'Preto e branco puro — tipografia editorial futurista, imagens inteiramente compostas por pontos de meio-tom.',
   status: 'draft',
   colors: {
-    background: '10 10 12',
-    surface: '24 24 27', // zinc-900
+    background: '0 0 0',
+    surface: '0 0 0',
     border: '255 255 255',
     textPrimary: '255 255 255',
-    textSecondary: '212 212 216', // zinc-300
-    textMuted: '113 113 122', // zinc-500
-    accent: '236 72 153', // pink-500
-    accentSecondary: '250 204 21', // yellow-400
-    onAccent: '10 10 12',
-    success: '16 185 129',
-    warning: '245 158 11',
-    danger: '244 63 94',
-    info: '236 72 153',
+    textSecondary: '214 214 214',
+    textMuted: '138 138 138',
+    accent: '255 255 255',
+    accentSecondary: '200 200 200',
+    onAccent: '0 0 0',
+    success: '255 255 255',
+    warning: '190 190 190',
+    danger: '120 120 120',
+    info: '214 214 214',
   },
   fonts: {
     sans: SANS_STACK,
@@ -131,9 +140,9 @@ const HALFTONE_DOTS: ThemeDefinition = {
     mono: MONO_STACK,
   },
   pattern: {
-    backgroundImage: 'radial-gradient(rgb(255 255 255 / 1) 1px, transparent 1px)',
-    backgroundSize: '14px 14px',
-    opacity: '0.08',
+    backgroundImage: 'radial-gradient(rgb(255 255 255 / 1) 1.5px, transparent 1.5px)',
+    backgroundSize: '18px 18px',
+    opacity: '0.14',
   },
 };
 

@@ -43,3 +43,129 @@
   background-size: var(--pattern-background-size);
   opacity: var(--pattern-opacity);
 }
+
+/**
+ * Motor de halftone (tema "Halftone Dots" — ver src/components/halftone/).
+ * `--dot-reveal` registrada via @property pra o navegador conseguir
+ * interpolar suavemente entre os dois raios da máscara (sem isto, uma
+ * transição de mask-image com stops diferentes pula direto pro estado
+ * final em vez de animar). Com fallback gracioso: sem suporte a
+ * @property, o conteúdo só troca de estado sem animação — nunca fica
+ * invisível.
+ */
+@property --dot-reveal {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+.halftone-reveal {
+  --dot-reveal: 0%;
+  opacity: 0;
+  -webkit-mask-image: radial-gradient(circle, #000 var(--dot-reveal), transparent var(--dot-reveal));
+  mask-image: radial-gradient(circle, #000 var(--dot-reveal), transparent var(--dot-reveal));
+  -webkit-mask-size: 6px 6px;
+  mask-size: 6px 6px;
+  transition: --dot-reveal 1s cubic-bezier(.2, .8, .2, 1), opacity .5s ease;
+}
+
+.halftone-reveal.is-revealed {
+  /* >70.7% (farthest-corner of a 6px mask tile) so the mask fully closes —
+     content ends crisp, not permanently stippled; see the dot-formation
+     animation on the way there for the "printed" effect itself. */
+  --dot-reveal: 100%;
+  opacity: 1;
+}
+
+/* Botão de meio-tom (efeito 5 do pedido) — puro CSS, sem JS. */
+.halftone-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.7rem;
+  border: 1px solid rgb(var(--color-border));
+  color: rgb(var(--color-text-primary));
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.3s ease, letter-spacing 0.3s ease;
+}
+
+.halftone-btn-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.halftone-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: rgb(var(--color-text-primary));
+  -webkit-mask-image: radial-gradient(circle, #000 40%, transparent 40%);
+  mask-image: radial-gradient(circle, #000 40%, transparent 40%);
+  -webkit-mask-size: 6px 6px;
+  mask-size: 6px 6px;
+  opacity: 0;
+  transform: scale(1.15);
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.3, 1.4, 0.4, 1);
+}
+
+.halftone-btn:hover,
+.halftone-btn:focus-visible {
+  letter-spacing: 0.18em;
+  border-color: transparent;
+  outline: none;
+}
+
+.halftone-btn:hover .halftone-btn-content,
+.halftone-btn:focus-visible .halftone-btn-content {
+  opacity: 0;
+  transform: scale(0.94);
+}
+
+.halftone-btn:hover::after,
+.halftone-btn:focus-visible::after {
+  opacity: 1;
+  transform: scale(1);
+  animation: halftone-btn-jitter 0.5s ease;
+}
+
+@keyframes halftone-btn-jitter {
+  0% {
+    clip-path: inset(0 0 0 0);
+  }
+  30% {
+    clip-path: inset(0 30% 0 0);
+  }
+  55% {
+    clip-path: inset(0 0 0 35%);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.halftone-btn-solid {
+  background: rgb(var(--color-text-primary));
+  color: rgb(var(--color-background));
+  border-color: rgb(var(--color-text-primary));
+}
+
+.halftone-btn-solid::after {
+  background-color: rgb(var(--color-background));
+}
+
+.halftone-btn-solid:hover,
+.halftone-btn-solid:focus-visible {
+  color: rgb(var(--color-text-primary));
+}
