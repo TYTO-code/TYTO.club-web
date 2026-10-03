@@ -44,6 +44,7 @@ import ResearchLab from './pages/ResearchLab';
 import CandidaturaPage from './pages/Candidatura';
 import HalftoneLab from './pages/HalftoneLab';
 import DuelosPage from './pages/Duelos';
+import ConfiguracoesPage from './pages/Configuracoes';
 
 
 /**
@@ -352,6 +353,7 @@ const App = () => {
             )
           }
         />
+        <Route path="/configuracoes" element={user ? <ConfiguracoesPage /> : <Navigate to="/login" />} />
         <Route path="/study" element={user ? <StudyDashboard /> : <Navigate to="/login" />} />
         <Route path="/dev-tools" element={user ? <DeveloperTools /> : <Navigate to="/login" />} />
         <Route path="/sales-hub" element={user ? <SalesHub userData={userData} /> : <Navigate to="/login" />} />

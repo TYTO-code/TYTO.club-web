@@ -34,7 +34,6 @@ import NotificationsPanel from './NotificationsPanel';
 import DiscordBridgeModal from './DiscordBridgeModal';
 import { useDiscordBridge } from '../hooks/useDiscordBridge';
 import { BRIDGE_ENABLED } from '../services/discordBridge/config';
-import SettingsModal from './modals/SettingsModal';
 
 const getDynamicProgress = (userXp: number, t: TranslationType) => {
   const withName = (tier: TierConfig) => ({ ...tier, name: t.hierarchyData.ranks[tier.id].name });
@@ -76,7 +75,6 @@ const Navbars = () => {
   const { userData, loading } = useUserData();
   const { t } = useTranslation();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   // Ponte com o Discord: o hook vive aqui para a call continuar com o modal fechado.
@@ -315,13 +313,13 @@ const Navbars = () => {
             )}
           </div>
 
-          <button
-            onClick={() => setIsSettingsOpen(true)}
+          <a
+            href="/configuracoes"
             title="Configurações"
             className="p-2 text-slate-400 hover:text-violet-400 transition-colors"
           >
             <Settings size={16} />
-          </button>
+          </a>
 
           <button
             onClick={() => signOut(auth)}
@@ -350,8 +348,6 @@ const Navbars = () => {
             userId={auth.currentUser?.uid}
           />
         )}
-
-        {isSettingsOpen && <SettingsModal onClose={() => setIsSettingsOpen(false)} />}
       </div>
 
       {isMobileMenuOpen && (
@@ -535,16 +531,14 @@ const Navbars = () => {
               <span>{t.nav.clickup}</span>
             </a>
             
-            <button
-              onClick={() => {
-                setIsMobileMenuOpen(false);
-                setIsSettingsOpen(true);
-              }}
-              className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest text-left mt-2"
+            <a
+              href="/configuracoes"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest mt-2"
             >
               <Settings size={16} />
               <span>Configurações</span>
-            </button>
+            </a>
 
             <button
               onClick={() => {
