@@ -59,7 +59,7 @@ export default function HalftoneLab() {
       {/* HERO */}
       <section className="grid grid-cols-1 lg:grid-cols-2 min-h-screen pt-24">
         <div ref={heroParallax} className="relative border-b lg:border-b-0 lg:border-r border-white/15 h-[50vh] lg:h-auto">
-          <HalftoneCanvas src="/simbolo.png" cellSize={5} className="w-full h-full" />
+          <HalftoneCanvas src="/simbolo.webp" cellSize={5} className="w-full h-full" />
         </div>
 
         <div className="flex flex-col justify-center px-8 lg:px-16 py-16 gap-8">
@@ -135,7 +135,7 @@ export default function HalftoneLab() {
         </div>
 
         <div ref={projectParallax} className="relative h-[60vh] lg:h-auto order-1 lg:order-2 border-b lg:border-b-0 lg:border-l border-white/15">
-          <HalftoneCanvas src="/octum.png" cellSize={6} className="w-full h-full" />
+          <HalftoneCanvas src="/octum.webp" cellSize={6} className="w-full h-full" />
         </div>
       </section>
 

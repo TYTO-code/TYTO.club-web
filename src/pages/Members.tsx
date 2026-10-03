@@ -277,7 +277,7 @@ export default function MembersPage() {
       <div 
         className="fixed inset-0 bg-cover bg-center scale-110 pointer-events-none blur-sm brightness-[0.4] z-0"
         style={{
-          backgroundImage: "url('/engnierRoom.png')",
+          backgroundImage: "url('/engnierRoom.webp')",
         }}
       />
       

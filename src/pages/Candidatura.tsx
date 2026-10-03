@@ -300,7 +300,7 @@ export default function CandidaturaPage() {
               <div className="relative z-10 w-full h-full rounded-full border-2 border-purple-500/40 p-1 bg-slate-900">
                 <div className="w-full h-full rounded-full bg-[#06080f] flex items-center justify-center overflow-hidden">
                   <img
-                    src="/simbolo.png"
+                    src="/simbolo.webp"
                     alt="TYTO"
                     className="w-full h-full object-cover rounded-full pointer-events-none select-none"
                     onContextMenu={(e) => e.preventDefault()}

@@ -164,7 +164,7 @@ const Navbars = () => {
       <div className="flex items-center gap-6 flex-1">
         <a href="/" className="rivet-corners flex items-center shrink-0 group bg-slate-950 border border-[#8C04EC]/25 p-1">
           <img
-            src="/simbolo.png"
+            src="/simbolo.webp"
             alt="Logo"
             className="h-8 w-8 object-cover select-none transition-transform duration-300 group-hover:scale-105"
           />
