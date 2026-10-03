@@ -189,14 +189,14 @@ const App = () => {
         position="top-right"
         toastOptions={{
           style: {
-            background: '#0b0e17',
+            background: '#111113',
             color: '#e2e8f0',
             border: '1px solid rgba(255,255,255,0.1)',
             fontSize: '13px',
           },
           iconTheme: {
             primary: '#06b6d4',
-            secondary: '#0b0e17',
+            secondary: '#111113',
           },
         }}
       />

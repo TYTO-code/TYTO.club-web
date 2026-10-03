@@ -219,7 +219,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
                   <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.2} vertical={false} />
                   <XAxis dataKey="month" stroke="#475569" fontSize={10} axisLine={false} tickLine={false} />
                   <YAxis stroke="#475569" fontSize={10} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={{ backgroundColor: '#090d1f', borderColor: 'rgba(34,211,238,0.2)', fontSize: '12px', color: '#cbd5e1' }} />
+                  <Tooltip contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(34,211,238,0.2)', fontSize: '12px', color: '#cbd5e1' }} />
                   <Area type="monotone" dataKey="mrr" stroke="#22d3ee" strokeWidth={2} fillOpacity={1} fill="url(#mrrGlow)" />
                 </AreaChart>
               </ResponsiveContainer>
@@ -244,7 +244,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
                   <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.2} vertical={false} />
                   <XAxis dataKey="day" stroke="#475569" fontSize={10} axisLine={false} tickLine={false} />
                   <YAxis stroke="#475569" fontSize={10} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={{ backgroundColor: '#090d1f', borderColor: 'rgba(34,211,238,0.2)', fontSize: '12px', color: '#cbd5e1' }} />
+                  <Tooltip contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(34,211,238,0.2)', fontSize: '12px', color: '#cbd5e1' }} />
                   <Bar dataKey="activeUsers" fill="#22d3ee" radius={[0, 0, 0, 0]} maxBarSize={30} />
                 </BarChart>
               </ResponsiveContainer>

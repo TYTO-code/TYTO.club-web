@@ -17,7 +17,7 @@ export default function ResearchLabTopbar({ title, userName, onOpenTool, onNewEx
   const results = searchTools(query).slice(0, 8);
 
   return (
-    <header className="h-16 sm:h-20 border-b border-white/10 bg-[#05000d]/80 backdrop-blur-md flex items-center gap-3 px-4 sm:px-6 shrink-0 relative z-20">
+    <header className="h-16 sm:h-20 border-b border-white/10 bg-[#0a0a0c]/80 backdrop-blur-md flex items-center gap-3 px-4 sm:px-6 shrink-0 relative z-20">
       <button
         type="button"
         onClick={layout.openMobileMenu}
@@ -41,7 +41,7 @@ export default function ResearchLabTopbar({ title, userName, onOpenTool, onNewEx
         </div>
 
         {query.trim() && (
-          <div className="absolute z-30 top-full mt-1 w-full max-w-md bg-slate-900 border border-white/10 rounded-lg shadow-xl shadow-black/40 max-h-80 overflow-y-auto">
+          <div className="absolute z-30 top-full mt-1 w-full max-w-md shadow-xl shadow-black/40 max-h-80 overflow-y-auto cmd-card">
             {results.length === 0 ? (
               <p className="p-3 text-xs text-slate-500">Nenhuma ferramenta encontrada.</p>
             ) : (

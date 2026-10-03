@@ -232,7 +232,7 @@ export default function DuelosPage({ userData }: DuelosPageProps) {
   const renderDuel = (duel: Duel, actions: React.ReactNode) => {
     const opponentName = duel.challengerId === uid ? duel.opponentName : duel.challengerName;
     return (
-      <div key={duel.id} className="bg-white/[0.03] border border-white/10 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div key={duel.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cmd-card">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-1">
             <p className="text-sm font-bold text-white truncate">
@@ -260,7 +260,7 @@ export default function DuelosPage({ userData }: DuelosPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-[#0a0a0c] text-slate-200 font-sans selection:bg-cyan-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20" />
 
       <Navbars />

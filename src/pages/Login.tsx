@@ -138,7 +138,7 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0D0A12] flex flex-col relative overflow-hidden font-sans text-slate-200">
+    <div className="min-h-screen bg-[#0b0b0d] flex flex-col relative overflow-hidden font-sans text-slate-200">
       {/* Imagem de fundo (varia conforme a estação do ano atual) */}
       <div
         className="absolute inset-0 bg-cover bg-center scale-110 pointer-events-none blur-sm brightness-[0.4]"
@@ -204,7 +204,7 @@ export default function Login() {
             <div className="relative mx-auto w-24 h-24 mb-4">
               <div className="absolute inset-0 rounded-full bg-[#8C04EC]/25 blur-xl motion-safe:animate-pulse" />
               <div className="relative z-10 w-full h-full rounded-full border-2 border-[#8C04EC]/40 p-1 bg-slate-900">
-                <div className="w-full h-full rounded-full bg-[#0D0A12] flex items-center justify-center overflow-hidden relative">
+                <div className="w-full h-full rounded-full bg-[#0b0b0d] flex items-center justify-center overflow-hidden relative">
                   <img
                     src="/simbolo.webp"
                     alt="TYTO"
@@ -232,7 +232,7 @@ export default function Login() {
           <div className="relative group">
             <div className="absolute -inset-0.5 rounded-lg bg-[#8C04EC]/25 opacity-30 blur" />
 
-            <div className="relative bg-[#17121F]/90 backdrop-blur-md rounded-lg border border-[#332B41] p-8 shadow-2xl">
+            <div className="cmd-panel backdrop-blur-md p-8">
               {isResettingPassword ? (
                 <ForgotPasswordForm
                   initialEmail={formData.email}

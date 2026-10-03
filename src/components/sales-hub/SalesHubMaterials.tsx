@@ -86,7 +86,7 @@ export default function SalesHubMaterials() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                 {visibleMaterials.map((material) => (
-                  <div key={material.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-2.5">
+                  <div key={material.id} className="p-4 space-y-2.5 cmd-card">
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-bold text-white leading-snug">{material.title}</p>
                       <Badge label={FILE_TYPE_LABELS[material.fileType]} tone="violet" />

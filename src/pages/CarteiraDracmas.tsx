@@ -92,7 +92,7 @@ export default function CarteiraDracmasPage({ userData }: CarteiraDracmasPagePro
             </a>
           </section>
 
-          <section className="p-5 sm:p-6 rounded-xl bg-white/[0.03] border border-dashed border-violet-500/20">
+          <section className="p-5 sm:p-6 border-dashed cmd-card">
             <h2 className="text-sm font-bold text-white flex items-center gap-2 mb-1">
               <Rocket className="w-4 h-4 text-violet-400" /> Investimentos - Bolsa de Valores da TYTO
             </h2>

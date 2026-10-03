@@ -104,7 +104,7 @@ export default function PlotterLab() {
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.3} />
                     <XAxis dataKey="x" stroke="#64748b" fontSize={10} label={{ value: xLabel, position: 'insideBottom', offset: -5, fill: '#64748b', fontSize: 10 }} />
                     <YAxis stroke="#64748b" fontSize={10} label={{ value: yLabel, angle: -90, position: 'insideLeft', fill: '#64748b', fontSize: 10 }} />
-                    <Tooltip contentStyle={{ backgroundColor: '#090d1f', borderColor: 'rgba(255,255,255,0.1)' }} />
+                    <Tooltip contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(255,255,255,0.1)' }} />
                     <Legend />
                     <Line type="monotone" dataKey="y" name={yLabel} stroke="#a855f7" strokeWidth={2} />
                   </LineChart>
@@ -113,7 +113,7 @@ export default function PlotterLab() {
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.3} />
                     <XAxis dataKey="x" stroke="#64748b" fontSize={10} name={xLabel} />
                     <YAxis dataKey="y" stroke="#64748b" fontSize={10} name={yLabel} />
-                    <Tooltip contentStyle={{ backgroundColor: '#090d1f', borderColor: 'rgba(255,255,255,0.1)' }} cursor={{ strokeDasharray: '3 3' }} />
+                    <Tooltip contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(255,255,255,0.1)' }} cursor={{ strokeDasharray: '3 3' }} />
                     <Scatter data={points} fill="#a855f7" />
                   </ScatterChart>
                 ) : chartType === 'bar' ? (
@@ -121,7 +121,7 @@ export default function PlotterLab() {
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.3} />
                     <XAxis dataKey="x" stroke="#64748b" fontSize={10} />
                     <YAxis stroke="#64748b" fontSize={10} />
-                    <Tooltip contentStyle={{ backgroundColor: '#090d1f', borderColor: 'rgba(255,255,255,0.1)' }} />
+                    <Tooltip contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(255,255,255,0.1)' }} />
                     <Bar dataKey="y" name={yLabel} fill="#a855f7" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 ) : (
@@ -129,7 +129,7 @@ export default function PlotterLab() {
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.3} />
                     <XAxis dataKey="range" stroke="#64748b" fontSize={10} />
                     <YAxis stroke="#64748b" fontSize={10} />
-                    <Tooltip contentStyle={{ backgroundColor: '#090d1f', borderColor: 'rgba(255,255,255,0.1)' }} />
+                    <Tooltip contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(255,255,255,0.1)' }} />
                     <Bar dataKey="count" name="Frequência" fill="#a855f7" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 )}

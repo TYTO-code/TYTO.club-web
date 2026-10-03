@@ -171,7 +171,7 @@ function ClusteringTool() {
             <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.3} />
             <XAxis dataKey="x" stroke="#64748b" fontSize={10} />
             <YAxis dataKey="y" stroke="#64748b" fontSize={10} />
-            <Tooltip contentStyle={{ backgroundColor: '#090d1f', borderColor: 'rgba(255,255,255,0.1)' }} />
+            <Tooltip contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(255,255,255,0.1)' }} />
             <Scatter data={chartData}>
               {chartData.map((entry, idx) => (
                 <Cell key={idx} fill={CLUSTER_COLORS[entry.cluster % CLUSTER_COLORS.length]} />
@@ -229,7 +229,7 @@ function NetworkViewer() {
           )}
           {positions.map((layer, layerIdx) =>
             layer.map((node, nodeIdx) => (
-              <circle key={`${layerIdx}-${nodeIdx}`} cx={node.x} cy={node.y} r={10} fill={layerIdx === 0 ? '#22d3ee' : layerIdx === positions.length - 1 ? '#f472b6' : '#a855f7'} stroke="#0a0210" strokeWidth={2} />
+              <circle key={`${layerIdx}-${nodeIdx}`} cx={node.x} cy={node.y} r={10} fill={layerIdx === 0 ? '#22d3ee' : layerIdx === positions.length - 1 ? '#f472b6' : '#a855f7'} stroke="#0a0a0c" strokeWidth={2} />
             ))
           )}
         </svg>

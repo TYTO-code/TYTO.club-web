@@ -62,7 +62,7 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, work
   }
 
   return (
-    <div className="p-6 rounded-xl bg-white/[0.03] border border-white/10">
+    <div className="p-6 cmd-card">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-xs font-mono uppercase tracking-widest text-white flex items-center gap-2">
           <Link2 className="w-4 h-4 text-cyan-400" aria-hidden="true" /> Integração com o ClickUp

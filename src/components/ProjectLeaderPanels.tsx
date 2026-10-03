@@ -29,7 +29,7 @@ export default function ProjectLeaderPanels({ activeProject, teamMembers, users 
         
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {/* Card 1: Líder da Operação */}
-          <div className="p-4 rounded-xl bg-slate-950/80 border border-cyan-500/20 relative overflow-hidden">
+          <div className="p-4 relative overflow-hidden cmd-card">
             <p className="text-[9px] font-mono text-slate-500 uppercase tracking-wider">Líder do Projeto</p>
             <p className="text-base font-black text-white mt-1 truncate">{activeProject?.leader || 'Não Atribuído'}</p>
             <div className="mt-3 text-[10px] text-slate-400 font-mono flex items-center gap-1.5">
@@ -92,7 +92,7 @@ export default function ProjectLeaderPanels({ activeProject, teamMembers, users 
             {teamMembers.map((member) => {
               const safeEngagement = member.engagement ?? 70;
               return (
-                <div key={member.id} className="p-4 rounded-xl bg-slate-950/60 border border-white/10 flex flex-col justify-between group hover:border-cyan-500/20 transition-all">
+                <div key={member.id} className="p-4 flex flex-col justify-between group hover:border-cyan-500/20 transition-all cmd-card">
                   <div>
                     <div className="flex justify-between items-start gap-2">
                       <div>

@@ -57,7 +57,7 @@ export default function ReportIncidentModal({ isOpen, onClose, countryCode, curr
       <form
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
-        className="bg-[#0b0e17]/95 border border-white/10 p-6 rounded-2xl w-full max-w-md shadow-2xl font-sans text-slate-200 relative"
+        className="bg-[#111113]/95 border border-white/10 p-6 rounded-2xl w-full max-w-md shadow-2xl font-sans text-slate-200 relative"
       >
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-white font-bold tracking-tight text-lg flex items-center gap-2">

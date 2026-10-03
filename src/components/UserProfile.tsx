@@ -67,7 +67,7 @@ export default function UserProfile({ user }: UserProfileProps) {
   };
 
   return (
-    <div className="w-full max-w-md space-y-4 rounded-2xl border border-white/5 bg-slate-900/50 p-6 backdrop-blur-md">
+    <div className="w-full max-w-md space-y-4 p-6 cmd-card">
       {/* User Header */}
       <div className="flex items-center gap-4">
         <div className="relative h-16 w-16">

@@ -58,7 +58,7 @@ function AlertDialog({ state, onClose }: { state: AlertState; onClose: () => voi
       <div
         key={`${state.type}:${state.title ?? ''}:${state.message}`}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-sm rounded-2xl border ${meta.border} bg-[#0b0e17]/95 shadow-2xl overflow-hidden ${state.type === 'error' ? 'glitch-flash' : ''}`}
+        className={`w-full max-w-sm rounded-2xl border ${meta.border} bg-[#111113]/95 shadow-2xl overflow-hidden ${state.type === 'error' ? 'glitch-flash' : ''}`}
       >
         <div className="flex items-start gap-3 p-5">
           <div className={`shrink-0 p-2 rounded-xl border ${meta.border} ${meta.glow} ${meta.iconColor}`}>
@@ -104,7 +104,7 @@ function ConfirmDialog({ state, onResolve }: { state: ConfirmState; onResolve: (
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-sm rounded-2xl border ${isDanger ? 'border-rose-500/30' : 'border-cyan-500/30'} bg-[#0b0e17]/95 shadow-2xl overflow-hidden`}
+        className={`w-full max-w-sm rounded-2xl border ${isDanger ? 'border-rose-500/30' : 'border-cyan-500/30'} bg-[#111113]/95 shadow-2xl overflow-hidden`}
       >
         <div className="flex items-start gap-3 p-5">
           <div className={`shrink-0 p-2 rounded-xl border ${isDanger ? 'border-rose-500/30 bg-rose-500/10 text-rose-400' : 'border-cyan-500/30 bg-cyan-500/10 text-cyan-400'}`}>

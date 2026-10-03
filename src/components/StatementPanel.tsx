@@ -93,7 +93,7 @@ export default function StatementPanel({ uid, dracmas, suspended }: StatementPan
 
       <div className="space-y-4 mb-6">
         <SuspensionRiskBanner dracmas={dracmas} suspended={suspended} />
-        <div className="p-4 sm:p-6 rounded-xl bg-white/[0.03] border border-white/10">
+        <div className="p-4 sm:p-6 cmd-card">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-xs font-mono uppercase tracking-widest text-slate-400">Evolução Patrimonial</h3>
             <span className="text-[10px] font-mono text-slate-600">Reconstruída a partir do histórico</span>
@@ -111,7 +111,7 @@ export default function StatementPanel({ uid, dracmas, suspended }: StatementPan
           <Loader2 className="w-4 h-4 animate-spin text-violet-400" /> Carregando extrato...
         </div>
       ) : filteredEntries.length === 0 ? (
-        <div className="p-12 rounded-xl bg-slate-900/20 border border-white/5 border-dashed text-center text-slate-500 font-mono text-xs uppercase tracking-wider">
+        <div className="p-12 border-dashed text-center text-slate-500 font-mono text-xs uppercase tracking-wider cmd-card">
           Nenhum lançamento nesta categoria ainda.
         </div>
       ) : (

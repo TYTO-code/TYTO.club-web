@@ -32,7 +32,7 @@ export default function TerritorialLiquidityPanel({ pots, memberCounts }: Territ
   const disproportionate = balance.filter((entry) => entry.isDisproportionate);
 
   return (
-    <div className="p-5 rounded-xl bg-white/[0.03] border border-white/10">
+    <div className="p-5 cmd-card">
       <div className="flex items-center gap-2 mb-1">
         <Globe2 className="w-4 h-4 text-violet-400" />
         <h3 className="text-sm font-bold text-white">Monitoramento Territorial - Potes Nacionais</h3>

@@ -171,7 +171,7 @@ export default function ActiveContracts({
               <div
                 key={contract.id}
                 onClick={() => setSelectedContract(contract)}
-                className="relative overflow-hidden bg-gradient-to-r from-[#0b0e17] to-slate-900 border border-[#8C04EC]/30 rounded-xl p-5 shadow-[0_0_15px_rgba(140,4,236,0.15)] cursor-pointer"
+                className="relative overflow-hidden bg-gradient-to-r from-[#111113] to-slate-900 border border-[#8C04EC]/30 rounded-xl p-5 shadow-[0_0_15px_rgba(140,4,236,0.15)] cursor-pointer"
               >
                 <div className="absolute top-0 right-0 w-32 h-32 bg-[#8C04EC]/5 rounded-full blur-2xl -mr-10 -mt-10" />
 

@@ -113,7 +113,7 @@ export default function HierarquiaPage() {
                           className="w-full flex items-center justify-between gap-4 p-5 transition-all hover:bg-white/[0.07] text-left group"
                         >
                           <div className="flex items-center gap-5">
-                            <div className={`flex h-12 w-12 items-center justify-center rounded-xl bg-[#020617]/80 ring-1 ring-white/20 ${rank.color} group-hover:scale-110 transition-transform shadow-inner`}>
+                            <div className={`flex h-12 w-12 items-center justify-center rounded-xl bg-[#0a0a0c]/80 ring-1 ring-white/20 ${rank.color} group-hover:scale-110 transition-transform shadow-inner`}>
                               <rank.icon className="h-6 w-6" />
                             </div>
                             <div>
@@ -182,7 +182,7 @@ export default function HierarquiaPage() {
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-white/[0.03] border border-white/5 p-5">
+                <div className="p-5 cmd-card">
                   <h5 className="text-xs font-black uppercase tracking-[0.2em] text-emerald-400 mb-4 flex items-center gap-2">
                     <Star className="h-4 w-4" /> {t.hierarchy.privileges}
                   </h5>

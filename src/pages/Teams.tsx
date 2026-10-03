@@ -95,7 +95,7 @@ export default function TeamsPage() {
               {error}
             </div>
           ) : ranking.length === 0 ? (
-            <div className="p-12 rounded-xl bg-white/[0.03] border border-white/10 border-dashed text-center text-slate-500 font-mono text-xs uppercase tracking-wider">
+            <div className="p-12 border-dashed text-center text-slate-500 font-mono text-xs uppercase tracking-wider cmd-card">
               Nenhuma equipe encontrada.
             </div>
           ) : (

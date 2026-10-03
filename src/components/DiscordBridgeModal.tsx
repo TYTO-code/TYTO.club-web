@@ -227,7 +227,7 @@ export default function DiscordBridgeModal({ open, onClose, bridge }: Props) {
               </form>
             </section>
 
-            <section aria-label="Voz" className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
+            <section aria-label="Voz" className="p-4 space-y-3 cmd-card">
               <label>
                 <span className={labelClass}>Canal de voz</span>
                 <select

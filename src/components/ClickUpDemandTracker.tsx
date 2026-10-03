@@ -96,7 +96,7 @@ export default function ClickUpDemandTracker({ workspaceId, projectTitle, maxHei
         : 'Firebase Kanban';
 
   return (
-    <div className="p-6 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col h-full">
+    <div className="p-6 flex flex-col h-full cmd-card">
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center gap-2">
           <Kanban className="w-4 h-4 text-cyan-400" />
@@ -128,7 +128,7 @@ export default function ClickUpDemandTracker({ workspaceId, projectTitle, maxHei
       ) : (
         <div className={`grid grid-cols-1 md:grid-cols-3 gap-4 overflow-y-auto ${maxHeight} pr-1`}>
           {/* COLUNA: BACKLOG / TODO */}
-          <div className="p-3 rounded-lg bg-slate-950/60 border border-white/10">
+          <div className="p-3 cmd-card">
             <div className="flex justify-between items-center mb-3">
               <span className="text-[10px] font-mono text-slate-400 font-bold">TODO / BACKLOG</span>
               <span className="text-[10px] font-mono text-slate-500 bg-slate-900 px-1.5 rounded">{taskGroups.todo.length}</span>
@@ -147,7 +147,7 @@ export default function ClickUpDemandTracker({ workspaceId, projectTitle, maxHei
           </div>
 
           {/* COLUNA: EM DESENVOLVIMENTO */}
-          <div className="p-3 rounded-lg bg-slate-950/60 border border-white/10">
+          <div className="p-3 cmd-card">
             <div className="flex justify-between items-center mb-3">
               <span className="text-[10px] font-mono text-cyan-400 font-bold">EM EXECUÇÃO</span>
               <span className="text-[10px] font-mono text-cyan-400 bg-cyan-950/20 border border-cyan-500/10 px-1.5 rounded">{taskGroups.inProgress.length}</span>
@@ -166,7 +166,7 @@ export default function ClickUpDemandTracker({ workspaceId, projectTitle, maxHei
           </div>
 
           {/* COLUNA: FINALIZADO */}
-          <div className="p-3 rounded-lg bg-slate-950/60 border border-white/10">
+          <div className="p-3 cmd-card">
             <div className="flex justify-between items-center mb-3">
               <span className="text-[10px] font-mono text-emerald-400 font-bold">ENTREGUES</span>
               <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/20 border border-emerald-500/10 px-1.5 rounded">{taskGroups.done.length}</span>

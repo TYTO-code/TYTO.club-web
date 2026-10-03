@@ -511,7 +511,7 @@ function GrapherTool() {
             <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.3} />
             <XAxis dataKey="x" stroke="#64748b" fontSize={10} />
             <YAxis stroke="#64748b" fontSize={10} />
-            <Tooltip contentStyle={{ backgroundColor: '#090d1f', borderColor: 'rgba(255,255,255,0.1)', fontSize: '12px' }} />
+            <Tooltip contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(255,255,255,0.1)', fontSize: '12px' }} />
             <Line type="monotone" dataKey="y" stroke="#a855f7" strokeWidth={2} dot={false} />
           </LineChart>
         </ResponsiveContainer>

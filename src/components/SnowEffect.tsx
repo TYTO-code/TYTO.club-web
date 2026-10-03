@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { getCurrentSeason } from '../utils/season';
 
 interface Flake {
   x: number;
@@ -14,7 +15,13 @@ interface SnowEffectProps {
   count?: number;
 }
 
-export default function SnowEffect({ count = 70 }: SnowEffectProps) {
+/** Neve só no inverno — nas outras estações não renderiza nada (nem o canvas). */
+export default function SnowEffect(props: SnowEffectProps) {
+  if (getCurrentSeason() !== 'inverno') return null;
+  return <SnowCanvas {...props} />;
+}
+
+function SnowCanvas({ count = 70 }: SnowEffectProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {

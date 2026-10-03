@@ -40,7 +40,7 @@ export default function BalanceEvolutionChart({ points }: BalanceEvolutionChartP
             <XAxis dataKey="label" stroke="#475569" fontSize={10} axisLine={false} tickLine={false} />
             <YAxis stroke="#475569" fontSize={10} axisLine={false} tickLine={false} width={56} />
             <Tooltip
-              contentStyle={{ backgroundColor: '#090d1f', borderColor: 'rgba(255,255,255,0.05)', borderRadius: '8px', fontSize: '12px', color: '#cbd5e1' }}
+              contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(255,255,255,0.05)', borderRadius: '8px', fontSize: '12px', color: '#cbd5e1' }}
               formatter={(value: number) => [`${value.toLocaleString('pt-BR')} Ð`, 'Saldo']}
             />
             <Area type="monotone" dataKey="balance" stroke="#eab308" strokeWidth={2} fillOpacity={1} fill="url(#balanceGlow)" />

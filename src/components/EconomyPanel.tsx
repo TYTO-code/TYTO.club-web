@@ -49,7 +49,7 @@ export default function EconomyPanel({
     : "Nenhuma";
 
   return (
-    <section className="bg-slate-900/40 p-6 rounded-xl border border-white/5 h-[600px] flex flex-col">
+    <section className="p-6 h-[600px] flex flex-col cmd-card">
       <div className="flex items-center gap-2 mb-6 shrink-0">
         <Coins className="text-yellow-500 w-5 h-5" />
 

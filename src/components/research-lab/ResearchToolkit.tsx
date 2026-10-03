@@ -187,7 +187,7 @@ function ScienceProjectOrganizer() {
 
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70" onClick={() => setShowForm(false)}>
-          <form onSubmit={handleSubmit} onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#0a0210] p-6 space-y-3">
+          <form onSubmit={handleSubmit} onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#0a0a0c] p-6 space-y-3">
             <h3 className="text-sm font-black uppercase tracking-wider text-white mb-2">{editingId ? 'Editar Projeto' : 'Novo Projeto Científico'}</h3>
             {fields.map(({ key, label }) => (
               <div key={key}>

@@ -36,7 +36,7 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange }: Proj
   };
 
   return (
-    <aside className="w-64 bg-[#090d1f] flex flex-col justify-between hidden lg:flex relative">
+    <aside className="w-64 bg-[#111113] flex flex-col justify-between hidden lg:flex relative">
       <div className="hud-divider absolute top-0 bottom-0 right-0 w-px h-full" />
       <div>
         <div className="h-20 flex items-center px-6 gap-3 relative">

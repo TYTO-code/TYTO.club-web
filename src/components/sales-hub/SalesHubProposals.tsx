@@ -175,7 +175,7 @@ export default function SalesHubProposals({ initialProductId, onConsumeInitialPr
             {visibleProposals.map((proposal) => {
               const totals = computeProposalTotals(proposal.items, proposal.extraDiscountPercent);
               return (
-                <div key={proposal.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+                <div key={proposal.id} className="p-4 flex flex-col sm:flex-row sm:items-center gap-4 cmd-card">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="text-sm font-bold text-white truncate">{proposal.companyName}</p>
@@ -217,7 +217,7 @@ export default function SalesHubProposals({ initialProductId, onConsumeInitialPr
 
       {showBuilder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-          <form onSubmit={handleSubmit} className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#0a0210] p-6 space-y-5">
+          <form onSubmit={handleSubmit} className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#0a0a0c] p-6 space-y-5">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-black uppercase tracking-wider text-white">Nova Proposta</h3>
               <button type="button" onClick={() => setShowBuilder(false)} className="text-slate-500 hover:text-white"><X className="w-5 h-5" /></button>
@@ -331,7 +331,7 @@ function ProposalPreviewModal({ proposal, onClose }: { proposal: SalesProposal; 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-      <div className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#0b0e17] text-slate-200 p-8 space-y-5 shadow-2xl">
+      <div className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#111113] text-slate-200 p-8 space-y-5 shadow-2xl">
         <div className="flex items-start justify-between">
           <div>
             <p className="text-xl font-black text-violet-300">TYTO<span className="text-fuchsia-400">.code</span></p>
@@ -341,12 +341,12 @@ function ProposalPreviewModal({ proposal, onClose }: { proposal: SalesProposal; 
         </div>
 
         <div className="grid grid-cols-2 gap-4 text-sm">
-          <div className="border border-violet-500/20 rounded-lg p-3 bg-white/[0.02]">
+          <div className="p-3 cmd-card">
             <p className="text-[10px] uppercase tracking-widest text-violet-300 font-bold">Cliente</p>
             <p className="font-bold text-white">{proposal.companyName}</p>
             <p>{proposal.clientName}</p>
           </div>
-          <div className="border border-violet-500/20 rounded-lg p-3 bg-white/[0.02]">
+          <div className="p-3 cmd-card">
             <p className="text-[10px] uppercase tracking-widest text-violet-300 font-bold">Vendedor</p>
             <p className="font-bold text-white">{proposal.sellerName}</p>
             <p>Válida até {proposal.validUntil}</p>

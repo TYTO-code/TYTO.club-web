@@ -67,7 +67,7 @@ export default function CompanyAnalysisPanel({ projects, loading, externalDataAv
   withIpt.sort((a, b) => (b.iptResult.ipt ?? -1) - (a.iptResult.ipt ?? -1));
 
   return (
-    <div className="bg-white/[0.03] border border-white/10 rounded-xl p-6">
+    <div className="p-6 cmd-card">
       <h4 className="text-sm font-bold text-white mb-1 flex items-center gap-2">
         <BarChart3 className="w-4 h-4 text-red-400" />
         Análise de Empresas e Projetos

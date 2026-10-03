@@ -26,7 +26,7 @@ export default function SalesHubTopbar({
   const layout = useSalesHubLayout();
 
   return (
-    <header className="h-16 sm:h-20 border-b border-white/10 bg-[#05000d]/80 backdrop-blur-md flex items-center gap-3 px-4 sm:px-6 shrink-0">
+    <header className="h-16 sm:h-20 border-b border-white/10 bg-[#0a0a0c]/80 backdrop-blur-md flex items-center gap-3 px-4 sm:px-6 shrink-0">
       <button
         type="button"
         onClick={layout.openMobileMenu}

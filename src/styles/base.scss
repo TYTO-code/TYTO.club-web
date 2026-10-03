@@ -300,18 +300,18 @@ $c-steel: #94a3b8;
 }
 
 // ---------- Identidade TYTO.CODE (base do projeto) ----------
-// Paleta oficial da identidade visual (violeta/âmbar sobre preto-violeta), definida à parte da
+// Paleta oficial da identidade visual (violeta/âmbar sobre preto neutro), definida à parte da
 // paleta $c-* acima porque são sistemas diferentes: $c-violet etc. seguem alimentando os mixins de
 // glow/gradiente já usados página a página (glass-card, armored-panel...), enquanto estas variáveis
 // viram a fundação de todo o site — fundo, foco, seleção, scrollbar e tipografia de título/botão.
 $identity-violet: #8C04EC;
 $identity-amber: #F0B429;
-$identity-bg: #0D0A12;
+$identity-bg: #0b0b0d;
 
 // ---------- Atmosfera global (todo o site) ----------
 // Diferente do resto deste arquivo (classes que cada componente escolhe usar), isto aplica sozinho
 // em todo o app, sem precisar editar cada página uma por uma: fundo base, seleção de texto, anel de
-// foco, scrollbar e a fonte de títulos/botões — violeta/âmbar sobre preto-violeta, sem gradiente.
+// foco, scrollbar e a fonte de títulos/botões — violeta/âmbar sobre preto neutro, sem gradiente.
 body {
   background-color: $identity-bg;
 }
@@ -454,9 +454,113 @@ input[type="button"] {
   100% { background-position: 200% 0; }
 }
 
-/// Fundo padrão de página — preto com base violeta da identidade TYTO.CODE, chapado (sem gradiente:
+/// Fundo padrão de página — preto neutro (grafite) com acentos violeta da identidade TYTO.CODE, chapado (sem gradiente:
 /// a identidade proíbe degradê violeta atrás de conteúdo). Usar no lugar de `bg-black` puro no
 /// wrapper `min-h-screen` de cada página.
 .bg-neon-abyss {
   background-color: $identity-bg;
+}
+
+// ---------- Estilo "Command" (cockpit de mecha) ----------
+// Painéis e HUD do tema padrão. Leem as variáveis do tema ativo (src/config/themes.ts), então
+// acompanham a troca de tema. Fundo sempre neutro escuro; o violeta aparece só em borda, brilho e
+// barras. Cantos chanfrados via clip-path (por isso sem sombra externa: ela seria cortada —
+// o brilho vem de box-shadow inset e de um gradiente na borda).
+
+$cmd-bevel: 10px;
+
+@mixin cmd-bevel($size: $cmd-bevel) {
+  clip-path: polygon(
+    #{$size} 0, calc(100% - #{$size}) 0, 100% #{$size},
+    100% calc(100% - #{$size}), calc(100% - #{$size}) 100%,
+    #{$size} 100%, 0 calc(100% - #{$size}), 0 #{$size}
+  );
+}
+
+/// Painel escuro com borda violeta — containers de conteúdo (formulários, listas, status).
+.cmd-panel {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgb(var(--color-text-primary) / 0.04), transparent 38%),
+    rgb(var(--color-surface) / 0.92);
+  border: 1px solid rgb(var(--color-accent-secondary) / 0.35);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.5),
+    inset 0 0 28px rgb(var(--color-accent) / 0.1);
+  @include cmd-bevel();
+}
+
+/// Painel de metal escovado — destaque (missões, cartões de projeto). Texto escuro em cima.
+.cmd-metal {
+  position: relative;
+  color: #15151a;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #d5d6db, #a9abb3 55%, #8f9199);
+  border: 1px solid #3a3a42;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -2px 0 rgb(0 0 0 / 0.25);
+  @include cmd-bevel();
+}
+
+/// Barra de progresso do HUD — trilho escuro, preenchimento violeta com brilho.
+.cmd-bar {
+  height: 0.5rem;
+  background: rgb(0 0 0 / 0.6);
+  border: 1px solid rgb(var(--color-accent-secondary) / 0.3);
+  overflow: hidden;
+
+  > .cmd-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, rgb(var(--color-accent)), rgb(var(--color-accent-secondary)));
+    box-shadow: 0 0 10px rgb(var(--color-accent) / 0.7);
+    transition: width 0.5s ease;
+  }
+}
+
+/// Selo de estado — ONLINE / STANDBY / OFFLINE. Cor só aqui, nunca no fundo.
+.cmd-status {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  &[data-state='online'] { color: rgb(var(--color-success)); }
+  &[data-state='standby'] { color: rgb(var(--color-warning)); }
+  &[data-state='offline'] { color: rgb(var(--color-danger)); }
+}
+
+/// Rótulo de seção do HUD (caixa alta, espaçado, com ponto violeta).
+.cmd-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(var(--color-text-secondary));
+
+  &::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 9999px;
+    background: rgb(var(--color-accent-secondary));
+    box-shadow: 0 0 8px rgb(var(--color-accent) / 0.9);
+  }
+}
+
+/// Card do estilo Command para listas e painéis de conteúdo — mesma linguagem do `.cmd-panel`,
+/// mas sem clip-path (não corta menus, tooltips e sombras de elementos filhos) e com cantos quase
+/// retos. Substitui o padrão antigo `bg-white/[0.03] border border-white/10 rounded-2xl`.
+.cmd-card {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgb(var(--color-text-primary) / 0.035), transparent 40%),
+    rgb(var(--color-surface) / 0.85);
+  border: 1px solid rgb(var(--color-accent-secondary) / 0.22);
+  border-top-color: rgb(var(--color-accent-secondary) / 0.5);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.45), inset 0 0 22px rgb(var(--color-accent) / 0.06);
 }
