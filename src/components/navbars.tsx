@@ -17,7 +17,7 @@ import {
   HandCoins,
   Vote,
   Gavel,
-  Swords,
+  Headphones,
   Settings
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
@@ -31,6 +31,9 @@ import { auth } from '../services/firebase';
 import { CLAN_TIERS, type TierConfig } from '../constants/tiers';
 import EditProfileModal from './EditProfileModal';
 import NotificationsPanel from './NotificationsPanel';
+import DiscordBridgeModal from './DiscordBridgeModal';
+import { useDiscordBridge } from '../hooks/useDiscordBridge';
+import { BRIDGE_ENABLED } from '../services/discordBridge/config';
 import SettingsModal from './modals/SettingsModal';
 
 const getDynamicProgress = (userXp: number, t: TranslationType) => {
@@ -76,6 +79,15 @@ const Navbars = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  // Ponte com o Discord: o hook vive aqui para a call continuar com o modal fechado.
+  const bridge = useDiscordBridge();
+  const [isBridgeOpen, setIsBridgeOpen] = useState(false);
+  const bridgeInCall = bridge.voice.state !== 'off';
+  const openBridge = () => {
+    bridge.connect();
+    setIsBridgeOpen(true);
+    setIsMobileMenuOpen(false);
+  };
   const { notifications, markAllAsRead, clearNotification, removeNotification } = useNotifications(userData?.uid);
   const hasActionableEleicoes = useHasActionableEleicoes(userData);
   const { myPolis: myTribunoPolis } = useMyPolis(userData?.uid);
@@ -189,10 +201,20 @@ const Navbars = () => {
               <span>{t.nav.carteira}</span>
             </a>
 
-            <a href="/duelos" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
-              <Swords size={16} />
-              <span>{t.nav.duelos}</span>
-            </a>
+
+            {BRIDGE_ENABLED && (
+              <button
+                type="button"
+                onClick={openBridge}
+                className="relative flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest"
+              >
+                <Headphones size={16} />
+                <span>Discord</span>
+                {bridgeInCall && (
+                  <span className="absolute -top-1 -right-2 h-2 w-2 rounded-full bg-emerald-400" role="img" aria-label="em uma call" />
+                )}
+              </button>
+            )}
 
             {showEleicoesLink && (
               <a
@@ -315,6 +337,10 @@ const Navbars = () => {
         >
           {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
+        
+        {BRIDGE_ENABLED && (
+          <DiscordBridgeModal open={isBridgeOpen} onClose={() => setIsBridgeOpen(false)} bridge={bridge} />
+        )}
 
         {isModalOpen && (
           <EditProfileModal
@@ -423,14 +449,16 @@ const Navbars = () => {
                   <ShieldCheck size={16} />
                   <span>{t.nav.carteira}</span>
                 </a>
-                <a
-                  href="/duelos"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
-                >
-                  <Swords size={16} />
-                  <span>{t.nav.duelos}</span>
-                </a>
+                {BRIDGE_ENABLED && (
+                  <button
+                    type="button"
+                    onClick={openBridge}
+                    className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest text-left"
+                  >
+                    <Headphones size={16} />
+                    <span>Discord{bridgeInCall ? ' · em call' : ''}</span>
+                  </button>
+                )}
                 {showEleicoesLink && (
                   <a
                     href="/eleicoes"

@@ -54,6 +54,11 @@ export default function MissionsPage({ user }: MissionsPageProps) {
 
   const userId = user?.uid ?? user?.id ?? ''
 
+  const leaderProjectIds = useMemo(
+    () => projects.filter((project) => userId && project.members?.[userId] === 'leader').map((project) => project.id),
+    [projects, userId]
+  )
+
   const userProjectOptions = useMemo(() => {
     if (!userId) return []
     return projects.filter((project) => project.members?.[userId])
@@ -323,6 +328,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
               missionScope={missionScope}
               selectedProject={selectedProject}
               userProjects={userProjectOptions}
+              leaderProjectIds={leaderProjectIds}
               showCompleted={showCompleted}
             />
           </div>

@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Swords, Loader2, Gavel, Trophy, Plus } from 'lucide-react';
+import { Swords, Gavel, Trophy, Plus } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import { useAlertModal } from '../components/AlertModalProvider';
-import { getPublicUsers, type PublicUser } from '../services/userService';
 import {
   acceptDuel,
   cancelDuel,
   confirmDuelResult,
-  createDuel,
   declineDuel,
   disputeDuelResult,
   listDisputedDuels,
@@ -80,14 +78,6 @@ export default function DuelosPage({ userData }: DuelosPageProps) {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const [members, setMembers] = useState<PublicUser[]>([]);
-  const [showForm, setShowForm] = useState(false);
-  const [creating, setCreating] = useState(false);
-  const [opponentId, setOpponentId] = useState('');
-  const [type, setType] = useState<DuelType>('codigo');
-  const [customType, setCustomType] = useState('');
-  const [rules, setRules] = useState('');
-  const [wager, setWager] = useState('');
 
   const [disputingId, setDisputingId] = useState<string | null>(null);
   const [disputeReason, setDisputeReason] = useState('');
@@ -127,13 +117,6 @@ export default function DuelosPage({ userData }: DuelosPageProps) {
     };
   }, [uid, applyDuels, fetchDuels]);
 
-  useEffect(() => {
-    if (!showForm || members.length > 0) return;
-    getPublicUsers()
-      .then((users) => setMembers(users.filter((member) => (member.uid || member.id) !== uid)))
-      .catch((error) => console.error('Erro ao carregar membros:', error));
-  }, [showForm, members.length, uid]);
-
   const run = async (id: string, action: () => Promise<unknown>, successMessage: string) => {
     setBusyId(id);
     try {
@@ -144,30 +127,6 @@ export default function DuelosPage({ userData }: DuelosPageProps) {
       showAlert(error instanceof Error ? error.message : 'Não foi possível concluir a ação.', { type: 'error' });
     } finally {
       setBusyId(null);
-    }
-  };
-
-  const handleCreate = async () => {
-    setCreating(true);
-    try {
-      await createDuel({
-        opponentId,
-        type,
-        customType: type === 'outro' ? customType : undefined,
-        rules,
-        wagerAmount: Number(wager),
-      });
-      showAlert('Desafio enviado.', { type: 'success' });
-      setShowForm(false);
-      setOpponentId('');
-      setCustomType('');
-      setRules('');
-      setWager('');
-      await reload();
-    } catch (error) {
-      showAlert(error instanceof Error ? error.message : 'Não foi possível criar o duelo.', { type: 'error' });
-    } finally {
-      setCreating(false);
     }
   };
 
@@ -313,49 +272,14 @@ export default function DuelosPage({ userData }: DuelosPageProps) {
               <Swords className="w-7 h-7 text-cyan-400" />
               <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">Duelos</h1>
             </div>
-            <button type="button" onClick={() => setShowForm((open) => !open)} className={`${buttonClass} bg-cyan-600 hover:bg-cyan-500 text-white px-4 py-2`}>
+            <a href="/members" className={`${buttonClass} bg-cyan-600 hover:bg-cyan-500 text-white px-4 py-2`}>
               <Plus className="w-3.5 h-3.5" /> Desafiar
-            </button>
+            </a>
           </div>
           <p className="text-sm text-slate-500 mb-8">
-            Desafie outro membro apostando Dracmas. A aposta só sai da conta de quem perdeu quando ele confirma o
+            Para desafiar alguém, abra o perfil do membro em Membros e escolha "Desafiar para um duelo". A aposta só sai da conta de quem perdeu quando ele confirma o
             resultado; em caso de contestação, o Conselho arbitra.
           </p>
-
-          {showForm && (
-            <div className="bg-white/[0.03] border border-white/10 rounded-xl p-5 mb-8 flex flex-col gap-3">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Oponente</label>
-              <select value={opponentId} onChange={(e) => setOpponentId(e.target.value)} className={inputClass}>
-                <option value="">Escolha um membro</option>
-                {members.map((member) => (
-                  <option key={member.uid || member.id} value={member.uid || member.id}>
-                    {member.name} · {member.tier}
-                  </option>
-                ))}
-              </select>
-
-              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Tipo</label>
-              <select value={type} onChange={(e) => setType(e.target.value as DuelType)} className={inputClass}>
-                {(Object.keys(TYPE_LABELS) as DuelType[]).map((option) => (
-                  <option key={option} value={option}>{TYPE_LABELS[option]}</option>
-                ))}
-              </select>
-              {type === 'outro' && (
-                <input value={customType} onChange={(e) => setCustomType(e.target.value)} placeholder="Descreva o tipo do duelo" className={inputClass} />
-              )}
-
-              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Regras</label>
-              <textarea value={rules} onChange={(e) => setRules(e.target.value)} rows={3} placeholder="Como o duelo será decidido?" className={inputClass} />
-
-              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Aposta (Ð)</label>
-              <input type="number" min={1} step={1} value={wager} onChange={(e) => setWager(e.target.value)} className={inputClass} />
-
-              <button type="button" disabled={creating} onClick={() => void handleCreate()} className={`${buttonClass} bg-cyan-600 hover:bg-cyan-500 text-white py-2.5 mt-2`}>
-                {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Swords className="w-3.5 h-3.5" />}
-                Enviar desafio
-              </button>
-            </div>
-          )}
 
           {isAdmin && disputed.length > 0 && (
             <section className="mb-8">

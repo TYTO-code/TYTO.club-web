@@ -15,6 +15,7 @@ import {
 } from 'recharts';
 import ProjectLeaderPanels from '../ProjectLeaderPanels';
 import ClickUpDemandTracker from '../ClickUpDemandTracker';
+import ClickUpConnectPanel from '../clickup/ClickUpConnectPanel';
 import type { DashboardCard } from './types';
 
 interface ProjectDashboardOverviewProps {
@@ -27,6 +28,7 @@ interface ProjectDashboardOverviewProps {
   users: any[];
   kanbanTasks: any[];
   missions: Mission[];
+  isProjectLeader?: boolean;
 }
 
 export default function ProjectDashboardOverview(props: ProjectDashboardOverviewProps) {
@@ -40,6 +42,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
     users,
     kanbanTasks,
     missions,
+    isProjectLeader = false,
   } = props;
   const { t } = useTranslation();
 
@@ -84,6 +87,15 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
       </div>
 
       {/* RENDERIZAÇÃO DO PAINEL DO LÍDER E SQUAD COM DADOS REAIS */}
+      {isProjectLeader && activeProject?.id && (
+        <ClickUpConnectPanel
+          projectId={activeProject.id}
+          connected={Boolean(activeProject.clickupConnected)}
+          listId={activeProject.clickupListId}
+          workspaceId={activeProject.clickupWorkspaceId}
+        />
+      )}
+
       <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
         <ProjectLeaderPanels 
           activeProject={activeProject} 
@@ -182,8 +194,8 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
               </div>
               <div className="p-3 rounded-lg bg-slate-950/60 border border-white/10">
                 <p className="text-[9px] font-mono text-slate-500 uppercase">ClickUp Integration</p>
-                <p className={`text-sm font-bold mt-1 ${activeProject.clickupWorkspaceId ? 'text-emerald-400' : 'text-slate-500'}`}>
-                  {activeProject.clickupWorkspaceId ? '✓ Connected' : '✗ Not configured'}
+                <p className={`text-sm font-bold mt-1 ${activeProject.clickupConnected ? 'text-emerald-400' : 'text-slate-500'}`}>
+                  {activeProject.clickupConnected ? '✓ Connected' : '✗ Not configured'}
                 </p>
               </div>
             </div>

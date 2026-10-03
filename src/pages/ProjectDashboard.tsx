@@ -466,6 +466,7 @@ export default function ProjectDashboard() {
                   users={users}
                   kanbanTasks={kanbanTasks}
                   missions={missions}
+                  isProjectLeader={isProjectLeader}
                 />
               ) : (
                 <ProjectDashboardTabs

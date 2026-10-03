@@ -1,4 +1,4 @@
-import { X, User, Shield, Zap, Globe, Briefcase, Code2, GitBranch, Network, Settings, FlaskConical } from 'lucide-react';
+import { X, User, Shield, Zap, Globe, Briefcase, Code2, GitBranch, Network, Settings, FlaskConical, Swords } from 'lucide-react';
 import { getResearchField } from '../../config/researchFields';
 
 interface DetailMember {
@@ -23,6 +23,8 @@ interface MemberDetailModalProps {
   polisName?: string;
   projects: string[];
   canManageResearchField: boolean;
+  canChallenge?: boolean;
+  onChallenge?: () => void;
   onManageResearchField: () => void;
   onClose: () => void;
   getGithubHref: (value: string) => string;
@@ -35,6 +37,8 @@ export default function MemberDetailModal({
   polisName,
   projects,
   canManageResearchField,
+  canChallenge = false,
+  onChallenge,
   onManageResearchField,
   onClose,
   getGithubHref,
@@ -164,6 +168,17 @@ export default function MemberDetailModal({
               </a>
             )}
           </div>
+        )}
+
+        {canChallenge && onChallenge && (
+          <button
+            type="button"
+            onClick={onChallenge}
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 mb-3 rounded-xl bg-gradient-to-r from-rose-500/20 to-violet-500/20 hover:from-rose-500/30 hover:to-violet-500/30 border border-rose-500/30 text-rose-200 text-xs font-bold uppercase tracking-widest transition-all"
+          >
+            <Swords size={14} />
+            Desafiar para um duelo
+          </button>
         )}
 
         {canManageResearchField && (
