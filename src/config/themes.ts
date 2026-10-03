@@ -1,4 +1,4 @@
-export type ThemeId = 'cyberpunk' | 'halftone' | 'medieval' | 'space';
+export type ThemeId = 'command' | 'cyberpunk' | 'halftone' | 'medieval' | 'space';
 
 /**
  * Paleta de cada tema. Cada valor é um triplet "R G B" (sem vírgulas, sem
@@ -66,7 +66,40 @@ const NO_PATTERN: ThemePatternTokens = {
 };
 
 /**
- * Tema padrão — captura exatamente o visual cyberpunk atual do app (ver
+ * Command — estilo principal: cockpit de mecha. Fundo apenas escuro (grafite neutro, sem
+ * violeta nem azul), violeta elétrico nos acentos, metal escovado nos painéis de destaque e
+ * verde/âmbar/rosa só como cor de estado.
+ */
+const COMMAND: ThemeDefinition = {
+  id: 'command',
+  name: 'Command',
+  description: 'Cockpit de mecha — fundo grafite escuro, violeta elétrico, painéis de metal e HUD.',
+  status: 'ready',
+  colors: {
+    background: '10 10 12', // #0a0a0c
+    surface: '21 21 23', // #151517
+    border: '255 255 255', // sempre usado com opacidade baixa
+    textPrimary: '244 244 246',
+    textSecondary: '203 205 212',
+    textMuted: '120 122 132',
+    accent: '140 4 236', // #8C04EC — violeta da identidade TYTO.CODE
+    accentSecondary: '168 85 247', // #a855f7
+    onAccent: '255 255 255',
+    success: '34 197 94',
+    warning: '245 158 11',
+    danger: '244 63 94',
+    info: '168 85 247',
+  },
+  fonts: {
+    sans: SANS_STACK,
+    heading: "'Chakra Petch', " + SANS_STACK,
+    mono: MONO_STACK,
+  },
+  pattern: NO_PATTERN,
+};
+
+/**
+ * Visual cyberpunk anterior (ciano/violeta sobre azul-marinho) — captura exatamente o visual cyberpunk atual do app (ver
  * CLAUDE.md, "Visual style"). Enquanto nenhum componente for migrado pros
  * tokens semânticos (`bg-surface`, `text-foreground-muted`...), isto é só a
  * fonte da verdade pra esses valores; o app continua renderizando igual,
@@ -78,7 +111,7 @@ const CYBERPUNK: ThemeDefinition = {
   description: 'O visual atual da TYTO — fundo quase-preto, cards translúcidos, destaque ciano/violeta.',
   status: 'ready',
   colors: {
-    background: '2 6 23', // #020617
+    background: '2 6 23', // #0a0a0c
     surface: '15 23 42', // slate-900, usado hoje como bg-slate-900/40 etc.
     border: '255 255 255', // sempre usado com opacidade baixa: border-white/10, /5
     textPrimary: '255 255 255',
@@ -206,9 +239,9 @@ const SPACE: ThemeDefinition = {
   },
 };
 
-export const THEMES: ThemeDefinition[] = [CYBERPUNK, HALFTONE_DOTS, MEDIEVAL, SPACE];
+export const THEMES: ThemeDefinition[] = [COMMAND, CYBERPUNK, HALFTONE_DOTS, MEDIEVAL, SPACE];
 
-export const DEFAULT_THEME_ID: ThemeId = 'cyberpunk';
+export const DEFAULT_THEME_ID: ThemeId = 'command';
 
 export function getTheme(id: ThemeId): ThemeDefinition {
   return THEMES.find((theme) => theme.id === id) ?? CYBERPUNK;

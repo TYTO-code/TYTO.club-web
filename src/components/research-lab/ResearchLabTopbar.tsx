@@ -17,7 +17,7 @@ export default function ResearchLabTopbar({ title, userName, onOpenTool, onNewEx
   const results = searchTools(query).slice(0, 8);
 
   return (
-    <header className="h-16 sm:h-20 border-b border-white/10 bg-[#05000d]/80 backdrop-blur-md flex items-center gap-3 px-4 sm:px-6 shrink-0 relative z-20">
+    <header className="h-16 sm:h-20 border-b border-white/10 bg-[#0a0a0c]/80 backdrop-blur-md flex items-center gap-3 px-4 sm:px-6 shrink-0 relative z-20">
       <button
         type="button"
         onClick={layout.openMobileMenu}

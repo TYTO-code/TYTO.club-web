@@ -35,7 +35,7 @@ export default function ConfiguracoesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-[#0a0a0c] text-slate-200 font-sans selection:bg-cyan-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20" />
 
       <Navbars />
@@ -49,8 +49,8 @@ export default function ConfiguracoesPage() {
             <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">Configurações</h1>
           </div>
 
-          <section className="bg-white/[0.03] border border-white/10 rounded-2xl p-6">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">
+          <section className="cmd-panel p-6">
+            <h2 className="cmd-label mb-4">
               <Palette className="w-3.5 h-3.5" /> Tema
             </h2>
 
@@ -99,8 +99,8 @@ export default function ConfiguracoesPage() {
             </p>
           </section>
 
-          <section className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 mt-6">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">
+          <section className="cmd-panel p-6 mt-6">
+            <h2 className="cmd-label mb-4">
               <Languages className="w-3.5 h-3.5" /> Idioma
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -133,12 +133,12 @@ export default function ConfiguracoesPage() {
             </p>
           </section>
 
-          <section className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 mt-6">
+          <section className="cmd-panel p-6 mt-6">
             <EmailPreferencesSection />
           </section>
 
-          <section className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 mt-6">
-            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">
+          <section className="cmd-panel p-6 mt-6">
+            <h2 className="cmd-label mb-4">
               Mais opções
             </h2>
             <a

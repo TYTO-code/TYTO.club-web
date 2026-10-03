@@ -328,9 +328,9 @@ export default function CreateProjectModal({
       <div className="absolute inset-0 -z-10" onClick={handleClose} />
 
       {/* Modal container */}
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#090d1f] border border-white/10 rounded-2xl shadow-2xl">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#111113] border border-white/10 rounded-2xl shadow-2xl">
         {/* Header */}
-        <div className="sticky top-0 z-10 p-6 border-b border-white/5 bg-[#090d1f]/95 backdrop-blur-sm flex items-center justify-between">
+        <div className="sticky top-0 z-10 p-6 border-b border-white/5 bg-[#111113]/95 backdrop-blur-sm flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-indigo-500/10 border border-indigo-500/20 rounded-lg">
               <FolderPlus className="w-5 h-5 text-indigo-400" />

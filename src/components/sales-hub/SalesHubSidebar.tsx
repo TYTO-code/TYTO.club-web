@@ -87,14 +87,14 @@ function SidebarContent({ activeTab, onTabChange }: { activeTab: SalesHubTab; on
 export default function SalesHubSidebar({ activeTab, onTabChange, mobileOpen, onCloseMobile }: SalesHubSidebarProps) {
   return (
     <>
-      <aside className="w-64 bg-[#0a0210] border-r border-white/10 flex-col justify-between hidden lg:flex shrink-0">
+      <aside className="w-64 bg-[#0a0a0c] border-r border-white/10 flex-col justify-between hidden lg:flex shrink-0">
         <SidebarContent activeTab={activeTab} onTabChange={onTabChange} />
       </aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/70" onClick={onCloseMobile} />
-          <aside className="absolute inset-y-0 left-0 w-72 bg-[#0a0210] border-r border-white/10 flex flex-col">
+          <aside className="absolute inset-y-0 left-0 w-72 bg-[#0a0a0c] border-r border-white/10 flex flex-col">
             <SidebarContent
               activeTab={activeTab}
               onTabChange={(tab) => {

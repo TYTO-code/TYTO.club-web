@@ -285,7 +285,7 @@ export default function SalesHubCRM() {
 
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-          <form onSubmit={handleSubmit} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#0a0210] p-6 space-y-4">
+          <form onSubmit={handleSubmit} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#0a0a0c] p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-black uppercase tracking-wider text-white">{editingId ? 'Editar Lead' : 'Novo Lead'}</h3>
               <button type="button" onClick={() => setShowForm(false)} className="text-slate-500 hover:text-white">
@@ -416,7 +416,7 @@ function LeadDetailModal({ lead, onClose, onEdit }: { lead: SalesLead; onClose: 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#0a0210] p-6 space-y-5">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#0a0a0c] p-6 space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-lg font-black text-white">{lead.companyName}</h3>

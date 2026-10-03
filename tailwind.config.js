@@ -7,6 +7,14 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Tons escuros do `slate` neutralizados (sem azul/violeta): o estilo Command pede fundo
+        // apenas escuro. Os tons claros (texto) seguem o slate padrão.
+        slate: {
+          700: '#2b2b30',
+          800: '#1f1f23',
+          900: '#151517',
+          950: '#0a0a0c',
+        },
         background: 'rgb(var(--color-background) / <alpha-value>)',
         surface: 'rgb(var(--color-surface) / <alpha-value>)',
         border: 'rgb(var(--color-border) / <alpha-value>)',
@@ -31,13 +39,13 @@ export default {
           violet: "#8C04EC",
           "violet-hover": "#9F1FF2",
           amber: "#F0B429",
-          bg: "#0D0A12",
-          surface: "#17121F",
-          border: "#332B41",
+          bg: "#0b0b0d",
+          surface: "#161618",
+          border: "#34343a",
           muted: "#6B6178",
           "muted-alt": "#8D84A0",
           text: "#F4F2F7",
-          elevated: "#221C2E",
+          elevated: "#1f1f23",
           subtle: "#D9D3E0",
         },
       },

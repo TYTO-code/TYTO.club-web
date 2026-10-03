@@ -134,7 +134,7 @@ export default function DeveloperTools() {
 
       <Navbars />
 
-      <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-violet-900/20 via-[#05000d] to-[#05000d] pt-24 pb-16 px-6">
+      <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-violet-900/20 via-[#0a0a0c] to-[#0a0a0c] pt-24 pb-16 px-6">
         <div className="mx-auto max-w-7xl space-y-8">
           <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>

@@ -46,7 +46,7 @@ export default function CreateListingModal({
 }: CreateListingModalProps) {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="w-full max-w-xl rounded-2xl border border-cyan-500/20 bg-[#08101f] shadow-[0_0_50px_rgba(6,182,212,0.15)] max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-xl rounded-2xl border border-cyan-500/20 bg-[#0f0f11] shadow-[0_0_50px_rgba(6,182,212,0.15)] max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-white/10 p-5">
           <div className="flex gap-3 items-center">
             <div className="bg-cyan-500/10 p-2.5 rounded-xl border border-cyan-500/20">

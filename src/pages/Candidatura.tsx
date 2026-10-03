@@ -253,7 +253,7 @@ export default function CandidaturaPage() {
   const labelClass = 'text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1';
 
   return (
-    <div className="min-h-screen bg-[#06080f] flex flex-col relative overflow-hidden font-sans text-slate-200">
+    <div className="min-h-screen bg-[#0a0a0c] flex flex-col relative overflow-hidden font-sans text-slate-200">
       {/* Efeitos visuais de fundo */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-purple-600/15 rounded-full blur-[120px] animate-pulse" />
@@ -298,7 +298,7 @@ export default function CandidaturaPage() {
             <div className="relative mx-auto w-24 h-24 mb-4">
               <div className="absolute inset-0 rounded-full bg-purple-600/30 blur-xl animate-pulse" />
               <div className="relative z-10 w-full h-full rounded-full border-2 border-purple-500/40 p-1 bg-slate-900">
-                <div className="w-full h-full rounded-full bg-[#06080f] flex items-center justify-center overflow-hidden">
+                <div className="w-full h-full rounded-full bg-[#0a0a0c] flex items-center justify-center overflow-hidden">
                   <img
                     src="/simbolo.webp"
                     alt="TYTO"
@@ -325,7 +325,7 @@ export default function CandidaturaPage() {
           <div className="relative group">
             <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-b from-purple-600/50 to-[#00e5ff]/50 opacity-20 blur" />
 
-            <div className="relative bg-[#0b0e17]/85 backdrop-blur-md rounded-2xl border border-white/10 p-8 shadow-2xl">
+            <div className="relative bg-[#111113]/85 backdrop-blur-md rounded-2xl border border-white/10 p-8 shadow-2xl">
               {submitStatus === 'success' ? (
                 <div className="flex flex-col items-center text-center py-6">
                   <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mb-4">
@@ -449,9 +449,9 @@ export default function CandidaturaPage() {
                         disabled={submitStatus === 'submitting'}
                         className={`${inputClass} appearance-none cursor-pointer ${showError('location') ? 'border-rose-500/60' : ''}`}
                       >
-                        <option value="" className="bg-[#0b0e17]">Selecione...</option>
+                        <option value="" className="bg-[#111113]">Selecione...</option>
                         {LOCATION_OPTIONS.map((option) => (
-                          <option key={option.value} value={option.value} className="bg-[#0b0e17]">
+                          <option key={option.value} value={option.value} className="bg-[#111113]">
                             {option.label}
                           </option>
                         ))}
@@ -484,9 +484,9 @@ export default function CandidaturaPage() {
                         disabled={submitStatus === 'submitting'}
                         className={`${inputClass} appearance-none cursor-pointer ${showError('specialty') ? 'border-rose-500/60' : ''}`}
                       >
-                        <option value="" className="bg-[#0b0e17]">Selecione...</option>
+                        <option value="" className="bg-[#111113]">Selecione...</option>
                         {SPECIALTY_OPTIONS.map((option) => (
-                          <option key={option.value} value={option.value} className="bg-[#0b0e17]">
+                          <option key={option.value} value={option.value} className="bg-[#111113]">
                             {option.label}
                           </option>
                         ))}
@@ -508,7 +508,7 @@ export default function CandidaturaPage() {
                         className={`${inputClass} appearance-none cursor-pointer`}
                       >
                         {HOW_FOUND_OPTIONS.map((option) => (
-                          <option key={option.value} value={option.value} className="bg-[#0b0e17]">
+                          <option key={option.value} value={option.value} className="bg-[#111113]">
                             {option.label}
                           </option>
                         ))}

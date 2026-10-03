@@ -26,7 +26,7 @@ export default function ResearchLabDashboard({ onOpenCategory, onOpenTool }: Res
 
   return (
     <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-8">
-      <section className="rounded-3xl border border-violet-500/20 bg-gradient-to-br from-violet-950/40 via-[#0a0210] to-fuchsia-950/20 p-8 sm:p-12 relative overflow-hidden">
+      <section className="rounded-3xl border border-violet-500/20 bg-gradient-to-br from-violet-950/40 via-[#0a0a0c] to-fuchsia-950/20 p-8 sm:p-12 relative overflow-hidden">
         <div className="absolute -top-20 -right-20 w-64 h-64 bg-violet-600/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -left-10 w-64 h-64 bg-fuchsia-600/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 max-w-2xl">

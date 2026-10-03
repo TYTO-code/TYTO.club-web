@@ -119,7 +119,7 @@ const Navbars = () => {
 
   if (loading) {
     return (
-      <nav className="w-full bg-[#050b14]/80 backdrop-blur-md border-b border-[#332B41] p-4 flex items-center justify-between">
+      <nav className="w-full bg-[#0a0a0c]/80 backdrop-blur-md border-b border-[#34343a] p-4 flex items-center justify-between">
         <div className="h-8 w-48 bg-white/5 rounded animate-pulse" />
         <div className="h-8 w-32 bg-white/5 rounded animate-pulse" />
       </nav>
@@ -141,7 +141,7 @@ const Navbars = () => {
     : 'https://github.com';
 
   return (
-    <nav className="relative w-full bg-[#050b14]/90 backdrop-blur-md px-6 py-3 flex items-center justify-between z-50">
+    <nav className="relative w-full bg-[#0a0a0c]/90 backdrop-blur-md px-6 py-3 flex items-center justify-between z-50">
       <div ref={stripRef} className="hazard-stripes absolute bottom-0 left-0 right-0 h-[3px]" />
       <SparkEffect stripRef={stripRef} />
 
@@ -380,7 +380,7 @@ const Navbars = () => {
       </div>
 
       {isMobileMenuOpen && (
-        <div className="absolute top-full left-0 w-full h-[calc(100vh-57px)] bg-[#02040a] p-5 flex flex-col gap-4 md:hidden z-50 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="absolute top-full left-0 w-full h-[calc(100vh-57px)] bg-[#0a0a0c] p-5 flex flex-col gap-4 md:hidden z-50 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="hazard-stripes absolute top-0 left-0 right-0 h-[2px] opacity-60" />
 
           <div

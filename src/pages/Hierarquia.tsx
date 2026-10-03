@@ -113,7 +113,7 @@ export default function HierarquiaPage() {
                           className="w-full flex items-center justify-between gap-4 p-5 transition-all hover:bg-white/[0.07] text-left group"
                         >
                           <div className="flex items-center gap-5">
-                            <div className={`flex h-12 w-12 items-center justify-center rounded-xl bg-[#020617]/80 ring-1 ring-white/20 ${rank.color} group-hover:scale-110 transition-transform shadow-inner`}>
+                            <div className={`flex h-12 w-12 items-center justify-center rounded-xl bg-[#0a0a0c]/80 ring-1 ring-white/20 ${rank.color} group-hover:scale-110 transition-transform shadow-inner`}>
                               <rank.icon className="h-6 w-6" />
                             </div>
                             <div>

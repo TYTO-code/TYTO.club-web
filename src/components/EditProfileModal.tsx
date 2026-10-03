@@ -262,7 +262,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
       <form 
         onClick={(e) => e.stopPropagation()} 
         onSubmit={handleUpdate} 
-        className="bg-[#0b0e17]/95 border border-white/10 p-6 rounded-2xl w-full max-w-md shadow-2xl overflow-y-auto max-h-[90vh] font-sans text-slate-200 relative group"
+        className="bg-[#111113]/95 border border-white/10 p-6 rounded-2xl w-full max-w-md shadow-2xl overflow-y-auto max-h-[90vh] font-sans text-slate-200 relative group"
       >
         {/* Glow de fundo sutil */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-48 bg-purple-600/10 rounded-full blur-3xl pointer-events-none -z-10" />
@@ -363,13 +363,13 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
                 onChange={(e) => setStatus(e.target.value)}
                 className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors appearance-none cursor-pointer"
               >
-                <option value="Available" className="bg-[#0b0e17] text-emerald-400">Available (Disponível)</option>
-                <option value="On Mission" className="bg-[#0b0e17] text-orange-400">On Mission (Em Missão)</option>
-                <option value="Leading" className="bg-[#0b0e17] text-purple-400">Leading (Liderando Projeto)</option>
-                <option value="Training" className="bg-[#0b0e17] text-amber-400">Training (Em Treinamento)</option>
-                <option value="Bench" className="bg-[#0b0e17] text-blue-400">Bench (Na Reserva / Aguardando)</option>
-                <option value="Resting" className="bg-[#0b0e17] text-pink-400">Resting (Descansando / AFK)</option>
-                <option value="Studying" className="bg-[#0b0e17] text-cyan-400">Studying (Estudando / Focado)</option>
+                <option value="Available" className="bg-[#111113] text-emerald-400">Available (Disponível)</option>
+                <option value="On Mission" className="bg-[#111113] text-orange-400">On Mission (Em Missão)</option>
+                <option value="Leading" className="bg-[#111113] text-purple-400">Leading (Liderando Projeto)</option>
+                <option value="Training" className="bg-[#111113] text-amber-400">Training (Em Treinamento)</option>
+                <option value="Bench" className="bg-[#111113] text-blue-400">Bench (Na Reserva / Aguardando)</option>
+                <option value="Resting" className="bg-[#111113] text-pink-400">Resting (Descansando / AFK)</option>
+                <option value="Studying" className="bg-[#111113] text-cyan-400">Studying (Estudando / Focado)</option>
               </select>
               <div className="absolute right-3 pointer-events-none text-slate-500 text-xs">▼</div>
             </div>
