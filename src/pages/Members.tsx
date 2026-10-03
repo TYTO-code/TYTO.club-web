@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Navbars from '../components/navbars.tsx';
-import { Users, User, Search, Shield, Zap, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check, Settings } from 'lucide-react';
+import { Users, User, Search, Shield, Zap, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check, Settings, Swords } from 'lucide-react';
 // MODIFICADO: Importado o 'auth' do seu serviço Firebase
 import { db, auth } from '../services/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -10,6 +10,7 @@ import { useAlertModal } from '../components/AlertModalProvider';
 import { usePolisList } from '../hooks/usePolisList';
 import DuxMentorshipModal from '../components/modals/DuxMentorshipModal';
 import MemberDetailModal from '../components/modals/MemberDetailModal';
+import ChallengeDuelModal from '../components/modals/ChallengeDuelModal';
 import { grantConselheiro, revokeConselheiro } from '../services/conselhoService';
 import { checkAccess, CONSELHO_MIN_TIER as CONSELHEIRO_MIN_TIER } from '../utils/tierValidation';
 import { RESEARCH_FIELDS, getResearchField } from '../config/researchFields';
@@ -62,6 +63,7 @@ export default function MembersPage() {
   const { polisList } = usePolisList();
   const [mentorshipTarget, setMentorshipTarget] = useState<Member | null>(null);
   const [detailMember, setDetailMember] = useState<Member | null>(null);
+  const [duelTarget, setDuelTarget] = useState<Member | null>(null);
 
   // ADICIONADO: useEffect para escutar o estado de autenticação e validar cargo de Admin
   useEffect(() => {
@@ -302,6 +304,13 @@ export default function MembersPage() {
                 >
                   <Briefcase className="w-4 h-4 text-violet-300" />
                   {t.members.projects}
+                </a>
+                <a
+                  href="/duelos"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
+                >
+                  <Swords className="w-4 h-4 text-violet-300" />
+                  {t.nav.duelos}
                 </a>
                 <a
                   href="/vagas"
@@ -763,12 +772,18 @@ export default function MembersPage() {
           polisName={polisList.find((polis) => polis.id === detailMember.polisId)?.name}
           projects={memberProjects[detailMember.id] || (detailMember.activeProject ? [detailMember.activeProject] : [])}
           canManageResearchField={isAdmin}
+          canChallenge={Boolean(currentUserUid) && currentUserUid !== detailMember.id}
+          onChallenge={() => setDuelTarget(detailMember)}
           onManageResearchField={() => handleOpenModal(detailMember)}
           onClose={() => setDetailMember(null)}
           getGithubHref={getGithubHref}
           getLinkedinHref={getLinkedinHref}
           getWebsiteHref={getWebsiteHref}
         />
+      )}
+
+      {duelTarget && (
+        <ChallengeDuelModal opponent={{ id: duelTarget.id, name: duelTarget.name }} onClose={() => setDuelTarget(null)} />
       )}
     </div>
   );

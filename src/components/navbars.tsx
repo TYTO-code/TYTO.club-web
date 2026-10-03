@@ -17,7 +17,6 @@ import {
   HandCoins,
   Vote,
   Gavel,
-  Swords,
   Headphones,
   Settings
 } from 'lucide-react';
@@ -202,10 +201,6 @@ const Navbars = () => {
               <span>{t.nav.carteira}</span>
             </a>
 
-            <a href="/duelos" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors text-xs font-bold uppercase tracking-widest">
-              <Swords size={16} />
-              <span>{t.nav.duelos}</span>
-            </a>
 
             {BRIDGE_ENABLED && (
               <button
@@ -453,14 +448,6 @@ const Navbars = () => {
                 >
                   <ShieldCheck size={16} />
                   <span>{t.nav.carteira}</span>
-                </a>
-                <a
-                  href="/duelos"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
-                >
-                  <Swords size={16} />
-                  <span>{t.nav.duelos}</span>
                 </a>
                 {BRIDGE_ENABLED && (
                   <button
