@@ -12,7 +12,6 @@ import {
 import { auth, db } from '../services/firebase';
 import { X, GitBranch, Camera, Link2, Upload, Activity, Globe, Code2, Plus, Kanban, Mail, KeyRound, ShieldCheck, Lock, MessageCircle } from 'lucide-react'; // Importado o Globe
 import { useAlertModal } from './AlertModalProvider';
-import EmailPreferencesSection from './EmailPreferencesSection';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -427,8 +426,6 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
             </div>
             <p className="mt-1 text-[10px] text-slate-500 ml-0.5">Usado para vincular sua conta ao servidor do Discord.</p>
           </div>
-
-          <EmailPreferencesSection />
 
           {/* GitHub Username */}
           <div>

@@ -1,9 +1,38 @@
-import { Settings, Check, FlaskConical, Palette } from 'lucide-react';
+import { useState } from 'react';
+import { Settings, Check, FlaskConical, Palette, Languages, Loader2 } from 'lucide-react';
+import { doc, updateDoc } from 'firebase/firestore';
 import Navbars from '../components/navbars.tsx';
 import { useTheme } from '../hooks/useTheme';
+import { useTranslation, type Locale } from '../hooks/useTranslation';
+import { useAlertModal } from '../components/AlertModalProvider';
+import EmailPreferencesSection from '../components/EmailPreferencesSection';
+import { auth, db } from '../services/firebase';
+
+const LANGUAGES: { id: Locale; label: string }[] = [
+  { id: 'pt', label: 'Português' },
+  { id: 'en', label: 'English' },
+  { id: 'es', label: 'Español' },
+];
 
 export default function ConfiguracoesPage() {
   const { themeId, themes, setThemeId } = useTheme();
+  const { locale } = useTranslation();
+  const { showAlert } = useAlertModal();
+  const [savingLocale, setSavingLocale] = useState<Locale | null>(null);
+
+  const changeLanguage = async (next: Locale) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid || next === locale) return;
+    setSavingLocale(next);
+    try {
+      await updateDoc(doc(db, 'users', uid), { locale: next });
+      // O idioma é lido uma vez ao carregar o app: recarregar aplica em todas as telas.
+      window.location.reload();
+    } catch (error) {
+      showAlert(error instanceof Error ? error.message : 'Não foi possível salvar o idioma.', { type: 'error' });
+      setSavingLocale(null);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-200 font-sans selection:bg-cyan-500/30">
@@ -68,6 +97,44 @@ export default function ConfiguracoesPage() {
               A escolha fica salva neste navegador. Páginas em rascunho ainda não têm paleta final — a prévia
               completa fica em Developer Tools.
             </p>
+          </section>
+
+          <section className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 mt-6">
+            <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">
+              <Languages className="w-3.5 h-3.5" /> Idioma
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {LANGUAGES.map((option) => {
+                const active = option.id === locale;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    disabled={savingLocale !== null}
+                    onClick={() => void changeLanguage(option.id)}
+                    className={`flex items-center justify-between p-4 rounded-xl border text-sm font-bold text-white transition-all disabled:opacity-60 ${
+                      active
+                        ? 'border-violet-500/50 bg-violet-500/[0.06]'
+                        : 'border-white/10 bg-white/[0.02] hover:border-white/20'
+                    }`}
+                  >
+                    {option.label}
+                    {savingLocale === option.id ? (
+                      <Loader2 className="w-4 h-4 animate-spin text-violet-400" />
+                    ) : active ? (
+                      <Check className="w-4 h-4 text-violet-400" />
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-[11px] text-slate-500 pt-4">
+              Salvo na sua conta. A página recarrega para aplicar o idioma em todas as telas.
+            </p>
+          </section>
+
+          <section className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 mt-6">
+            <EmailPreferencesSection />
           </section>
         </div>
       </main>
