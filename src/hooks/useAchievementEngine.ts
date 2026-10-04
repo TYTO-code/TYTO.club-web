@@ -4,6 +4,7 @@ import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { getProjects } from '../services/projectService';
 import { checkAndGrantAchievements } from '../services/achievementService';
+import { playSound } from '../audio/soundManager';
 import type { LedProjectSummary } from '../constants/achievementsList';
 
 /**
@@ -45,6 +46,8 @@ export function useAchievementEngine(user: User | null, userData: any) {
           userData,
           ledProjects: ledProjectsRef.current,
           isTribuno: isTribunoRef.current,
+        }).then((unlocked) => {
+          if (unlocked.length > 0) playSound('powerup');
         });
       })
       .catch((error) => {
@@ -63,6 +66,8 @@ export function useAchievementEngine(user: User | null, userData: any) {
       userData,
       ledProjects: ledProjectsRef.current,
       isTribuno: isTribunoRef.current,
-    });
+    }).then((unlocked) => {
+          if (unlocked.length > 0) playSound('powerup');
+        });
   }, [user, userData]);
 }
