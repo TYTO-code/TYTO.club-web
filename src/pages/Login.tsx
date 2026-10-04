@@ -24,6 +24,7 @@ import { bootstrapUser } from '../services/userService';
 import { useTranslation } from '../hooks/useTranslation';
 import { getSeasonBackground } from '../utils/season';
 import SnowEffect from '../components/SnowEffect';
+import { playSound } from '../audio/soundManager';
 import ForgotPasswordForm from '../components/ForgotPasswordForm';
 
 export default function Login() {
@@ -106,6 +107,7 @@ export default function Login() {
       }
 
       await bootstrapUser(user.displayName || undefined);
+      playSound('boot');
       navigate('/dashboard');
     } catch (err) {
       console.error('Erro no login do Google:', err);
@@ -128,6 +130,7 @@ export default function Login() {
       );
 
       await bootstrapUser(credential.user.displayName || undefined);
+      playSound('boot');
       navigate('/dashboard');
     } catch (err) {
       console.error('Erro de autenticação:', err);

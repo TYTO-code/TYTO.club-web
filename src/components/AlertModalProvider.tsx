@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2, Info, XCircle, X } from 'lucide-react';
+import { playSound } from '../audio/soundManager';
 
 type AlertType = 'info' | 'success' | 'error' | 'warning';
 type ConfirmTone = 'default' | 'danger';
@@ -52,7 +53,7 @@ function AlertDialog({ state, onClose }: { state: AlertState; onClose: () => voi
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+      data-sound-silent className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
       onClick={onClose}
     >
       <div
@@ -99,7 +100,7 @@ function ConfirmDialog({ state, onResolve }: { state: ConfirmState; onResolve: (
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+      data-sound-silent className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
       onClick={() => onResolve(false)}
     >
       <div
@@ -146,7 +147,9 @@ export function AlertModalProvider({ children }: { children: React.ReactNode }) 
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
 
   const showAlert = useCallback((message: string, options?: AlertOptions) => {
-    setAlertState({ message, title: options?.title, type: options?.type || 'info' });
+    const type = options?.type || 'info';
+    playSound(type === 'success' ? 'success' : type === 'error' ? 'error' : type === 'warning' ? 'warning' : 'notify');
+    setAlertState({ message, title: options?.title, type });
   }, []);
 
   const showConfirm = useCallback((message: string, options?: ConfirmOptions) => {

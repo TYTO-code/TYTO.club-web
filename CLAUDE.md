@@ -58,6 +58,10 @@ A generic registry pattern: the `DEV_TOOLS` array (id, name, description, icon, 
 
 `src/hooks/useTranslation.tsx` provides a `LanguageProvider`/`useTranslation` pair resolving `pt`/`en` from the user's `locale` field (fallback: browser language, default `en`). Strings live in `src/config/locales.ts`.
 
+### Sounds (`src/audio/`)
+
+Efeitos sonoros sintetizados com a Web Audio API (sem arquivos). `soundManager.ts` é o motor (singleton; `AudioContext` só nasce no primeiro som, depois de um gesto do usuário); **desligado por padrão**, configurável em `/configuracoes` (ligar, volume, sons de interface). Os sons são "pacotes" (`packs/`): cada evento (`SoundName` em `types.ts`) é uma receita sintetizada **ou** `{ url }` para um arquivo em `public/sounds/` — trocar o pacote não mexe em nenhuma tela. As telas só chamam `playSound('success')` (ou `useSound().play`). `SoundProvider` (em `main.tsx`) liga hover/clique em `button`/`a[href]`/etc. e abre/fecha de overlays `.fixed.inset-0` (modais) globalmente; um overlay com `data-sound-silent` (ex.: o de `AlertModalProvider`, que toca o próprio som por tipo) é ignorado.
+
 ### Visual style
 
 Dark "cyberpunk" theme used consistently across pages: near-black backgrounds (`#020617`/`#05000d`), semi-transparent bordered cards (`bg-white/[0.03] border-white/10`), violet/cyan/emerald/rose accent colors, uppercase tracked-letter-spacing labels, `font-black` headings.

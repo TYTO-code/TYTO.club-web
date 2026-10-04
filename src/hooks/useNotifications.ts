@@ -12,6 +12,7 @@ import {
 } from 'firebase/firestore';
 import toast from 'react-hot-toast';
 import { db } from '../services/firebase';
+import { playSound } from '../audio/soundManager';
 
 export type NotificationType = 'info' | 'alert' | 'success' | 'critical';
 
@@ -53,6 +54,7 @@ export function useNotifications(userId?: string | null) {
             if (change.type === 'added') {
               const data = change.doc.data() as Omit<AppNotification, 'id'>;
               toast(data.title || data.message);
+              playSound('notify');
             }
           });
         }

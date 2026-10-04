@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Settings, Check, FlaskConical, Palette, Languages, Loader2, Film } from 'lucide-react';
+import { Settings, Check, FlaskConical, Palette, Languages, Loader2, Film, Volume2, VolumeX, Play } from 'lucide-react';
 import { doc, updateDoc } from 'firebase/firestore';
 import Navbars from '../components/navbars.tsx';
 import { useTheme } from '../hooks/useTheme';
@@ -7,6 +7,8 @@ import { useTranslation, type Locale } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
 import EmailPreferencesSection from '../components/EmailPreferencesSection';
 import { auth, db } from '../services/firebase';
+import { useSound } from '../hooks/useSound';
+import { SOUND_LABELS, SOUND_NAMES } from '../audio/types';
 
 const LANGUAGES: { id: Locale; label: string }[] = [
   { id: 'pt', label: 'Português' },
@@ -18,6 +20,7 @@ export default function ConfiguracoesPage() {
   const { themeId, themes, setThemeId } = useTheme();
   const { locale } = useTranslation();
   const { showAlert } = useAlertModal();
+  const sound = useSound();
   const [savingLocale, setSavingLocale] = useState<Locale | null>(null);
 
   const changeLanguage = async (next: Locale) => {
@@ -130,6 +133,80 @@ export default function ConfiguracoesPage() {
             </div>
             <p className="text-[11px] text-slate-500 pt-4">
               Salvo na sua conta. A página recarrega para aplicar o idioma em todas as telas.
+            </p>
+          </section>
+
+          <section className="cmd-panel p-6 mt-6">
+            <h2 className="cmd-label mb-4">
+              {sound.settings.enabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />} Sons
+            </h2>
+
+            <label className="flex items-center justify-between gap-4 py-2 cursor-pointer">
+              <span>
+                <span className="block text-sm font-bold text-white">Ativar sons</span>
+                <span className="block text-[11px] text-slate-500">Efeitos sonoros da interface. Desligado por padrão.</span>
+              </span>
+              <input
+                type="checkbox"
+                checked={sound.settings.enabled}
+                onChange={(e) => {
+                  sound.update({ enabled: e.target.checked });
+                  if (e.target.checked) sound.play('boot', { force: true });
+                }}
+                className="h-5 w-5 accent-violet-500 cursor-pointer shrink-0"
+              />
+            </label>
+
+            <label className={`flex items-center justify-between gap-4 py-2 cursor-pointer ${sound.settings.enabled ? '' : 'opacity-50'}`}>
+              <span>
+                <span className="block text-sm font-bold text-white">Sons de interface</span>
+                <span className="block text-[11px] text-slate-500">Hover, clique e abrir/fechar painéis. Sem isto, só tocam os sons de eventos.</span>
+              </span>
+              <input
+                type="checkbox"
+                checked={sound.settings.interfaceSounds}
+                disabled={!sound.settings.enabled}
+                onChange={(e) => sound.update({ interfaceSounds: e.target.checked })}
+                className="h-5 w-5 accent-violet-500 cursor-pointer shrink-0"
+              />
+            </label>
+
+            <div className={`py-3 ${sound.settings.enabled ? '' : 'opacity-50'}`}>
+              <label htmlFor="sound-volume" className="flex items-center justify-between text-sm font-bold text-white mb-2">
+                Volume <span className="font-mono text-xs text-slate-400">{Math.round(sound.settings.volume * 100)}%</span>
+              </label>
+              <input
+                id="sound-volume"
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round(sound.settings.volume * 100)}
+                disabled={!sound.settings.enabled}
+                onChange={(e) => sound.update({ volume: Number(e.target.value) / 100 })}
+                onPointerUp={() => sound.play('click', { force: true })}
+                className="w-full accent-violet-500"
+              />
+            </div>
+
+            <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mt-2 mb-3">
+              Ouvir os sons — pacote {sound.pack.name}
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {SOUND_NAMES.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => sound.play(name, { force: true })}
+                  title={SOUND_LABELS[name].description}
+                  className="flex items-center gap-2 text-left px-3 py-2.5 rounded-lg border border-white/10 bg-white/[0.02] hover:border-violet-500/40 hover:bg-violet-500/[0.06] text-sm font-bold text-white transition-colors"
+                >
+                  <Play className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+                  <span className="truncate">{SOUND_LABELS[name].label}</span>
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] text-slate-500 pt-4">
+              Os sons são gerados no próprio navegador (nenhum arquivo é baixado). A escolha fica salva neste navegador.
             </p>
           </section>
 

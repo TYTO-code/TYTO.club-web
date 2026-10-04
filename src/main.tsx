@@ -9,15 +9,18 @@ import './styles/events/index.scss'
 import { LanguageProvider } from './hooks/useTranslation'
 import { AlertModalProvider } from './components/AlertModalProvider'
 import { ThemeProvider } from './hooks/useTheme'
+import { SoundProvider } from './hooks/useSound'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider>
       <LanguageProvider>
         <AlertModalProvider>
-          <BrowserRouter>
-            <App />
-          </BrowserRouter>
+          <SoundProvider>
+            <BrowserRouter>
+              <App />
+            </BrowserRouter>
+          </SoundProvider>
         </AlertModalProvider>
       </LanguageProvider>
     </ThemeProvider>
