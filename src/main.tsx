@@ -10,6 +10,7 @@ import { LanguageProvider } from './hooks/useTranslation'
 import { AlertModalProvider } from './components/AlertModalProvider'
 import { ThemeProvider } from './hooks/useTheme'
 import { SoundProvider } from './hooks/useSound'
+import { ModalScrollLock } from './hooks/useModalScrollLock'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -17,9 +18,11 @@ createRoot(document.getElementById('root')!).render(
       <LanguageProvider>
         <AlertModalProvider>
           <SoundProvider>
-            <BrowserRouter>
-              <App />
-            </BrowserRouter>
+            <ModalScrollLock>
+              <BrowserRouter>
+                <App />
+              </BrowserRouter>
+            </ModalScrollLock>
           </SoundProvider>
         </AlertModalProvider>
       </LanguageProvider>

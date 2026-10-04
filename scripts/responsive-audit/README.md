@@ -6,7 +6,7 @@ tela e (3) conteúdo cortado por `overflow: hidden`. A API REST é simulada (dad
 
 ```bash
 # 1. emuladores (Auth + Firestore) com a config deste diretório
-firebase emulators:start --config scripts/responsive-audit/firebase.emu.json --only auth,firestore --project demo-tyto &
+firebase emulators:start --only auth,firestore --project demo-tyto &
 
 # 2. dev server apontando para os emuladores
 VITE_USE_FIREBASE_EMULATOR=true VITE_FIREBASE_API_KEY=x VITE_FIREBASE_AUTH_DOMAIN=demo-tyto.firebaseapp.com \
