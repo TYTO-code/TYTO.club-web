@@ -36,11 +36,11 @@ export default function BalanceEvolutionChart({ points }: BalanceEvolutionChartP
                 <stop offset="95%" stopColor="#eab308" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.2} vertical={false} />
-            <XAxis dataKey="label" stroke="#475569" fontSize={10} axisLine={false} tickLine={false} />
-            <YAxis stroke="#475569" fontSize={10} axisLine={false} tickLine={false} width={56} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#1f1f23" opacity={0.2} vertical={false} />
+            <XAxis dataKey="label" stroke="#4b4b53" fontSize={10} axisLine={false} tickLine={false} />
+            <YAxis stroke="#4b4b53" fontSize={10} axisLine={false} tickLine={false} width={56} />
             <Tooltip
-              contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(255,255,255,0.05)', borderRadius: '8px', fontSize: '12px', color: '#cbd5e1' }}
+              contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(255,255,255,0.05)', borderRadius: '8px', fontSize: '12px', color: '#cbcdd4' }}
               formatter={(value: number) => [`${value.toLocaleString('pt-BR')} Ð`, 'Saldo']}
             />
             <Area type="monotone" dataKey="balance" stroke="#eab308" strokeWidth={2} fillOpacity={1} fill="url(#balanceGlow)" />

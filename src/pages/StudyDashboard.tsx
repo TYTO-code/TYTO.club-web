@@ -135,7 +135,7 @@ export default function StudyDashboard() {
     ctx.fillText(formatTime(timeLeft), canvas.width / 2, canvas.height / 2 - 10);
 
     ctx.font = 'bold 12px sans-serif';
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = '#a1a3ad';
     ctx.fillText(isBreak ? 'INTERVALO (PAUSA)' : 'MODO FOCO ATIVO', canvas.width / 2, canvas.height / 2 + 30);
   }, [timeLeft, isBreak]);
 

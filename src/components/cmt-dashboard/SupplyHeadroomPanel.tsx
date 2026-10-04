@@ -127,7 +127,7 @@ export default function SupplyHeadroomPanel({
               </Pie>
               <Tooltip
                 formatter={(value: number) => `${value.toLocaleString('pt-BR')} Ð`}
-                contentStyle={{ background: '#0a0a0a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }}
+                contentStyle={{ background: '#0a0a0c', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }}
               />
             </PieChart>
           </ResponsiveContainer>

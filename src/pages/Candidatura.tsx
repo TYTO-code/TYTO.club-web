@@ -257,7 +257,7 @@ export default function CandidaturaPage() {
       {/* Efeitos visuais de fundo */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-purple-600/15 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-[#00e5ff]/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-[#a855f7]/10 rounded-full blur-[120px]" />
         <div
           className="absolute inset-0 opacity-[0.05]"
           style={{
@@ -283,7 +283,7 @@ export default function CandidaturaPage() {
         <button
           type="button"
           onClick={() => navigate('/login')}
-          className="flex items-center gap-2 text-sm text-slate-400 hover:text-[#00e5ff] transition-colors group"
+          className="flex items-center gap-2 text-sm text-slate-400 hover:text-[#a855f7] transition-colors group"
         >
           <LogIn className="h-4 w-4 group-hover:scale-110 transition-transform" />
           Já é membro? Entrar
@@ -312,7 +312,7 @@ export default function CandidaturaPage() {
 
             <h1 className="text-3xl font-black text-white tracking-tighter uppercase">
               Candidatura{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-[#00e5ff]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-[#a855f7]">
                 TYTO.CODE
               </span>
             </h1>
@@ -323,7 +323,7 @@ export default function CandidaturaPage() {
 
           {/* Card do formulário */}
           <div className="relative group">
-            <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-b from-purple-600/50 to-[#00e5ff]/50 opacity-20 blur" />
+            <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-b from-purple-600/50 to-[#a855f7]/50 opacity-20 blur" />
 
             <div className="relative p-8 cmd-card">
               {submitStatus === 'success' ? (
@@ -587,7 +587,7 @@ export default function CandidaturaPage() {
                   <button
                     type="submit"
                     disabled={submitStatus === 'submitting' || !isFormValid}
-                    className="w-full h-12 bg-gradient-to-r from-purple-600 via-[#00e5ff] to-purple-600 bg-[length:200%_auto] hover:bg-right text-white font-black uppercase tracking-widest rounded-lg shadow-[0_0_15px_rgba(147,51,234,0.4)] hover:shadow-[0_0_30px_rgba(0,229,255,0.8)] border border-purple-500/30 hover:border-[#00e5ff]/50 transition-all duration-500 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 relative overflow-hidden group/btn"
+                    className="w-full h-12 bg-gradient-to-r from-purple-600 via-[#a855f7] to-purple-600 bg-[length:200%_auto] hover:bg-right text-white font-black uppercase tracking-widest rounded-lg shadow-[0_0_15px_rgba(147,51,234,0.4)] hover:shadow-[0_0_30px_rgba(168,85,247,0.8)] border border-purple-500/30 hover:border-[#a855f7]/50 transition-all duration-500 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 relative overflow-hidden group/btn"
                   >
                     <span className="relative z-10">
                       {submitStatus === 'submitting' ? (

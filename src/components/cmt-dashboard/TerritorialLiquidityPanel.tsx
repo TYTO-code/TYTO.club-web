@@ -50,11 +50,11 @@ export default function TerritorialLiquidityPanel({ pots, memberCounts }: Territ
             <ResponsiveContainer width="100%" height="90%">
               <BarChart data={liquidityData} layout="vertical" margin={{ left: 12 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                <XAxis type="number" stroke="#64748b" fontSize={10} />
-                <YAxis type="category" dataKey="country" stroke="#64748b" fontSize={10} width={90} />
+                <XAxis type="number" stroke="#787a84" fontSize={10} />
+                <YAxis type="category" dataKey="country" stroke="#787a84" fontSize={10} width={90} />
                 <Tooltip
                   formatter={(value: number) => `${value.toLocaleString('pt-BR')} Ð`}
-                  contentStyle={{ background: '#0a0a0a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }}
+                  contentStyle={{ background: '#0a0a0c', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }}
                 />
                 <Bar dataKey="Saldo do Pote (Ð)" fill="#34d399" radius={[0, 4, 4, 0]} />
               </BarChart>
@@ -66,9 +66,9 @@ export default function TerritorialLiquidityPanel({ pots, memberCounts }: Territ
             <ResponsiveContainer width="100%" height="90%">
               <BarChart data={shareData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="country" stroke="#64748b" fontSize={10} />
-                <YAxis stroke="#64748b" fontSize={10} unit="%" />
-                <Tooltip contentStyle={{ background: '#0a0a0a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }} />
+                <XAxis dataKey="country" stroke="#787a84" fontSize={10} />
+                <YAxis stroke="#787a84" fontSize={10} unit="%" />
+                <Tooltip contentStyle={{ background: '#0a0a0c', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 10 }} />
                 <Bar dataKey="% do orçamento (Potes)" fill="#a78bfa" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="% da população" fill="#c084fc" radius={[4, 4, 0, 0]} />

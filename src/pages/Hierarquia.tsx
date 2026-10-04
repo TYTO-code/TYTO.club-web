@@ -63,7 +63,7 @@ export default function HierarquiaPage() {
 
           <button
             onClick={() => navigate('/login')}
-            className='flex items-center gap-2 text-sm text-slate-400 hover:text-[#00e5ff] transition-colors group'
+            className='flex items-center gap-2 text-sm text-slate-400 hover:text-[#a855f7] transition-colors group'
           >
             <User className='h-4 w-4 group-hover:scale-110 transition-transform' />
             {t.hierarchy.goToLogin}

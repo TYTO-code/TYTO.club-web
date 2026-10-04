@@ -76,7 +76,7 @@ export default function ForgotPasswordForm({ initialEmail, onBack }: ForgotPassw
       <button
         type="submit"
         disabled={isSending}
-        className="w-full h-12 bg-gradient-to-r from-purple-600 to-[#00e5ff] text-white font-black uppercase tracking-widest rounded-lg border border-purple-500/30 transition-all hover:brightness-110 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full h-12 bg-gradient-to-r from-purple-600 to-[#a855f7] text-white font-black uppercase tracking-widest rounded-lg border border-purple-500/30 transition-all hover:brightness-110 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {isSending ? <Loader2 className="h-5 w-5 animate-spin" /> : t.login.sendResetLink || 'Enviar link'}
       </button>

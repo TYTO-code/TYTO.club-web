@@ -7,8 +7,6 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Tons escuros do `slate` neutralizados (sem azul/violeta): o estilo Command pede fundo
-        // apenas escuro. Os tons claros (texto) seguem o slate padrão.
         // Estilo Command: a paleta fria (ciano/céu/verde-água/índigo) vira o violeta da identidade em
         // TODAS as telas de uma vez. Cores de estado (emerald, amber, rose) ficam como estão.
         cyan: {
@@ -27,11 +25,27 @@ export default {
           50: '#faf5ff', 100: '#f3e8ff', 200: '#e9d5ff', 300: '#d8b4fe', 400: '#c084fc',
           500: '#a855f7', 600: '#8C04EC', 700: '#7a03cc', 800: '#5f0299', 900: '#470273', 950: '#2a0147',
         },
+        // Escala de cinzas neutra (sem azul/violeta) para slate/gray/zinc/neutral/stone: fundo apenas
+        // escuro e texto cinza, igual em todas as famílias de cinza.
         slate: {
-          700: '#2b2b30',
-          800: '#1f1f23',
-          900: '#151517',
-          950: '#0a0a0c',
+          50: '#f5f5f7', 100: '#ebebee', 200: '#e4e5ea', 300: '#cbcdd4', 400: '#a1a3ad',
+          500: '#787a84', 600: '#4b4b53', 700: '#2b2b30', 800: '#1f1f23', 900: '#151517', 950: '#0a0a0c',
+        },
+        gray: {
+          50: '#f5f5f7', 100: '#ebebee', 200: '#e4e5ea', 300: '#cbcdd4', 400: '#a1a3ad',
+          500: '#787a84', 600: '#4b4b53', 700: '#2b2b30', 800: '#1f1f23', 900: '#151517', 950: '#0a0a0c',
+        },
+        zinc: {
+          50: '#f5f5f7', 100: '#ebebee', 200: '#e4e5ea', 300: '#cbcdd4', 400: '#a1a3ad',
+          500: '#787a84', 600: '#4b4b53', 700: '#2b2b30', 800: '#1f1f23', 900: '#151517', 950: '#0a0a0c',
+        },
+        neutral: {
+          50: '#f5f5f7', 100: '#ebebee', 200: '#e4e5ea', 300: '#cbcdd4', 400: '#a1a3ad',
+          500: '#787a84', 600: '#4b4b53', 700: '#2b2b30', 800: '#1f1f23', 900: '#151517', 950: '#0a0a0c',
+        },
+        stone: {
+          50: '#f5f5f7', 100: '#ebebee', 200: '#e4e5ea', 300: '#cbcdd4', 400: '#a1a3ad',
+          500: '#787a84', 600: '#4b4b53', 700: '#2b2b30', 800: '#1f1f23', 900: '#151517', 950: '#0a0a0c',
         },
         background: 'rgb(var(--color-background) / <alpha-value>)',
         surface: 'rgb(var(--color-surface) / <alpha-value>)',

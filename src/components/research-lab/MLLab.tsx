@@ -168,9 +168,9 @@ function ClusteringTool() {
       <div className="h-72 p-2 mb-4 cmd-card">
         <ResponsiveContainer width="100%" height="100%">
           <ScatterChart>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.3} />
-            <XAxis dataKey="x" stroke="#64748b" fontSize={10} />
-            <YAxis dataKey="y" stroke="#64748b" fontSize={10} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#1f1f23" opacity={0.3} />
+            <XAxis dataKey="x" stroke="#787a84" fontSize={10} />
+            <YAxis dataKey="y" stroke="#787a84" fontSize={10} />
             <Tooltip contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(255,255,255,0.1)' }} />
             <Scatter data={chartData}>
               {chartData.map((entry, idx) => (
