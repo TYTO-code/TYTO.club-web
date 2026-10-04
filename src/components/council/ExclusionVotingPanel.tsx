@@ -58,7 +58,7 @@ export default function ExclusionVotingPanel() {
           const candidates = vote.eligibleVoterUids.filter((candidateUid) => candidateUid !== uid);
 
           return (
-            <div key={vote.id} className="bg-black/20 border border-white/5 rounded-lg p-4">
+            <div key={vote.id} className="p-4 cmd-card">
               <p className="text-xs text-slate-500 mb-3">{countryLabel}</p>
               {alreadyVoted ? (
                 <p className="text-sm text-emerald-400 font-mono">Voto registrado - aguardando os demais.</p>

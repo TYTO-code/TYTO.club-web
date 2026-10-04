@@ -83,7 +83,7 @@ export default function ReinoSemesterReportPanel({ countryCode, currentUid, curr
         qualquer membro do reino (Art. 9º).
       </p>
 
-      <div className="bg-black/20 border border-white/5 rounded-lg p-4">
+      <div className="p-4 cmd-card">
         <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-3">{bounds.label} - em andamento</p>
         {loadingPreview || !preview ? (
           <p className="text-sm text-slate-500 font-mono">Carregando...</p>
@@ -125,7 +125,7 @@ export default function ReinoSemesterReportPanel({ countryCode, currentUid, curr
       {!loadingReports && reports.length > 0 && (
         <div className="flex flex-col gap-2 mt-4">
           {reports.map((report) => (
-            <div key={report.id} className="bg-black/20 border border-white/5 rounded-lg p-3">
+            <div key={report.id} className="p-3 cmd-card">
               <p className="text-xs font-bold text-slate-200">{report.label}</p>
               <p className="text-xs text-slate-500 mt-1">
                 {report.stats.tribunosNomeadosCount} Tribunos nomeados · {report.stats.disputasJulgadasCount} disputas ·{' '}

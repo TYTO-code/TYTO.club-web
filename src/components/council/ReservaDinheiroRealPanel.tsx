@@ -48,7 +48,7 @@ export default function ReservaDinheiroRealPanel({ countryCode, currentUid }: Re
         sem integração de pagamento); o repasse continua acontecendo fora do app.
       </p>
 
-      <div className="bg-black/20 border border-white/5 rounded-lg p-4 mb-4">
+      <div className="p-4 mb-4 cmd-card">
         <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Saldo disponível</p>
         <p className="text-2xl font-black text-emerald-400 font-mono mb-3">{loading || !reserva ? '-' : formatReais(reserva.balanceCents)}</p>
         <form onSubmit={handleSetBalance} className="flex gap-2">
@@ -62,7 +62,7 @@ export default function ReservaDinheiroRealPanel({ countryCode, currentUid }: Re
       ) : (
         <div className="flex flex-col gap-2">
           {pending.map((r) => (
-            <div key={r.id} className="bg-black/20 border border-white/5 rounded-lg p-3">
+            <div key={r.id} className="p-3 cmd-card">
               <p className="text-sm text-slate-200">{r.polisName ?? 'Reino'} - {formatReais(r.amountCents)}</p>
               <p className="text-xs text-slate-500 italic mb-2">"{r.justification}"</p>
               <div className="flex gap-2">

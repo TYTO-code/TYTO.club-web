@@ -325,7 +325,7 @@ export default function CandidaturaPage() {
           <div className="relative group">
             <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-b from-purple-600/50 to-[#00e5ff]/50 opacity-20 blur" />
 
-            <div className="relative bg-[#111113]/85 backdrop-blur-md rounded-2xl border border-white/10 p-8 shadow-2xl">
+            <div className="relative p-8 cmd-card">
               {submitStatus === 'success' ? (
                 <div className="flex flex-col items-center text-center py-6">
                   <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mb-4">

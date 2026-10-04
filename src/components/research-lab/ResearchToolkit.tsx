@@ -39,11 +39,11 @@ function ReferenceGenerator() {
       </div>
 
       <div className="space-y-2 mb-4">
-        <div className="rounded-lg bg-black/30 border border-white/5 p-3">
+        <div className="p-3 cmd-card">
           <p className="text-[10px] uppercase text-slate-500 mb-1">ABNT</p>
           <p className="text-sm text-white font-mono">{abnt}</p>
         </div>
-        <div className="rounded-lg bg-black/30 border border-white/5 p-3">
+        <div className="p-3 cmd-card">
           <p className="text-[10px] uppercase text-slate-500 mb-1">BibTeX</p>
           <pre className="text-xs text-violet-300 font-mono whitespace-pre-wrap">{bibtex}</pre>
         </div>
@@ -55,7 +55,7 @@ function ReferenceGenerator() {
         <div className="mt-5 space-y-2">
           <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Referências Salvas ({data.references.length})</p>
           {data.references.map((ref) => (
-            <div key={ref.id} className="flex items-center justify-between gap-3 rounded-lg bg-black/20 border border-white/5 px-3 py-2">
+            <div key={ref.id} className="flex items-center justify-between gap-3 px-3 py-2 cmd-card">
               <p className="text-xs text-slate-300 truncate">{ref.citation}</p>
               <button onClick={() => deleteReference(ref.id)} className={buttonDangerClass}>Remover</button>
             </div>
@@ -171,7 +171,7 @@ function ScienceProjectOrganizer() {
       ) : (
         <div className="space-y-2">
           {data.projects.map((project) => (
-            <div key={project.id} className="rounded-lg bg-black/20 border border-white/5 p-3 flex items-center justify-between gap-3">
+            <div key={project.id} className="p-3 flex items-center justify-between gap-3 cmd-card">
               <div className="min-w-0">
                 <p className="text-sm font-bold text-white truncate">{project.title || 'Sem título'}</p>
                 <p className="text-[10px] text-slate-500 truncate">{project.hypothesis || 'Sem hipótese definida'}</p>
@@ -187,7 +187,7 @@ function ScienceProjectOrganizer() {
 
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70" onClick={() => setShowForm(false)}>
-          <form onSubmit={handleSubmit} onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#0a0a0c] p-6 space-y-3">
+          <form onSubmit={handleSubmit} onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-3 cmd-card">
             <h3 className="text-sm font-black uppercase tracking-wider text-white mb-2">{editingId ? 'Editar Projeto' : 'Novo Projeto Científico'}</h3>
             {fields.map(({ key, label }) => (
               <div key={key}>

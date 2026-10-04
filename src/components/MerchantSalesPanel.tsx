@@ -94,23 +94,23 @@ export default function MerchantSalesPanel({ merchantUid, merchantName }: Mercha
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className="bg-black/30 border border-white/5 rounded-lg p-4">
+        <div className="p-4 cmd-card">
           <p className="text-[10px] text-slate-500 uppercase tracking-widest">Receita Fechada</p>
           <p className="text-2xl font-black text-emerald-400 mt-1">
             {metrics.totalRevenue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
           </p>
         </div>
-        <div className="bg-black/30 border border-white/5 rounded-lg p-4">
+        <div className="p-4 cmd-card">
           <p className="text-[10px] text-slate-500 uppercase tracking-widest">Negócios Fechados</p>
           <p className="text-2xl font-black text-white mt-1">{metrics.dealsCount}</p>
         </div>
-        <div className="bg-black/30 border border-white/5 rounded-lg p-4">
+        <div className="p-4 cmd-card">
           <p className="text-[10px] text-slate-500 uppercase tracking-widest">Em Aberto</p>
           <p className="text-2xl font-black text-amber-400 mt-1">{metrics.openCount}</p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 bg-black/20 border border-white/5 rounded-lg p-4">
+      <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 p-4 cmd-card">
         <select
           value={form.kind}
           onChange={(e) => setForm((current) => ({ ...current, kind: e.target.value as MerchantSaleKind }))}
@@ -176,7 +176,7 @@ export default function MerchantSalesPanel({ merchantUid, merchantName }: Mercha
       ) : (
         <div className="space-y-2">
           {sales.map((sale) => (
-            <div key={sale.id} className="flex items-center justify-between gap-4 bg-black/20 border border-white/5 rounded-lg p-3">
+            <div key={sale.id} className="flex items-center justify-between gap-4 p-3 cmd-card">
               <div className="min-w-0">
                 <p className="text-sm font-bold text-white truncate">{sale.clientName}</p>
                 <p className="text-[10px] text-slate-500 uppercase tracking-wider">{KIND_LABELS[sale.kind]}</p>

@@ -71,7 +71,7 @@ export default function TerritorialLiquidityPanel({ pots, memberCounts }: Territ
                 <Tooltip contentStyle={{ background: '#0a0a0a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 10 }} />
                 <Bar dataKey="% do orçamento (Potes)" fill="#a78bfa" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="% da população" fill="#22d3ee" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="% da população" fill="#c084fc" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

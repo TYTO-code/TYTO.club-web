@@ -134,7 +134,7 @@ export default function ActiveContracts({
 
   if (loading) {
     return (
-      <div className="w-full h-32 flex items-center justify-center bg-black/40 border border-white/5 rounded-xl">
+      <div className="w-full h-32 flex items-center justify-center cmd-card">
         <div className="w-6 h-6 border-2 border-[#8C04EC] border-t-transparent rounded-full animate-spin motion-reduce:animate-none" />
       </div>
     );
@@ -144,7 +144,7 @@ export default function ActiveContracts({
     activeContracts.length === 0
   ) {
     return (
-      <div className="w-full p-6 flex flex-col items-center justify-center bg-black/40 border border-white/5 border-dashed rounded-xl text-center">
+      <div className="w-full p-6 flex flex-col items-center justify-center border-dashed text-center cmd-card">
         <AlertCircle className="w-8 h-8 text-slate-600 mb-3" />
 
         <h3 className="text-slate-400 font-bold uppercase tracking-widest text-sm mb-1">

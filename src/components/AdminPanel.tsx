@@ -276,7 +276,7 @@ export default function AdminPanel() {
             Terminal de Comando
           </h3>
 
-          <div className="flex gap-1 bg-black/40 p-1 rounded-lg border border-white/5 w-full sm:w-auto overflow-x-auto">
+          <div className="flex gap-1 p-1 w-full sm:w-auto overflow-x-auto cmd-card">
             <button
               type="button"
               onClick={() => setActiveTab('missions')}
@@ -523,7 +523,7 @@ export default function AdminPanel() {
         <form onSubmit={handleCreateUser} className="space-y-4 max-w-2xl mx-auto w-full">
           <div className="space-y-1.5 w-full">
             <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">Tipo de Conta</label>
-            <div className="flex gap-2 bg-black/40 p-1 rounded-lg border border-white/10">
+            <div className="flex gap-2 p-1 cmd-card">
               <button
                 type="button"
                 onClick={() => setNewUser({ ...newUser, accountType: 'member' })}
@@ -646,7 +646,7 @@ export default function AdminPanel() {
 
       {activeTab === 'projects' && (
         <div className="flex flex-col gap-4">
-          <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+          <div className="p-4 cmd-card">
             <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
               <FolderPlus className="w-4 h-4 text-red-400" />
               Criar Novo Projeto
@@ -674,7 +674,7 @@ export default function AdminPanel() {
             <p className="text-sm text-slate-500 font-mono text-center py-8">Nenhuma conta suspensa no momento.</p>
           ) : (
             suspendedUsers.map((suspendedUser) => (
-              <div key={suspendedUser.id} className="flex items-center justify-between gap-4 bg-black/30 border border-white/5 rounded-lg p-4">
+              <div key={suspendedUser.id} className="flex items-center justify-between gap-4 p-4 cmd-card">
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-white truncate">{suspendedUser.name || suspendedUser.email}</p>
                   <p className="text-xs text-rose-400 font-mono">
@@ -721,7 +721,7 @@ export default function AdminPanel() {
           <VacanciaTotalPanel />
           <MetropoleAssignmentPanel />
 
-          <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+          <div className="p-4 cmd-card">
             <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
               <Globe className="w-4 h-4 text-red-400" />
               Composição do Conselho Nacional (Art. III)
@@ -798,7 +798,7 @@ export default function AdminPanel() {
           <PolisCouncilRequestApprovalQueue decidedByUid={auth.currentUser?.uid} />
           <PolisMediationContestQueue decidedByUid={auth.currentUser?.uid} />
 
-          <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+          <div className="p-4 cmd-card">
             <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
               <Building2 className="w-4 h-4 text-red-400" />
               Polis (Art. I / Art. V)
@@ -870,7 +870,7 @@ export default function AdminPanel() {
                   if (countryPolis.length === 0) return null;
 
                   return (
-                    <div key={country.code} className="bg-black/20 border border-white/5 rounded-lg p-3">
+                    <div key={country.code} className="p-3 cmd-card">
                       <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-2">{country.label}</p>
                       <div className="flex flex-wrap gap-2">
                         {countryPolis.map((polis) => (
@@ -916,7 +916,7 @@ export default function AdminPanel() {
             )}
           </div>
 
-          <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+          <div className="p-4 cmd-card">
             <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
               <Globe className="w-4 h-4 text-red-400" />
               Meu Status de Conselheiro
@@ -954,7 +954,7 @@ export default function AdminPanel() {
                 {legacyAdmins.map((admin) => {
                   const isSelf = admin.id === auth.currentUser?.uid;
                   return (
-                    <div key={admin.id} className="flex items-center justify-between gap-3 bg-black/30 border border-white/5 rounded-lg p-3">
+                    <div key={admin.id} className="flex items-center justify-between gap-3 p-3 cmd-card">
                       <p className="text-sm text-slate-200 truncate">
                         {admin.name || admin.email || admin.id}
                         {isSelf && <span className="text-slate-500"> (você)</span>}
@@ -1006,7 +1006,7 @@ export default function AdminPanel() {
             ) : (
               <div className="flex flex-col gap-3">
                 {pendingDisputes.map((dispute) => (
-                  <div key={dispute.id} className="bg-black/30 border border-white/5 rounded-lg p-4">
+                  <div key={dispute.id} className="p-4 cmd-card">
                     <p className="text-sm font-bold text-white">{dispute.missionTitle}</p>
                     <p className="text-xs text-slate-400 mt-1">
                       Concluída por <span className="font-bold text-slate-200">{dispute.accusedName}</span>, contestada por{' '}

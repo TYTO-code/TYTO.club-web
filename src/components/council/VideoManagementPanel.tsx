@@ -115,7 +115,7 @@ export default function VideoManagementPanel({ currentUid, currentName }: VideoM
       ) : (
         <div className="flex flex-col gap-2">
           {videos.map((video) => (
-            <div key={video.id} className="bg-black/20 border border-white/5 rounded-lg p-3 flex items-center justify-between gap-3">
+            <div key={video.id} className="p-3 flex items-center justify-between gap-3 cmd-card">
               <div className="min-w-0">
                 <p className="text-sm font-bold text-slate-200 truncate">{video.title}</p>
                 <p className="text-[10px] text-slate-500 truncate">{video.description || video.url}</p>

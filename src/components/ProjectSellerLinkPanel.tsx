@@ -147,7 +147,7 @@ export default function ProjectSellerLinkPanel({ sellerUid, sellerName }: Projec
           Dracmas por cada uma aprovada.
         </p>
 
-        <form onSubmit={handleRequestLink} className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-black/20 border border-white/5 rounded-lg p-4">
+        <form onSubmit={handleRequestLink} className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 cmd-card">
           <select
             value={requestProjectId}
             onChange={(e) => setRequestProjectId(e.target.value)}
@@ -185,7 +185,7 @@ export default function ProjectSellerLinkPanel({ sellerUid, sellerName }: Projec
         ) : requests.length > 0 ? (
           <div className="space-y-2">
             {requests.map((request) => (
-              <div key={request.id} className="flex items-center justify-between gap-4 bg-black/20 border border-white/5 rounded-lg p-3">
+              <div key={request.id} className="flex items-center justify-between gap-4 p-3 cmd-card">
                 <p className="text-sm font-bold text-white truncate">{request.projectTitle}</p>
                 <span className={`shrink-0 rounded-full border px-2 py-1 text-[10px] font-mono uppercase ${REQUEST_STATUS_CLASSES[request.status]}`}>
                   {REQUEST_STATUS_LABELS[request.status]}
@@ -203,7 +203,7 @@ export default function ProjectSellerLinkPanel({ sellerUid, sellerName }: Projec
             <h4 className="text-xs font-bold text-emerald-400/90 uppercase tracking-widest">Registrar Venda</h4>
           </div>
 
-          <form onSubmit={handleRegisterSale} className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-black/20 border border-white/5 rounded-lg p-4">
+          <form onSubmit={handleRegisterSale} className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 cmd-card">
             <select
               value={saleForm.projectId}
               onChange={(e) => setSaleForm((current) => ({ ...current, projectId: e.target.value }))}
@@ -273,7 +273,7 @@ export default function ProjectSellerLinkPanel({ sellerUid, sellerName }: Projec
           ) : (
             <div className="space-y-2">
               {sales.map((sale) => (
-                <div key={sale.id} className="flex items-center justify-between gap-4 bg-black/20 border border-white/5 rounded-lg p-3">
+                <div key={sale.id} className="flex items-center justify-between gap-4 p-3 cmd-card">
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-white truncate">{sale.clientName}</p>
                     <p className="text-[10px] text-slate-500 uppercase tracking-wider truncate">{sale.projectTitle}</p>

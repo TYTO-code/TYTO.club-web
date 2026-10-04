@@ -148,7 +148,7 @@ export default function PolisFomentoPanel({ polisId, currentUid, currentName }: 
       </p>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="bg-black/20 border border-white/5 rounded-lg p-4">
+        <div className="p-4 cmd-card">
           <p className="text-xs font-bold text-slate-300 mb-2 flex items-center gap-2"><Sparkles className="w-3.5 h-3.5" /> Investimento Local</p>
           <form onSubmit={handleInvest} className="flex flex-col gap-2">
             <select value={investProjectId} onChange={(e) => setInvestProjectId(e.target.value)} disabled={busy} className={selectClass}>
@@ -166,7 +166,7 @@ export default function PolisFomentoPanel({ polisId, currentUid, currentName }: 
           )}
         </div>
 
-        <div className="bg-black/20 border border-white/5 rounded-lg p-4">
+        <div className="p-4 cmd-card">
           <p className="text-xs font-bold text-slate-300 mb-2 flex items-center gap-2"><Star className="w-3.5 h-3.5" /> Destaque Local</p>
           <form onSubmit={handleDestaque} className="flex flex-col gap-2">
             <select value={destaqueProjectId} onChange={(e) => setDestaqueProjectId(e.target.value)} disabled={busy} className={selectClass}>
@@ -183,7 +183,7 @@ export default function PolisFomentoPanel({ polisId, currentUid, currentName }: 
           )}
         </div>
 
-        <div className="bg-black/20 border border-white/5 rounded-lg p-4">
+        <div className="p-4 cmd-card">
           <p className="text-xs font-bold text-slate-300 mb-2 flex items-center gap-2"><Handshake className="w-3.5 h-3.5" /> Parceria Local</p>
           <form onSubmit={handleParceria} className="flex flex-col gap-2">
             <select value={parceriaAId} onChange={(e) => setParceriaAId(e.target.value)} disabled={busy} className={selectClass}>

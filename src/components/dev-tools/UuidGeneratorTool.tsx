@@ -28,7 +28,7 @@ function UuidRow({ value }: { value: string }) {
   };
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/30 px-3 py-2">
+    <div className="flex items-center justify-between gap-3 px-3 py-2 cmd-card">
       <code className="text-xs font-mono text-slate-200 truncate">{value}</code>
       <button
         type="button"

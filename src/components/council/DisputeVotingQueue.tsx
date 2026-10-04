@@ -25,7 +25,7 @@ export default function DisputeVotingQueue() {
       ) : (
         <div className="flex flex-col gap-3">
           {pendingDisputes.map((dispute) => (
-            <div key={dispute.id} className="bg-black/30 border border-white/5 rounded-lg p-4">
+            <div key={dispute.id} className="p-4 cmd-card">
               <p className="text-sm font-bold text-white">{dispute.missionTitle}</p>
               <p className="text-xs text-slate-400 mt-1">
                 Concluída por <span className="font-bold text-slate-200">{dispute.accusedName}</span>, contestada por{' '}

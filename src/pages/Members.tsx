@@ -301,7 +301,7 @@ export default function MembersPage() {
           <section className="p-6 cmd-card">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-center gap-4">
-                <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl shadow-[0_0_15px_rgba(6,180,212,0.1)]">
+                <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl shadow-[0_0_15px_rgba(168,85,247,0.1)]">
                   <Users className="w-8 h-8 text-cyan-400" />
                 </div>
                 <div>
@@ -564,7 +564,7 @@ export default function MembersPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 mb-6 bg-black/20 p-3 rounded-lg border border-white/5">
+                  <div className="grid grid-cols-2 gap-3 mb-6 p-3 cmd-card">
                     <div className="flex flex-col">
                       <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
                         <Shield className="w-3 h-3 text-yellow-500" /> {t.members.rank}
@@ -645,7 +645,7 @@ export default function MembersPage() {
       {selectedMember && isAdmin && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 transition-all duration-300 animate-fadeIn">
           <div 
-            className="w-full max-w-md bg-[#111113]/95 border border-white/10 rounded-2xl p-6 shadow-2xl relative overflow-hidden backdrop-blur-xl"
+            className="w-full max-w-md p-6 relative overflow-hidden cmd-card"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-cyan-500 to-purple-500" />

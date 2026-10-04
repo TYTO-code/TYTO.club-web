@@ -160,7 +160,7 @@ export default function DiscordBridgeModal({ open, onClose, bridge }: Props) {
                 ref={listRef}
                 aria-live="polite"
                 aria-label="Mensagens do canal"
-                className="h-64 overflow-y-auto rounded-xl border border-white/10 bg-black/30 p-3 space-y-3"
+                className="h-64 overflow-y-auto p-3 space-y-3 cmd-card"
               >
                 {messages.length === 0 && (
                   <p className="flex items-center gap-1.5 text-xs text-slate-600 font-mono">

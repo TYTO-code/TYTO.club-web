@@ -46,7 +46,7 @@ export default function CreateListingModal({
 }: CreateListingModalProps) {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="w-full max-w-xl rounded-2xl border border-cyan-500/20 bg-[#0f0f11] shadow-[0_0_50px_rgba(6,182,212,0.15)] max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-xl shadow-[0_0_50px_rgba(168,85,247,0.15)] max-h-[90vh] overflow-y-auto cmd-card">
         <div className="flex items-center justify-between border-b border-white/10 p-5">
           <div className="flex gap-3 items-center">
             <div className="bg-cyan-500/10 p-2.5 rounded-xl border border-cyan-500/20">
@@ -78,7 +78,7 @@ export default function CreateListingModal({
         <form onSubmit={onSubmit} className="space-y-5 p-5">
           <div className="space-y-2">
             <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Tipo de recurso</label>
-            <div className="flex bg-black/30 p-1 rounded-lg border border-white/10">
+            <div className="flex p-1 cmd-card">
               {RESOURCE_KIND_OPTIONS.map((kind) => (
                 <button
                   type="button"
@@ -125,7 +125,7 @@ export default function CreateListingModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Escopo</label>
-              <div className="flex bg-black/30 p-1 rounded-lg border border-white/10">
+              <div className="flex p-1 cmd-card">
                 {(['PERSONAL', 'TEAM'] as const).map((scopeOption) => (
                   <button
                     type="button"
@@ -160,7 +160,7 @@ export default function CreateListingModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Cobrança</label>
-              <div className="flex bg-black/30 p-1 rounded-lg border border-white/10">
+              <div className="flex p-1 cmd-card">
                 {(['once', 'monthly'] as const).map((cadenceOption) => (
                   <button
                     type="button"

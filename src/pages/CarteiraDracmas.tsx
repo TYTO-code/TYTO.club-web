@@ -66,7 +66,7 @@ export default function CarteiraDracmasPage({ userData }: CarteiraDracmasPagePro
             {forecast.projections.length > 0 && (
               <div className="grid grid-cols-3 gap-3 mt-4">
                 {forecast.projections.map((proj) => (
-                  <div key={proj.daysFromNow} className="text-center p-3 rounded-lg bg-black/30 border border-white/5">
+                  <div key={proj.daysFromNow} className="text-center p-3 cmd-card">
                     <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Em {proj.daysFromNow} dias</p>
                     <p className={`text-sm font-black font-mono ${proj.projectedBalance < 0 ? 'text-rose-400' : 'text-slate-200'}`}>
                       {proj.projectedBalance.toLocaleString('pt-BR')} Ð

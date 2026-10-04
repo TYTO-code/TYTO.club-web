@@ -223,7 +223,7 @@ export default function HierarquiaPage() {
               const card = t.hierarchy.ascendCards[key];
               const Icon = ascendCardIcons[i];
               return (
-                <div key={key} className="rounded-2xl border border-white/10 bg-slate-950 p-8 shadow-xl">
+                <div key={key} className="p-8 shadow-xl cmd-card">
                   <div className="mb-4 inline-block rounded-xl bg-primary/10 p-4 text-primary">
                     <Icon className="h-8 w-8" />
                   </div>

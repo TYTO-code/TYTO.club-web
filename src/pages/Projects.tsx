@@ -149,7 +149,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
     switch (status) {
       case 'Active':
       case 'Development':
-        return 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20 shadow-[0_0_15px_rgba(6,180,212,0.1)]';
+        return 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20 shadow-[0_0_15px_rgba(168,85,247,0.1)]';
 
       case 'Research':
         return 'text-purple-400 bg-purple-500/10 border-purple-500/20 shadow-[0_0_15px_rgba(168,85,247,0.1)]';
@@ -292,7 +292,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
         <div className="w-full max-w-6xl space-y-8">
           {/* Cabeçalho da Página */}
           <div className="flex items-center gap-4 border-b border-white/5 pb-6">
-            <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl shadow-[0_0_15px_rgba(6,180,212,0.1)]">
+            <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl shadow-[0_0_15px_rgba(168,85,247,0.1)]">
               <Folder className="w-8 h-8 text-cyan-400" />
             </div>
             <div>
@@ -358,7 +358,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
       {/* Modal Holográfico de Detalhes */}
       {selectedProject && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-2xl bg-[#070c19] border border-cyan-900/40 rounded-2xl p-6 md:p-8 shadow-[0_0_50px_rgba(6,180,212,0.15)] max-h-[90vh] overflow-y-auto custom-scrollbar">
+          <div className="relative w-full max-w-2xl bg-[#070c19] border border-cyan-900/40 rounded-2xl p-6 md:p-8 shadow-[0_0_50px_rgba(168,85,247,0.15)] max-h-[90vh] overflow-y-auto custom-scrollbar">
             {/* Botão de Fechar */}
             <button
               onClick={() => setSelectedProject(null)}
@@ -370,7 +370,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
             {/* Cabeçalho do Modal */}
             <div className="flex flex-col gap-4 mb-8 md:flex-row md:items-start md:justify-between">
               <div className="flex items-center gap-4">
-                <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 shadow-[0_0_15px_rgba(6,180,212,0.1)]">
+                <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 shadow-[0_0_15px_rgba(168,85,247,0.1)]">
                   <Layers className="w-7 h-7 text-cyan-400" />
                 </div>
                 <div>

@@ -109,7 +109,7 @@ function ExperimentsTab({ userName }: { userName: string }) {
       ) : (
         <div className="space-y-2">
           {data.experiments.map((experiment) => (
-            <div key={experiment.id} className="rounded-lg bg-black/20 border border-white/5 p-4">
+            <div key={experiment.id} className="p-4 cmd-card">
               <div className="flex items-start justify-between gap-3 mb-2">
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-white truncate">{experiment.name || 'Experimento sem nome'}</p>
@@ -131,7 +131,7 @@ function ExperimentsTab({ userName }: { userName: string }) {
 
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70" onClick={() => setShowForm(false)}>
-          <form onSubmit={handleSubmit} onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#0a0a0c] p-6 space-y-3">
+          <form onSubmit={handleSubmit} onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-3 cmd-card">
             <h3 className="text-sm font-black uppercase tracking-wider text-white mb-2">{editingId ? 'Editar Experimento' : 'Novo Experimento'}</h3>
             <div>
               <label className={labelClass}>Nome *</label>
@@ -166,7 +166,7 @@ function SavedItemsTab() {
       ) : (
         <div className="space-y-2">
           {data.savedItems.map((item) => (
-            <div key={item.id} className="flex items-center justify-between gap-3 rounded-lg bg-black/20 border border-white/5 p-3">
+            <div key={item.id} className="flex items-center justify-between gap-3 p-3 cmd-card">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-[9px] font-bold uppercase tracking-wider text-violet-300 bg-violet-500/10 border border-violet-500/20 rounded px-1.5 py-0.5">{item.type}</span>
@@ -195,7 +195,7 @@ function DatasetsTab() {
       ) : (
         <div className="space-y-2">
           {data.datasets.map((dataset) => (
-            <div key={dataset.id} className="flex items-center justify-between gap-3 rounded-lg bg-black/20 border border-white/5 p-3">
+            <div key={dataset.id} className="flex items-center justify-between gap-3 p-3 cmd-card">
               <div className="min-w-0">
                 <p className="text-sm font-bold text-white truncate">{dataset.name}</p>
                 <p className="text-[10px] text-slate-500">{dataset.rows.length} linhas × {dataset.columns.length} colunas</p>
@@ -220,7 +220,7 @@ function HistoryTab() {
       ) : (
         <div className="space-y-2">
           {tools.map((tool, idx) => (
-            <div key={`${tool.id}-${idx}`} className="flex items-center justify-between rounded-lg bg-black/20 border border-white/5 px-3 py-2">
+            <div key={`${tool.id}-${idx}`} className="flex items-center justify-between px-3 py-2 cmd-card">
               <p className="text-sm text-slate-200">{tool.name}</p>
               <span className="text-[10px] text-slate-500 uppercase">{tool.subcategory}</span>
             </div>

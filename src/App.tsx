@@ -195,7 +195,7 @@ const App = () => {
             fontSize: '13px',
           },
           iconTheme: {
-            primary: '#06b6d4',
+            primary: '#a855f7',
             secondary: '#111113',
           },
         }}

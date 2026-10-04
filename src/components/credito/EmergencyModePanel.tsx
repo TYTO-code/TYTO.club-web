@@ -119,7 +119,7 @@ export default function EmergencyModePanel({ uid, name, countryCode, dracmas }: 
           <h4 className="text-sm font-bold text-white mb-4">Histórico</h4>
           <div className="space-y-2">
             {protectionLoans.map((loan) => (
-              <div key={loan.id} className="flex items-center justify-between gap-3 bg-black/30 border border-white/5 rounded-lg p-3">
+              <div key={loan.id} className="flex items-center justify-between gap-3 p-3 cmd-card">
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-white">{loan.totalDue.toLocaleString('pt-BR')} Ð</p>
                   <p className="text-[10px] text-slate-500 font-mono">

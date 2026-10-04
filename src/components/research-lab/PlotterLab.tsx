@@ -96,7 +96,7 @@ export default function PlotterLab() {
             <label className={labelClass}>Dados (uma linha "x,y" por ponto)</label>
             <textarea value={dataText} onChange={(e) => setDataText(e.target.value)} className={`${inputClass} font-mono min-h-[100px] mb-4`} />
 
-            <div ref={chartRef} className="h-80 rounded-xl border border-white/10 bg-black/20 p-3">
+            <div ref={chartRef} className="h-80 p-3 cmd-card">
               <p className="text-xs font-bold text-slate-300 mb-2">{title}</p>
               <ResponsiveContainer width="100%" height="90%">
                 {chartType === 'line' ? (

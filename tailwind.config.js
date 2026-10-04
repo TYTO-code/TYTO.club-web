@@ -9,6 +9,24 @@ export default {
       colors: {
         // Tons escuros do `slate` neutralizados (sem azul/violeta): o estilo Command pede fundo
         // apenas escuro. Os tons claros (texto) seguem o slate padrão.
+        // Estilo Command: a paleta fria (ciano/céu/verde-água/índigo) vira o violeta da identidade em
+        // TODAS as telas de uma vez. Cores de estado (emerald, amber, rose) ficam como estão.
+        cyan: {
+          50: '#faf5ff', 100: '#f3e8ff', 200: '#e9d5ff', 300: '#d8b4fe', 400: '#c084fc',
+          500: '#a855f7', 600: '#8C04EC', 700: '#7a03cc', 800: '#5f0299', 900: '#470273', 950: '#2a0147',
+        },
+        sky: {
+          50: '#faf5ff', 100: '#f3e8ff', 200: '#e9d5ff', 300: '#d8b4fe', 400: '#c084fc',
+          500: '#a855f7', 600: '#8C04EC', 700: '#7a03cc', 800: '#5f0299', 900: '#470273', 950: '#2a0147',
+        },
+        teal: {
+          50: '#faf5ff', 100: '#f3e8ff', 200: '#e9d5ff', 300: '#d8b4fe', 400: '#c084fc',
+          500: '#a855f7', 600: '#8C04EC', 700: '#7a03cc', 800: '#5f0299', 900: '#470273', 950: '#2a0147',
+        },
+        indigo: {
+          50: '#faf5ff', 100: '#f3e8ff', 200: '#e9d5ff', 300: '#d8b4fe', 400: '#c084fc',
+          500: '#a855f7', 600: '#8C04EC', 700: '#7a03cc', 800: '#5f0299', 900: '#470273', 950: '#2a0147',
+        },
         slate: {
           700: '#2b2b30',
           800: '#1f1f23',

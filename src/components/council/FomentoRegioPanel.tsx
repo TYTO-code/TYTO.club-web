@@ -203,7 +203,7 @@ export default function FomentoRegioPanel({ countryCode, currentUid, currentName
       </p>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-black/20 border border-white/5 rounded-lg p-4">
+        <div className="p-4 cmd-card">
           <p className="text-xs font-bold text-slate-300 mb-2 flex items-center gap-2"><Sparkles className="w-3.5 h-3.5" /> Investimento Direto (§9º)</p>
           <form onSubmit={handleInvest} className="flex flex-col gap-2">
             <select value={investProjectId} onChange={(e) => setInvestProjectId(e.target.value)} disabled={busy} className={selectClass}>
@@ -230,7 +230,7 @@ export default function FomentoRegioPanel({ countryCode, currentUid, currentName
           )}
         </div>
 
-        <div className="bg-black/20 border border-white/5 rounded-lg p-4">
+        <div className="p-4 cmd-card">
           <p className="text-xs font-bold text-slate-300 mb-2 flex items-center gap-2"><Star className="w-3.5 h-3.5" /> Destaque Régio (§11º)</p>
           <form onSubmit={handleDestaque} className="flex flex-col gap-2">
             <select value={destaqueProjectId} onChange={(e) => setDestaqueProjectId(e.target.value)} disabled={busy} className={selectClass}>
@@ -247,7 +247,7 @@ export default function FomentoRegioPanel({ countryCode, currentUid, currentName
           )}
         </div>
 
-        <div className="bg-black/20 border border-white/5 rounded-lg p-4">
+        <div className="p-4 cmd-card">
           <p className="text-xs font-bold text-slate-300 mb-2 flex items-center gap-2"><Handshake className="w-3.5 h-3.5" /> Mentoria Empresarial (§10º)</p>
           <form onSubmit={handleDesignateMentor} className="flex flex-col gap-2">
             <select value={mentorProjectId} onChange={(e) => setMentorProjectId(e.target.value)} disabled={busy} className={selectClass}>
@@ -277,7 +277,7 @@ export default function FomentoRegioPanel({ countryCode, currentUid, currentName
           )}
         </div>
 
-        <div className="bg-black/20 border border-white/5 rounded-lg p-4">
+        <div className="p-4 cmd-card">
           <p className="text-xs font-bold text-slate-300 mb-2 flex items-center gap-2"><Handshake className="w-3.5 h-3.5" /> Parceria Reconhecida (§12º)</p>
           <form onSubmit={handleParceria} className="flex flex-col gap-2">
             <select value={parceriaAId} onChange={(e) => setParceriaAId(e.target.value)} disabled={busy} className={selectClass}>

@@ -262,7 +262,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
       <form 
         onClick={(e) => e.stopPropagation()} 
         onSubmit={handleUpdate} 
-        className="bg-[#111113]/95 border border-white/10 p-6 rounded-2xl w-full max-w-md shadow-2xl overflow-y-auto max-h-[90vh] font-sans text-slate-200 relative group"
+        className="p-6 w-full max-w-md overflow-y-auto max-h-[90vh] font-sans text-slate-200 relative group cmd-card"
       >
         {/* Glow de fundo sutil */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-48 bg-purple-600/10 rounded-full blur-3xl pointer-events-none -z-10" />

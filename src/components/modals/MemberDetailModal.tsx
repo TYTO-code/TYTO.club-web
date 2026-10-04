@@ -50,7 +50,7 @@ export default function MemberDetailModal({
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="relative w-full max-w-lg max-h-[88vh] overflow-y-auto bg-[#111113] border border-white/10 rounded-2xl p-6 shadow-2xl"
+        className="relative w-full max-w-lg max-h-[88vh] overflow-y-auto p-6 cmd-card"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-cyan-500 to-purple-500" />
@@ -93,7 +93,7 @@ export default function MemberDetailModal({
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-3 mb-5 bg-black/20 p-3 rounded-lg border border-white/5">
+        <div className="grid grid-cols-2 gap-3 mb-5 p-3 cmd-card">
           <div className="flex flex-col">
             <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
               <Shield className="w-3 h-3 text-yellow-500" /> Patente

@@ -254,7 +254,7 @@ export default function CMTPanel() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+      <div className="p-4 cmd-card">
         <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
           <Coins className="w-4 h-4 text-red-400" />
           Teto Monetário - Ledger da CMT
@@ -282,7 +282,7 @@ export default function CMTPanel() {
         )}
       </div>
 
-      <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+      <div className="p-4 cmd-card">
         <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
           <Landmark className="w-4 h-4 text-red-400" />
           Potes Nacionais (Art. II/III)
@@ -369,7 +369,7 @@ export default function CMTPanel() {
         </form>
       </div>
 
-      <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+      <div className="p-4 cmd-card">
         <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
           <Landmark className="w-4 h-4 text-red-400" />
           Propor Missão Nacional (Mint Nacional)
@@ -452,7 +452,7 @@ export default function CMTPanel() {
         </form>
       </div>
 
-      <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+      <div className="p-4 cmd-card">
         <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
           <Flame className="w-4 h-4 text-red-400" />
           Fila de Pagamentos Pendentes (Dux Vecturium)
@@ -469,7 +469,7 @@ export default function CMTPanel() {
         ) : (
           <div className="flex flex-col gap-2">
             {pendingPayouts.map((mentoria) => (
-              <div key={mentoria.id} className="flex items-center justify-between gap-3 bg-black/30 border border-white/5 rounded-lg p-3">
+              <div key={mentoria.id} className="flex items-center justify-between gap-3 p-3 cmd-card">
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-white truncate">{mentoria.duxName}</p>
                   <p className="text-xs text-slate-400 truncate">
@@ -492,7 +492,7 @@ export default function CMTPanel() {
         )}
       </div>
 
-      <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+      <div className="p-4 cmd-card">
         <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-red-400" />
           Créditos de Proteção Pendentes
@@ -508,7 +508,7 @@ export default function CMTPanel() {
         ) : (
           <div className="flex flex-col gap-2">
             {pendingProtectionCredits.map((loan) => (
-              <div key={loan.id} className="bg-black/30 border border-white/5 rounded-lg p-3">
+              <div key={loan.id} className="p-3 cmd-card">
                 <div className="flex items-center justify-between gap-3 mb-2">
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-white truncate">{loan.borrowerName}</p>
@@ -576,7 +576,7 @@ export default function CMTPanel() {
         )}
       </div>
 
-      <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+      <div className="p-4 cmd-card">
         <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
           <Landmark className="w-4 h-4 text-red-400" />
           Repagamentos a Confirmar
@@ -594,7 +594,7 @@ export default function CMTPanel() {
         ) : (
           <div className="flex flex-col gap-2">
             {loansAwaitingRepayment.map((loan) => (
-              <div key={loan.id} className="flex items-center justify-between gap-3 bg-black/30 border border-white/5 rounded-lg p-3">
+              <div key={loan.id} className="flex items-center justify-between gap-3 p-3 cmd-card">
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-white truncate">
                     {loan.borrowerName} <span className="text-slate-500 font-normal">· {loan.kind === 'protection' ? 'Proteção' : loan.projectName}</span>
@@ -620,7 +620,7 @@ export default function CMTPanel() {
         )}
       </div>
 
-      <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+      <div className="p-4 cmd-card">
         <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
           <Search className="w-4 h-4 text-red-400" />
           Reconstrução de Saldo
@@ -650,17 +650,17 @@ export default function CMTPanel() {
         </div>
         {reconcileResult && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-            <div className="bg-black/30 border border-white/5 rounded-lg p-3">
+            <div className="p-3 cmd-card">
               <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Saldo real (users.dracmas)</p>
               <p className="font-mono text-white font-bold">
                 {reconcileResult.realBalance === null ? '-' : `${reconcileResult.realBalance.toLocaleString('pt-BR')} Ð`}
               </p>
             </div>
-            <div className="bg-black/30 border border-white/5 rounded-lg p-3">
+            <div className="p-3 cmd-card">
               <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Reconstruído do Ledger</p>
               <p className="font-mono text-cyan-400 font-bold">{reconcileResult.reconstructedBalance.toLocaleString('pt-BR')} Ð</p>
             </div>
-            <div className="bg-black/30 border border-white/5 rounded-lg p-3">
+            <div className="p-3 cmd-card">
               <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">
                 Fora do Ledger ({reconcileResult.entryCount} entradas encontradas)
               </p>
@@ -674,7 +674,7 @@ export default function CMTPanel() {
         )}
       </div>
 
-      <div className="bg-black/40 border border-white/5 p-4 rounded-lg">
+      <div className="p-4 cmd-card">
         <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
           <ScrollText className="w-4 h-4 text-red-400" />
           Extrato Recente do Ledger

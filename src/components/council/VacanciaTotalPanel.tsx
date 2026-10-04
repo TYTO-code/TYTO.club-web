@@ -68,7 +68,7 @@ export default function VacanciaTotalPanel() {
       </h4>
 
       {vacantCountries.map(([code]) => (
-        <div key={code} className="flex items-center justify-between gap-3 bg-black/30 border border-white/5 rounded-lg p-3 mb-2 last:mb-0">
+        <div key={code} className="flex items-center justify-between gap-3 p-3 mb-2 last:mb-0 cmd-card">
           <p className="text-sm text-slate-200">{COUNTRY_OPTIONS.find((o) => o.code === code)?.label ?? code} - sem nenhum Conselheiro em exercício</p>
           <button
             type="button"
@@ -85,7 +85,7 @@ export default function VacanciaTotalPanel() {
         <div className="mt-3 pt-3 border-t border-white/5">
           <p className="text-xs font-bold text-slate-400 mb-2">Aguardando ratificação do Dominatium</p>
           {pending.map((eleicao) => (
-            <div key={eleicao.id} className="bg-black/30 border border-white/5 rounded-lg p-3 mb-2 last:mb-0">
+            <div key={eleicao.id} className="p-3 mb-2 last:mb-0 cmd-card">
               <p className="text-sm text-slate-200 mb-2">
                 {COUNTRY_OPTIONS.find((o) => o.code === eleicao.countryCode)?.label ?? eleicao.countryCode} - vencedor: {eleicao.resolution?.winnerName}
               </p>

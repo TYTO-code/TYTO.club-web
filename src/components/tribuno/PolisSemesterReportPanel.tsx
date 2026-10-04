@@ -99,7 +99,7 @@ export default function PolisSemesterReportPanel({ polis, currentUid, currentNam
         membros da Polis, sem identificar partes de mediação (Art. 7º).
       </p>
 
-      <div className="bg-black/20 border border-white/5 rounded-lg p-4 mb-5">
+      <div className="p-4 mb-5 cmd-card">
         <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-3">{bounds.label} - em andamento</p>
         {loadingPreview || !preview ? (
           <p className="text-sm text-slate-500 font-mono">Carregando...</p>
@@ -156,7 +156,7 @@ export default function PolisSemesterReportPanel({ polis, currentUid, currentNam
       ) : (
         <div className="flex flex-col gap-2">
           {reports.map((report) => (
-            <div key={report.id} className="bg-black/20 border border-white/5 rounded-lg p-3">
+            <div key={report.id} className="p-3 cmd-card">
               <p className="text-xs font-bold text-slate-200">{report.label}</p>
               <p className="text-xs text-slate-500 mt-1">
                 {report.stats.missionsCount} missões · {report.stats.mediationsCount} mediações ·{' '}

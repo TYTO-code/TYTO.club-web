@@ -94,7 +94,7 @@ export default function ProjectSellersPanel({ projectId, approverUid, isAdmin }:
         ) : (
           <div className="space-y-2">
             {pendingRequests.map((request) => (
-              <div key={request.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg bg-slate-950 border border-white/10">
+              <div key={request.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 cmd-card">
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-white truncate">{request.sellerName}</p>
                   {request.message && <p className="text-xs text-slate-400 mt-0.5">{request.message}</p>}
@@ -143,7 +143,7 @@ export default function ProjectSellersPanel({ projectId, approverUid, isAdmin }:
         ) : (
           <div className="space-y-2">
             {pendingSales.map((sale) => (
-              <div key={sale.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg bg-slate-950 border border-white/10">
+              <div key={sale.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 cmd-card">
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-white truncate">{sale.clientName}</p>
                   <p className="text-xs text-slate-400 mt-0.5">

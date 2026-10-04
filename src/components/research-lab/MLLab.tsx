@@ -12,7 +12,7 @@ const SUB_TABS = [
 
 type SubTab = (typeof SUB_TABS)[number]['id'];
 
-const CLUSTER_COLORS = ['#a855f7', '#22d3ee', '#f472b6', '#facc15', '#34d399'];
+const CLUSTER_COLORS = ['#a855f7', '#c084fc', '#f472b6', '#facc15', '#34d399'];
 
 interface MLLabProps {
   initialSubTab?: string | null;
@@ -165,7 +165,7 @@ function ClusteringTool() {
 
       {kmeansError && <p className="text-xs text-rose-400 mb-3">{kmeansError}</p>}
 
-      <div className="h-72 rounded-xl border border-white/10 bg-black/20 p-2 mb-4">
+      <div className="h-72 p-2 mb-4 cmd-card">
         <ResponsiveContainer width="100%" height="100%">
           <ScatterChart>
             <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.3} />
@@ -218,7 +218,7 @@ function NetworkViewer() {
       <label className={labelClass}>Neurônios por camada (vírgula)</label>
       <input value={layersText} onChange={(e) => setLayersText(e.target.value)} className={`${inputClass} font-mono mb-4`} />
 
-      <div className="rounded-xl border border-white/10 bg-black/20 p-4 overflow-x-auto">
+      <div className="p-4 overflow-x-auto cmd-card">
         <svg width={width} height={height} className="mx-auto">
           {positions.slice(0, -1).map((layer, layerIdx) =>
             layer.map((node, nodeIdx) =>
@@ -229,7 +229,7 @@ function NetworkViewer() {
           )}
           {positions.map((layer, layerIdx) =>
             layer.map((node, nodeIdx) => (
-              <circle key={`${layerIdx}-${nodeIdx}`} cx={node.x} cy={node.y} r={10} fill={layerIdx === 0 ? '#22d3ee' : layerIdx === positions.length - 1 ? '#f472b6' : '#a855f7'} stroke="#0a0a0c" strokeWidth={2} />
+              <circle key={`${layerIdx}-${nodeIdx}`} cx={node.x} cy={node.y} r={10} fill={layerIdx === 0 ? '#c084fc' : layerIdx === positions.length - 1 ? '#f472b6' : '#a855f7'} stroke="#0a0a0c" strokeWidth={2} />
             ))
           )}
         </svg>

@@ -21,7 +21,7 @@ interface LevelUpModalProps {
 export default function LevelUpModal({ isOpen, onClose, newTier }: LevelUpModalProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-sm border-cyan-500/50 bg-slate-950 shadow-[0_0_50px_rgba(6,182,212,0.2)]">
+      <DialogContent className="max-w-sm border-cyan-500/50 bg-slate-950 shadow-[0_0_50px_rgba(168,85,247,0.2)]">
         <div className="absolute -top-12 left-1/2 -translate-x-1/2">
           <div className="relative">
             {/* Brilho de fundo */}

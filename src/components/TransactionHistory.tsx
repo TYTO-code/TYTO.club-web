@@ -79,7 +79,7 @@ export default function TransactionHistory({
           return (
             <div
               key={transaction.id}
-              className="flex items-center justify-between text-xs bg-black/20 border border-white/5 rounded-lg px-3 py-2"
+              className="flex items-center justify-between text-xs px-3 py-2 cmd-card"
             >
               <div className="flex items-center gap-2 min-w-0">
                 {isFee ? (

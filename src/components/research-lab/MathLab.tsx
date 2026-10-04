@@ -505,7 +505,7 @@ function GrapherTool() {
         <div><label className={labelClass}>x máximo</label><input type="number" value={max} onChange={(e) => setMax(Number(e.target.value))} className={inputClass} /></div>
       </div>
       {error && <p className="text-xs text-rose-400 mb-2">{error}</p>}
-      <div className="h-72 rounded-xl border border-white/10 bg-black/20 p-2">
+      <div className="h-72 p-2 cmd-card">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={points}>
             <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.3} />

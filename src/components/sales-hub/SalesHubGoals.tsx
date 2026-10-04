@@ -65,7 +65,7 @@ export default function SalesHubGoals() {
           <SectionCard icon={Target} title="Metas do Time Comercial" description="Só gestores/admins podem definir a meta de cada vendedor">
             <div className="space-y-3">
               {rows.map((row) => (
-                <div key={row.seller.uid} className="rounded-lg border border-white/10 bg-black/20 p-4 space-y-2">
+                <div key={row.seller.uid} className="p-4 space-y-2 cmd-card">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm font-bold text-white">{row.seller.name}</p>
                     <div className="flex items-center gap-2">

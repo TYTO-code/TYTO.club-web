@@ -68,7 +68,7 @@ const TONE_CLASSES: Record<NonNullable<StatTileProps['tone']>, string> = {
 
 export function StatTile({ label, value, hint, tone = 'slate' }: StatTileProps) {
   return (
-    <div className="rounded-xl border border-white/10 bg-black/30 p-4">
+    <div className="p-4 cmd-card">
       <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{label}</p>
       <p className={`text-xl font-black mt-1.5 ${TONE_CLASSES[tone]}`}>{value}</p>
       {hint && <p className="text-[10px] text-slate-500 mt-1">{hint}</p>}
