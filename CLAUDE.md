@@ -62,6 +62,10 @@ A generic registry pattern: the `DEV_TOOLS` array (id, name, description, icon, 
 
 Efeitos sonoros sintetizados com a Web Audio API (sem arquivos). `soundManager.ts` é o motor (singleton; `AudioContext` só nasce no primeiro som, depois de um gesto do usuário); **desligado por padrão**, configurável em `/configuracoes` (ligar, volume, sons de interface). Os sons são "pacotes" (`packs/`): cada evento (`SoundName` em `types.ts`) é uma receita sintetizada **ou** `{ url }` para um arquivo em `public/sounds/` — trocar o pacote não mexe em nenhuma tela. As telas só chamam `playSound('success')` (ou `useSound().play`). `SoundProvider` (em `main.tsx`) liga hover/clique em `button`/`a[href]`/etc. e abre/fecha de overlays `.fixed.inset-0` (modais) globalmente; um overlay com `data-sound-silent` (ex.: o de `AlertModalProvider`, que toca o próprio som por tipo) é ignorado.
 
+### Modais: rolagem e trava da página
+
+Todo modal é um overlay `fixed inset-0` (que captura cliques). `src/styles/base.scss` faz esse overlay rolar sozinho quando o conteúdo é maior que a tela (`overflow-y: auto` + `margin-block: auto` nos filhos, para não cortar o topo), e `ModalScrollLock` (`src/hooks/useModalScrollLock.tsx`, em `main.tsx`) observa o DOM e trava a rolagem da página (`overflow: hidden` em `html`/`body`, com compensação da barra de rolagem) enquanto houver algum. Modais novos não precisam de nada especial — só usar `fixed inset-0`. Fundos decorativos fixos devem ter `pointer-events-none`, senão contam como modal e travam a página.
+
 ### Visual style
 
 Dark "cyberpunk" theme used consistently across pages: near-black backgrounds (`#020617`/`#05000d`), semi-transparent bordered cards (`bg-white/[0.03] border-white/10`), violet/cyan/emerald/rose accent colors, uppercase tracked-letter-spacing labels, `font-black` headings.

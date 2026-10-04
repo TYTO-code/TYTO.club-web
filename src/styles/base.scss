@@ -588,3 +588,24 @@ img, video, canvas { max-width: 100%; }
 // Última barreira contra rolagem horizontal da página inteira (as causas reais são corrigidas
 // onde aparecem; `clip` não cria contêiner de rolagem, então não quebra `position: sticky`).
 html, body { overflow-x: clip; }
+
+
+// ---------- Modais: rolagem ----------
+// Qualquer overlay de modal (`.fixed.inset-0` que captura cliques) rola sozinho quando o conteúdo
+// é maior que a tela, e a página atrás fica travada (ver hooks/useModalScrollLock.tsx).
+// `margin-block: auto` nos filhos centraliza com segurança: com `items-center` o topo de um conteúdo
+// alto ficaria cortado e inalcançável; com margem automática ele encosta no topo e rola.
+.fixed.inset-0:not(.pointer-events-none) {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  > *:not(.absolute):not(.fixed) {
+    margin-block: auto;
+  }
+
+  // Caixas internas com rolagem própria (max-h + overflow-y-auto) não repassam o gesto à página.
+  .overflow-y-auto,
+  .overflow-auto {
+    overscroll-behavior: contain;
+  }
+}
