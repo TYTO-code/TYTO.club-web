@@ -23,7 +23,7 @@ import { auth, db } from '../services/firebase';
 import { bootstrapUser } from '../services/userService';
 import { useTranslation } from '../hooks/useTranslation';
 import { getSeasonBackground } from '../utils/season';
-import SnowEffect from '../components/SnowEffect';
+import SeasonEffect from '../components/SeasonEffect';
 import { playSound } from '../audio/soundManager';
 import ForgotPasswordForm from '../components/ForgotPasswordForm';
 
@@ -162,8 +162,8 @@ export default function Login() {
         />
       </div>
 
-      {/* Neve caindo */}
-      <SnowEffect />
+      {/* Partículas da estação (neve no inverno, pétalas na primavera) */}
+      <SeasonEffect />
 
       {/* Cabeçalho */}
       <header className="relative z-10 flex items-center justify-between px-6 py-6">
