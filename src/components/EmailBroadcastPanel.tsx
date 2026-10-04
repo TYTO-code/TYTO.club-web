@@ -96,7 +96,7 @@ export default function EmailBroadcastPanel() {
     <form onSubmit={handleSubmit} className="space-y-4 max-w-2xl mx-auto w-full">
       <div className="space-y-1.5 w-full">
         <label className="text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1">Destinatários</label>
-        <div className="flex gap-2 bg-black/40 p-1 rounded-lg border border-white/10">
+        <div className="flex gap-2 p-1 cmd-card">
           {([
             { value: 'all', label: 'Todos os membros', Icon: Users },
             { value: 'selected', label: 'Membros escolhidos', Icon: Mail },
@@ -119,7 +119,7 @@ export default function EmailBroadcastPanel() {
       </div>
 
       {mode === 'selected' && (
-        <div className="bg-black/40 border border-white/5 rounded-lg p-3 space-y-2">
+        <div className="p-3 space-y-2 cmd-card">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
             <input

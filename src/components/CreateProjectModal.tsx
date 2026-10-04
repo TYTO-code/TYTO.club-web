@@ -328,7 +328,7 @@ export default function CreateProjectModal({
       <div className="absolute inset-0 -z-10" onClick={handleClose} />
 
       {/* Modal container */}
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#111113] border border-white/10 rounded-2xl shadow-2xl">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto cmd-card">
         {/* Header */}
         <div className="sticky top-0 z-10 p-6 border-b border-white/5 bg-[#111113]/95 backdrop-blur-sm flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -445,12 +445,12 @@ export default function CreateProjectModal({
 
             {/* Member Selector */}
             {loading ? (
-              <div className="p-4 rounded-lg bg-slate-950 border border-white/5 flex items-center justify-center gap-2 text-slate-400 text-sm font-mono">
+              <div className="p-4 flex items-center justify-center gap-2 text-slate-400 text-sm font-mono cmd-card">
                 <Loader2 className="w-4 h-4 animate-spin" />
                 Loading team members...
               </div>
             ) : (
-              <div className="p-4 rounded-lg bg-slate-950 border border-white/5 space-y-3">
+              <div className="p-4 space-y-3 cmd-card">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {/* Member dropdown */}
                   <div className="relative">
@@ -523,7 +523,7 @@ export default function CreateProjectModal({
                   {connectedMembers.map((member) => (
                     <div
                       key={member.uid}
-                      className="p-3 rounded-lg bg-slate-950 border border-white/5 flex items-center justify-between hover:border-white/10 transition-all group"
+                      className="p-3 flex items-center justify-between hover:border-white/10 transition-all group cmd-card"
                     >
                       <div className="flex items-center gap-3 flex-1 min-w-0">
                         <div className="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center flex-shrink-0">

@@ -152,7 +152,7 @@ export default function PolisMediationPanel({ polis, roster, mediations, loading
           {mediations.map((mediation) => {
             const canContest = !mediation.contested && mediation.partiesUids.includes(currentUid);
             return (
-              <div key={mediation.id} className="bg-black/20 border border-white/5 rounded-lg p-3">
+              <div key={mediation.id} className="p-3 cmd-card">
                 <p className="text-xs text-slate-500 mb-1">Partes: {mediation.partiesNames.join(', ')}</p>
                 <p className="text-sm text-slate-200 mb-1">{mediation.summary}</p>
                 <p className="text-sm text-emerald-300 mb-2">Resolução: {mediation.resolution}</p>

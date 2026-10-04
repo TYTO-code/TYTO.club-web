@@ -20,7 +20,7 @@ interface SupplyHeadroomPanelProps {
 type BucketKey = 'circulating' | 'reserve' | 'locked' | 'burned';
 
 const BUCKET_META: Record<BucketKey, { label: string; color: string; icon: typeof Coins }> = {
-  circulating: { label: 'Circulante', color: '#22d3ee', icon: Coins },
+  circulating: { label: 'Circulante', color: '#c084fc', icon: Coins },
   reserve: { label: 'Reserva (Potes)', color: '#34d399', icon: Landmark },
   locked: { label: 'Bloqueado (aprovações pendentes)', color: '#fbbf24', icon: Lock },
   burned: { label: 'Queimado', color: '#fb7185', icon: Flame },
@@ -127,7 +127,7 @@ export default function SupplyHeadroomPanel({
               </Pie>
               <Tooltip
                 formatter={(value: number) => `${value.toLocaleString('pt-BR')} Ð`}
-                contentStyle={{ background: '#0a0a0a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }}
+                contentStyle={{ background: '#0a0a0c', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }}
               />
             </PieChart>
           </ResponsiveContainer>

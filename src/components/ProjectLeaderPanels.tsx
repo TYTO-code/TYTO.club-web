@@ -61,7 +61,7 @@ export default function ProjectLeaderPanels({ activeProject, teamMembers, users 
           </div>
 
           {/* Card 4: Índice de Qualidade */}
-          <div className="p-4 rounded-xl bg-slate-950/80 border border-indigo-500/20">
+          <div className="p-4 cmd-card">
             <p className="text-[9px] font-mono text-slate-500 uppercase tracking-wider">Status das Entregas</p>
             <p className="text-base font-black text-indigo-400 mt-1">{activeProject?.deliveryHealth ?? 0}/100</p>
             <div className="mt-3 text-[10px] text-slate-400 font-mono">

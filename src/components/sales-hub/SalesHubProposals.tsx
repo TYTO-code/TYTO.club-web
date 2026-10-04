@@ -217,7 +217,7 @@ export default function SalesHubProposals({ initialProductId, onConsumeInitialPr
 
       {showBuilder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-          <form onSubmit={handleSubmit} className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#0a0a0c] p-6 space-y-5">
+          <form onSubmit={handleSubmit} className="w-full max-w-3xl max-h-[92vh] overflow-y-auto p-6 space-y-5 cmd-card">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-black uppercase tracking-wider text-white">Nova Proposta</h3>
               <button type="button" onClick={() => setShowBuilder(false)} className="text-slate-500 hover:text-white"><X className="w-5 h-5" /></button>
@@ -246,7 +246,7 @@ export default function SalesHubProposals({ initialProductId, onConsumeInitialPr
               {items.length > 0 && (
                 <div className="mt-3 space-y-2">
                   {items.map((item, index) => (
-                    <div key={`${item.productId}-${index}`} className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center rounded-lg border border-white/10 bg-black/20 p-3">
+                    <div key={`${item.productId}-${index}`} className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center p-3 cmd-card">
                       <span className="text-xs text-slate-200 sm:col-span-1 truncate">{item.productName}</span>
                       <input
                         type="number" min={1} value={item.quantity}
@@ -331,7 +331,7 @@ function ProposalPreviewModal({ proposal, onClose }: { proposal: SalesProposal; 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-      <div className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#111113] text-slate-200 p-8 space-y-5 shadow-2xl">
+      <div className="w-full max-w-2xl max-h-[92vh] overflow-y-auto text-slate-200 p-8 space-y-5 cmd-card">
         <div className="flex items-start justify-between">
           <div>
             <p className="text-xl font-black text-violet-300">TYTO<span className="text-fuchsia-400">.code</span></p>

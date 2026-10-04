@@ -39,7 +39,7 @@ export default function SalesHubTopbar({
       <h1 className="text-sm sm:text-base font-black uppercase tracking-wider text-white truncate">{title}</h1>
 
       {onSearchChange && (
-        <div className="hidden md:flex items-center gap-2 flex-1 max-w-sm ml-4 rounded-lg border border-white/10 bg-black/40 px-3 py-2">
+        <div className="hidden md:flex items-center gap-2 flex-1 max-w-sm ml-4 px-3 py-2 cmd-card">
           <Search className="w-4 h-4 text-slate-500 shrink-0" />
           <input
             value={searchValue}

@@ -38,7 +38,7 @@ export default function GlobalMintFeed({ myCountryCode, onOpenDispute, onAuditLe
             const countryLabel = COUNTRY_OPTIONS.find((option) => option.code === entryCountry)?.label ?? entryCountry;
 
             return (
-              <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 p-3 bg-black/30 border border-white/5 rounded-lg">
+              <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 p-3 cmd-card">
                 <div className="min-w-0">
                   <p className="text-sm text-slate-100">
                     <span className="font-bold text-white">{countryLabel}</span> · {entry.type}

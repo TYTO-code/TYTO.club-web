@@ -30,7 +30,7 @@ export default function VagasPage() {
       <main className="container mx-auto px-4 py-12">
         <div className="w-full max-w-5xl mx-auto space-y-8">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl shadow-[0_0_15px_rgba(6,180,212,0.1)]">
+            <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl shadow-[0_0_15px_rgba(168,85,247,0.1)]">
               <Briefcase className="w-8 h-8 text-cyan-400" />
             </div>
             <div>
@@ -126,7 +126,7 @@ export default function VagasPage() {
           onClick={() => setSelectedVaga(null)}
         >
           <div
-            className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#0a0a0a] border border-white/10 rounded-2xl p-8 shadow-2xl"
+            className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#0a0a0c] border border-white/10 rounded-2xl p-8 shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
             <button

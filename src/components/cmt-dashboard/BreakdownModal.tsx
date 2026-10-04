@@ -46,7 +46,7 @@ export default function BreakdownModal({ title, subtitle, rows, onClose }: Break
             {rows.map((row, index) => (
               <div
                 key={`${row.label}-${index}`}
-                className="flex items-center justify-between gap-3 p-3 bg-black/30 border border-white/5 rounded-lg"
+                className="flex items-center justify-between gap-3 p-3 cmd-card"
               >
                 <p className="text-sm text-slate-200 truncate">{row.label}</p>
                 <div className="flex items-center gap-2 shrink-0">

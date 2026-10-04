@@ -49,19 +49,19 @@ export default function JwtDecoderTool() {
             <InfoBanner message="A assinatura do token não é validada aqui - apenas o header e o payload são decodificados." />
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="rounded-lg border border-white/10 bg-black/20 p-3">
+              <div className="p-3 cmd-card">
                 <p className="text-[10px] uppercase text-slate-500 font-bold">Algoritmo</p>
                 <p className="text-sm font-mono text-violet-300">
                   {String(result.decoded.header.alg ?? '-')}
                 </p>
               </div>
-              <div className="rounded-lg border border-white/10 bg-black/20 p-3">
+              <div className="p-3 cmd-card">
                 <p className="text-[10px] uppercase text-slate-500 font-bold">Tipo</p>
                 <p className="text-sm font-mono text-violet-300">
                   {String(result.decoded.header.typ ?? '-')}
                 </p>
               </div>
-              <div className="rounded-lg border border-white/10 bg-black/20 p-3">
+              <div className="p-3 cmd-card">
                 <p className="text-[10px] uppercase text-slate-500 font-bold">Assinatura</p>
                 <p className="text-sm font-mono text-slate-400 truncate">{result.decoded.signature || '-'}</p>
               </div>
@@ -70,7 +70,7 @@ export default function JwtDecoderTool() {
             {Object.keys(dateClaims).length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {(Object.entries(dateClaims) as [DateClaim, Date][]).map(([claim, date]) => (
-                  <div key={claim} className="rounded-lg border border-white/10 bg-black/20 p-3">
+                  <div key={claim} className="p-3 cmd-card">
                     <p className="text-[10px] uppercase text-slate-500 font-bold">{DATE_CLAIM_LABELS[claim]}</p>
                     <p className="text-xs font-mono text-slate-200">{date.toLocaleString('pt-BR')}</p>
                   </div>

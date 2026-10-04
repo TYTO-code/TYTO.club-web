@@ -42,7 +42,7 @@ export default function SalesHubCommissions() {
           ) : (
             <div className="space-y-2">
               {myProposalsWithCommission.map(({ proposal, totals }) => (
-                <div key={proposal.id} className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/20 p-3">
+                <div key={proposal.id} className="flex items-center justify-between gap-3 p-3 cmd-card">
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-white truncate">{proposal.companyName}</p>
                     <p className="text-[10px] text-slate-500">{proposal.code}</p>
@@ -59,7 +59,7 @@ export default function SalesHubCommissions() {
           <SectionCard title="Comissões por Vendedor">
             <div className="space-y-2">
               {allMetrics.map((m) => (
-                <div key={m.sellerUid} className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/20 p-3">
+                <div key={m.sellerUid} className="flex items-center justify-between gap-3 p-3 cmd-card">
                   <p className="text-sm font-bold text-white">{m.sellerName}</p>
                   <div className="flex items-center gap-4 text-xs font-mono">
                     <span className="text-emerald-400">Acum.: {formatCurrencyBRL(m.commissionAccrued)}</span>

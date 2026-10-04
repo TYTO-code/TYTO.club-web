@@ -111,27 +111,27 @@ export default function LedgerEntryDetailModal({ transactionId, onClose }: Ledge
               <p className="text-sm text-slate-200 leading-relaxed">{entry.reason}</p>
             </div>
             <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="p-3 bg-black/30 rounded-lg border border-white/5">
+              <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Tipo</p>
                 <p className="font-bold text-slate-100">{entry.type}</p>
               </div>
-              <div className="p-3 bg-black/30 rounded-lg border border-white/5">
+              <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Valor</p>
                 <p className="font-bold text-emerald-400 font-mono">{entry.amount.toLocaleString('pt-BR')} Ð</p>
               </div>
-              <div className="p-3 bg-black/30 rounded-lg border border-white/5">
+              <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Origem</p>
                 <p className="font-mono text-slate-300 text-xs">{formatParty(entry.origin)}</p>
               </div>
-              <div className="p-3 bg-black/30 rounded-lg border border-white/5">
+              <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Destino</p>
                 <p className="font-mono text-slate-300 text-xs">{formatParty(entry.destination)}</p>
               </div>
-              <div className="p-3 bg-black/30 rounded-lg border border-white/5">
+              <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Autorizado por</p>
                 <p className="font-mono text-slate-300 text-xs">{entry.authorizedBy.slice(0, 12)}…</p>
               </div>
-              <div className="p-3 bg-black/30 rounded-lg border border-white/5">
+              <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Registrado em</p>
                 <p className="font-mono text-slate-300 text-xs">{formatDateTime(entry.timestamp)}</p>
               </div>

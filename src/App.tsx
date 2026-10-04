@@ -190,12 +190,12 @@ const App = () => {
         toastOptions={{
           style: {
             background: '#111113',
-            color: '#e2e8f0',
+            color: '#e4e5ea',
             border: '1px solid rgba(255,255,255,0.1)',
             fontSize: '13px',
           },
           iconTheme: {
-            primary: '#06b6d4',
+            primary: '#a855f7',
             secondary: '#111113',
           },
         }}

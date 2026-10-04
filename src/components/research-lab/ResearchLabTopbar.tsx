@@ -30,7 +30,7 @@ export default function ResearchLabTopbar({ title, userName, onOpenTool, onNewEx
       <h1 className="hidden sm:block text-sm font-black uppercase tracking-wider text-white truncate shrink-0">{title}</h1>
 
       <div className="relative flex-1 max-w-md">
-        <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/40 px-3 py-2">
+        <div className="flex items-center gap-2 px-3 py-2 cmd-card">
           <Search className="w-4 h-4 text-slate-500 shrink-0" />
           <input
             value={query}

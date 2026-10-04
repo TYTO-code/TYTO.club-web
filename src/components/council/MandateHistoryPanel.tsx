@@ -84,7 +84,7 @@ export default function MandateHistoryPanel({ uid }: MandateHistoryPanelProps) {
       ) : (
         <div className="flex flex-col gap-2">
           {mandates.map((mandate) => (
-            <div key={mandate.id} className="bg-black/20 border border-white/5 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div key={mandate.id} className="p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 cmd-card">
               <div>
                 <p className="text-sm font-bold text-slate-200">
                   {ROLE_LABEL[mandate.role] ?? mandate.role}

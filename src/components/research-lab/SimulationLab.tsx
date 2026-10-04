@@ -116,7 +116,7 @@ function ProjectileSimulation() {
     const y = Math.max(0, vy0 * t - 0.5 * g * t * t);
     const px = 20 + x * scale;
     const py = height - 20 - y * scale;
-    ctx.fillStyle = '#22d3ee';
+    ctx.fillStyle = '#c084fc';
     ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
   }
 
@@ -201,7 +201,7 @@ function PendulumSimulation() {
     const bobY = pivotY + pxLength * Math.cos(stateRef.current.theta);
     ctx.strokeStyle = 'rgba(255,255,255,0.3)';
     ctx.beginPath(); ctx.moveTo(pivotX, pivotY); ctx.lineTo(bobX, bobY); ctx.stroke();
-    ctx.fillStyle = '#22d3ee';
+    ctx.fillStyle = '#c084fc';
     ctx.beginPath(); ctx.arc(pivotX, pivotY, 4, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#a855f7';
     ctx.beginPath(); ctx.arc(bobX, bobY, 14, 0, Math.PI * 2); ctx.fill();

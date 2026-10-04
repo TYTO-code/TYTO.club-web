@@ -30,7 +30,7 @@ export default function CreditoPage() {
             projetos, sempre com juros retornando integralmente ao Pote.
           </p>
 
-          <div className="flex bg-black/20 p-1 rounded-lg border border-white/10 w-fit mb-8">
+          <div className="flex p-1 w-fit mb-8 cmd-card">
             <button
               type="button"
               onClick={() => setMode('emergency')}

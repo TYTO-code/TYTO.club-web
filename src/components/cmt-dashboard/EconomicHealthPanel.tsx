@@ -90,10 +90,10 @@ export default function EconomicHealthPanel({ velocity, tei, concentration, hist
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-              <XAxis dataKey="date" stroke="#64748b" fontSize={10} />
-              <YAxis stroke="#64748b" fontSize={10} />
+              <XAxis dataKey="date" stroke="#787a84" fontSize={10} />
+              <YAxis stroke="#787a84" fontSize={10} />
               <Tooltip
-                contentStyle={{ background: '#0a0a0a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }}
+                contentStyle={{ background: '#0a0a0c', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }}
               />
               <Line type="monotone" dataKey="avgReward" name="Recompensa média de missão (Ð)" stroke="#a78bfa" strokeWidth={2} dot={false} />
             </LineChart>

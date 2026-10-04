@@ -285,7 +285,7 @@ export default function SalesHubCRM() {
 
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-          <form onSubmit={handleSubmit} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#0a0a0c] p-6 space-y-4">
+          <form onSubmit={handleSubmit} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-4 cmd-card">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-black uppercase tracking-wider text-white">{editingId ? 'Editar Lead' : 'Novo Lead'}</h3>
               <button type="button" onClick={() => setShowForm(false)} className="text-slate-500 hover:text-white">
@@ -416,7 +416,7 @@ function LeadDetailModal({ lead, onClose, onEdit }: { lead: SalesLead; onClose: 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#0a0a0c] p-6 space-y-5">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5 cmd-card">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-lg font-black text-white">{lead.companyName}</h3>
@@ -444,7 +444,7 @@ function LeadDetailModal({ lead, onClose, onEdit }: { lead: SalesLead; onClose: 
         </div>
 
         {lead.notes && (
-          <div className="rounded-lg bg-black/30 border border-white/10 p-3 text-xs text-slate-300">{lead.notes}</div>
+          <div className="p-3 text-xs text-slate-300 cmd-card">{lead.notes}</div>
         )}
 
         <div className="flex flex-wrap gap-2">
@@ -458,7 +458,7 @@ function LeadDetailModal({ lead, onClose, onEdit }: { lead: SalesLead; onClose: 
         <div className="pt-4 border-t border-white/10 space-y-3">
           <h4 className="text-xs font-black uppercase tracking-widest text-slate-300">Histórico de Interações</h4>
 
-          <form onSubmit={handleAddInteraction} className="grid grid-cols-1 sm:grid-cols-[auto_auto_1fr_auto] gap-2 bg-black/20 border border-white/5 rounded-lg p-3">
+          <form onSubmit={handleAddInteraction} className="grid grid-cols-1 sm:grid-cols-[auto_auto_1fr_auto] gap-2 p-3 cmd-card">
             <select value={interactionType} onChange={(e) => setInteractionType(e.target.value as InteractionType)} className={`${inputClass} sm:w-36`}>
               {(Object.keys(INTERACTION_LABELS) as InteractionType[]).map((type) => (
                 <option key={type} value={type}>{INTERACTION_LABELS[type]}</option>
@@ -476,7 +476,7 @@ function LeadDetailModal({ lead, onClose, onEdit }: { lead: SalesLead; onClose: 
               {interactions.map((interaction) => {
                 const Icon = INTERACTION_ICONS[interaction.type];
                 return (
-                  <div key={interaction.id} className="flex items-start gap-3 rounded-lg bg-black/20 border border-white/5 p-3">
+                  <div key={interaction.id} className="flex items-start gap-3 p-3 cmd-card">
                     <Icon className="w-4 h-4 text-violet-400 mt-0.5 shrink-0" />
                     <div className="min-w-0 flex-1">
                       <p className="text-xs text-slate-200">{interaction.summary}</p>

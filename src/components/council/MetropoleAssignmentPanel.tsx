@@ -53,7 +53,7 @@ export default function MetropoleAssignmentPanel() {
       </p>
 
       {pending.map((status) => (
-        <div key={status.countryCode} className="flex flex-col sm:flex-row sm:items-center gap-3 bg-black/30 border border-white/5 rounded-lg p-3 mb-2 last:mb-0">
+        <div key={status.countryCode} className="flex flex-col sm:flex-row sm:items-center gap-3 p-3 mb-2 last:mb-0 cmd-card">
           <p className="text-sm text-slate-200 flex-1">
             {COUNTRY_OPTIONS.find((o) => o.code === status.countryCode)?.label ?? status.countryCode}
             {' - '}

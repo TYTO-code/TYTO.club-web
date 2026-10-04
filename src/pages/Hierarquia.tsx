@@ -63,7 +63,7 @@ export default function HierarquiaPage() {
 
           <button
             onClick={() => navigate('/login')}
-            className='flex items-center gap-2 text-sm text-slate-400 hover:text-[#00e5ff] transition-colors group'
+            className='flex items-center gap-2 text-sm text-slate-400 hover:text-[#a855f7] transition-colors group'
           >
             <User className='h-4 w-4 group-hover:scale-110 transition-transform' />
             {t.hierarchy.goToLogin}
@@ -223,7 +223,7 @@ export default function HierarquiaPage() {
               const card = t.hierarchy.ascendCards[key];
               const Icon = ascendCardIcons[i];
               return (
-                <div key={key} className="rounded-2xl border border-white/10 bg-slate-950 p-8 shadow-xl">
+                <div key={key} className="p-8 shadow-xl cmd-card">
                   <div className="mb-4 inline-block rounded-xl bg-primary/10 p-4 text-primary">
                     <Icon className="h-8 w-8" />
                   </div>

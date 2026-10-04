@@ -181,7 +181,7 @@ export default function PolisLocalMissionsPanel({ polis, pot, missions, loading,
           {missions.map((mission) => (
             <div
               key={mission.id}
-              className="bg-black/20 border border-white/5 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+              className="p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 cmd-card"
             >
               <div>
                 <p className="text-sm font-bold text-slate-200">

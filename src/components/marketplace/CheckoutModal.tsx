@@ -126,7 +126,7 @@ export default function CheckoutModal({
               <p className="text-[11px] text-slate-500 font-mono pt-1">{BILLING_CADENCE_LABEL[billingCadence]}</p>
             </div>
 
-            <div className="flex items-center gap-3 p-3 bg-black/30 rounded-xl border border-white/5 mb-4">
+            <div className="flex items-center gap-3 p-3 mb-4 cmd-card">
               <User className="w-4 h-4 text-cyan-400 shrink-0" />
               <div>
                 <p className="text-[10px] text-slate-500 uppercase font-bold">Recebe os Dracmas</p>
@@ -189,24 +189,24 @@ export default function CheckoutModal({
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="p-3 bg-black/30 rounded-lg border border-white/5">
+              <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Origem</p>
                 <p className="text-slate-200 text-xs truncate">{receipt.originName}</p>
               </div>
-              <div className="p-3 bg-black/30 rounded-lg border border-white/5">
+              <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Destino</p>
                 <p className="text-slate-200 text-xs truncate">{receipt.destinationName}</p>
               </div>
-              <div className="p-3 bg-black/30 rounded-lg border border-white/5">
+              <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Valor</p>
                 <p className="font-bold text-emerald-400 font-mono">{receipt.amount.toLocaleString('pt-BR')} Ð</p>
               </div>
-              <div className="p-3 bg-black/30 rounded-lg border border-white/5">
+              <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Data</p>
                 <p className="text-slate-200 text-xs">{formatDateTime(new Date())}</p>
               </div>
             </div>
-            <div className="p-3 bg-black/30 rounded-lg border border-white/5">
+            <div className="p-3 cmd-card">
               <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Motivo</p>
               <p className="text-slate-200 text-sm">{receipt.reason}</p>
             </div>

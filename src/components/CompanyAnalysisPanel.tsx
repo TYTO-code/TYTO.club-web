@@ -94,7 +94,7 @@ export default function CompanyAnalysisPanel({ projects, loading, externalDataAv
             const growth = project.financials?.growth;
 
             return (
-              <div key={project.id} className="bg-black/20 border border-white/5 rounded-lg overflow-hidden">
+              <div key={project.id} className="overflow-hidden cmd-card">
                 <button
                   type="button"
                   onClick={() => setExpandedId(isExpanded ? null : project.id)}

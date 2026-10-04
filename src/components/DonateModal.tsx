@@ -153,7 +153,7 @@ export default function DonateModal({
             </div>
 
             {selectedUserData && (
-            <div className="bg-black/20 border border-white/5 rounded-lg p-3">
+            <div className="p-3 cmd-card">
                 <p className="font-bold text-white">
                 {selectedUserData.name}
                 </p>

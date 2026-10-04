@@ -87,7 +87,7 @@ export default function SalesHubDashboard() {
         <SectionCard title="Funil de Vendas">
           <div className="flex flex-col sm:flex-row gap-2">
             {funnel.map((stage, index) => (
-              <div key={stage.label} className="flex-1 rounded-lg border border-white/10 bg-black/30 p-3 text-center relative">
+              <div key={stage.label} className="flex-1 p-3 text-center relative cmd-card">
                 <p className="text-[10px] uppercase tracking-widest text-slate-500">{stage.label}</p>
                 <p className="text-xl font-black text-violet-300 mt-1">{stage.count}</p>
                 {index < funnel.length - 1 && <span className="hidden sm:block absolute -right-2 top-1/2 -translate-y-1/2 text-slate-700">→</span>}
@@ -145,7 +145,7 @@ export default function SalesHubDashboard() {
 
 function ActivityList({ icon: Icon, title, items, tone = 'violet' }: { icon: typeof CalendarClock; title: string; items: string[]; tone?: 'violet' | 'rose' }) {
   return (
-    <div className="rounded-lg border border-white/10 bg-black/20 p-3">
+    <div className="p-3 cmd-card">
       <div className="flex items-center gap-2 mb-2">
         <Icon className={`w-3.5 h-3.5 ${tone === 'rose' ? 'text-rose-400' : 'text-violet-400'}`} />
         <p className="text-[10px] font-bold uppercase tracking-widest text-slate-300">{title}</p>

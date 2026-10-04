@@ -105,7 +105,7 @@ function PipelineCard({ lead, onDragStart, onDragEnd }: { lead: SalesLead; onDra
       draggable
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
-      className="p-3 rounded-lg bg-slate-950 border border-white/10 hover:border-violet-500/40 transition-all cursor-grab active:cursor-grabbing"
+      className="p-3 hover:border-violet-500/40 transition-all cursor-grab active:cursor-grabbing cmd-card"
     >
       <p className="text-xs font-bold text-slate-100 truncate">{lead.companyName}</p>
       <p className="text-[10px] text-slate-500 truncate">{lead.contactName}</p>

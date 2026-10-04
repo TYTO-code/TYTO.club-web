@@ -162,7 +162,7 @@ export default function InvestorModePanel({ uid, name, countryCode, xp, isConsel
           </div>
           <div className="space-y-1.5">
             <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">IPT do projeto</label>
-            <div className="h-11 flex items-center gap-3 px-3 bg-black/30 border border-white/5 rounded-lg">
+            <div className="h-11 flex items-center gap-3 px-3 cmd-card">
               <div className="flex-1 h-2 rounded-full bg-white/5 overflow-hidden">
                 <div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-cyan-400" style={{ width: `${Math.min(100, iptScore)}%` }} />
               </div>
@@ -171,7 +171,7 @@ export default function InvestorModePanel({ uid, name, countryCode, xp, isConsel
           </div>
         </div>
 
-        <div className="p-4 bg-black/30 border border-white/5 rounded-lg mb-5">
+        <div className="p-4 mb-5 cmd-card">
           <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Limite de crédito calculado</p>
           <p className="text-2xl font-black text-emerald-400 font-mono">{limit.toLocaleString('pt-BR')} Ð</p>
           <p className="text-[11px] text-slate-500 font-mono mt-1">
@@ -228,7 +228,7 @@ export default function InvestorModePanel({ uid, name, countryCode, xp, isConsel
             <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-2">Prévia de parcelas (só simulação)</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {installments.map((installment) => (
-                <div key={installment.installmentNumber} className="bg-black/30 border border-white/5 rounded-lg p-2 text-center">
+                <div key={installment.installmentNumber} className="p-2 text-center cmd-card">
                   <p className="text-[10px] text-slate-500">Parcela {installment.installmentNumber}</p>
                   <p className="text-xs font-mono text-slate-200">{installment.amount.toLocaleString('pt-BR')} Ð</p>
                 </div>
@@ -253,7 +253,7 @@ export default function InvestorModePanel({ uid, name, countryCode, xp, isConsel
           <h4 className="text-sm font-bold text-white mb-4">Meus Financiamentos</h4>
           <div className="space-y-2">
             {projectLoans.map((loan) => (
-              <div key={loan.id} className="flex items-center justify-between gap-3 bg-black/30 border border-white/5 rounded-lg p-3">
+              <div key={loan.id} className="flex items-center justify-between gap-3 p-3 cmd-card">
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-white truncate">{loan.projectName}</p>
                   <p className="text-[10px] text-slate-500 font-mono">

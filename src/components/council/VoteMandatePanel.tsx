@@ -125,7 +125,7 @@ export default function VoteMandatePanel({ countryCode, currentUid, currentName,
           <p className="text-[10px] uppercase tracking-widest text-slate-600 mb-2">Meus registros</p>
           <div className="flex flex-col gap-2">
             {myMandates.map((m) => (
-              <div key={m.id} className="bg-black/20 border border-white/5 rounded-lg p-3">
+              <div key={m.id} className="p-3 cmd-card">
                 {m.targetCaseTitle && <p className="text-[10px] text-slate-500 mb-1">{m.targetCaseTitle}</p>}
                 <p className="text-sm text-slate-200">{m.instruction}</p>
               </div>
@@ -144,7 +144,7 @@ export default function VoteMandatePanel({ countryCode, currentUid, currentName,
           ) : (
             <div className="flex flex-col gap-2">
               {inboxMandates.map((m) => (
-                <div key={m.id} className="bg-black/20 border border-white/5 rounded-lg p-3">
+                <div key={m.id} className="p-3 cmd-card">
                   {m.targetCaseTitle && <p className="text-[10px] text-slate-500 mb-1">{m.targetCaseTitle}</p>}
                   <p className="text-sm text-slate-200">{m.instruction}</p>
                   <p className="text-[10px] text-slate-600 mt-1">- {m.authorName}</p>

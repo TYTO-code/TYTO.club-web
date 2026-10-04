@@ -99,7 +99,7 @@ export default function PolisConflictPanel({ countryCode, currentUid, currentNam
       ) : (
         <div className="flex flex-col gap-2">
           {conflicts.map((c) => (
-            <div key={c.id} className="bg-black/20 border border-white/5 rounded-lg p-3">
+            <div key={c.id} className="p-3 cmd-card">
               <p className="text-xs text-slate-500 mb-1">{c.polisAName} × {c.polisBName}</p>
               <p className="text-sm text-slate-200">{c.summary}</p>
               <p className="text-sm text-emerald-300 mt-1">Resolução: {c.resolution}</p>

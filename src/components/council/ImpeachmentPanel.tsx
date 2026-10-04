@@ -192,7 +192,7 @@ export default function ImpeachmentPanel({
       ) : (
         <div className="flex flex-col gap-3 mb-2">
           {myBallots.map((imp) => (
-            <div key={imp.id} className="bg-black/20 border border-white/5 rounded-lg p-4">
+            <div key={imp.id} className="p-4 cmd-card">
               <p className="text-sm font-bold text-slate-200">Alvo: {imp.targetName}</p>
               <p className="text-xs text-slate-500 italic mt-1 mb-3">"{imp.justification}"</p>
               <div className="flex gap-2">
@@ -223,7 +223,7 @@ export default function ImpeachmentPanel({
         <div className="mt-4 bg-amber-500/[0.06] border border-amber-500/20 rounded-lg p-4">
           <p className="text-xs font-bold text-amber-300 mb-3">Sinalizações de abuso pendentes da sua decisão</p>
           {flaggedForMe.map((imp) => (
-            <div key={imp.id} className="bg-black/20 border border-white/5 rounded-lg p-3 mb-2 last:mb-0">
+            <div key={imp.id} className="p-3 mb-2 last:mb-0 cmd-card">
               <p className="text-xs text-slate-300 mb-2">3 impeachments seguidos mantidos contra {imp.targetName}.</p>
               <input
                 type="text"

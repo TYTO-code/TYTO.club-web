@@ -101,7 +101,7 @@ export default function PolisCouncilRequestsPanel({ polis, requests, loading, cu
           {requests.map((request) => (
             <div
               key={request.id}
-              className="bg-black/20 border border-white/5 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+              className="p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 cmd-card"
             >
               <div>
                 <p className="text-[10px] uppercase tracking-widest text-slate-500">{POLIS_COUNCIL_REQUEST_KIND_LABEL[request.kind]}</p>

@@ -135,7 +135,7 @@ export default function StudyDashboard() {
     ctx.fillText(formatTime(timeLeft), canvas.width / 2, canvas.height / 2 - 10);
 
     ctx.font = 'bold 12px sans-serif';
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = '#a1a3ad';
     ctx.fillText(isBreak ? 'INTERVALO (PAUSA)' : 'MODO FOCO ATIVO', canvas.width / 2, canvas.height / 2 + 30);
   }, [timeLeft, isBreak]);
 
@@ -262,7 +262,7 @@ export default function StudyDashboard() {
               </div>
 
               {/* SELETOR DE TEMPO PERSONALIZADO */}
-              <div className="grid grid-cols-2 gap-3 mb-4 bg-black/30 p-3 rounded-lg border border-white/5">
+              <div className="grid grid-cols-2 gap-3 mb-4 p-3 cmd-card">
                 <div>
                   <label className="block text-[10px] uppercase font-mono tracking-wider text-slate-500 mb-1">Minutos Foco</label>
                   <input
@@ -365,7 +365,7 @@ export default function StudyDashboard() {
               <FileText className="w-3.5 h-3.5" /> Central de Notas
             </h2>
 
-            <form onSubmit={addNote} className="space-y-3 mb-6 bg-black/30 p-3.5 rounded-lg border border-white/5">
+            <form onSubmit={addNote} className="space-y-3 mb-6 p-3.5 cmd-card">
               <input
                 type="text"
                 placeholder="Título da anotação..."
@@ -422,7 +422,7 @@ export default function StudyDashboard() {
 
               <div className="overflow-y-auto pl-1 flex flex-col">
                 {activeNote ? (
-                  <div className="bg-black/20 p-4 rounded-lg border border-white/5 h-full flex flex-col justify-between">
+                  <div className="p-4 h-full flex flex-col justify-between cmd-card">
                     <div>
                       <h3 className="text-sm font-bold text-white border-b border-white/10 pb-2 mb-2">
                         {activeNote.title}
@@ -462,7 +462,7 @@ export default function StudyDashboard() {
 
             {/* FORMULÁRIO DINÂMICO PARA ADICIONAR SNIPPETS */}
             {isSnippetFormOpen && (
-              <form onSubmit={addSnippet} className="space-y-3 mb-4 bg-black/30 p-3 rounded-lg border border-white/5">
+              <form onSubmit={addSnippet} className="space-y-3 mb-4 p-3 cmd-card">
                 <input
                   type="text"
                   placeholder="Nome do Snippet..."
@@ -508,7 +508,7 @@ export default function StudyDashboard() {
                 <p className="text-xs text-slate-500 font-mono italic p-2 text-center">Nenhum snippet cadastrado.</p>
               ) : (
                 snippets.map((snippet) => (
-                  <div key={snippet.id} className="bg-black/20 rounded-lg border border-white/5 overflow-hidden flex flex-col group relative">
+                  <div key={snippet.id} className="overflow-hidden flex flex-col group relative cmd-card">
                     {/* Header do Snippet */}
                     <div className="flex justify-between items-center bg-black/30 px-3 py-2 border-b border-white/5">
                       <span className="text-xs font-bold text-slate-300 truncate pr-2">{snippet.title}</span>

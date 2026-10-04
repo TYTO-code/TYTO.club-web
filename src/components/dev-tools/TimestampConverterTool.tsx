@@ -56,7 +56,7 @@ export default function TimestampConverterTool() {
               />
             </div>
 
-            <div className="flex bg-black/30 p-1 rounded-lg border border-white/10">
+            <div className="flex p-1 cmd-card">
               {(['seconds', 'milliseconds'] as const).map((unit) => (
                 <button
                   key={unit}

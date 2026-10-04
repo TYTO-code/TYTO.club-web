@@ -98,7 +98,7 @@ export default function DataLab() {
                 <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Correlações (Pearson)</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {profile.correlations.map((c, i) => (
-                    <div key={i} className="flex items-center justify-between rounded-lg bg-black/20 border border-white/5 px-3 py-2 text-xs">
+                    <div key={i} className="flex items-center justify-between px-3 py-2 text-xs cmd-card">
                       <span className="text-slate-300">{c.a} × {c.b}</span>
                       <span className={`font-mono font-bold ${Math.abs(c.r) > 0.6 ? 'text-emerald-400' : Math.abs(c.r) > 0.3 ? 'text-amber-400' : 'text-slate-500'}`}>{formatNumber(c.r)}</span>
                     </div>

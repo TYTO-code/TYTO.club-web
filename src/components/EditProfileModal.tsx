@@ -262,7 +262,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
       <form 
         onClick={(e) => e.stopPropagation()} 
         onSubmit={handleUpdate} 
-        className="bg-[#111113]/95 border border-white/10 p-6 rounded-2xl w-full max-w-md shadow-2xl overflow-y-auto max-h-[90vh] font-sans text-slate-200 relative group"
+        className="p-6 w-full max-w-md overflow-y-auto max-h-[90vh] font-sans text-slate-200 relative group cmd-card"
       >
         {/* Glow de fundo sutil */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-48 bg-purple-600/10 rounded-full blur-3xl pointer-events-none -z-10" />
@@ -277,7 +277,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
         {/* Gerenciamento da Foto de Perfil */}
         <div className="flex flex-col items-center mb-6 section-avatar">
           <div className="relative w-24 h-24 mb-3 group/avatar">
-            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-purple-600 to-[#00e5ff] opacity-40 blur animate-pulse" />
+            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-purple-600 to-[#a855f7] opacity-40 blur animate-pulse" />
             <div className="relative w-full h-full rounded-full border-2 border-purple-500/40 bg-slate-900 overflow-hidden flex items-center justify-center">
               {photoUrl ? (
                 <img 
@@ -321,7 +321,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
             <button 
               type="button" 
               onClick={() => setShowUrlInput(!showUrlInput)}
-              className={`flex items-center gap-1.5 transition-colors ${showUrlInput ? 'text-[#00e5ff]' : 'text-slate-400 hover:text-[#00e5ff]'}`}
+              className={`flex items-center gap-1.5 transition-colors ${showUrlInput ? 'text-[#a855f7]' : 'text-slate-400 hover:text-[#a855f7]'}`}
             >
               <Link2 size={12} /> Inserir URL
             </button>
@@ -334,7 +334,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
                 placeholder="https://exemplo.com/sua-foto.png"
                 value={photoUrl.startsWith('data:image') ? '' : photoUrl}
                 onChange={(e) => setPhotoUrl(e.target.value)}
-                className="w-full bg-black/40 border border-white/5 focus:border-[#00e5ff]/50 rounded-lg p-2 text-xs text-slate-300 focus:outline-none transition-colors font-mono"
+                className="w-full bg-black/40 border border-white/5 focus:border-[#a855f7]/50 rounded-lg p-2 text-xs text-slate-300 focus:outline-none transition-colors font-mono"
               />
             </div>
           )}
@@ -513,7 +513,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
         <button
           type="submit"
           disabled={loading || !name.trim()}
-          className="mt-6 w-full py-3 bg-gradient-to-r from-purple-600 to-[#00e5ff] hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg font-black uppercase tracking-widest text-xs shadow-[0_0_15px_rgba(147,51,234,0.3)] transition-all duration-300"
+          className="mt-6 w-full py-3 bg-gradient-to-r from-purple-600 to-[#a855f7] hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg font-black uppercase tracking-widest text-xs shadow-[0_0_15px_rgba(147,51,234,0.3)] transition-all duration-300"
         >
           {loading ? 'Salvando Sincronização...' : 'Salvar Alterações'}
         </button>

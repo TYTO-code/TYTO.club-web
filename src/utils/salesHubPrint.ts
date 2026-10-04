@@ -38,7 +38,7 @@ export function buildProposalPrintHtml(proposal: SalesProposal): string {
   .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #7c3aed; padding-bottom: 16px; margin-bottom: 24px; }
   .brand { font-weight: 900; font-size: 22px; letter-spacing: 0.05em; color: #4c1d95; }
   .brand span { color: #7c3aed; }
-  .code { font-family: monospace; font-size: 12px; color: #64748b; }
+  .code { font-family: monospace; font-size: 12px; color: #787a84; }
   h1 { font-size: 20px; margin: 0 0 4px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
   .box { border: 1px solid #e2d9f7; border-radius: 10px; padding: 14px 16px; }
@@ -46,14 +46,14 @@ export function buildProposalPrintHtml(proposal: SalesProposal): string {
   .box p { margin: 2px 0; font-size: 13px; }
   table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
   th, td { padding: 10px 8px; font-size: 13px; border-bottom: 1px solid #eee; }
-  th { text-align: left; text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em; color: #64748b; }
+  th { text-align: left; text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em; color: #787a84; }
   .totals { margin-left: auto; width: 320px; }
   .totals div { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; }
   .totals .final { font-size: 20px; font-weight: 900; color: #4c1d95; border-top: 2px solid #7c3aed; margin-top: 8px; padding-top: 10px; }
   .conditions { margin-top: 24px; font-size: 13px; line-height: 1.6; }
   .accept { margin-top: 48px; display: flex; gap: 40px; }
-  .accept div { flex: 1; border-top: 1px solid #999; padding-top: 8px; font-size: 12px; text-align: center; color: #64748b; }
-  .footer { margin-top: 32px; font-size: 11px; color: #94a3b8; text-align: center; }
+  .accept div { flex: 1; border-top: 1px solid #999; padding-top: 8px; font-size: 12px; text-align: center; color: #787a84; }
+  .footer { margin-top: 32px; font-size: 11px; color: #a1a3ad; text-align: center; }
 </style>
 </head>
 <body>
@@ -63,7 +63,7 @@ export function buildProposalPrintHtml(proposal: SalesProposal): string {
   </div>
 
   <h1>Proposta Comercial</h1>
-  <p style="color:#64748b; margin-bottom: 24px;">Preparada especialmente para ${proposal.companyName}</p>
+  <p style="color:#787a84; margin-bottom: 24px;">Preparada especialmente para ${proposal.companyName}</p>
 
   <div class="grid">
     <div class="box">

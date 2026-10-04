@@ -72,7 +72,7 @@ export default function PolisCouncilRequestApprovalQueue({ decidedByUid }: Polis
       ) : (
         <div className="space-y-3">
           {requests.map((request) => (
-            <div key={request.id} className="p-4 bg-black/30 border border-white/5 rounded-lg">
+            <div key={request.id} className="p-4 cmd-card">
               <p className="text-[10px] uppercase tracking-widest text-slate-500">{POLIS_COUNCIL_REQUEST_KIND_LABEL[request.kind]}</p>
               <p className="text-sm font-bold text-white mb-1">{request.polisName}</p>
               <p className="text-xs text-slate-400 mb-2">Proponente: {request.proposedByName}</p>

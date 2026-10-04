@@ -78,7 +78,7 @@ export default function NotificationsPanel({
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-80 rounded-xl border border-cyan-500/20 bg-[#111113]/95 backdrop-blur-md shadow-2xl shadow-cyan-950/30 z-30 overflow-hidden">
+        <div className="absolute right-0 top-full mt-2 w-80 shadow-cyan-950/30 z-30 overflow-hidden cmd-card">
           <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-cyan-400" />

@@ -17,7 +17,7 @@ interface StatementFiltersProps {
 
 export default function StatementFilters({ value, onChange, counts }: StatementFiltersProps) {
   return (
-    <div className="flex gap-1 bg-black/30 p-1 rounded-lg border border-white/10 w-full sm:w-auto overflow-x-auto">
+    <div className="flex gap-1 p-1 w-full sm:w-auto overflow-x-auto cmd-card">
       {FILTERS.map((filter) => (
         <button
           key={filter.value}

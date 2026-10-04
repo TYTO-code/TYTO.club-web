@@ -263,7 +263,7 @@ export default function CreateMissionModal({
                 onClick={() => setGeoScope('GLOBAL')}
                 className={`p-4 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all text-center ${
                   geoScope === 'GLOBAL'
-                    ? 'bg-cyan-500/15 border-cyan-500 text-cyan-300 shadow-[0_0_20px_rgba(6,182,212,0.15)] ring-1 ring-cyan-500'
+                    ? 'bg-cyan-500/15 border-cyan-500 text-cyan-300 shadow-[0_0_20px_rgba(168,85,247,0.15)] ring-1 ring-cyan-500'
                     : 'bg-white/5 border-white/10 text-slate-400 hover:border-white/20 hover:bg-white/10'
                 }`}
               >
@@ -335,7 +335,7 @@ export default function CreateMissionModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black text-xs uppercase tracking-widest py-3 px-6 rounded-xl flex items-center gap-2 shadow-[0_0_20px_rgba(6,182,212,0.4)] transition-all transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+              className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black text-xs uppercase tracking-widest py-3 px-6 rounded-xl flex items-center gap-2 shadow-[0_0_20px_rgba(168,85,247,0.4)] transition-all transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
             >
               {isSubmitting ? (
                 <>

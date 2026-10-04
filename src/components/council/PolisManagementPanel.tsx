@@ -115,7 +115,7 @@ export default function PolisManagementPanel({ countryCode, isAdmin = false }: P
             if (countryPolis.length === 0) return null;
 
             return (
-              <div key={country.code} className="bg-black/20 border border-white/5 rounded-lg p-3">
+              <div key={country.code} className="p-3 cmd-card">
                 <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-2">{country.label}</p>
                 <div className="flex flex-wrap gap-2">
                   {countryPolis.map((polis) => (

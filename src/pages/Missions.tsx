@@ -275,7 +275,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
                   }}
                   className={`px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all whitespace-nowrap border ${
                     activeCategory === cat.id
-                      ? 'bg-cyan-500 text-slate-950 border-cyan-500 shadow-[0_0_20px_rgba(6,182,212,0.3)]'
+                      ? 'bg-cyan-500 text-slate-950 border-cyan-500 shadow-[0_0_20px_rgba(168,85,247,0.3)]'
                       : 'bg-white/5 text-slate-400 border-white/5 hover:border-white/20'
                   }`}
                 >

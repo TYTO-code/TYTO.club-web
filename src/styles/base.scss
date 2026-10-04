@@ -10,8 +10,8 @@
 // Mesmos tons já usados nas classes Tailwind do app (cyan-400/500, violet-500/600, emerald-400/500,
 // rose-400/500, amber-400/500) — centralizados aqui como variáveis SCSS pra montar gradientes e
 // glows sem repetir valores hex espalhados pelos componentes.
-$c-cyan: #22d3ee;
-$c-cyan-deep: #06b6d4;
+$c-cyan: #c084fc; // estilo Command: o 'ciano' do app agora é violeta
+$c-cyan-deep: #8C04EC;
 $c-violet: #a78bfa;
 $c-violet-deep: #7c3aed;
 $c-emerald: #34d399;
@@ -222,11 +222,11 @@ $accent-colors: (
 // do cockpit" e o outro a "carcaça blindada" ao redor dele — cabine de piloto de mech, não só HUD.
 $c-warbot-orange: #f97316;
 $c-warbot-orange-deep: #c2410c;
-$c-steel: #94a3b8;
+$c-steel: #a1a3ad;
 
-/// Faixa de risco industrial (diagonal laranja/preto) — usada em borda de botão primário ou estado
+/// Faixa de risco industrial (diagonal violeta/preto, estilo Command) — usada em borda de botão primário ou estado
 /// de alerta grave, nunca em área grande (fica cansativo rápido).
-@mixin hazard-stripes($color: $c-warbot-orange, $size: 8px) {
+@mixin hazard-stripes($color: #8C04EC, $size: 8px) {
   background-image: repeating-linear-gradient(
     45deg,
     rgba($color, 0.9) 0,
@@ -252,7 +252,7 @@ $c-steel: #94a3b8;
 
 /// Botão "chassi de mech" — metal escovado com aresta superior clara (bevel) e borda inferior de
 /// risco laranja, em vez de um botão flat.
-@mixin mech-button($accent: $c-warbot-orange) {
+@mixin mech-button($accent: #8C04EC) {
   position: relative;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 45%),

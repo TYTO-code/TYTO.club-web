@@ -104,7 +104,7 @@ export default function ProjectDashboardTabs({
                     <div className="h-16 flex items-center justify-center border border-dashed border-white/10 rounded-lg text-[9px] font-mono text-slate-700 uppercase">{t.projectDashboard.empty}</div>
                   ) : (
                     tasksInCol.map((task: any, id: number) => (
-                      <div key={task.id || id} className="p-3 rounded-lg bg-slate-950 border border-white/10 hover:border-cyan-500/30 transition-all group cursor-grab">
+                      <div key={task.id || id} className="p-3 hover:border-cyan-500/30 transition-all group cursor-grab cmd-card">
                         <div className="flex justify-between items-center mb-2">
                           <span className={`text-[8px] font-mono uppercase px-1.5 py-0.5 rounded ${
                             task.priority === 'critical' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' :
@@ -255,7 +255,7 @@ export default function ProjectDashboardTabs({
                 <p className="text-[10px] font-mono text-slate-600 italic">{t.projectDashboard.emptyLeaderboard}</p>
               ) : (
                 teamMembers.slice(0, 5).sort((a, b) => (b.dracmas || 0) - (a.dracmas || 0)).map((lead, i) => (
-                  <div key={lead.uid || i} className="p-3 rounded-lg bg-slate-950 border border-white/10 flex items-center justify-between text-xs font-mono">
+                  <div key={lead.uid || i} className="p-3 flex items-center justify-between text-xs font-mono cmd-card">
                     <div className="flex items-center gap-3">
                       <span>{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '🔹'}</span>
                       <span className="text-slate-200 font-bold">{lead.name || 'Agente Anonimizado'}</span>
@@ -456,7 +456,7 @@ export default function ProjectDashboardTabs({
                   <h3 className="text-sm font-bold text-white mb-4 font-mono uppercase tracking-wider border-b border-white/10 pb-2">{group.title}</h3>
                   <div className="space-y-3">
                     {group.tasks.map((task: any, idx: number) => (
-                      <div key={idx} className="p-3 rounded-lg bg-slate-950 border border-white/10 flex items-start gap-3">
+                      <div key={idx} className="p-3 flex items-start gap-3 cmd-card">
                         <input
                           type="checkbox"
                           checked={task.done}

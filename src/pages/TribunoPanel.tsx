@@ -276,11 +276,11 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                 <p className="text-sm text-slate-500 font-mono mb-4">Carregando...</p>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
-                  <div className="bg-black/30 border border-white/5 rounded-lg p-3">
+                  <div className="p-3 cmd-card">
                     <p className="text-[10px] uppercase tracking-widest text-slate-500">Saldo</p>
                     <p className="neon-text text-lg font-black font-mono">{(pot?.balance ?? 0).toLocaleString('pt-BR')} Ð</p>
                   </div>
-                  <div className="bg-black/30 border border-white/5 rounded-lg p-3">
+                  <div className="p-3 cmd-card">
                     <p className="text-[10px] uppercase tracking-widest text-slate-500">Reservado</p>
                     <p className="text-lg font-black text-slate-300 font-mono">{(pot?.reserved ?? 0).toLocaleString('pt-BR')} Ð</p>
                   </div>
@@ -339,7 +339,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                     return (
                       <div
                         key={request.id}
-                        className="bg-black/20 border border-white/5 rounded-lg p-3 flex flex-col gap-2"
+                        className="p-3 flex flex-col gap-2 cmd-card"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                           <div>

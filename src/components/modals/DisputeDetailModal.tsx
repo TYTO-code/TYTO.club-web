@@ -112,11 +112,11 @@ export default function DisputeDetailModal({ disputeId, onClose }: DisputeDetail
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 bg-black/30 rounded-lg border border-white/5">
+              <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Status</p>
                 <p className="text-sm font-bold text-slate-100">{STATUS_LABELS[dispute.status]}</p>
               </div>
-              <div className="p-3 bg-black/30 rounded-lg border border-white/5">
+              <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1 flex items-center gap-1">
                   <Clock className="w-3 h-3" /> Resolvida em
                 </p>

@@ -488,7 +488,7 @@ export default function MissionBoard({
           }
         >
           <div
-            className="relative w-full max-w-lg bg-[#0a0a0a] border border-white/10 rounded-2xl p-8 shadow-2xl"
+            className="relative w-full max-w-lg bg-[#0a0a0c] border border-white/10 rounded-2xl p-8 shadow-2xl"
             onClick={(event) =>
               event.stopPropagation()
             }

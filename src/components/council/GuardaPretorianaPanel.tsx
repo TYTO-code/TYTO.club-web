@@ -101,7 +101,7 @@ export default function GuardaPretorianaPanel({ countryCode, currentUid, current
       </p>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-black/20 border border-white/5 rounded-lg p-4">
+        <div className="p-4 cmd-card">
           <p className="text-xs font-bold text-slate-300 mb-2">Composição</p>
           <form onSubmit={handleNominate} className="flex flex-col gap-2 mb-3">
             <div className="relative">
@@ -161,7 +161,7 @@ export default function GuardaPretorianaPanel({ countryCode, currentUid, current
           </div>
         </div>
 
-        <div className="bg-black/20 border border-white/5 rounded-lg p-4">
+        <div className="p-4 cmd-card">
           <p className="text-xs font-bold text-slate-300 mb-2">Acionamento</p>
           <form onSubmit={handleRequest} className="flex flex-col gap-2 mb-3">
             <select value={requestKind} onChange={(e) => setRequestKind(e.target.value as GuardaRequestKind)} disabled={busy} className="bg-black/50 border border-white/10 rounded-lg text-sm text-slate-200 h-9 px-3 outline-none cursor-pointer">

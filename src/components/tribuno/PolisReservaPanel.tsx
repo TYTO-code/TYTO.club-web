@@ -71,7 +71,7 @@ export default function PolisReservaPanel({ polisId, polisName, countryCode, cur
       ) : (
         <div className="flex flex-col gap-2">
           {myRequests.map((r) => (
-            <div key={r.id} className="bg-black/20 border border-white/5 rounded-lg p-3">
+            <div key={r.id} className="p-3 cmd-card">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm text-slate-200">{formatReais(r.amountCents)} - {r.justification}</p>
                 <span className="text-[10px] uppercase tracking-widest font-bold text-slate-400 shrink-0">{STATUS_LABEL[r.status]}</span>

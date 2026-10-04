@@ -48,7 +48,7 @@ export default function ChallengeDuelModal({ opponent, onClose }: ChallengeDuelM
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="relative w-full max-w-md max-h-[88vh] overflow-y-auto bg-[#111113] border border-white/10 rounded-2xl p-6 shadow-2xl"
+        className="relative w-full max-w-md max-h-[88vh] overflow-y-auto p-6 cmd-card"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-cyan-500 to-purple-500" />

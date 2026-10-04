@@ -212,15 +212,15 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
                 <AreaChart data={financialHistory} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="mrrGlow" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#22d3ee" stopOpacity={0.4} />
-                      <stop offset="95%" stopColor="#22d3ee" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#c084fc" stopOpacity={0.4} />
+                      <stop offset="95%" stopColor="#c084fc" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.2} vertical={false} />
-                  <XAxis dataKey="month" stroke="#475569" fontSize={10} axisLine={false} tickLine={false} />
-                  <YAxis stroke="#475569" fontSize={10} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(34,211,238,0.2)', fontSize: '12px', color: '#cbd5e1' }} />
-                  <Area type="monotone" dataKey="mrr" stroke="#22d3ee" strokeWidth={2} fillOpacity={1} fill="url(#mrrGlow)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1f1f23" opacity={0.2} vertical={false} />
+                  <XAxis dataKey="month" stroke="#4b4b53" fontSize={10} axisLine={false} tickLine={false} />
+                  <YAxis stroke="#4b4b53" fontSize={10} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(192,132,252,0.2)', fontSize: '12px', color: '#cbcdd4' }} />
+                  <Area type="monotone" dataKey="mrr" stroke="#c084fc" strokeWidth={2} fillOpacity={1} fill="url(#mrrGlow)" />
                 </AreaChart>
               </ResponsiveContainer>
             )}
@@ -241,11 +241,11 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={productMetricsHistory} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.2} vertical={false} />
-                  <XAxis dataKey="day" stroke="#475569" fontSize={10} axisLine={false} tickLine={false} />
-                  <YAxis stroke="#475569" fontSize={10} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(34,211,238,0.2)', fontSize: '12px', color: '#cbd5e1' }} />
-                  <Bar dataKey="activeUsers" fill="#22d3ee" radius={[0, 0, 0, 0]} maxBarSize={30} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1f1f23" opacity={0.2} vertical={false} />
+                  <XAxis dataKey="day" stroke="#4b4b53" fontSize={10} axisLine={false} tickLine={false} />
+                  <YAxis stroke="#4b4b53" fontSize={10} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(192,132,252,0.2)', fontSize: '12px', color: '#cbcdd4' }} />
+                  <Bar dataKey="activeUsers" fill="#c084fc" radius={[0, 0, 0, 0]} maxBarSize={30} />
                 </BarChart>
               </ResponsiveContainer>
             )}

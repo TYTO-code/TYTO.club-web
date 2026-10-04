@@ -91,14 +91,14 @@ export default function UserProfile({ user }: UserProfileProps) {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 gap-3 py-2">
-        <div className="rounded-xl border border-white/5 bg-black/20 p-3">
+        <div className="p-3 cmd-card">
           <span className="text-[10px] font-black uppercase text-slate-500">Saldo Atual</span>
           <div className="flex items-center gap-2 text-lg font-black text-emerald-400">
             <Coins size={16} />
             {user.dracmas.toLocaleString()} <span className="text-[10px]">Ð</span>
           </div>
         </div>
-        <div className="rounded-xl border border-white/5 bg-black/20 p-3">
+        <div className="p-3 cmd-card">
           <span className="text-[10px] font-black uppercase text-slate-500">Total XP</span>
           <div className="flex items-center gap-2 text-lg font-black text-amber-400">
             <TrendingUp size={16} />

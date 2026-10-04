@@ -180,7 +180,7 @@ export default function CommunityEventPanel({ scope, currentUid, currentName, co
             const themeDef = EVENT_THEME_REGISTRY.find((def) => def.key === event.type);
             const isActive = event.startDate <= today && event.endDate >= today;
             return (
-              <div key={event.id} className="bg-black/20 border border-white/5 rounded-lg p-3 flex items-center justify-between gap-3">
+              <div key={event.id} className="p-3 flex items-center justify-between gap-3 cmd-card">
                 <div>
                   <p className="text-sm font-bold text-slate-200 flex items-center gap-2">
                     {event.name}
