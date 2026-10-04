@@ -100,8 +100,18 @@ service cloud.firestore {
       allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
     }
 
+    // Interessados numa missão: o cliente só consegue se ADICIONAR à lista (arrayUnion do próprio
+    // uid). Não dá para remover os outros, nem inserir uid alheio, nem gravar outros campos.
     match /missionWatchers/{missionId} {
-      allow read, write: if isAuthenticated();
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.keys().hasOnly(['uids']) &&
+        request.resource.data.uids == [request.auth.uid];
+      allow update: if isAdmin() || (isAuthenticated() &&
+        request.resource.data.keys().hasOnly(['uids']) &&
+        request.resource.data.uids.hasAll(resource.data.uids) &&
+        request.resource.data.uids.hasOnly(resource.data.uids.concat([request.auth.uid])));
+      allow delete: if isAdmin();
     }
 
     // Investimento Local (`docs/ADMINISTRACAO_POLIS.md` Art. 11º §2º) — o Tribuno credita a
@@ -124,9 +134,18 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Espelho público do perfil. O dono edita só os campos de apresentação: patente, XP, saldo e
+    // cargos vêm do backend (Admin SDK). Antes o dono podia gravar `tier`/`dracmas` à vontade.
     match /public_users/{userId} {
       allow read: if isAuthenticated();
-      allow create, update: if isAuthenticated() && request.auth.uid == userId;
+      allow create: if isAuthenticated() && request.auth.uid == userId &&
+        request.resource.data.get('tier', 'Neófito') in ['Neófito', 'Iniciante'] &&
+        request.resource.data.get('dracmas', 0) <= 50 &&
+        request.resource.data.get('xp', 0) == 0 &&
+        !request.resource.data.keys().hasAny(['admin', 'role', 'saldo', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium']);
+      allow update: if isAdmin() || (isAuthenticated() && request.auth.uid == userId &&
+        !request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['tier', 'dracmas', 'xp', 'admin', 'role', 'saldo', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium']));
     }
 
     match /transactions/{transactionId} {
@@ -148,8 +167,38 @@ service cloud.firestore {
 
     match /marketplaceListings/{listingId} {
       allow read: if isAuthenticated();
-      allow create: if isAuthenticated();
-      allow update: if isAdmin() || isAuthenticated();
+
+      // Quem cria é sempre o dono: pedido leva o próprio `requesterId`, oferta o próprio
+      // `offererId` (e nenhum dos dois pode apontar para outra pessoa).
+      allow create: if isAuthenticated() &&
+        (request.resource.data.keys().hasAny(['requesterId', 'offererId'])) &&
+        request.resource.data.get('requesterId', request.auth.uid) == request.auth.uid &&
+        request.resource.data.get('offererId', request.auth.uid) == request.auth.uid;
+
+      // Só as transições que a tela de Marketplace faz — cada uma limitada aos campos que ela
+      // grava. Antes, qualquer membro podia alterar qualquer anúncio (preço, vendedor, status).
+      allow update: if isAdmin() || (isAuthenticated() && (
+        // Atender um pedido aberto: OPEN → PENDING_PAYMENT, como vendedor, nunca o próprio pedido.
+        (resource.data.get('status', '') == 'OPEN' &&
+         request.resource.data.status == 'PENDING_PAYMENT' &&
+         request.resource.data.sellerId == request.auth.uid &&
+         resource.data.get('requesterId', '') != request.auth.uid &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['status', 'sellerId', 'sellerName', 'acceptedAt'])) ||
+        // Dono do pedido: cancelar, ou marcar como pago após o aceite.
+        (resource.data.get('requesterId', '') == request.auth.uid && (
+          (request.resource.data.status == 'CANCELLED' &&
+           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'cancelledAt'])) ||
+          (resource.data.get('status', '') == 'PENDING_PAYMENT' &&
+           request.resource.data.status == 'COMPLETED' &&
+           request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'lastPaymentAt', 'paidUntil', 'transactionId']))
+        )) ||
+        // Dono da oferta: ativar/pausar.
+        (resource.data.get('offererId', '') == request.auth.uid &&
+         request.resource.data.status in ['ACTIVE', 'CANCELLED'] &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']))
+      ));
       allow delete: if false;
     }
 
