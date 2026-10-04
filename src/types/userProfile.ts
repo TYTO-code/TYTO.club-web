@@ -13,6 +13,8 @@ export interface UserProfile {
   locale?: string;
   clickupEmail?: string;
   discordId?: string;
+  /** WhatsApp em E.164 (`+5511999998888`); opcional — usado pelo bot Atena. */
+  whatsapp?: string;
   accountType?: 'member' | 'merchant';
   duxVecturium?: boolean;
   conselheiro?: boolean;
