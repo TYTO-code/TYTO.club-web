@@ -51,7 +51,7 @@ export default function SpecialRoles() {
         </header>
 
         {/* Grid de Cargos */}
-        <section className="grid md:grid-cols-2 gap-6">
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {specialRolesData.map((cargo) => {
             const isPraetorian = cargo.id === 'praetorian';
             const panelClass = cargo.accent ? ACCENT_PANEL[cargo.accent] : undefined;

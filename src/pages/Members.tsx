@@ -346,7 +346,7 @@ export default function MembersPage() {
               </div>
             </div>
 
-            <div className="grid gap-4 mt-6 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 mt-6 xl:grid-cols-4">
               <div className="p-5 cmd-card">
                 <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.membersCount}</p>
                 <p className="text-3xl font-black text-white mt-4">{members.length}</p>
@@ -372,7 +372,7 @@ export default function MembersPage() {
 
           <section className="p-6 cmd-card">
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px] items-end">
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 <div className="flex flex-col gap-2">
                   <label htmlFor="statusFilter" className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.filterStatus}</label>
                   <select
@@ -435,7 +435,7 @@ export default function MembersPage() {
                   <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyan-500/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
                   <div className="flex justify-between items-start gap-4 mb-6">
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-4 min-w-0 flex-1">
                       <div className="rivet-corners w-12 h-12 bg-slate-800 flex items-center justify-center border border-cyan-500/20 group-hover:border-cyan-500/50 transition-colors shrink-0 overflow-hidden">
                         {member.photoUrl ? (
                           <img
@@ -601,7 +601,7 @@ export default function MembersPage() {
                       </div>
                     )}
 
-                    <div className="grid gap-3 sm:grid-cols-2 text-sm text-slate-300 bg-slate-900/70 rounded-xl px-3 py-3 mt-4">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm text-slate-300 bg-slate-900/70 rounded-xl px-3 py-3 mt-4">
                       <div>
                         <p className="text-[10px] uppercase tracking-[0.28em] text-slate-500">{t.members.projects}</p>
                         <p className="mt-1 text-sm text-white">{(memberProjects[member.id] || []).length || (member.activeProject ? 1 : 0)}</p>

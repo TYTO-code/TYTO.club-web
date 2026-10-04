@@ -754,7 +754,7 @@ export default function Marketplace() {
               <p className="text-xs uppercase tracking-widest text-slate-500 font-mono mb-3 flex items-center gap-2">
                 <Repeat className="h-3.5 w-3.5" /> Minhas Assinaturas
               </p>
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {activeSubscriptions.map((purchase) => (
                   <div key={purchase.id} className="flex items-center justify-between gap-3 bg-black/20 border border-white/5 rounded-lg p-3">
                     <div className="min-w-0">
@@ -776,7 +776,7 @@ export default function Marketplace() {
           <section className="flex flex-col lg:flex-row gap-4 bg-white/5 border border-white/10 p-4 rounded-xl items-stretch lg:items-center justify-between">
             <div className="flex flex-wrap items-center gap-3">
               {/* Escopo */}
-              <div className="flex bg-black/20 p-1 rounded-lg border border-white/10 shrink-0">
+              <div className="flex flex-wrap max-w-full bg-black/20 p-1 rounded-lg border border-white/10">
                 {Object.keys(SCOPE_LABELS).map((scope) => (
                   <button
                     key={scope}
@@ -791,7 +791,7 @@ export default function Marketplace() {
               </div>
 
               {/* Tipo de recurso */}
-              <div className="flex flex-wrap bg-black/20 p-1 rounded-lg border border-white/10 shrink-0">
+              <div className="flex flex-wrap max-w-full bg-black/20 p-1 rounded-lg border border-white/10">
                 {RESOURCE_KIND_FILTER_OPTIONS.map((kind) => (
                   <button
                     key={kind}

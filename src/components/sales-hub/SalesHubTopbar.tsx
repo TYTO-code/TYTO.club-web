@@ -52,12 +52,12 @@ export default function SalesHubTopbar({
 
       <div className="flex-1" />
 
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         {session.canSwitchRole ? (
           <select
             value={session.role}
             onChange={(e) => session.setRole(e.target.value as SalesRole)}
-            className="rounded-lg bg-black/40 border border-violet-500/30 text-xs text-violet-300 h-9 px-2 outline-none focus:border-violet-500/60"
+            className="rounded-lg bg-black/40 border border-violet-500/30 text-xs text-violet-300 h-9 px-2 outline-none focus:border-violet-500/60 max-w-[9.5rem] sm:max-w-none"
           >
             <option value="vendedor">Ver como Vendedor</option>
             <option value="gestor">Ver como Gestor Comercial</option>
@@ -69,7 +69,7 @@ export default function SalesHubTopbar({
           </span>
         )}
 
-        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-600 to-fuchsia-700 border border-white/10 flex items-center justify-center text-xs font-black text-white">
+        <div className="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-violet-600 to-fuchsia-700 border border-white/10 flex items-center justify-center text-xs font-black text-white">
           {session.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase() || 'TY'}
         </div>
       </div>
