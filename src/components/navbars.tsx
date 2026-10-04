@@ -161,7 +161,7 @@ const Navbars = () => {
       `}} />
 
       {/* MODIFICADO: Container contendo apenas a logo redonda e a barra de progresso */}
-      <div className="flex items-center gap-6 flex-1">
+      <div className="flex items-center gap-6 flex-1 min-w-0">
         <a href="/" className="rivet-corners flex items-center shrink-0 group bg-slate-950 border border-[#8C04EC]/25 p-1">
           <img
             src="/simbolo.webp"
@@ -171,44 +171,44 @@ const Navbars = () => {
         </a>
 
         {/* Barra de Progresso (Exibida apenas do desktop para cima) */}
-        <div className="hidden md:flex items-center gap-4 flex-1">
-          <div className="cmd-bar w-full max-w-[200px] h-3">
+        <div className="hidden xl:flex items-center gap-4 flex-1">
+          <div className="cmd-bar w-full max-w-[110px] min-[1800px]:max-w-[200px] h-3">
             <div
               className="cmd-bar-fill"
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
-          <span className="neon-text text-xs font-mono whitespace-nowrap">
+          <span className="neon-text text-[10px] min-[1800px]:text-xs font-mono whitespace-nowrap">
             {userXp.toLocaleString()} / {nextRank ? nextLevelXp.toLocaleString() : 'MAX'} XP
           </span>
         </div>
       </div>
 
-      <div className="h-4 w-px bg-white/10 mx-2 hidden md:block" />
+      
         
-      <div className="hidden md:flex items-center justify-center gap-6 flex-1">
+      <div className="hidden xl:flex items-center justify-center gap-4 min-[1800px]:gap-6 shrink-0 px-4">
         <a href="/" className="flex items-center gap-2 text-slate-400 hover:text-[#9F1FF2] transition-colors text-xs font-bold uppercase tracking-widest">
           <Home size={16} />
-          <span>{t.nav.domus}</span>
+          <span className="sr-only min-[1800px]:not-sr-only">{t.nav.domus}</span>
         </a>
         {!isMerchant && (
           <>
             <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
               <a href="/members" className="flex items-center gap-2 text-slate-400 hover:text-[#9F1FF2] transition-colors text-xs font-bold uppercase tracking-widest">
                 <Users size={16} />
-                <span>{t.nav.members}</span>
+                <span className="sr-only min-[1800px]:not-sr-only">{t.nav.members}</span>
               </a>
             </button>
             <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
               <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-[#9F1FF2] transition-colors text-xs font-bold uppercase tracking-widest">
                 <Target size={16} />
-                <span>{t.nav.missions}</span>
+                <span className="sr-only min-[1800px]:not-sr-only">{t.nav.missions}</span>
               </a>
             </button>
 
             <a href="/carteira" className="flex items-center gap-2 text-slate-400 hover:text-amber-400 transition-colors text-xs font-bold uppercase tracking-widest">
               <HandCoins size={16} />
-              <span>{t.nav.carteira}</span>
+              <span className="sr-only min-[1800px]:not-sr-only">{t.nav.carteira}</span>
             </a>
 
 
@@ -233,7 +233,7 @@ const Navbars = () => {
                 style={hasActionableEleicoes ? { animation: 'eleicoes-glow 2s ease-in-out infinite' } : undefined}
               >
                 <Vote size={16} />
-                <span>{t.nav.eleicoes}</span>
+                <span className="sr-only min-[1800px]:not-sr-only">{t.nav.eleicoes}</span>
                 {hasActionableEleicoes && (
                   <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-violet-400 animate-pulse" />
                 )}
@@ -243,21 +243,21 @@ const Navbars = () => {
             {userData?.dominatium === true && (
               <a href="/dominatium" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
                 <Landmark size={16} />
-                <span>{t.nav.dominatium}</span>
+                <span className="sr-only min-[1800px]:not-sr-only">{t.nav.dominatium}</span>
               </a>
             )}
 
             {isTribuno && (
               <a href="/tribuno" className="flex items-center gap-2 text-slate-400 hover:text-emerald-400 transition-colors text-xs font-bold uppercase tracking-widest">
                 <Gavel size={16} />
-                <span>{t.nav.tribuno}</span>
+                <span className="sr-only min-[1800px]:not-sr-only">{t.nav.tribuno}</span>
               </a>
             )}
 
             {isConselheiro && (
               <a href="/conselho" className="flex items-center gap-2 text-slate-400 hover:text-red-400 transition-colors text-xs font-bold uppercase tracking-widest">
                 <Building2 size={16} />
-                <span>{t.nav.conselho}</span>
+                <span className="sr-only min-[1800px]:not-sr-only">{t.nav.conselho}</span>
               </a>
             )}
           </>
@@ -266,14 +266,14 @@ const Navbars = () => {
         <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
           <a href="/marketplace" className="flex items-center gap-2 text-slate-400 hover:text-[#9F1FF2] transition-colors text-xs font-bold uppercase tracking-widest">
             <Handshake size={16} />
-            <span>{t.nav.marketplace}</span>
+            <span className="sr-only min-[1800px]:not-sr-only">{t.nav.marketplace}</span>
           </a>
         </button>
 
         {(isMerchant || userData?.admin === true) && (
           <a href="/sales-hub" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
             <Briefcase size={16} />
-            <span>Sales</span>
+            <span className="sr-only min-[1800px]:not-sr-only">Sales</span>
           </a>
         )}
 
@@ -286,15 +286,15 @@ const Navbars = () => {
           className="flex items-center gap-2 text-slate-400 hover:text-green-400 transition-colors text-xs font-bold uppercase tracking-widest"
         >
           <GitBranch size={16} />
-          <span>GitHub</span>
+          <span className="sr-only min-[1800px]:not-sr-only">GitHub</span>
         </a>
         <a href="https://clickup.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-slate-400 hover:text-purple-400 transition-colors text-xs font-bold uppercase tracking-widest">
           <CheckSquare size={16} />
-          <span>ClickUp</span>
+          <span className="sr-only min-[1800px]:not-sr-only">ClickUp</span>
         </a>
       </div>
 
-      <div className="flex items-center justify-end gap-3 sm:gap-4 flex-1 md:flex-initial">
+      <div className="flex items-center justify-end gap-3 sm:gap-4 flex-1 xl:flex-initial">
 
 
         <button
@@ -313,9 +313,9 @@ const Navbars = () => {
           <Settings size={18} />
         </a>
 
-        <div className="hidden md:flex items-center gap-3 pl-6 border-l border-white/10">
+        <div className="hidden xl:flex items-center gap-3 pl-4 min-[1800px]:pl-6 border-l border-white/10">
           <div 
-            className="text-right cursor-pointer hover:opacity-80 transition-opacity"
+            className="hidden min-[1800px]:block text-right cursor-pointer hover:opacity-80 transition-opacity"
             onClick={() => setIsModalOpen(true)}
           >
             <p className="text-sm font-bold text-white">{userData?.name}</p>
@@ -349,7 +349,7 @@ const Navbars = () => {
 
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="md:hidden p-2 text-slate-400 hover:text-white transition-colors focus:outline-none"
+          className="xl:hidden p-2 text-slate-400 hover:text-white transition-colors focus:outline-none"
         >
           {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
@@ -380,7 +380,7 @@ const Navbars = () => {
       </div>
 
       {isMobileMenuOpen && (
-        <div className="absolute top-full left-0 w-full h-[calc(100vh-57px)] bg-[#0a0a0c] p-5 flex flex-col gap-4 md:hidden z-50 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="absolute top-full left-0 w-full h-[calc(100vh-57px)] bg-[#0a0a0c] p-5 flex flex-col gap-4 xl:hidden z-50 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="hazard-stripes absolute top-0 left-0 right-0 h-[2px] opacity-60" />
 
           <div

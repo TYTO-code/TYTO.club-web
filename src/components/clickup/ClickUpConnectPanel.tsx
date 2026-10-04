@@ -91,7 +91,7 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, work
           </button>
         </div>
       ) : (
-        <form onSubmit={(event) => void connect(event)} className="grid gap-3 md:grid-cols-3">
+        <form onSubmit={(event) => void connect(event)} className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <label className="block">
             <span className="text-[10px] uppercase font-bold text-slate-400">Token pessoal do ClickUp</span>
             <input

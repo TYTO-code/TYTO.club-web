@@ -94,7 +94,7 @@ const CommunityPage: React.FC = () => {
         </section>
 
         <section className="border-b border-tyto-border">
-          <div className="mx-auto grid max-w-5xl gap-10 px-6 py-16 md:grid-cols-2">
+          <div className="mx-auto grid grid-cols-1 max-w-5xl gap-10 px-6 py-16 md:grid-cols-2">
             <div>
               <h2 className="mb-4 font-heading text-lg font-semibold text-tyto-text">Guarda Pretoriana</h2>
               <p className="text-base leading-relaxed text-tyto-muted-alt">

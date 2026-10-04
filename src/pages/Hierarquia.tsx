@@ -110,23 +110,23 @@ export default function HierarquiaPage() {
                         <button
                           key={rank.id}
                           onClick={() => setSelectedRank({ ...rank, ...rankText })}
-                          className="w-full flex items-center justify-between gap-4 p-5 transition-all hover:bg-white/[0.07] text-left group"
+                          className="w-full flex flex-wrap items-center justify-between gap-3 sm:gap-4 p-4 sm:p-5 transition-all hover:bg-white/[0.07] text-left group"
                         >
-                          <div className="flex items-center gap-5">
-                            <div className={`flex h-12 w-12 items-center justify-center rounded-xl bg-[#0a0a0c]/80 ring-1 ring-white/20 ${rank.color} group-hover:scale-110 transition-transform shadow-inner`}>
+                          <div className="flex items-center gap-3 sm:gap-5 min-w-[11rem] flex-1">
+                            <div className={`flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl bg-[#0a0a0c]/80 ring-1 ring-white/20 ${rank.color} group-hover:scale-110 transition-transform shadow-inner`}>
                               <rank.icon className="h-6 w-6" />
                             </div>
-                            <div>
-                              <h4 className={`text-lg font-bold tracking-wide ${rank.color}`}>{rankText.name}</h4>
+                            <div className="min-w-0">
+                              <h4 className={`text-base sm:text-lg font-bold tracking-wide ${rank.color}`}>{rankText.name}</h4>
                               <p className="text-xs text-slate-400 line-clamp-1">{rankText.desc}</p>
                             </div>
                           </div>
-                          <div className="text-right flex items-center gap-4">
+                          <div className="text-right flex items-center gap-2 sm:gap-4 shrink-0">
                             <div>
                               <span className="block text-[10px] font-black uppercase text-slate-500">{t.hierarchy.requires}</span>
                               <div className="flex items-center gap-1.5">
                                 <Zap className="h-4 w-4 text-yellow-400 fill-yellow-400/20" />
-                                <span className="font-mono font-bold text-white text-base tracking-tighter">{numberFormatter.format(rank.minXp)}</span>
+                                <span className="font-mono font-bold text-white text-sm sm:text-base tracking-tighter">{numberFormatter.format(rank.minXp)}</span>
                               </div>
                             </div>
                             <Info className="h-5 w-5 text-slate-600 group-hover:text-primary transition-colors" />
@@ -218,7 +218,7 @@ export default function HierarquiaPage() {
           <h2 className="text-3xl font-black text-white mb-12">
             {t.hierarchy.ascendPrefix} <span className="text-primary">{t.hierarchy.ascendHighlight}</span>
           </h2>
-          <div className="mx-auto grid max-w-5xl gap-6 sm:grid-cols-3">
+          <div className="mx-auto grid grid-cols-1 max-w-5xl gap-6 sm:grid-cols-3">
             {ascendCardKeys.map((key, i) => {
               const card = t.hierarchy.ascendCards[key];
               const Icon = ascendCardIcons[i];

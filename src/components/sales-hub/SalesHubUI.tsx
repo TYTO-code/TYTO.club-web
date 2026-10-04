@@ -65,12 +65,12 @@ const TONE_CLASSES: Record<NonNullable<StatTileProps['tone']>, string> = {
 
 export function StatTile({ label, value, hint, icon: Icon, tone = 'slate' }: StatTileProps) {
   return (
-    <div className="p-4 cmd-card">
-      <div className="flex items-center justify-between">
+    <div className="p-3 sm:p-4 cmd-card min-w-0">
+      <div className="flex items-center justify-between gap-2">
         <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{label}</p>
         {Icon && <Icon className="h-3.5 w-3.5 text-slate-600" />}
       </div>
-      <p className={`text-xl font-black mt-1.5 ${TONE_CLASSES[tone]}`}>{value}</p>
+      <p className={`text-lg sm:text-xl font-black mt-1.5 break-words ${TONE_CLASSES[tone]}`}>{value}</p>
       {hint && <p className="text-[10px] text-slate-500 mt-1">{hint}</p>}
     </div>
   );

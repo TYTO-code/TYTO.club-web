@@ -232,7 +232,7 @@ export default function SparkEffect({ heightPx = 460, stripRef }: SparkEffectPro
       ref={canvasRef}
       aria-hidden="true"
       style={{ height: heightPx }}
-      className="pointer-events-none absolute left-0 right-0 top-full"
+      className="pointer-events-none absolute left-0 top-full w-full max-w-full"
     />
   );
 }
