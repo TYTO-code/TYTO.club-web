@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createPointerWind, dampPetal, decayPointer, movePointer, pushPetal } from './petalPhysics';
 
 interface Petal {
   x: number;
@@ -14,6 +15,9 @@ interface Petal {
   spin: number;
   flip: number;
   flipSpeed: number;
+  /** Velocidade extra vinda do vento do mouse (ver petalPhysics.ts). */
+  pvx: number;
+  pvy: number;
   color: string;
 }
 
@@ -42,6 +46,8 @@ function createPetal(width: number, height: number, initial: boolean): Petal {
     spin: rand(-0.02, 0.02),
     flip: rand(0, Math.PI * 2),
     flipSpeed: rand(0.01, 0.035),
+    pvx: 0,
+    pvy: 0,
     color: COLORS[Math.floor(Math.random() * COLORS.length)],
   };
 }
@@ -61,6 +67,7 @@ function tracePetal(ctx: CanvasRenderingContext2D) {
  * no ar (a largura oscila com cos(flip), o que simula a rotação em 3D), e rajadas de vento
  * ocasionais empurram todas para o mesmo lado. Fica atrás do conteúdo e não captura cliques.
  *
+ * O mouse (ou o dedo) é uma fonte de vento: pétalas próximas são arrastadas na direção em que ele se move.
  * Quem tem `prefers-reduced-motion` ativado não vê o efeito; o loop pausa com a aba em segundo plano.
  */
 export default function PetalEffect({ count }: PetalEffectProps) {
@@ -80,6 +87,8 @@ export default function PetalEffect({ count }: PetalEffectProps) {
     let petals: Petal[] = [];
     let raf = 0;
     let last = 0;
+    const pointer = createPointerWind();
+    let pointerTime = 0;
     let gustAt = performance.now() + rand(3000, 7000);
     let gustStart = -1;
     let gustPower = 0;
@@ -118,16 +127,22 @@ export default function PetalEffect({ count }: PetalEffectProps) {
       const dt = last ? Math.min((now - last) / 16.667, 3) : 1; // 1 = quadro de 60 Hz
       last = now;
       const wind = windAt(now);
+      decayPointer(pointer, dt);
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       for (let i = 0; i < petals.length; i++) {
         const p = petals[i];
-        p.y += p.fall * dt * 1.5;
-        p.x += (Math.sin(now * p.swaySpeed + p.swayPhase) * p.swayAmp + wind * p.z * 1.2) * dt;
-        p.angle += (p.spin + wind * 0.004) * dt;
-        p.flip += p.flipSpeed * dt;
+        // Vento do mouse: empurra as pétalas próximas na direção em que o cursor se move.
+        pushPetal(p, pointer, dt);
+        const push = Math.hypot(p.pvx, p.pvy);
+        p.y += p.fall * dt * 1.5 + p.pvy * dt;
+        p.x += (Math.sin(now * p.swaySpeed + p.swayPhase) * p.swayAmp + wind * p.z * 1.2 + p.pvx) * dt;
+        // Pétala atingida gira e vira mais rápido por um instante.
+        p.angle += (p.spin + wind * 0.004 + p.pvx * 0.012) * dt;
+        p.flip += (p.flipSpeed + push * 0.02) * dt;
+        dampPetal(p, dt);
 
         if (p.y > height + 20 || p.x > width + 40 || p.x < -40) {
           petals[i] = createPetal(width, height, false);
@@ -166,16 +181,29 @@ export default function PetalEffect({ count }: PetalEffectProps) {
       raf = 0;
     };
     const onVisibility = () => (document.hidden ? stop() : start());
+    const onPointerMove = (event: PointerEvent) => {
+      const now = performance.now();
+      movePointer(pointer, event.clientX, event.clientY, pointerTime ? now - pointerTime : 0);
+      pointerTime = now;
+    };
+    const onPointerLeave = () => {
+      pointer.active = false;
+      pointerTime = 0;
+    };
 
     resize();
     start();
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onPointerLeave);
 
     return () => {
       stop();
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pointermove', onPointerMove);
+      document.documentElement.removeEventListener('pointerleave', onPointerLeave);
     };
   }, [count]);
 
