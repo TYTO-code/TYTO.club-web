@@ -12,7 +12,6 @@ import {
   Eye,
   EyeOff,
   ArrowLeft,
-  Shield,
   Loader2,
   Mail,
   Lock,
@@ -191,12 +190,6 @@ export default function Login() {
           </button>
         </div>
 
-        <div className="flex items-center gap-2 bg-[#8C04EC]/10 px-3 py-1 rounded-full border border-[#8C04EC]/25">
-          <Shield className="h-4 w-4 text-[#8C04EC]" />
-          <span className="text-[10px] font-bold uppercase tracking-widest text-violet-300">
-            {t.login.restrictedAccess || 'Acesso Restrito'}
-          </span>
-        </div>
       </header>
 
       {/* Área principal */}
