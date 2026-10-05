@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { doc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
 import { db } from '../services/firebase';
-import { Link2, Plus, X, ExternalLink, Loader2 } from 'lucide-react';
+import { Link2, Plus, X, ExternalLink, Loader2, ChevronDown } from 'lucide-react';
 
 export interface SidebarLink {
   id: string;
@@ -21,6 +21,9 @@ function isExternalUrl(url: string): boolean {
 }
 
 export default function CustomSidebar({ userId, links = [] }: CustomSidebarProps) {
+  // No celular a lista começa recolhida e só abre ao toque; no desktop o painel
+  // continua abrindo por hover (classes `lg:`).
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [label, setLabel] = useState('');
   const [url, setUrl] = useState('');
@@ -88,11 +91,22 @@ export default function CustomSidebar({ userId, links = [] }: CustomSidebarProps
   return (
     <aside className="group/sidebar w-full lg:w-14 lg:hover:w-56 shrink-0 lg:sticky lg:top-24 lg:overflow-hidden transition-all duration-300 ease-in-out">
       <div className="p-4 space-y-3 cmd-card">
-        <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2 px-1 whitespace-nowrap">
-          <Link2 className="w-3.5 h-3.5 shrink-0" /> <span className="lg:hidden lg:group-hover/sidebar:inline">Meus atalhos</span>
+        <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">
+          <button
+            type="button"
+            onClick={() => setMobileOpen((aberto) => !aberto)}
+            aria-expanded={mobileOpen}
+            className="w-full flex items-center gap-2 px-1 whitespace-nowrap uppercase tracking-widest font-bold lg:pointer-events-none lg:cursor-default"
+          >
+            <Link2 className="w-3.5 h-3.5 shrink-0" />
+            <span className="lg:hidden lg:group-hover/sidebar:inline">Meus atalhos</span>
+            <ChevronDown
+              className={`w-4 h-4 ml-auto shrink-0 transition-transform lg:hidden ${mobileOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
         </h3>
 
-        <div className="lg:hidden lg:group-hover/sidebar:block space-y-3">
+        <div className={`${mobileOpen ? 'block' : 'hidden'} lg:hidden lg:group-hover/sidebar:block space-y-3`}>
         <div className="space-y-1.5">
           {links.map((link) => (
             <div key={link.id} className="group relative">

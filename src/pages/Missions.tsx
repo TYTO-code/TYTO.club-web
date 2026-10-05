@@ -17,6 +17,7 @@ import { useMissions } from '../hooks/useMissions'
 import { useProjectStats } from '../hooks/useProjectStats'
 import MissionBoard from '../components/MissionBoard'
 import Navbars from '../components/navbars'
+import MobileActionMenu from '../components/MobileActionMenu'
 import CreateMissionModal from '../components/CreateMissionModal'
 import { MISSION_CATEGORIES_LIST } from '../constants/registry'
 import { useTranslation } from '../hooks/useTranslation'
@@ -128,11 +129,22 @@ export default function MissionsPage({ user }: MissionsPageProps) {
             </div>
 
             {/* Status do Membro + Ação de Líder */}
+            <div className="flex flex-col gap-3 md:contents">
+            <MobileActionMenu
+              label={t.missions.title}
+              actions={[
+                ...(isLeader
+                  ? [{ key: 'launch', label: t.missions.launchMission, icon: <Plus size={16} strokeWidth={3} />, onClick: () => setIsModalOpen(true) }]
+                  : []),
+                { key: 'teams', label: t.missions.teams, href: '/teams', icon: <Trophy size={16} strokeWidth={3} /> },
+                { key: 'completed', label: t.missions.completedToggle, active: showCompleted, onClick: () => setShowCompleted((prev) => !prev) },
+              ]}
+            />
             <div className="flex items-stretch gap-3 flex-nowrap overflow-x-auto pb-1 -mb-1">
               {isLeader && (
                 <button
                   onClick={() => setIsModalOpen(true)}
-                  className="mech-button shrink-0 text-cyan-300 font-black text-xs uppercase tracking-wider py-4 px-6 flex items-center gap-2 transition-all whitespace-nowrap"
+                  className="hidden md:flex mech-button shrink-0 text-cyan-300 font-black text-xs uppercase tracking-wider py-4 px-6 flex items-center gap-2 transition-all whitespace-nowrap"
                 >
                   <Plus size={16} strokeWidth={3} />
                   {t.missions.launchMission}
@@ -141,7 +153,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
 
               <Link
                 to="/teams"
-                className="shrink-0 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 font-black text-xs uppercase tracking-wider py-4 px-6 rounded-2xl flex items-center gap-2 transition-all whitespace-nowrap"
+                className="hidden md:flex shrink-0 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 font-black text-xs uppercase tracking-wider py-4 px-6 rounded-2xl items-center gap-2 transition-all whitespace-nowrap"
               >
                 <Trophy size={16} strokeWidth={3} />
                 {t.missions.teams}
@@ -152,7 +164,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
                 role="switch"
                 aria-checked={showCompleted}
                 onClick={() => setShowCompleted((prev) => !prev)}
-                className={`shrink-0 flex items-center gap-3 rounded-2xl border px-4 py-4 text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap ${
+                className={`hidden md:flex shrink-0 items-center gap-3 rounded-2xl border px-4 py-4 text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap ${
                   showCompleted
                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                     : 'bg-white/5 border-white/10 text-slate-400 hover:text-slate-200'
@@ -171,6 +183,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
                 <span className="text-[10px] font-black uppercase text-slate-500">{t.missions.rank}</span>
                 <span className="text-sm font-black text-cyan-400 uppercase">{user?.tier || 'N/A'}</span>
               </div>
+            </div>
             </div>
           </div>
 
