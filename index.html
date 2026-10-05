@@ -11,9 +11,50 @@
       rel="stylesheet"
     />
     <title>TYTO.club</title>
+    <style>
+      /* Tela de abertura: o CSS vive aqui (e não no bundle) para aparecer antes do JS carregar.
+         O mesmo markup é renderizado por <BootLoader/>, então a troca é imperceptível. */
+      html, body { background: #0b0b0d; margin: 0; }
+      .boot-screen { min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: 28px; background: #0b0b0d; color: #e4e5ea;
+        font-family: "JetBrains Mono", ui-monospace, monospace; }
+      .boot-core { position: relative; width: 148px; height: 148px; display: grid; place-items: center; }
+      .boot-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .boot-ring--outer { animation: boot-spin 9s linear infinite; }
+      .boot-ring--mid { inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px);
+        animation: boot-spin 5s linear infinite reverse; }
+      .boot-ring--inner { inset: 28px; width: calc(100% - 56px); height: calc(100% - 56px);
+        animation: boot-spin 2.4s cubic-bezier(.6,.1,.3,.9) infinite; }
+      .boot-logo { position: relative; width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
+        animation: boot-pulse 2.2s ease-in-out infinite; }
+      .boot-scan { position: absolute; left: 12%; right: 12%; height: 2px; top: 10%;
+        background: linear-gradient(90deg, transparent, #8c04ec, transparent);
+        box-shadow: 0 0 10px #8c04ec; opacity: .85; animation: boot-scan 2.6s ease-in-out infinite; }
+      .boot-label { margin: 0; font-size: 11px; letter-spacing: .32em; text-transform: uppercase;
+        color: #9a9cab; min-height: 1.2em; }
+      .boot-label::after { content: ""; display: inline-block; width: 1.4em; text-align: left;
+        animation: boot-dots 1.2s steps(4, end) infinite; }
+      .boot-bar { position: relative; width: 168px; height: 2px; background: rgba(255,255,255,.08);
+        overflow: hidden; }
+      .boot-bar > span { position: absolute; top: 0; bottom: 0; width: 40%; background: #8c04ec;
+        box-shadow: 0 0 8px #8c04ec; animation: boot-bar 1.4s cubic-bezier(.4,0,.2,1) infinite; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+      @keyframes boot-pulse { 0%,100% { transform: scale(1); filter: brightness(1); }
+        50% { transform: scale(1.08); filter: brightness(1.25); } }
+      @keyframes boot-scan { 0% { top: 10%; opacity: 0; } 15%,85% { opacity: .85; }
+        50% { top: 88%; } 100% { top: 10%; opacity: 0; } }
+      @keyframes boot-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; }
+        75%,100% { content: "..."; } }
+      @keyframes boot-bar { 0% { left: -40%; } 100% { left: 100%; } }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-ring, .boot-scan, .boot-bar > span, .boot-label::after { animation: none; }
+        .boot-logo { animation: none; }
+        .boot-bar > span { left: 30%; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot-screen" role="status" aria-live="polite"><div class="boot-core"><svg class="boot-ring boot-ring--outer" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="none" stroke="rgba(255,255,255,.12)" stroke-width=".6" stroke-dasharray="2 3"/><path d="M50 2 A48 48 0 0 1 98 50" fill="none" stroke="#8c04ec" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="boot-ring boot-ring--mid" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="none" stroke="rgba(255,255,255,.1)" stroke-width=".6"/><path d="M2 50 A48 48 0 0 1 50 2" fill="none" stroke="#c084fc" stroke-width="1.2" stroke-linecap="round"/><path d="M98 50 A48 48 0 0 1 50 98" fill="none" stroke="#c084fc" stroke-width="1.2" stroke-linecap="round" opacity=".6"/></svg><svg class="boot-ring boot-ring--inner" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 A46 46 0 0 1 96 50" fill="none" stroke="#e9d5ff" stroke-width="1.4" stroke-linecap="round"/></svg><img class="boot-logo" src="/logocirculo2.webp" alt="" width="56" height="56" /><span class="boot-scan"></span></div><p class="boot-label">Iniciando</p><div class="boot-bar"><span></span></div></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -13,6 +13,8 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import toast, { Toaster } from "react-hot-toast";
+import BootLoader from "./components/BootLoader";
+import RouteTransition from "./components/RouteTransition";
 import { auth, db } from "./services/firebase";
 import { applyMonthlyFee, type MonthlyFeeResult } from "./services/economyService";
 import { useAchievementEngine } from "./hooks/useAchievementEngine";
@@ -171,11 +173,7 @@ const App = () => {
   useDuxMentorshipPayout(userData);
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-neon-abyss flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <BootLoader />;
   }
 
   if (userData?.suspended === true) {
@@ -200,6 +198,7 @@ const App = () => {
           },
         }}
       />
+      <RouteTransition>
       <Routes>
         {/* --- ROTAS PÚBLICAS --- */}
         <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
@@ -395,6 +394,7 @@ const App = () => {
 
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>
+      </RouteTransition>
     </>
   );
 };
