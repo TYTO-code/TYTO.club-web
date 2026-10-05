@@ -11,6 +11,7 @@ import EconomyPanel from "../components/EconomyPanel";
 import { useTranslation } from '../hooks/useTranslation';
 import AchievementsPanel from "../components/AchievementsPanel";
 import CustomSidebar from "../components/CustomSidebar";
+import MobileActionMenu from "../components/MobileActionMenu";
 import MissionDetailModal from "../components/MissionDetailModal";
 import MentoriasPanel from "../components/MentoriasPanel";
 import PaginationControls from "../components/PaginationControls";
@@ -103,7 +104,16 @@ export default function Dashboard({ userData }: DashboardProps) {
               {isAdmin && <AdminPanel />}
             </div>
           <nav className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
-            <div className="flex flex-wrap items-center gap-3">
+            <MobileActionMenu
+              label="Atalhos do painel"
+              actions={[
+                { key: 'projects', label: t.dashboard.projectDashboard, href: '/project-dashboard', icon: <ShieldAlert size={16} /> },
+                { key: 'study', label: 'Study Workspace', href: '/study', icon: <ShieldAlert size={16} /> },
+                { key: 'dev', label: 'Developer Tools', href: '/dev-tools', icon: <TerminalSquare size={16} /> },
+                { key: 'lab', label: 'Lab', href: '/research-lab', icon: <FlaskConical size={16} /> },
+              ]}
+            />
+            <div className="hidden md:flex flex-wrap items-center gap-3">
               <a
                 href="/project-dashboard"
                 className="inline-flex items-center gap-2 bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tyto-amber"
