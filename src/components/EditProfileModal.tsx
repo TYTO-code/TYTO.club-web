@@ -10,8 +10,9 @@ import {
   updatePassword,
 } from 'firebase/auth';
 import { auth, db } from '../services/firebase';
-import { X, GitBranch, Camera, Link2, Upload, Activity, Globe, Code2, Plus, Kanban, Mail, KeyRound, ShieldCheck, Lock, MessageCircle } from 'lucide-react'; // Importado o Globe
+import { X, GitBranch, Camera, Link2, Upload, Activity, Globe, Code2, Plus, Kanban, Mail, KeyRound, ShieldCheck, Lock, MessageCircle, Phone } from 'lucide-react'; // Importado o Globe
 import { useAlertModal } from './AlertModalProvider';
+import { normalizarWhatsapp } from '../utils/whatsapp';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -53,6 +54,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
   const [websiteUrl, setWebsiteUrl] = useState(userData?.websiteUrl || ''); // Novo Estado para o Website
   const [clickupEmail, setClickupEmail] = useState(userData?.clickupEmail || '');
   const [discordId, setDiscordId] = useState(userData?.discordId || '');
+  const [whatsapp, setWhatsapp] = useState(userData?.whatsapp || '');
   const [techStack, setTechStack] = useState<string[]>(userData?.techStack || []);
   const [techInput, setTechInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -111,6 +113,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
       setWebsiteUrl(userData.websiteUrl || ''); // Sincroniza o website vindo do banco
       setClickupEmail(userData.clickupEmail || '');
       setDiscordId(userData.discordId || '');
+      setWhatsapp(userData.whatsapp || '');
       setTechStack(userData.techStack || []);
     }
   }, [userData]);
@@ -143,6 +146,12 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
       return;
     }
 
+    const whatsappNormalizado = normalizarWhatsapp(whatsapp);
+    if (whatsappNormalizado === null) {
+      showAlert('WhatsApp inválido. Use o formato internacional, ex: +55 11 99999-8888.', { type: 'warning' });
+      return;
+    }
+
     setLoading(true);
     try {
       const userRef = doc(db, 'users', userId);
@@ -157,6 +166,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
         websiteUrl: websiteUrl.trim(), // Salvando o website no Firestore
         clickupEmail: clickupEmail.trim().toLowerCase(),
         discordId: discordId.trim(),
+        whatsapp: whatsappNormalizado,
         techStack
       });
 
@@ -425,6 +435,24 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
               />
             </div>
             <p className="mt-1 text-[10px] text-slate-500 ml-0.5">Usado para vincular sua conta ao servidor do Discord.</p>
+          </div>
+
+          {/* WhatsApp */}
+          <div>
+            <label className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block mb-1 ml-0.5">WhatsApp</label>
+            <div className="relative flex items-center">
+              <Phone size={16} className="absolute left-3 text-slate-500 pointer-events-none" />
+              <input
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="ex: +55 11 99999-8888"
+                value={whatsapp}
+                onChange={(e) => setWhatsapp(e.target.value)}
+                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+              />
+            </div>
+            <p className="mt-1 text-[10px] text-slate-500 ml-0.5">Opcional. Com DDI (ex: +55). Será usado para conectar sua conta ao bot no WhatsApp.</p>
           </div>
 
           {/* GitHub Username */}
