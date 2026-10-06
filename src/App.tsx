@@ -45,6 +45,7 @@ import CreditoPage from './pages/CreditoPage';
 import EleicoesPage from './pages/Eleicoes';
 import CarteiraDracmasPage from './pages/CarteiraDracmas';
 import SalesHub from './pages/SalesHub';
+import Leads from './pages/Leads';
 import ResearchLab from './pages/ResearchLab';
 import CandidaturaPage from './pages/Candidatura';
 import HalftoneLab from './pages/HalftoneLab';
@@ -389,6 +390,7 @@ const App = () => {
         <Route path="/study" element={user ? <StudyDashboard /> : <Navigate to="/login" />} />
         <Route path="/dev-tools" element={user ? <DeveloperTools /> : <Navigate to="/login" />} />
         <Route path="/sales-hub" element={user ? <SalesHub userData={userData} /> : <Navigate to="/login" />} />
+        <Route path="/leads" element={user ? <Leads /> : <Navigate to="/login" />} />
         <Route path="/research-lab" element={user ? <ResearchLab userData={userData} /> : <Navigate to="/login" />} />
         <Route path="/videos" element={user ? <VideosPage /> : <Navigate to="/login" />} />
 

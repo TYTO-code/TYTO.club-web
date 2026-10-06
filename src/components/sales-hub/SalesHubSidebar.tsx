@@ -11,7 +11,9 @@ import {
   Trophy,
   UserCircle,
   Sparkles,
+  Radar,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export type SalesHubTab =
   | 'dashboard'
@@ -79,6 +81,13 @@ function SidebarContent({ activeTab, onTabChange }: { activeTab: SalesHubTab; on
             </button>
           );
         })}
+        <Link
+          to="/leads"
+          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-xs font-mono tracking-wide uppercase text-cyan-300 hover:bg-cyan-500/10 border border-cyan-500/20 transition-all"
+        >
+          <Radar className="w-4 h-4 shrink-0" />
+          <span className="truncate">Leads (Mercúrio)</span>
+        </Link>
       </nav>
     </>
   );
