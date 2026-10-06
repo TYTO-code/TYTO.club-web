@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ExternalLink, Eye, Loader2, Minus } from 'lucide-react';
 import { leadsService, LeadsApiError } from '../../services/leadsService';
 import type { LeadRow } from '../../types/leads';
-import { displaySite, formatCnpj, safeHref, SITUACAO_LABEL, STATUS_LABEL } from '../../utils/leadsForm';
+import { displaySite, ENTIDADE_LABEL, formatCnpj, safeHref, SITUACAO_LABEL, STATUS_LABEL } from '../../utils/leadsForm';
 
 const STATUS_TONE: Record<string, string> = {
   disponivel: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10',
@@ -81,6 +81,9 @@ function LeadCard({ lead }: { lead: LeadRow }) {
         <div className="min-w-0">
           <p className="font-bold text-white break-words">{lead.empresa || 'Sem nome'}</p>
           {lead.cnpj && <p className="font-mono text-[10px] text-slate-500">{formatCnpj(lead.cnpj)}</p>}
+          {lead.tipo_entidade !== 'empresa' && (
+            <p className="text-[10px] uppercase tracking-wider text-sky-300/80">{ENTIDADE_LABEL[lead.tipo_entidade] ?? lead.tipo_entidade}</p>
+          )}
           {lead.situacao !== 'ativo' && (
             <p className="text-[10px] uppercase tracking-wider text-amber-400/80">{SITUACAO_LABEL[lead.situacao]}</p>
           )}
@@ -136,6 +139,9 @@ function DesktopTable({ items }: { items: LeadRow[] }) {
                 <td className="px-4 py-3">
                   <p className="font-bold text-white">{lead.empresa || 'Sem nome'}</p>
                   {lead.cnpj && <p className="font-mono text-[10px] text-slate-500">{formatCnpj(lead.cnpj)}</p>}
+                  {lead.tipo_entidade !== 'empresa' && (
+                    <p className="text-[10px] uppercase tracking-wider text-sky-300/80">{ENTIDADE_LABEL[lead.tipo_entidade] ?? lead.tipo_entidade}</p>
+                  )}
                   {lead.situacao !== 'ativo' && (
                     <p className="text-[10px] uppercase tracking-wider text-amber-400/80">{SITUACAO_LABEL[lead.situacao]}</p>
                   )}

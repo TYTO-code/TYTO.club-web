@@ -3,22 +3,50 @@ import {
   buildSpec,
   displaySite,
   emptyForm,
+  fieldsFor,
   filterCnae,
   formatCnpj,
   profileId,
+  profileSummary,
+  pruneToEntities,
+  rolesFor,
   safeHref,
+  signalsFor,
   slugify,
   splitLines,
   toggle,
   validateForm,
   type ProfileFormState,
 } from './leadsForm';
+import type { ProfileCatalogs } from '../types/leads';
+
+const catalogo: ProfileCatalogs = {
+  cnae: { parcial: true, divisoes: [] },
+  ufs: ['SP', 'RJ'],
+  entidades: [
+    { id: 'empresa', rotulo: 'Empresa', descricao: '', papeis_contato: ['dono', 'setor'], sensivel: false },
+    { id: 'orgao_publico', rotulo: 'Órgão público', descricao: '', papeis_contato: ['gestor_ti', 'setor'], sensivel: false },
+    { id: 'pessoa', rotulo: 'Pessoa', descricao: '', papeis_contato: ['titular'], sensivel: true },
+  ],
+  campos: [
+    { id: 'classe_cnae', rotulo: 'Setor', entidades: ['empresa', 'orgao_publico'], tipo: 'lista', operadores: ['in'], opcoes: 'cnae', valores: [] },
+    { id: 'uf', rotulo: 'UF', entidades: ['empresa', 'orgao_publico', 'pessoa'], tipo: 'lista', operadores: ['in'], opcoes: 'ufs', valores: [] },
+    { id: 'porte', rotulo: 'Porte', entidades: ['empresa'], tipo: 'lista', operadores: ['in'], opcoes: null, valores: ['ME', 'EPP'] },
+    { id: 'funcionarios', rotulo: 'Funcionários', entidades: ['empresa'], tipo: 'numero', operadores: ['gte', 'lte'], opcoes: null, valores: [] },
+    { id: 'esfera', rotulo: 'Esfera', entidades: ['orgao_publico'], tipo: 'lista', operadores: ['in'], opcoes: null, valores: ['municipal'] },
+  ],
+  canais_contato: ['email'],
+  cadencia_minima_dias: 7,
+  sinais: [
+    { id: 'empresa_estabelecida', descricao: '', fontes: [], entidades: [], avaliavel_hoje: true },
+    { id: 'so_orgao', descricao: '', fontes: [], entidades: ['orgao_publico'], avaliavel_hoje: false },
+  ],
+};
 
 const completo = (): ProfileFormState => ({
   ...emptyForm('engscan'),
   nome: 'Patologia das Construções',
-  cnae: ['71.12-0', '41.20-4'],
-  ufs: ['SP', 'RJ'],
+  listas: { classe_cnae: ['71.12-0', '41.20-4'], uf: ['SP', 'RJ'] },
   sinais: [{ id: 'empresa_estabelecida', peso: 3 }],
   papeis: ['dono'],
   canais: ['email'],
@@ -39,43 +67,96 @@ describe('slugify / profileId', () => {
 describe('validateForm', () => {
   it('formulário vazio lista o que falta; completo passa', () => {
     const erros = validateForm(emptyForm('engscan'));
-    expect(erros.length).toBeGreaterThanOrEqual(6);
+    expect(erros.length).toBeGreaterThanOrEqual(5);
     expect(validateForm(completo())).toEqual([]);
   });
-  it('recusa mínimo de funcionários que não é inteiro e nome sem letras', () => {
-    expect(validateForm({ ...completo(), funcionariosMin: '1.5' })).toHaveLength(1);
-    expect(validateForm({ ...completo(), funcionariosMin: '10' })).toEqual([]);
+  it('exige ao menos um critério e um tipo de alvo, em qualquer setor', () => {
+    expect(validateForm({ ...completo(), listas: {} }).join()).toMatch(/critério/);
+    expect(validateForm({ ...completo(), entidades: [] }).join()).toMatch(/quem você procura/);
+    // Não há campo "obrigatório" de construção: só um critério de lista já basta.
+    expect(validateForm({ ...completo(), listas: { uf: ['SP'] } })).toEqual([]);
+  });
+  it('valida faixas numéricas e o nome', () => {
+    const base = { ...completo(), listas: {} };
+    expect(validateForm({ ...base, faixas: { funcionarios: { gte: '1.5x', lte: '' } } }).join()).toMatch(/números/);
+    expect(validateForm({ ...base, faixas: { funcionarios: { gte: '10', lte: '' } } })).toEqual([]);
+    expect(validateForm({ ...base, faixas: { funcionarios: { gte: '50', lte: '10' } } }).join()).toMatch(/maior que o máximo/);
     expect(validateForm({ ...completo(), nome: '123' }).join()).toMatch(/letras/);
   });
 });
 
 describe('buildSpec', () => {
-  it('monta o corpo da API sem versão, dono nem fontes (são do servidor)', () => {
+  it('monta alvo + filtros sem versão, dono nem fontes (são do servidor)', () => {
     const { spec } = buildSpec(completo());
     expect(spec).toMatchObject({
       id: 'engscan_patologia_das_construcoes',
       projeto_id: 'engscan',
-      nicho: { setor_cnae: ['41.20-4', '71.12-0'] },
-      geografia: { ufs: ['RJ', 'SP'] },
+      alvo: { entidades: ['empresa'], descricao: 'Patologia das Construções' },
+      filtros: [
+        { campo: 'classe_cnae', operador: 'in', valor: ['41.20-4', '71.12-0'] },
+        { campo: 'uf', operador: 'in', valor: ['RJ', 'SP'] },
+      ],
       contato: { papeis: ['dono'], canais: ['email'] },
       cadencia: { intervalo_dias: 30 },
     });
+    expect(spec).not.toHaveProperty('nicho');
     expect(spec).not.toHaveProperty('versao');
     expect(spec).not.toHaveProperty('fontes');
     expect(spec).not.toHaveProperty('responsavel');
   });
-  it('só envia funcionarios_min quando informado e limpa as exclusões', () => {
-    expect((buildSpec(completo()).spec.porte as object)).not.toHaveProperty('funcionarios_min');
+  it('faixas viram gte/lte numéricos e listas vazias somem', () => {
+    const f = { ...completo(), listas: { uf: [], porte: ['ME'] }, faixas: { funcionarios: { gte: '10', lte: '200' } } };
+    expect((buildSpec(f).spec as { filtros: unknown[] }).filtros).toEqual([
+      { campo: 'porte', operador: 'in', valor: ['ME'] },
+      { campo: 'funcionarios', operador: 'gte', valor: 10 },
+      { campo: 'funcionarios', operador: 'lte', valor: 200 },
+    ]);
+  });
+  it('limpa as exclusões e usa a descrição própria quando houver', () => {
     const f = {
       ...completo(),
-      funcionariosMin: '20',
+      descricao: 'Clínicas com TI própria',
       exclCnpjs: '11.222.333/0001-81\n11222333000181; 45.723.174/0001-10',
       exclDominios: 'Concorrente.com.br, outro.com',
     };
     const { spec } = buildSpec(f);
-    expect((spec.porte as { funcionarios_min: number }).funcionarios_min).toBe(20);
+    expect((spec.alvo as { descricao: string }).descricao).toBe('Clínicas com TI própria');
     expect((spec.exclusoes as { cnpjs: string[] }).cnpjs).toEqual(['11222333000181', '45723174000110']);
     expect((spec.exclusoes as { dominios: string[] }).dominios).toEqual(['concorrente.com.br', 'outro.com']);
+  });
+});
+
+describe('catálogo agnóstico', () => {
+  it('campos, cargos e sinais dependem dos tipos de alvo', () => {
+    expect(fieldsFor(catalogo.campos, ['empresa']).map((c) => c.id)).toEqual(['classe_cnae', 'uf', 'porte', 'funcionarios']);
+    expect(fieldsFor(catalogo.campos, ['orgao_publico']).map((c) => c.id)).toEqual(['classe_cnae', 'uf', 'esfera']);
+    expect(fieldsFor(catalogo.campos, ['pessoa']).map((c) => c.id)).toEqual(['uf']);
+    expect(rolesFor(catalogo.entidades, ['empresa', 'orgao_publico'])).toEqual(['dono', 'setor', 'gestor_ti']);
+    expect(signalsFor(catalogo.sinais, ['empresa']).map((s) => s.id)).toEqual(['empresa_estabelecida']);
+    expect(signalsFor(catalogo.sinais, ['orgao_publico']).map((s) => s.id)).toEqual(['empresa_estabelecida', 'so_orgao']);
+  });
+  it('trocar o tipo de alvo descarta critério, cargo e sinal que deixaram de valer', () => {
+    const f: ProfileFormState = {
+      ...completo(),
+      entidades: ['orgao_publico'],
+      listas: { uf: ['SP'], porte: ['ME'], esfera: ['municipal'] },
+      faixas: { funcionarios: { gte: '10', lte: '' } },
+      papeis: ['dono', 'gestor_ti'],
+      sinais: [{ id: 'empresa_estabelecida', peso: 1 }, { id: 'so_orgao', peso: 2 }],
+    };
+    const p = pruneToEntities(f, catalogo);
+    expect(Object.keys(p.listas).sort()).toEqual(['esfera', 'uf']);
+    expect(p.faixas).toEqual({});
+    expect(p.papeis).toEqual(['gestor_ti']);
+    expect(p.sinais.map((s) => s.id)).toEqual(['empresa_estabelecida', 'so_orgao']);
+    const empresa = pruneToEntities({ ...f, entidades: ['empresa'] }, catalogo);
+    expect(empresa.sinais.map((s) => s.id)).toEqual(['empresa_estabelecida']);
+  });
+  it('profileSummary lê o formato novo e o antigo', () => {
+    expect(
+      profileSummary({ alvo: { entidades: ['orgao_publico'] }, filtros: [{ campo: 'uf', operador: 'in', valor: ['SP'] }] }, catalogo.entidades),
+    ).toBe('Órgão público · SP');
+    expect(profileSummary({ nicho: { setor_cnae: ['41.20-4'] }, geografia: { ufs: ['SP'] } })).toBe('Empresa · 41.20-4 · SP');
   });
 });
 
