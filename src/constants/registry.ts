@@ -147,13 +147,13 @@ export const USER_TIERS: Record<UserTier, TierDetail> = {
     name: 'Suserano', xp: '838.860.800', icon: Scroll, color: 'text-orange-400',
     desc: 'Ditador das regras e autoridades da TYTO.',
     longDesc: 'Responsável por revisar as normas da comunidade e garantir que a ordem e o conhecimento seja transmitido corretamente.',
-    perks: ['Decisão na criação e manutenção de normas e diretrizes', 'Possibilidade de multiplicador permanente de XP 1.5x (Comprado com Dracmas)']
+    perks: ['Notebook de até R$6.000', 'Decisão na criação e manutenção de normas e diretrizes', 'Possibilidade de multiplicador permanente de XP 1.5x (Comprado com Dracmas)']
   },
   'Senhor da Guerra': {
     name: 'Senhor da Guerra', xp: '209.715.200', icon: Swords, color: 'text-red-400',
     desc: 'Líder de grandes equipes e voz mais importante em tomada de decisões.',
     longDesc: 'Lidera os maiores desafios de programação, justas e torneios internos.',
-    perks: ['Notebook de até R$6.000', 'Escolher liderar qualquer time em competições', 'Capa de perfil exclusiva']
+    perks: ['Uso do Claude pago pela TYTO', 'Escolher liderar qualquer time em competições', 'Capa de perfil exclusiva']
   },
   Lorde: {
     name: 'Lorde', xp: '52.428.800', icon: Gavel, color: 'text-indigo-300',
