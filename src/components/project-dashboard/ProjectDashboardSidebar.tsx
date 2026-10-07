@@ -6,7 +6,6 @@ import {
   Award,
   Kanban,
   ShoppingCart,
-  Zap,
 } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
 
@@ -39,17 +38,6 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange }: Proj
     <aside className="w-64 bg-[#111113] flex flex-col justify-between hidden lg:flex relative">
       <div className="hud-divider absolute top-0 bottom-0 right-0 w-px h-full" />
       <div>
-        <div className="h-20 flex items-center px-6 gap-3 relative">
-          <div className="mech-button rivet-corners w-8 h-8 flex items-center justify-center shadow-lg shadow-cyan-500/10">
-            <Zap className="w-4 h-4 text-cyan-400" />
-          </div>
-          <div>
-            <span className="text-white font-black tracking-wider text-sm">TYTO</span>
-            <span className="text-cyan-400 text-xs font-mono ml-1">OS</span>
-          </div>
-          <div className="hud-divider absolute bottom-0 left-0 right-0" />
-        </div>
-
         <nav className="p-4 space-y-1.5">
           {sidebarItemsLocalized.map((item) => {
             const IconComponent = item.icon;
