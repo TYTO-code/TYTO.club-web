@@ -259,13 +259,13 @@ export const translations = {
           name: 'Suserano',
           desc: 'Ditador das regras e autoridades da TYTO.',
           longDesc: 'Responsável por revisar as normas da comunidade e garantir que a ordem e o conhecimento seja transmitido corretamente.',
-          perks: ['Decisão na criação e manutenção de normas e diretrizes', 'Possibilidade de multiplicador permanente de XP 1.5x (Comprado com Dracmas)']
+          perks: ['Notebook de até R$6.000', 'Decisão na criação e manutenção de normas e diretrizes', 'Possibilidade de multiplicador permanente de XP 1.5x (Comprado com Dracmas)']
         },
         senhorDaGuerra: {
           name: 'Senhor da Guerra',
           desc: 'Líder de grandes equipes e voz mais importante em tomada de decisões.',
           longDesc: 'Lidera os maiores desafios de programação, justas e torneios internos.',
-          perks: ['Notebook de até R$6.000', 'Escolher liderar qualquer time em competições', 'Capa de perfil exclusiva']
+          perks: ['Uso do Claude pago pela TYTO', 'Escolher liderar qualquer time em competições', 'Capa de perfil exclusiva']
         },
         lorde: {
           name: 'Lorde',
@@ -749,13 +749,13 @@ export const translations = {
           name: 'Suzerain',
           desc: "Enforcer of TYTO's rules and authorities.",
           longDesc: "Responsible for reviewing the community's standards and ensuring order and knowledge are passed on correctly.",
-          perks: ['Decision-making in creating and maintaining rules and guidelines', 'Possibility of a permanent 1.5x XP multiplier (purchased with Dracmas)']
+          perks: ['Laptop worth up to R$6,000', 'Decision-making in creating and maintaining rules and guidelines', 'Possibility of a permanent 1.5x XP multiplier (purchased with Dracmas)']
         },
         senhorDaGuerra: {
           name: 'Warlord',
           desc: 'Leader of large teams and the most important voice in decision-making.',
           longDesc: 'Leads the biggest programming challenges, duels and internal tournaments.',
-          perks: ['Laptop worth up to R$6,000', 'Choose to lead any team in competitions', 'Exclusive profile banner']
+          perks: ['Claude access paid for by TYTO', 'Choose to lead any team in competitions', 'Exclusive profile banner']
         },
         lorde: {
           name: 'Lord',
@@ -1239,13 +1239,13 @@ export const translations = {
           name: 'Suserano',
           desc: 'Garante de las reglas y autoridades de TYTO.',
           longDesc: 'Responsable de revisar las normas de la comunidad y garantizar que el orden y el conocimiento se transmitan correctamente.',
-          perks: ['Decisión en la creación y mantenimiento de normas y directrices', 'Posibilidad de multiplicador permanente de XP 1.5x (comprado con Dracmas)']
+          perks: ['Notebook de hasta R$6.000', 'Decisión en la creación y mantenimiento de normas y directrices', 'Posibilidad de multiplicador permanente de XP 1.5x (comprado con Dracmas)']
         },
         senhorDaGuerra: {
           name: 'Señor de la Guerra',
           desc: 'Líder de grandes equipos y la voz más importante en la toma de decisiones.',
           longDesc: 'Lidera los mayores desafíos de programación, duelos y torneos internos.',
-          perks: ['Notebook de hasta R$6.000', 'Puede elegir liderar cualquier equipo en competiciones', 'Portada de perfil exclusiva']
+          perks: ['Uso de Claude pagado por TYTO', 'Puede elegir liderar cualquier equipo en competiciones', 'Portada de perfil exclusiva']
         },
         lorde: {
           name: 'Lord',
