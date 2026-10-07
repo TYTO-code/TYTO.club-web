@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Building2, Crown, Landmark, Loader2, LogOut, ShieldOff, Trophy, Users, Vote } from 'lucide-react';
+import { Building2, ClipboardCheck, Coins, Crown, Landmark, LayoutDashboard, Loader2, LogOut, Map, Megaphone, Scale, ShieldOff, Trophy, Users, Vote } from 'lucide-react';
+import PanelSections from '../components/PanelSections';
 import Navbars from '../components/navbars.tsx';
 import CouncilCompositionPanel from '../components/council/CouncilCompositionPanel';
 import ExclusionVotingPanel from '../components/council/ExclusionVotingPanel';
@@ -111,109 +112,9 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
     }
   }
 
-  return (
-    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-red-500/30">
-      <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20" />
-
-      <Navbars />
-
-      <main className="container mx-auto px-4 py-12">
-        <div className="flex items-center gap-3 mb-2">
-          <Landmark className="w-7 h-7 text-red-400" />
-          <h1 className="glitch-text text-2xl sm:text-3xl font-black uppercase tracking-tight text-white" data-text="Painel do Conselheiro">
-            Painel do Conselheiro
-          </h1>
-        </div>
-        <p className="text-sm text-slate-500 mb-8">
-          Governo do reino - Conselho Régio (Carta Institucional, Art. III;{' '}
-          <span className="font-mono">docs/ADMINISTRACAO_REINO.md</span>).
-        </p>
-
-        {!hasAccess ? (
-          <div className="glitch-flash hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-8 flex flex-col items-center text-center gap-3">
-            <ShieldOff className="w-8 h-8 text-slate-500" />
-            <p className="text-sm text-slate-400 max-w-md">
-              Este painel é restrito a Conselheiros em exercício. Você não ocupa uma cadeira no
-              momento - veja a página Eleições para acompanhar a próxima vaga.
-            </p>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-6">
-            <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Meu status</p>
-                <p className="text-sm font-bold text-white">
-                  Conselheiro - {countryLabel ?? 'país não definido'}
-                  {isRex && <span className="ml-2 text-amber-400">· Rex em exercício</span>}
-                </p>
-              </div>
-              <div className="flex items-center gap-4 shrink-0">
-                {isRex && (
-                  <button
-                    type="button"
-                    disabled={isRenouncingRex}
-                    onClick={handleRenounceRex}
-                    className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 disabled:opacity-50 transition-colors"
-                  >
-                    {isRenouncingRex ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
-                    <span className="glitch-text" data-text="Renunciar a Rex">Renunciar a Rex</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  disabled={isRenouncing}
-                  onClick={handleRenounce}
-                  className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-rose-400 hover:text-rose-300 disabled:opacity-50 transition-colors"
-                >
-                  {isRenouncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
-                  <span className="glitch-text" data-text="Renunciar">Renunciar</span>
-                </button>
-              </div>
-            </div>
-
-            {userData?.countryCode && <RexMandateDurationBanner countryCode={userData.countryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} />}
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <a href="/eleicoes" className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/15 hover:border-cyan-500/40 p-5 flex items-center gap-3 transition-colors">
-                <Vote className="w-5 h-5 text-violet-400 shrink-0" />
-                <div>
-                  <p className="text-sm font-bold text-white">Eleições</p>
-                  <p className="text-xs text-slate-500">Candidaturas e votação em andamento.</p>
-                </div>
-              </a>
-              <a href="/polis-ranking" className="hud-corners-amber bg-white/[0.03] border border-amber-500/15 hover:border-amber-500/40 p-5 flex items-center gap-3 transition-colors">
-                <Trophy className="w-5 h-5 text-amber-400 shrink-0" />
-                <div>
-                  <p className="text-sm font-bold text-white">Ranking de Prosperidade (IPP)</p>
-                  <p className="text-xs text-slate-500">Placar parcial das Polis do reino.</p>
-                </div>
-              </a>
-              <button
-                type="button"
-                disabled={isOpeningRexElection}
-                onClick={handleOpenRexElection}
-                className="hud-corners-amber bg-white/[0.03] border border-amber-500/15 hover:border-amber-500/40 disabled:opacity-50 p-5 flex items-center gap-3 transition-colors text-left"
-              >
-                {isOpeningRexElection ? <Loader2 className="w-5 h-5 text-amber-400 shrink-0 animate-spin" /> : <Crown className="w-5 h-5 text-amber-400 shrink-0" />}
-                <div>
-                  <p className="text-sm font-bold text-white">Abrir eleição de Rex</p>
-                  <p className="text-xs text-slate-500">Anual obrigatória ou reposição - só entre Conselheiros (Art. II).</p>
-                </div>
-              </button>
-            </div>
-
-            <CouncilCompositionPanel />
-            <ExclusionVotingPanel />
-            <ImpeachmentPanel
-              countryCode={userData?.countryCode}
-              currentUid={uid}
-              currentName={userData?.name}
-              isRex={isRex}
-            />
-            {userData?.countryCode && uid && (
-              <VoteMandatePanel countryCode={userData.countryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} isRex={isRex} />
-            )}
-            {administeredColonies.length > 0 && (
+  // Seletor de Colônias administradas (Art. 3º): vale para as seções territoriais e econômicas.
+  const territorySelector =
+    administeredColonies.length > 0 ? (
               <div>
                 <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
                   <Landmark className="w-4 h-4 text-amber-400" />
@@ -266,54 +167,207 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                   </p>
                 )}
               </div>
-            )}
+    ) : null;
 
-            <PolisManagementPanel key={activeCountryCode} countryCode={activeCountryCode} isAdmin={userData?.admin === true} />
-            {userData?.countryCode && (
-              <CompanyAnalysisPanel projects={analyzedProjects} loading={loadingProjects} externalDataAvailable={externalDataAvailable} polisList={polisList} />
-            )}
-            {activeCountryCode && (
-              <FomentoRegioPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} isRex={isRex} />
-            )}
-            {activeCountryCode && (
-              <GuardaPretorianaPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} />
-            )}
-            {activeCountryCode && uid && (
-              <PolisConflictPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
-            )}
-            {activeCountryCode && uid && <ReservaDinheiroRealPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid} />}
-            <PolisBudgetApprovalQueue approverUid={uid} />
-            <PolisCouncilRequestApprovalQueue decidedByUid={uid} />
-            <PolisMediationContestQueue decidedByUid={uid} />
-            <DisputeVotingQueue />
-            {userData?.countryCode && uid && (
-              <ReinoSemesterReportPanel countryCode={userData.countryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
-            )}
-            {userData?.countryCode && uid && (
-              <CommunityEventPanel
-                scope="national"
-                countryCode={userData.countryCode}
-                currentUid={uid}
-                currentName={userData?.name ?? 'Conselheiro'}
-              />
-            )}
-            {uid && <VideoManagementPanel currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />}
+  return (
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-red-500/30">
+      <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20" />
 
-            {uid && <MandateHistoryPanel uid={uid} />}
+      <Navbars />
 
-            {isRex && (
-              <a
-                href="/dominatium"
-                className="hud-corners-cyan bg-cyan-500/[0.06] border border-cyan-500/20 hover:border-cyan-500/40 p-5 flex items-center gap-3 transition-colors"
-              >
-                <Landmark className="w-5 h-5 text-violet-400 shrink-0" />
-                <div>
-                  <p className="text-sm font-bold text-white">Central do Rex - Dominatium</p>
-                  <p className="text-xs text-slate-500">Aprovação de emissão nacional e contestações econômicas.</p>
-                </div>
-              </a>
-            )}
+      <main className="container mx-auto px-4 py-12">
+        <div className="flex items-center gap-3 mb-2">
+          <Landmark className="w-7 h-7 text-red-400" />
+          <h1 className="glitch-text text-2xl sm:text-3xl font-black uppercase tracking-tight text-white" data-text="Painel do Conselheiro">
+            Painel do Conselheiro
+          </h1>
+        </div>
+        <p className="text-sm text-slate-500 mb-8">
+          Governo do reino - Conselho Régio (Carta Institucional, Art. III;{' '}
+          <span className="font-mono">docs/ADMINISTRACAO_REINO.md</span>).
+        </p>
+
+        {!hasAccess ? (
+          <div className="glitch-flash hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-8 flex flex-col items-center text-center gap-3">
+            <ShieldOff className="w-8 h-8 text-slate-500" />
+            <p className="text-sm text-slate-400 max-w-md">
+              Este painel é restrito a Conselheiros em exercício. Você não ocupa uma cadeira no
+              momento - veja a página Eleições para acompanhar a próxima vaga.
+            </p>
           </div>
+        ) : (
+          <PanelSections accent="red" label="Seções do painel do Conselheiro" sections={[
+            {
+              id: 'visao',
+              label: 'Visão geral',
+              icon: LayoutDashboard,
+              content: (
+                <>
+                  <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                      <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Meu status</p>
+                      <p className="text-sm font-bold text-white">
+                        Conselheiro - {countryLabel ?? 'país não definido'}
+                        {isRex && <span className="ml-2 text-amber-400">· Rex em exercício</span>}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-4 shrink-0">
+                      {isRex && (
+                        <button
+                          type="button"
+                          disabled={isRenouncingRex}
+                          onClick={handleRenounceRex}
+                          className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 disabled:opacity-50 transition-colors"
+                        >
+                          {isRenouncingRex ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
+                          <span className="glitch-text" data-text="Renunciar a Rex">Renunciar a Rex</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={isRenouncing}
+                        onClick={handleRenounce}
+                        className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-rose-400 hover:text-rose-300 disabled:opacity-50 transition-colors"
+                      >
+                        {isRenouncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
+                        <span className="glitch-text" data-text="Renunciar">Renunciar</span>
+                      </button>
+                    </div>
+                  </div>
+                  {userData?.countryCode && <RexMandateDurationBanner countryCode={userData.countryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} />}
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <a href="/eleicoes" className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/15 hover:border-cyan-500/40 p-5 flex items-center gap-3 transition-colors">
+                      <Vote className="w-5 h-5 text-violet-400 shrink-0" />
+                      <div>
+                        <p className="text-sm font-bold text-white">Eleições</p>
+                        <p className="text-xs text-slate-500">Candidaturas e votação em andamento.</p>
+                      </div>
+                    </a>
+                    <a href="/polis-ranking" className="hud-corners-amber bg-white/[0.03] border border-amber-500/15 hover:border-amber-500/40 p-5 flex items-center gap-3 transition-colors">
+                      <Trophy className="w-5 h-5 text-amber-400 shrink-0" />
+                      <div>
+                        <p className="text-sm font-bold text-white">Ranking de Prosperidade (IPP)</p>
+                        <p className="text-xs text-slate-500">Placar parcial das Polis do reino.</p>
+                      </div>
+                    </a>
+                    <button
+                      type="button"
+                      disabled={isOpeningRexElection}
+                      onClick={handleOpenRexElection}
+                      className="hud-corners-amber bg-white/[0.03] border border-amber-500/15 hover:border-amber-500/40 disabled:opacity-50 p-5 flex items-center gap-3 transition-colors text-left"
+                    >
+                      {isOpeningRexElection ? <Loader2 className="w-5 h-5 text-amber-400 shrink-0 animate-spin" /> : <Crown className="w-5 h-5 text-amber-400 shrink-0" />}
+                      <div>
+                        <p className="text-sm font-bold text-white">Abrir eleição de Rex</p>
+                        <p className="text-xs text-slate-500">Anual obrigatória ou reposição - só entre Conselheiros (Art. II).</p>
+                      </div>
+                    </button>
+                  </div>
+                  {isRex && (
+                    <a
+                      href="/dominatium"
+                      className="hud-corners-cyan bg-cyan-500/[0.06] border border-cyan-500/20 hover:border-cyan-500/40 p-5 flex items-center gap-3 transition-colors"
+                    >
+                      <Landmark className="w-5 h-5 text-violet-400 shrink-0" />
+                      <div>
+                        <p className="text-sm font-bold text-white">Central do Rex - Dominatium</p>
+                        <p className="text-xs text-slate-500">Aprovação de emissão nacional e contestações econômicas.</p>
+                      </div>
+                    </a>
+                  )}
+                </>
+              ),
+            },
+            {
+              id: 'conselho',
+              label: 'Conselho',
+              icon: Scale,
+              content: (
+                <>
+                  <CouncilCompositionPanel />
+                  <ExclusionVotingPanel />
+                  <ImpeachmentPanel
+                    countryCode={userData?.countryCode}
+                    currentUid={uid}
+                    currentName={userData?.name}
+                    isRex={isRex}
+                  />
+                  {userData?.countryCode && uid && (
+                    <VoteMandatePanel countryCode={userData.countryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} isRex={isRex} />
+                  )}
+                  {uid && <MandateHistoryPanel uid={uid} />}
+                </>
+              ),
+            },
+            {
+              id: 'territorio',
+              label: 'Território',
+              icon: Map,
+              content: (
+                <>
+                  {territorySelector}
+                  <PolisManagementPanel key={activeCountryCode} countryCode={activeCountryCode} isAdmin={userData?.admin === true} />
+                  {activeCountryCode && (
+                    <GuardaPretorianaPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} />
+                  )}
+                  {activeCountryCode && uid && (
+                    <PolisConflictPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
+                  )}
+                </>
+              ),
+            },
+            {
+              id: 'economia',
+              label: 'Economia',
+              icon: Coins,
+              content: (
+                <>
+                  {territorySelector}
+                  {userData?.countryCode && (
+                    <CompanyAnalysisPanel projects={analyzedProjects} loading={loadingProjects} externalDataAvailable={externalDataAvailable} polisList={polisList} />
+                  )}
+                  {activeCountryCode && (
+                    <FomentoRegioPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} isRex={isRex} />
+                  )}
+                  {activeCountryCode && uid && <ReservaDinheiroRealPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid} />}
+                </>
+              ),
+            },
+            {
+              id: 'aprovacoes',
+              label: 'Aprovações',
+              icon: ClipboardCheck,
+              content: (
+                <>
+                  <PolisBudgetApprovalQueue approverUid={uid} />
+                  <PolisCouncilRequestApprovalQueue decidedByUid={uid} />
+                  <PolisMediationContestQueue decidedByUid={uid} />
+                  <DisputeVotingQueue />
+                </>
+              ),
+            },
+            {
+              id: 'comunidade',
+              label: 'Comunidade',
+              icon: Megaphone,
+              content: (
+                <>
+                  {userData?.countryCode && uid && (
+                    <ReinoSemesterReportPanel countryCode={userData.countryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
+                  )}
+                  {userData?.countryCode && uid && (
+                    <CommunityEventPanel
+                      scope="national"
+                      countryCode={userData.countryCode}
+                      currentUid={uid}
+                      currentName={userData?.name ?? 'Conselheiro'}
+                    />
+                  )}
+                  {uid && <VideoManagementPanel currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />}
+                </>
+              ),
+            },
+          ]} />
         )}
       </main>
     </div>
