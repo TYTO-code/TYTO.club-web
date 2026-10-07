@@ -11,7 +11,7 @@ import {
   Save
 } from 'lucide-react'
 import { Progress } from './ui/progress';
-import { CLAN_TIERS } from '../constants/tiers';
+import { getTierProgress } from '../constants/tiers';
 
 interface UserProfileProps {
   user: {
@@ -35,20 +35,10 @@ export default function UserProfile({ user }: UserProfileProps) {
   // Verifica se o usuário alterou os links originais para mostrar o botão de salvar
   const isModified = githubUrl !== (user.githubUrl || '') || linkedinUrl !== (user.linkedinUrl || '');
 
-  // Lógica para encontrar o tier atual e o próximo
-  const currentTierIndex = CLAN_TIERS.findIndex(t => t.label === user.tier);
-  const currentTier = CLAN_TIERS[currentTierIndex];
-  const nextTier = CLAN_TIERS[currentTierIndex + 1];
+  // Patente e progresso derivam do XP, pela regra única de `constants/tiers.ts`.
+  const { next: nextTier, percent: progress } = getTierProgress(user.xp);
 
-  // Cálculo de progresso para a barra
-  const calculateProgress = () => {
-    if (!nextTier) return 100;
-    const range = nextTier.minXp - currentTier.minXp
-    const currentProgress = user.xp - currentTier.minXp
-    return Math.min(Math.max((currentProgress / range) * 100, 0), 100)
-  }
 
-  const progress = calculateProgress()
 
   const handleSaveLinks = async () => {
     setIsSaving(true);

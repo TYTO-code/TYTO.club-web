@@ -30,7 +30,7 @@ import { useTranslation } from '../hooks/useTranslation';
 import type { TranslationType } from '../config/locales';
 import { signOut } from 'firebase/auth';
 import { auth } from '../services/firebase';
-import { CLAN_TIERS, type TierConfig } from '../constants/tiers';
+import { getTierProgress, type TierConfig } from '../constants/tiers';
 import EditProfileModal from './EditProfileModal';
 import NotificationsPanel from './NotificationsPanel';
 import DiscordBridgeModal from './DiscordBridgeModal';
@@ -41,37 +41,13 @@ import SparkEffect from './SparkEffect';
 
 const getDynamicProgress = (userXp: number, t: TranslationType) => {
   const withName = (tier: TierConfig) => ({ ...tier, name: t.hierarchyData.ranks[tier.id].name });
-
-  let currentTierIndex = 0;
-  for (let i = 0; i < CLAN_TIERS.length; i++) {
-    if (userXp >= CLAN_TIERS[i].minXp) {
-      currentTierIndex = i;
-    } else {
-      break;
-    }
-  }
-
-  const currentTier = CLAN_TIERS[currentTierIndex];
-  const nextTier = currentTierIndex < CLAN_TIERS.length - 1 ? CLAN_TIERS[currentTierIndex + 1] : null;
-
-  let progressPercentage = 100;
-  let nextLevelXp = currentTier.minXp;
-
-  if (nextTier) {
-    nextLevelXp = nextTier.minXp;
-    const currentLevelFloor = currentTier.minXp;
-
-    const totalXpInSegment = nextLevelXp - currentLevelFloor;
-    const userXpInSegment = userXp - currentLevelFloor;
-
-    progressPercentage = Math.min(Math.max((userXpInSegment / totalXpInSegment) * 100, 0), 100);
-  }
+  const { current, next, percent } = getTierProgress(userXp);
 
   return {
-    currentRank: withName(currentTier),
-    nextRank: nextTier ? withName(nextTier) : null,
-    nextLevelXp,
-    progressPercentage
+    currentRank: withName(current),
+    nextRank: next ? withName(next) : null,
+    nextLevelXp: next ? next.minXp : current.minXp,
+    progressPercentage: percent,
   };
 };
 
