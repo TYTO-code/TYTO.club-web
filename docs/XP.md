@@ -38,22 +38,22 @@ Neófito → Escudeiro → Armeiro → Veterano → Mestre de Armas → Desafian
 | # | Patamar | Limiar de XP |
 |---|---|---|
 | 1 | Neófito | 0 |
-| 2 | Escudeiro | 104+ |
-| 3 | Armeiro | 416+ |
-| 4 | Veterano | 1.664+ |
-| 5 | Mestre de Armas | 6.656+ |
-| 6 | Desafiante Legionário | 26.624+ |
-| 7 | Oficial | 106.496+ |
-| 8 | Centurião | 425.984+ |
-| 9 | Comandante | 1.703.936+ |
-| 10 | Dom | 6.815.744+ |
-| 11 | Lorde | 27.262.976+ |
-| 12 | Senhor da Guerra | 109.051.904+ |
-| 13 | Suserano | 436.207.616+ |
-| 14 | Monarca | 1.744.830.464+ |
-| 15 | Dominador | 6.979.321.856+ |
-| 16 | Renovek | 27.917.287.424+ |
-| 17 | Omni | 111.669.149.696+ |
+| 2 | Escudeiro | 400+ |
+| 3 | Armeiro | 1.600+ |
+| 4 | Veterano | 6.400+ |
+| 5 | Mestre de Armas | 25.600+ |
+| 6 | Desafiante Legionário | 102.400+ |
+| 7 | Oficial | 409.600+ |
+| 8 | Centurião | 1.638.400+ |
+| 9 | Comandante | 6.553.600+ |
+| 10 | Dom | 26.214.400+ |
+| 11 | Lorde | 104.857.600+ |
+| 12 | Senhor da Guerra | 419.430.400+ |
+| 13 | Suserano | 1.677.721.600+ |
+| 14 | Monarca | 6.710.886.400+ |
+| 15 | Dominador | 26.843.545.600+ |
+| 16 | Renovek | 107.374.182.400+ |
+| 17 | Omni | 429.496.729.600+ |
 
 **§1º.** Comandante é o patamar mínimo de elegibilidade ao Conselho Régio (`CARTA_INSTITUCIONAL.md`
 Art. III); Centurião é o patamar mínimo de elegibilidade a Tribuno (Art. V).
@@ -65,13 +65,15 @@ Holding específica, e sim o ecossistema inteiro de Holdings que a TYTO se torna
 simbólico, reservado a pouquíssimos.
 
 **§3º.** Regra de cálculo: o patamar 1 (Neófito) começa em 0 XP; o patamar 2 (Escudeiro) exige
-104 XP; e **cada patamar seguinte exige exatamente 4 vezes o XP do anterior**, sem exceção
-(`XP(n) = 104 × 4^(n−2)`, para n ≥ 2). A regra vive em um único arquivo do código
+400 XP; e **cada patamar seguinte exige exatamente 4 vezes o XP do anterior**, sem exceção
+(`XP(n) = 400 × 4^(n−2)`, para n ≥ 2). A regra vive em um único arquivo do código
 (`src/constants/tiers.ts`) e esta tabela é a sua forma publicada.
 
 **§4º.** Esta regra substitui os limiares anteriores, que tinham razão de ~7× de Monarca para
 Dominador e de ~5× nos patamares 16 e 17, e valores arredondados nos patamares 3 a 14 (por exemplo,
-Armeiro em 415 e Comandante em 1.702.400). Por decorrência do Art. 1º §3º, a mudança só vale para a
+Escudeiro em 104, Armeiro em 415 e Comandante em 1.702.400). Como Escudeiro passou a exigir 400 XP,
+todos os limiares seguintes ficaram cerca de 3,85 vezes maiores que os anteriores (Comandante, por
+exemplo, passou de 1.702.400 para 6.553.600 XP). Por decorrência do Art. 1º §3º, a mudança só vale para a
 progressão daí em diante, e nunca rebaixa quem já alcançou um patamar. A plataforma aplica isso
 assim: a patente de um membro é a **maior** entre a que o XP determina pela escala vigente e a que
 ele já tem registrada (`users.tier`); o backend só grava patente igual ou superior à registrada; e

@@ -74,7 +74,7 @@ export interface TierConfig {
  * mantêm cópias próprias que precisam seguir esta mesma regra; `firestore.rules` só lista os
  * `label`s e também deve ser mantido em sincronia manualmente.
  */
-export const TIER_BASE_XP = 104;
+export const TIER_BASE_XP = 400;
 export const TIER_MULTIPLIER = 4;
 
 /** XP mínimo de um patamar (1-based), pela regra acima. */

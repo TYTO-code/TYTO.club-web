@@ -40,8 +40,8 @@ describe('regra de progressão (única fonte: tiers.ts)', () => {
   });
 
   it('valores conhecidos da escala', () => {
-    expect(CLAN_TIERS.map((t) => t.minXp).slice(0, 6)).toEqual([0, 104, 416, 1664, 6656, 26624]);
-    expect(CLAN_TIERS[CLAN_TIERS.length - 1].minXp).toBe(104 * 4 ** 15);
+    expect(CLAN_TIERS.map((t) => t.minXp).slice(0, 6)).toEqual([0, 400, 1600, 6400, 25600, 102400]);
+    expect(CLAN_TIERS[CLAN_TIERS.length - 1].minXp).toBe(400 * 4 ** 15);
   });
 });
 
@@ -51,10 +51,10 @@ describe('getUserTier', () => {
   });
 
   it('stays on the current tier right up to the boundary', () => {
-    expect(getUserTier(103).label).toBe('Neófito');
-    expect(getUserTier(104).label).toBe('Escudeiro');
-    expect(getUserTier(415).label).toBe('Escudeiro');
-    expect(getUserTier(416).label).toBe('Armeiro');
+    expect(getUserTier(399).label).toBe('Neófito');
+    expect(getUserTier(400).label).toBe('Escudeiro');
+    expect(getUserTier(1599).label).toBe('Escudeiro');
+    expect(getUserTier(1600).label).toBe('Armeiro');
   });
 
   it('resolves the top tier for very large XP', () => {
@@ -69,7 +69,7 @@ describe('getUserTier', () => {
 describe('getNextTier', () => {
   it('returns the immediate next tier', () => {
     expect(getNextTier(0)?.label).toBe('Escudeiro');
-    expect(getNextTier(104)?.label).toBe('Armeiro');
+    expect(getNextTier(400)?.label).toBe('Armeiro');
   });
 
   it('returns null once a member is already at the highest tier', () => {
@@ -80,18 +80,18 @@ describe('getNextTier', () => {
 
 describe('getTierProgress', () => {
   it('mede o avanço dentro da faixa atual, não do XP total', () => {
-    expect(getTierProgress(0)).toMatchObject({ percent: 0, xpIntoTier: 0, xpToNext: 104 });
-    expect(getTierProgress(52).percent).toBeCloseTo(50);
-    // Escudeiro: faixa 104 → 416 (312 XP); com 260 já passou 156 = metade.
-    const p = getTierProgress(260);
+    expect(getTierProgress(0)).toMatchObject({ percent: 0, xpIntoTier: 0, xpToNext: 400 });
+    expect(getTierProgress(200).percent).toBeCloseTo(50);
+    // Escudeiro: faixa 400 → 1.600 (1.200 XP); com 1.000 já passou 600 = metade.
+    const p = getTierProgress(1000);
     expect(p.current.label).toBe('Escudeiro');
     expect(p.next?.label).toBe('Armeiro');
     expect(p.percent).toBeCloseTo(50);
-    expect(p.xpToNext).toBe(156);
+    expect(p.xpToNext).toBe(600);
   });
 
   it('zera a barra ao subir de patente', () => {
-    expect(getTierProgress(416)).toMatchObject({ percent: 0, xpToNext: 1248 });
+    expect(getTierProgress(1600)).toMatchObject({ percent: 0, xpToNext: 4800 });
   });
 
   it('no último patamar fica em 100% e sem próximo', () => {
@@ -119,27 +119,27 @@ describe('patente irrevogável (Art. 1º §3º)', () => {
   });
 
   it('a patente salva nunca fica abaixo da salva, mesmo que o XP caia sob o novo limiar', () => {
-    // Comandante era 1.702.400; agora é 1.703.936. Quem tinha 1.702.400 continua Comandante.
-    expect(getUserTier(1_702_400).label).toBe('Centurião');
-    expect(getEffectiveTier(1_702_400, 'Comandante').label).toBe('Comandante');
-    expect(getEffectiveTier(1_702_400, 'Comandante de Linha').label).toBe('Comandante');
+    // Comandante passou a exigir 6.553.600 XP; quem já era Comandante com 5.000.000 continua.
+    expect(getUserTier(5_000_000).label).toBe('Centurião');
+    expect(getEffectiveTier(5_000_000, 'Comandante').label).toBe('Comandante');
+    expect(getEffectiveTier(5_000_000, 'Comandante de Linha').label).toBe('Comandante');
   });
 
   it('o XP continua promovendo acima da patente salva e rótulo inválido é ignorado', () => {
-    expect(getEffectiveTier(500, 'Neófito').label).toBe('Armeiro');
-    expect(getEffectiveTier(500, 'Inventada').label).toBe('Armeiro');
-    expect(getEffectiveTier(500).label).toBe('Armeiro');
+    expect(getEffectiveTier(2000, 'Neófito').label).toBe('Armeiro');
+    expect(getEffectiveTier(2000, 'Inventada').label).toBe('Armeiro');
+    expect(getEffectiveTier(2000).label).toBe('Armeiro');
   });
 
   it('a barra de quem foi preservado fica em 0% e mostra o XP que falta até o próximo', () => {
-    const p = getTierProgress(1_702_400, 'Comandante');
+    const p = getTierProgress(5_000_000, 'Comandante');
     expect(p.current.label).toBe('Comandante');
     expect(p.next?.label).toBe('Dom');
     expect(p.percent).toBe(0);
-    expect(p.xpToNext).toBe(CLAN_TIERS[9].minXp - 1_702_400);
+    expect(p.xpToNext).toBe(CLAN_TIERS[9].minXp - 5_000_000);
   });
 
   it('sem patente salva o progresso é o mesmo de antes', () => {
-    expect(getTierProgress(260).percent).toBeCloseTo(getTierProgress(260, 'Escudeiro').percent);
+    expect(getTierProgress(1000).percent).toBeCloseTo(getTierProgress(1000, 'Escudeiro').percent);
   });
 });
