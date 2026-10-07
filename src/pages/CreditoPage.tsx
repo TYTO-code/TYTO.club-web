@@ -66,6 +66,7 @@ export default function CreditoPage() {
               name={userData?.name}
               countryCode={userData?.countryCode}
               xp={userData?.xp}
+              tier={userData?.tier}
               isConselheiro={userData?.conselheiro === true}
             />
           )}

@@ -119,10 +119,47 @@ export const getNextTier = (currentXp: number): TierConfig | null => {
   return nextTier || null;
 };
 
+/**
+ * Nomes que a patente já teve em outros pontos do sistema (a lista antiga do backend e a do
+ * Firestore Rules). Cada um aponta para o patamar de limiar equivalente na escala oficial; o nome
+ * canônico é sempre o `label` de `CLAN_TIERS`.
+ */
+export const LEGACY_TIER_ALIASES: Record<string, string> = {
+  Iniciante: 'Neófito',
+  Desafiante: 'Desafiante Legionário',
+  'Comandante de Linha': 'Comandante',
+  Elite: 'Dom',
+  Barão: 'Lorde',
+};
+
+/** Nome canônico de uma patente salva (resolve apelidos legados); `null` se for desconhecida. */
+export const canonicalTierLabel = (label: unknown): string | null => {
+  if (typeof label !== 'string') return null;
+  const name = label.trim();
+  const canonical = LEGACY_TIER_ALIASES[name] ?? name;
+  return CLAN_TIERS.some((tier) => tier.label === canonical) ? canonical : null;
+};
+
+export const getTierByLabel = (label: unknown): TierConfig | null => {
+  const canonical = canonicalTierLabel(label);
+  return canonical ? (CLAN_TIERS.find((tier) => tier.label === canonical) ?? null) : null;
+};
+
+/**
+ * Patente efetiva de um membro: a **maior** entre a que o XP determina pela escala atual e a que
+ * ele já tem salva. A patente é irrevogável (docs/XP.md Art. 1º §3º): mudar os limiares da escala
+ * vale só dali em diante e nunca rebaixa quem já alcançou um patamar.
+ */
+export const getEffectiveTier = (currentXp: number, storedLabel?: unknown): TierConfig => {
+  const byXp = getUserTier(currentXp);
+  const stored = getTierByLabel(storedLabel);
+  return stored && stored.level > byXp.level ? stored : byXp;
+};
+
 export interface TierProgress {
   current: TierConfig;
   next: TierConfig | null;
-  /** 0–100: avanço dentro da faixa atual (100 no último patamar). */
+  /** 0–100: avanço dentro da faixa atual (100 no último patamar; 0 se o XP ainda não alcançou a faixa preservada). */
   percent: number;
   /** XP ganho desde o início da faixa atual. */
   xpIntoTier: number;
@@ -131,10 +168,11 @@ export interface TierProgress {
 }
 
 /** O único cálculo de progressão: barra da navbar, perfil e qualquer tela futura usam este. */
-export const getTierProgress = (currentXp: number): TierProgress => {
+export const getTierProgress = (currentXp: number, storedLabel?: unknown): TierProgress => {
   const xp = Number.isFinite(currentXp) ? Math.max(currentXp, 0) : 0;
-  const current = getUserTier(xp);
-  const next = getNextTier(xp);
+  const current = getEffectiveTier(xp, storedLabel);
+  // O próximo é sempre o patamar logo acima do efetivo (que pode estar acima do que o XP dá).
+  const next = CLAN_TIERS[current.level] ?? null;
   if (!next) return { current, next: null, percent: 100, xpIntoTier: xp - current.minXp, xpToNext: 0 };
   const span = next.minXp - current.minXp;
   const xpIntoTier = xp - current.minXp;

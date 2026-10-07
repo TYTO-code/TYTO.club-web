@@ -1,4 +1,4 @@
-import { CLAN_TIERS } from '../constants/tiers';
+import { CLAN_TIERS, canonicalTierLabel } from '../constants/tiers';
 
 /** Elegibilidade mínima por cargo institucional (Carta Institucional, Art. III/V). */
 export const TRIBUNO_MIN_TIER = 'Centurião';
@@ -12,8 +12,10 @@ export const CONSELHO_MIN_TIER = 'Comandante';
  */
 export const checkAccess = (userTierLabel: string, requiredTierLabel: string): boolean => {
   // Find the complete tier objects based on the labels
-  const userTier = CLAN_TIERS.find(tier => tier.label === userTierLabel);
-  const requiredTier = CLAN_TIERS.find(tier => tier.label === requiredTierLabel);
+  const userCanonical = canonicalTierLabel(userTierLabel);
+  const requiredCanonical = canonicalTierLabel(requiredTierLabel);
+  const userTier = CLAN_TIERS.find(tier => tier.label === userCanonical);
+  const requiredTier = CLAN_TIERS.find(tier => tier.label === requiredCanonical);
 
   // Fallback to level 1 (Neófito) if something goes wrong or labels don't match
   const userLevel = userTier ? userTier.level : 1;
@@ -30,7 +32,7 @@ export const isEligibleForConselho = (userTierLabel: string): boolean => checkAc
  * Utility to get all tiers a user has passed through (useful for displaying unlocked content)
  */
 export const getUnlockedTiers = (userTierLabel: string): string[] => {
-  const userTier = CLAN_TIERS.find(tier => tier.label === userTierLabel);
+  const userTier = CLAN_TIERS.find(tier => tier.label === canonicalTierLabel(userTierLabel));
   const userLevel = userTier ? userTier.level : 1;
 
   return CLAN_TIERS

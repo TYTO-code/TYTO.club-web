@@ -36,7 +36,7 @@ export default function UserProfile({ user }: UserProfileProps) {
   const isModified = githubUrl !== (user.githubUrl || '') || linkedinUrl !== (user.linkedinUrl || '');
 
   // Patente e progresso derivam do XP, pela regra única de `constants/tiers.ts`.
-  const { next: nextTier, percent: progress } = getTierProgress(user.xp);
+  const { next: nextTier, percent: progress } = getTierProgress(user.xp, user.tier);
 
 
 

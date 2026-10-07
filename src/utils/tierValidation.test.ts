@@ -47,3 +47,13 @@ describe('getUnlockedTiers', () => {
     expect(getUnlockedTiers('Not A Real Tier')).toEqual(['Neófito']);
   });
 });
+
+describe('patentes salvas com nome legado', () => {
+  it('entende os apelidos antigos em vez de tratá-los como Neófito', () => {
+    expect(checkAccess('Elite', 'Dom')).toBe(true);
+    expect(checkAccess('Comandante de Linha', 'Comandante')).toBe(true);
+    expect(isEligibleForConselho('Comandante de Linha')).toBe(true);
+    expect(isEligibleForTribuno('Elite')).toBe(true); // Elite = Dom, acima de Centurião
+    expect(isEligibleForTribuno('Desafiante')).toBe(false); // = Desafiante Legionário, abaixo
+  });
+});

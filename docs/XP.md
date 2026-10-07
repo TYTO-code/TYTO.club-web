@@ -72,10 +72,14 @@ simbólico, reservado a pouquíssimos.
 **§4º.** Esta regra substitui os limiares anteriores, que tinham razão de ~7× de Monarca para
 Dominador e de ~5× nos patamares 16 e 17, e valores arredondados nos patamares 3 a 14 (por exemplo,
 Armeiro em 415 e Comandante em 1.702.400). Por decorrência do Art. 1º §3º, a mudança só vale para a
-progressão daí em diante: a migração deve preservar a patente que cada membro já tinha alcançado
-pela escala anterior, mesmo que seu XP fique abaixo do novo limiar (os novos limiares de Armeiro a
-Monarca são ligeiramente maiores que os antigos). Os limiares desta tabela dependem de ratificação
-formal pelo Dominatium (Art. II).
+progressão daí em diante, e nunca rebaixa quem já alcançou um patamar. A plataforma aplica isso
+assim: a patente de um membro é a **maior** entre a que o XP determina pela escala vigente e a que
+ele já tem registrada (`users.tier`); o backend só grava patente igual ou superior à registrada; e
+um membro cujo XP ficou abaixo do novo limiar mantém a patente, com a barra de progresso em 0% até
+alcançar a faixa seguinte. Nomes antigos de patente (`Elite`, `Barão`, `Comandante de Linha`,
+`Desafiante`) são equivalentes aos nomes oficiais correspondentes (Dom, Lorde, Comandante,
+Desafiante Legionário). Os limiares desta tabela dependem de ratificação formal pelo Dominatium
+(Art. II).
 
 ## Artigo 3 — Fontes de XP
 

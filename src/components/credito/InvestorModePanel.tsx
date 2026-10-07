@@ -19,6 +19,7 @@ interface InvestorModePanelProps {
   name?: string;
   countryCode?: string;
   xp?: number;
+  tier?: string;
   isConselheiro?: boolean;
 }
 
@@ -36,7 +37,7 @@ function toDate(timestamp: unknown): Date | null {
   return null;
 }
 
-export default function InvestorModePanel({ uid, name, countryCode, xp, isConselheiro }: InvestorModePanelProps) {
+export default function InvestorModePanel({ uid, name, countryCode, xp, tier, isConselheiro }: InvestorModePanelProps) {
   const { projects, loading: loadingProjects } = useProjectStats();
   const { pots } = useNationalPots();
   const { loans } = useMyLoans(uid);
@@ -66,6 +67,7 @@ export default function InvestorModePanel({ uid, name, countryCode, xp, isConsel
   const limit = calculateProjectLoanLimit({
     iptScore,
     proponentXp: xp ?? 0,
+    proponentTier: tier,
     isConselheiro: Boolean(isConselheiro),
     potAvailable,
   });

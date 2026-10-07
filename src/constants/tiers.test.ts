@@ -3,7 +3,10 @@ import {
   CLAN_TIERS,
   TIER_BASE_XP,
   TIER_MULTIPLIER,
+  canonicalTierLabel,
+  getEffectiveTier,
   getNextTier,
+  getTierByLabel,
   getTierProgress,
   getUserTier,
   tierMinXp,
@@ -99,5 +102,44 @@ describe('getTierProgress', () => {
   it('é robusto a XP negativo ou inválido', () => {
     expect(getTierProgress(-10).percent).toBe(0);
     expect(getTierProgress(Number.NaN).current.label).toBe('Neófito');
+  });
+});
+
+describe('patente irrevogável (Art. 1º §3º)', () => {
+  it('reconhece nomes legados e devolve o nome canônico', () => {
+    expect(canonicalTierLabel('Elite')).toBe('Dom');
+    expect(canonicalTierLabel('Barão')).toBe('Lorde');
+    expect(canonicalTierLabel('Comandante de Linha')).toBe('Comandante');
+    expect(canonicalTierLabel('Desafiante')).toBe('Desafiante Legionário');
+    expect(canonicalTierLabel('Iniciante')).toBe('Neófito');
+    expect(canonicalTierLabel('  Oficial ')).toBe('Oficial');
+    expect(canonicalTierLabel('Inventada')).toBeNull();
+    expect(canonicalTierLabel(undefined)).toBeNull();
+    expect(getTierByLabel('Elite')?.level).toBe(10);
+  });
+
+  it('a patente salva nunca fica abaixo da salva, mesmo que o XP caia sob o novo limiar', () => {
+    // Comandante era 1.702.400; agora é 1.703.936. Quem tinha 1.702.400 continua Comandante.
+    expect(getUserTier(1_702_400).label).toBe('Centurião');
+    expect(getEffectiveTier(1_702_400, 'Comandante').label).toBe('Comandante');
+    expect(getEffectiveTier(1_702_400, 'Comandante de Linha').label).toBe('Comandante');
+  });
+
+  it('o XP continua promovendo acima da patente salva e rótulo inválido é ignorado', () => {
+    expect(getEffectiveTier(500, 'Neófito').label).toBe('Armeiro');
+    expect(getEffectiveTier(500, 'Inventada').label).toBe('Armeiro');
+    expect(getEffectiveTier(500).label).toBe('Armeiro');
+  });
+
+  it('a barra de quem foi preservado fica em 0% e mostra o XP que falta até o próximo', () => {
+    const p = getTierProgress(1_702_400, 'Comandante');
+    expect(p.current.label).toBe('Comandante');
+    expect(p.next?.label).toBe('Dom');
+    expect(p.percent).toBe(0);
+    expect(p.xpToNext).toBe(CLAN_TIERS[9].minXp - 1_702_400);
+  });
+
+  it('sem patente salva o progresso é o mesmo de antes', () => {
+    expect(getTierProgress(260).percent).toBeCloseTo(getTierProgress(260, 'Escudeiro').percent);
   });
 });
