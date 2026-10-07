@@ -39,21 +39,21 @@ Neófito → Escudeiro → Armeiro → Veterano → Mestre de Armas → Desafian
 |---|---|---|
 | 1 | Neófito | 0 |
 | 2 | Escudeiro | 104+ |
-| 3 | Armeiro | 415+ |
-| 4 | Veterano | 1.660+ |
-| 5 | Mestre de Armas | 6.600+ |
-| 6 | Desafiante Legionário | 26.500+ |
-| 7 | Oficial | 106.000+ |
-| 8 | Centurião | 425.000+ |
-| 9 | Comandante | 1,7M+ |
-| 10 | Dom | 6,8M+ |
-| 11 | Lorde | 27M+ |
-| 12 | Senhor da Guerra | 108M+ |
-| 13 | Suserano | 435M+ |
-| 14 | Monarca | 1,7B+ |
-| 15 | Dominador | 12B+ |
-| 16 | Renovek | 60B+ |
-| 17 | Omni | 300B+ |
+| 3 | Armeiro | 416+ |
+| 4 | Veterano | 1.664+ |
+| 5 | Mestre de Armas | 6.656+ |
+| 6 | Desafiante Legionário | 26.624+ |
+| 7 | Oficial | 106.496+ |
+| 8 | Centurião | 425.984+ |
+| 9 | Comandante | 1.703.936+ |
+| 10 | Dom | 6.815.744+ |
+| 11 | Lorde | 27.262.976+ |
+| 12 | Senhor da Guerra | 109.051.904+ |
+| 13 | Suserano | 436.207.616+ |
+| 14 | Monarca | 1.744.830.464+ |
+| 15 | Dominador | 6.979.321.856+ |
+| 16 | Renovek | 27.917.287.424+ |
+| 17 | Omni | 111.669.149.696+ |
 
 **§1º.** Comandante é o patamar mínimo de elegibilidade ao Conselho Régio (`CARTA_INSTITUCIONAL.md`
 Art. III); Centurião é o patamar mínimo de elegibilidade a Tribuno (Art. V).
@@ -64,14 +64,18 @@ além da atual, renovando o alcance da TYTO. Omni é a autoridade onipresente: n
 Holding específica, e sim o ecossistema inteiro de Holdings que a TYTO se tornar — patamar
 simbólico, reservado a pouquíssimos.
 
-**§3º.** Os limiares dos patamares 1 a 8 e 16 a 17 têm status provisório, vigentes até ratificação
-formal pelo Dominatium (Art. II); os patamares 9 a 15 já são valores oficiais.
+**§3º.** Regra de cálculo: o patamar 1 (Neófito) começa em 0 XP; o patamar 2 (Escudeiro) exige
+104 XP; e **cada patamar seguinte exige exatamente 4 vezes o XP do anterior**, sem exceção
+(`XP(n) = 104 × 4^(n−2)`, para n ≥ 2). A regra vive em um único arquivo do código
+(`src/constants/tiers.ts`) e esta tabela é a sua forma publicada.
 
-**§4º.** A metodologia dos limiares provisórios segue a razão de crescimento observada entre os
-patamares 9 a 15 (~4× de um patamar para o seguinte, com salto de ~7× de Monarca para Dominador):
-os patamares 1 a 8 são calculados projetando essa razão de ~4× para trás a partir de Comandante; os
-patamares 16 e 17 usam razão de ~5×, deliberadamente maior, para tornar os três patamares do topo
-(Dominador → Renovek → Omni) mais difíceis de alcançar que o resto da curva.
+**§4º.** Esta regra substitui os limiares anteriores, que tinham razão de ~7× de Monarca para
+Dominador e de ~5× nos patamares 16 e 17, e valores arredondados nos patamares 3 a 14 (por exemplo,
+Armeiro em 415 e Comandante em 1.702.400). Por decorrência do Art. 1º §3º, a mudança só vale para a
+progressão daí em diante: a migração deve preservar a patente que cada membro já tinha alcançado
+pela escala anterior, mesmo que seu XP fique abaixo do novo limiar (os novos limiares de Armeiro a
+Monarca são ligeiramente maiores que os antigos). Os limiares desta tabela dependem de ratificação
+formal pelo Dominatium (Art. II).
 
 ## Artigo 3 — Fontes de XP
 
