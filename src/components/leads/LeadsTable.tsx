@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ExternalLink, Eye, Loader2, Minus } from 'lucide-react';
 import { leadsService, LeadsApiError } from '../../services/leadsService';
 import type { LeadRow } from '../../types/leads';
-import { displaySite, formatCnpj, safeHref, SITUACAO_LABEL, STATUS_LABEL } from '../../utils/leadsForm';
+import { displaySite, ENTIDADE_LABEL, formatCnpj, safeHref, SITUACAO_LABEL, STATUS_LABEL } from '../../utils/leadsForm';
 
 const STATUS_TONE: Record<string, string> = {
   disponivel: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10',
@@ -52,7 +52,7 @@ function ContactCell({ lead }: { lead: LeadRow }) {
     <div className="space-y-1">
       {items.map((c) => (
         <div key={c.id} className="flex items-center gap-2 font-mono text-xs">
-          <span className="text-slate-200 break-all">{revealed[c.id] ?? c.masked}</span>
+          <span className="text-slate-200 break-words min-w-0">{revealed[c.id] ?? c.masked}</span>
           {revealed[c.id] === undefined && (
             <button
               type="button"
@@ -72,9 +72,55 @@ function ContactCell({ lead }: { lead: LeadRow }) {
   );
 }
 
+/** Celular: um cartão por lead (a tabela de 8 colunas não cabe em 390px). */
+function LeadCard({ lead }: { lead: LeadRow }) {
+  const href = safeHref(lead.site_url);
+  return (
+    <li className={`cmd-card p-4 space-y-3 ${lead.situacao === 'dormente' ? 'opacity-60' : ''}`}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-bold text-white break-words">{lead.empresa || 'Sem nome'}</p>
+          {lead.cnpj && <p className="font-mono text-[10px] text-slate-500">{formatCnpj(lead.cnpj)}</p>}
+          {lead.tipo_entidade !== 'empresa' && (
+            <p className="text-[10px] uppercase tracking-wider text-sky-300/80">{ENTIDADE_LABEL[lead.tipo_entidade] ?? lead.tipo_entidade}</p>
+          )}
+          {lead.situacao !== 'ativo' && (
+            <p className="text-[10px] uppercase tracking-wider text-amber-400/80">{SITUACAO_LABEL[lead.situacao]}</p>
+          )}
+        </div>
+        <span className={`shrink-0 border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${STATUS_TONE[lead.status] ?? STATUS_TONE.descartado}`}>
+          {STATUS_LABEL[lead.status] ?? lead.status}
+        </span>
+      </div>
+      <ContactCell lead={lead} />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400">
+        <Score value={lead.pontuacao} />
+        <span className="font-mono">{[lead.uf, lead.porte].filter(Boolean).join(' · ') || '—'}</span>
+        <span className="font-mono">{new Date(lead.ultima_confirmacao_em).toLocaleDateString('pt-BR')}</span>
+        {href && (
+          <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-violet-300">
+            {displaySite(lead.site_url) ?? 'site'} <ExternalLink className="w-3 h-3" aria-hidden="true" />
+          </a>
+        )}
+      </div>
+    </li>
+  );
+}
+
 export default function LeadsTable({ items }: { items: LeadRow[] }) {
   return (
-    <div className="overflow-x-auto cmd-card">
+    <>
+      <ul className="md:hidden space-y-3" aria-label="Leads do projeto">
+        {items.map((lead) => <LeadCard key={lead.lead_id} lead={lead} />)}
+      </ul>
+      <DesktopTable items={items} />
+    </>
+  );
+}
+
+function DesktopTable({ items }: { items: LeadRow[] }) {
+  return (
+    <div className="hidden md:block overflow-x-auto cmd-card">
       <table className="w-full text-left text-sm">
         <caption className="sr-only">Leads do projeto, ordenados por prioridade</caption>
         <thead>
@@ -93,11 +139,14 @@ export default function LeadsTable({ items }: { items: LeadRow[] }) {
                 <td className="px-4 py-3">
                   <p className="font-bold text-white">{lead.empresa || 'Sem nome'}</p>
                   {lead.cnpj && <p className="font-mono text-[10px] text-slate-500">{formatCnpj(lead.cnpj)}</p>}
+                  {lead.tipo_entidade !== 'empresa' && (
+                    <p className="text-[10px] uppercase tracking-wider text-sky-300/80">{ENTIDADE_LABEL[lead.tipo_entidade] ?? lead.tipo_entidade}</p>
+                  )}
                   {lead.situacao !== 'ativo' && (
                     <p className="text-[10px] uppercase tracking-wider text-amber-400/80">{SITUACAO_LABEL[lead.situacao]}</p>
                   )}
                 </td>
-                <td className="px-4 py-3"><ContactCell lead={lead} /></td>
+                <td className="px-4 py-3 min-w-[220px]"><ContactCell lead={lead} /></td>
                 <td className="px-4 py-3">
                   {href ? (
                     <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-violet-300 hover:text-violet-200 text-xs">

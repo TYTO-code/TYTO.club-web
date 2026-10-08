@@ -2,20 +2,39 @@
  * Modelo do formulário de perfil de busca: estado → spec do Mercúrio, validação e helpers.
  * Puro (sem React/Firebase) para testar. O servidor revalida tudo; isto só evita ida e volta.
  */
-import type { CnaeDivision, LeadSituacao, LeadStatus, Porte, ProfileStatus } from '../types/leads';
+import type {
+  CnaeDivision,
+  EntityCatalog,
+  EntityId,
+  FieldCatalog,
+  LeadSituacao,
+  LeadStatus,
+  ProfileCatalogs,
+  ProfileStatus,
+  ProfileVersion,
+  SignalCatalog,
+} from '../types/leads';
 
 export interface SignalChoice {
   id: string;
   peso: number;
 }
 
+export interface RangeValue {
+  gte: string;
+  lte: string;
+}
+
 export interface ProfileFormState {
   projectId: string;
   nome: string;
-  cnae: string[];
-  ufs: string[];
-  portes: Porte[];
-  funcionariosMin: string;
+  descricao: string;
+  /** Quem se procura (tipos de alvo do catálogo). */
+  entidades: EntityId[];
+  /** Critérios de lista (campo → valores escolhidos), p.ex. setor, estado, porte. */
+  listas: Record<string, string[]>;
+  /** Critérios numéricos (campo → mínimo/máximo), p.ex. funcionários. */
+  faixas: Record<string, RangeValue>;
   sinais: SignalChoice[];
   papeis: string[];
   canais: string[];
@@ -31,10 +50,10 @@ export function emptyForm(projectId: string): ProfileFormState {
   return {
     projectId,
     nome: '',
-    cnae: [],
-    ufs: [],
-    portes: ['ME', 'EPP', 'DEMAIS'],
-    funcionariosMin: '',
+    descricao: '',
+    entidades: ['empresa'],
+    listas: {},
+    faixas: {},
     sinais: [],
     papeis: [],
     canais: [],
@@ -65,35 +84,79 @@ export function profileId(projectId: string, nome: string): string {
   return slugify(`${projectId}_${nome}`);
 }
 
+/** Campos de critério que fazem sentido para os tipos de alvo escolhidos. */
+export function fieldsFor(campos: FieldCatalog[], entidades: EntityId[]): FieldCatalog[] {
+  return campos.filter((c) => c.entidades.some((e) => entidades.includes(e)));
+}
+
+/** Cargos de contato possíveis (união dos tipos de alvo escolhidos, sem repetir). */
+export function rolesFor(catalog: EntityCatalog[], entidades: EntityId[]): string[] {
+  return [...new Set(catalog.filter((e) => entidades.includes(e.id)).flatMap((e) => e.papeis_contato))];
+}
+
+/** Sinais aplicáveis: os sem restrição de tipo valem para todos. */
+export function signalsFor(sinais: SignalCatalog[], entidades: EntityId[]): SignalCatalog[] {
+  return sinais.filter((s) => s.entidades.length === 0 || s.entidades.some((e) => entidades.includes(e)));
+}
+
+/**
+ * Ao mudar os tipos de alvo, descarta o que deixou de se aplicar (critério, cargo, sinal) para o
+ * formulário nunca enviar uma combinação que o servidor recusaria.
+ */
+export function pruneToEntities(f: ProfileFormState, cat: ProfileCatalogs): ProfileFormState {
+  const campos = new Set(fieldsFor(cat.campos, f.entidades).map((c) => c.id));
+  const papeis = new Set(rolesFor(cat.entidades, f.entidades));
+  const sinais = new Set(signalsFor(cat.sinais, f.entidades).map((s) => s.id));
+  return {
+    ...f,
+    listas: Object.fromEntries(Object.entries(f.listas).filter(([k]) => campos.has(k))),
+    faixas: Object.fromEntries(Object.entries(f.faixas).filter(([k]) => campos.has(k))),
+    papeis: f.papeis.filter((p) => papeis.has(p)),
+    sinais: f.sinais.filter((s) => sinais.has(s.id)),
+  };
+}
+
+const NUMBER = /^\d+(\.\d+)?$/;
+
 export function validateForm(f: ProfileFormState): string[] {
   const erros: string[] = [];
   if (f.nome.trim().length < 3) erros.push('Dê um nome ao perfil (mínimo 3 caracteres).');
   if (!/[a-z]/.test(slugify(f.nome))) erros.push('O nome precisa conter letras.');
-  if (f.cnae.length === 0) erros.push('Escolha ao menos um setor (CNAE).');
-  if (f.ufs.length === 0) erros.push('Escolha ao menos um estado.');
-  if (f.portes.length === 0) erros.push('Escolha ao menos um porte.');
+  if (f.entidades.length === 0) erros.push('Escolha quem você procura (empresa, órgão público…).');
+  const hasList = Object.values(f.listas).some((v) => v.length > 0);
+  const hasRange = Object.values(f.faixas).some((r) => r.gte !== '' || r.lte !== '');
+  if (!hasList && !hasRange) erros.push('Defina ao menos um critério (setor, estado, porte…).');
+  for (const [campo, r] of Object.entries(f.faixas)) {
+    for (const v of [r.gte, r.lte]) {
+      if (v !== '' && !NUMBER.test(v)) erros.push(`${campo}: use apenas números.`);
+    }
+    if (NUMBER.test(r.gte) && NUMBER.test(r.lte) && Number(r.gte) > Number(r.lte)) {
+      erros.push(`${campo}: o mínimo é maior que o máximo.`);
+    }
+  }
   if (f.sinais.length === 0) erros.push('Escolha ao menos um sinal de interesse.');
   if (f.papeis.length === 0) erros.push('Escolha quem você quer contatar.');
   if (f.canais.length === 0) erros.push('Escolha ao menos um canal de contato.');
-  if (f.funcionariosMin !== '' && !/^\d+$/.test(f.funcionariosMin)) {
-    erros.push('Mínimo de funcionários deve ser um número inteiro.');
-  }
   return erros;
 }
 
 /** Corpo de `POST /api/leads/perfis` (e `/preview`): o servidor define versão, dono e fontes. */
 export function buildSpec(f: ProfileFormState): { spec: Record<string, unknown> } {
   const cnpjs = [...new Set(splitLines(f.exclCnpjs).map((c) => c.replace(/\D/g, '')).filter(Boolean))];
+  const filtros: Array<{ campo: string; operador: string; valor: unknown }> = [];
+  for (const [campo, valores] of Object.entries(f.listas)) {
+    if (valores.length > 0) filtros.push({ campo, operador: 'in', valor: [...valores].sort() });
+  }
+  for (const [campo, r] of Object.entries(f.faixas)) {
+    if (r.gte !== '') filtros.push({ campo, operador: 'gte', valor: Number(r.gte) });
+    if (r.lte !== '') filtros.push({ campo, operador: 'lte', valor: Number(r.lte) });
+  }
   return {
     spec: {
       id: profileId(f.projectId, f.nome),
       projeto_id: f.projectId,
-      nicho: { setor_cnae: [...f.cnae].sort(), descricao: f.nome.trim() },
-      geografia: { ufs: [...f.ufs].sort() },
-      porte: {
-        faixas: f.portes,
-        ...(f.funcionariosMin !== '' ? { funcionarios_min: Number(f.funcionariosMin) } : {}),
-      },
+      alvo: { entidades: [...f.entidades], descricao: (f.descricao.trim() || f.nome.trim()) },
+      filtros,
       sinais: f.sinais.map((s) => ({ id: s.id, peso: s.peso })),
       contato: { papeis: f.papeis, canais: f.canais },
       exclusoes: {
@@ -104,6 +167,25 @@ export function buildSpec(f: ProfileFormState): { spec: Record<string, unknown> 
       cadencia: { intervalo_dias: f.cadenciaDias },
     },
   };
+}
+
+/** Resumo de uma versão para a lista (lê o formato novo e o antigo, de antes dos perfis agnósticos). */
+export function profileSummary(spec: ProfileVersion['spec'], entidades: EntityCatalog[] = []): string {
+  const nomes = (spec.alvo?.entidades ?? ['empresa']).map((id) => entidades.find((e) => e.id === id)?.rotulo ?? ENTIDADE_LABEL[id] ?? id);
+  const partes = [nomes.join(' + ')];
+  if (spec.filtros) {
+    for (const f of spec.filtros) {
+      partes.push(Array.isArray(f.valor) ? (f.valor as unknown[]).join(', ') : `${f.campo} ${f.operador} ${String(f.valor)}`);
+    }
+  } else {
+    if (spec.nicho?.setor_cnae) partes.push(spec.nicho.setor_cnae.join(', '));
+    if (spec.geografia?.ufs) partes.push(spec.geografia.ufs.join(', '));
+  }
+  return partes.filter(Boolean).join(' · ');
+}
+
+export function profileTitle(v: ProfileVersion): string {
+  return v.spec.alvo?.descricao || v.spec.nicho?.descricao || v.nicho_id;
 }
 
 /** Filtra o seletor de CNAE por código ou nome (sem acento, sem caixa). */
@@ -128,6 +210,12 @@ export const STATUS_LABEL: Record<LeadStatus, string> = {
   selecionado: 'Selecionado',
   expirado_retornado: 'Devolvido',
   descartado: 'Descartado',
+};
+
+export const ENTIDADE_LABEL: Record<string, string> = {
+  empresa: 'Empresa',
+  orgao_publico: 'Órgão público',
+  pessoa: 'Pessoa',
 };
 
 export const SITUACAO_LABEL: Record<LeadSituacao, string> = {

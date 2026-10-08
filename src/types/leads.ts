@@ -3,6 +3,8 @@
 export type LeadSituacao = 'ativo' | 'estagnado' | 'dormente';
 export type LeadStatus = 'disponivel' | 'selecionado' | 'expirado_retornado' | 'descartado';
 export type Porte = 'MEI' | 'ME' | 'EPP' | 'DEMAIS';
+/** Tipo de alvo do catálogo do Mercúrio (empresa, orgao_publico, pessoa, …). */
+export type EntityId = string;
 
 export interface LeadRow {
   lead_id: string;
@@ -13,6 +15,7 @@ export interface LeadRow {
   site_url: string | null;
   uf: string | null;
   porte: Porte | null;
+  tipo_entidade: EntityId;
   pontuacao: string;
   prioridade: string;
   situacao: LeadSituacao;
@@ -67,13 +70,34 @@ export interface SignalCatalog {
   id: string;
   descricao: string;
   fontes: string[];
+  /** Tipos de alvo a que o sinal se aplica (vazio = todos). */
+  entidades: EntityId[];
   avaliavel_hoje: boolean;
+}
+export interface EntityCatalog {
+  id: EntityId;
+  rotulo: string;
+  descricao: string;
+  papeis_contato: string[];
+  /** Dado pessoal: o perfil que o inclui exige aprovação de Conselheiro/admin. */
+  sensivel: boolean;
+}
+export interface FieldCatalog {
+  id: string;
+  rotulo: string;
+  entidades: EntityId[];
+  tipo: 'lista' | 'numero';
+  operadores: string[];
+  /** Seletor especial: `cnae` (busca por setor) ou `ufs`. */
+  opcoes: 'cnae' | 'ufs' | null;
+  /** Opções fixas (quando não há `opcoes`). Sem nenhuma das duas, o valor é digitado. */
+  valores: string[];
 }
 export interface ProfileCatalogs {
   cnae: { parcial: boolean; divisoes: CnaeDivision[] };
   ufs: string[];
-  portes: Porte[];
-  papeis_contato: string[];
+  entidades: EntityCatalog[];
+  campos: FieldCatalog[];
   canais_contato: string[];
   cadencia_minima_dias: number;
   sinais: SignalCatalog[];
@@ -99,7 +123,13 @@ export interface ProfilePreview {
   sensivel: boolean;
   motivos_sensivel: string[];
   mudancas: Record<string, { de: unknown; para: unknown }>;
-  plano_de_fontes: { pronto: boolean; sinais_nao_avaliaveis: string[]; fontes: SourcePlan[] };
+  plano_de_fontes: {
+    pronto: boolean;
+    sinais_nao_avaliaveis: string[];
+    /** Tipos de alvo sem nenhuma fonte base integrada: o perfil não colhe nada por eles ainda. */
+    entidades_sem_fonte: EntityId[];
+    fontes: SourcePlan[];
+  };
 }
 
 export type ProfileStatus = 'rascunho' | 'aprovada' | 'ativa' | 'arquivada' | 'rejeitada';
@@ -113,7 +143,13 @@ export interface ProfileVersion {
   aprovada_como: string | null;
   sensivel: boolean;
   motivos_sensivel: string[];
-  spec: { nicho?: { descricao?: string; setor_cnae?: string[] }; geografia?: { ufs?: string[] } };
+  spec: {
+    alvo?: { entidades?: EntityId[]; descricao?: string };
+    filtros?: Array<{ campo: string; operador: string; valor: unknown }>;
+    // Versões antigas (antes dos perfis agnósticos) ainda podem vir neste formato.
+    nicho?: { descricao?: string; setor_cnae?: string[] };
+    geografia?: { ufs?: string[] };
+  };
 }
 
 export interface CredentialMeta {

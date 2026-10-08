@@ -56,6 +56,7 @@ export interface LeadQuery {
   perfil?: string;
   uf?: string;
   porte?: string;
+  entidade?: string;
   status?: string;
   dormentes?: boolean;
   cursor?: string | null;
@@ -64,7 +65,7 @@ export interface LeadQuery {
 
 function queryString(q: LeadQuery): string {
   const p = new URLSearchParams({ projeto: q.projeto });
-  for (const key of ['perfil', 'uf', 'porte', 'status'] as const) {
+  for (const key of ['perfil', 'uf', 'porte', 'entidade', 'status'] as const) {
     const v = q[key];
     if (v) p.set(key, v);
   }

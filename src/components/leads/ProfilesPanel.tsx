@@ -3,7 +3,7 @@ import { Check, Loader2, Plus, ShieldAlert, X } from 'lucide-react';
 import { auth } from '../../services/firebase';
 import { leadsService, LeadsApiError } from '../../services/leadsService';
 import type { LeadProject, ProfileStatus, ProfileVersion } from '../../types/leads';
-import { PROFILE_STATUS_LABEL } from '../../utils/leadsForm';
+import { PROFILE_STATUS_LABEL, profileSummary, profileTitle } from '../../utils/leadsForm';
 import ProfileForm from './ProfileForm';
 
 const TONE: Record<ProfileStatus, string> = {
@@ -114,12 +114,12 @@ export default function ProfilesPanel({ project }: { project: LeadProject }) {
             <li key={`${v.nicho_id}-${v.versao}`} className="cmd-card p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-bold text-white">
-                  {v.spec.nicho?.descricao || v.nicho_id} <span className="font-mono text-xs text-slate-500">v{v.versao}</span>
+                  {profileTitle(v)} <span className="font-mono text-xs text-slate-500">v{v.versao}</span>
                 </p>
                 <span className={`border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${TONE[v.status]}`}>{PROFILE_STATUS_LABEL[v.status]}</span>
               </div>
               <p className="mt-1 font-mono text-[11px] text-slate-500">
-                {v.spec.nicho?.setor_cnae?.join(' · ')} {v.spec.geografia?.ufs && `· ${v.spec.geografia.ufs.join(', ')}`}
+                {profileSummary(v.spec)}
               </p>
               <p className="mt-1 text-[11px] text-slate-500">
                 Proposto em {new Date(v.proposta_em).toLocaleDateString('pt-BR')}

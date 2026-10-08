@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { AlertTriangle, Loader2 } from 'lucide-react';
 import { useLeadList } from '../../hooks/useLeads';
 import type { LeadProject } from '../../types/leads';
-import { STATUS_LABEL } from '../../utils/leadsForm';
+import { ENTIDADE_LABEL, STATUS_LABEL } from '../../utils/leadsForm';
 import LeadsTable from './LeadsTable';
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
@@ -20,12 +20,13 @@ export default function LeadsPanel({ project }: { project: LeadProject }) {
   const [perfil, setPerfil] = useState('');
   const [uf, setUf] = useState('');
   const [porte, setPorte] = useState('');
+  const [entidade, setEntidade] = useState('');
   const [status, setStatus] = useState('');
   const [dormentes, setDormentes] = useState(false);
 
   const query = useMemo(
-    () => ({ projeto: project.id, perfil: perfil || undefined, uf: uf || undefined, porte: porte || undefined, status: status || undefined, dormentes }),
-    [project.id, perfil, uf, porte, status, dormentes],
+    () => ({ projeto: project.id, perfil: perfil || undefined, uf: uf || undefined, porte: porte || undefined, entidade: entidade || undefined, status: status || undefined, dormentes }),
+    [project.id, perfil, uf, porte, entidade, status, dormentes],
   );
   const { items, loading, loadingMore, hasMore, error, loadMore } = useLeadList(query);
 
@@ -56,6 +57,10 @@ export default function LeadsPanel({ project }: { project: LeadProject }) {
         <select aria-label="Perfil de busca" value={perfil} onChange={(e) => setPerfil(e.target.value)} className={selectClass}>
           <option value="">Todos os perfis</option>
           {project.perfis.map((p) => <option key={p.nicho_id} value={p.nicho_id}>{p.nicho_id}</option>)}
+        </select>
+        <select aria-label="Tipo de lead" value={entidade} onChange={(e) => setEntidade(e.target.value)} className={selectClass}>
+          <option value="">Todos os tipos</option>
+          {Object.entries(ENTIDADE_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
         <select aria-label="Estado" value={uf} onChange={(e) => setUf(e.target.value)} className={selectClass}>
           <option value="">Todos os estados</option>
