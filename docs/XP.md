@@ -66,7 +66,9 @@ ela. Renovek é o arquiteto de expansão: inicia e comanda a criação de novas 
 além da atual, renovando o alcance da TYTO. Omni é a autoridade onipresente: não administra uma
 Holding específica, e sim o ecossistema inteiro de Holdings que a TYTO se tornar — patamar
 simbólico, reservado a pouquíssimos. Invictus e Dominus são títulos do nível divino, entre Kyrios e
-Renovek, cujas atribuições e benefícios ainda não foram definidos.
+Renovek. Invictus oferece setup de trabalho de até R$10.000, moldura de perfil exclusiva e mentorias
+prioritárias; Dominus oferece assento consultivo (sem voto) nas decisões da Holding, viagem paga de
+até R$3.000 por ano e participação na curadoria dos regulamentos.
 
 **§3º.** Regra de cálculo: o patamar 1 (Neófito) começa em 0 XP; o patamar 2 (Escudeiro) exige
 400 XP; e **cada patamar seguinte exige exatamente 4 vezes o XP do anterior**, sem exceção
