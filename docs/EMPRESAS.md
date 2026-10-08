@@ -28,7 +28,7 @@ a participação societária efetiva dessa Holding em cada Projeto, desde o ato 
 (Art. 4º).
 
 **§2º.** São sócios da Holding: (a) os membros fundadores da TYTO; e (b) todo membro que atinja a
-patente **Dominador** ou superior na escala de XP (`docs/XP.md` Art. 2º). A condição de sócio, uma
+patente **Kyrios** (antes chamada Dominador) ou superior na escala de XP (`docs/XP.md` Art. 2º). A condição de sócio, uma
 vez alcançada pelo critério de patente, é permanente — mesma lógica de irrevogabilidade de patente
 já aplicada em toda a Carta (`docs/XP.md` Art. 1º §3º).
 

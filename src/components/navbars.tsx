@@ -39,9 +39,9 @@ import { BRIDGE_ENABLED } from '../services/discordBridge/config';
 import ReportIncidentModal from './ReportIncidentModal';
 import SparkEffect from './SparkEffect';
 
-const getDynamicProgress = (userXp: number, t: TranslationType) => {
+const getDynamicProgress = (userXp: number, t: TranslationType, storedTier?: string) => {
   const withName = (tier: TierConfig) => ({ ...tier, name: t.hierarchyData.ranks[tier.id].name });
-  const { current, next, percent } = getTierProgress(userXp);
+  const { current, next, percent } = getTierProgress(userXp, storedTier);
 
   return {
     currentRank: withName(current),
@@ -110,7 +110,7 @@ const Navbars = () => {
     nextRank, 
     nextLevelXp, 
     progressPercentage 
-  } = getDynamicProgress(userXp, t);
+  } = getDynamicProgress(userXp, t, userData?.tier);
 
   const resolvedGithubUrl = userData?.githubUrl
     ? (userData.githubUrl.startsWith('http') ? userData.githubUrl : `https://github.com/${userData.githubUrl}`)

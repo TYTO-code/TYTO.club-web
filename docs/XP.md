@@ -28,54 +28,64 @@ retrocesso de patente, que este Regulamento não admite.
 
 ## Artigo 2 — Escala de Patentes
 
-A escala oficial tem 17 patamares, do ingresso à autoridade máxima:
+A escala oficial tem 19 patamares, do ingresso à autoridade máxima:
 
 ```
 Neófito → Escudeiro → Armeiro → Veterano → Mestre de Armas → Desafiante Legionário → Oficial → Centurião
-→ Comandante → Dom → Lorde → Senhor da Guerra → Suserano → Monarca → Dominador → Renovek → Omni
+→ Comandante → Dom → Lorde → Senhor da Guerra → Suserano → Monarca → Kyrios → Invictus → Dominus
+→ Renovek → Omni
 ```
 
 | # | Patamar | Limiar de XP |
 |---|---|---|
 | 1 | Neófito | 0 |
-| 2 | Escudeiro | 104+ |
-| 3 | Armeiro | 416+ |
-| 4 | Veterano | 1.664+ |
-| 5 | Mestre de Armas | 6.656+ |
-| 6 | Desafiante Legionário | 26.624+ |
-| 7 | Oficial | 106.496+ |
-| 8 | Centurião | 425.984+ |
-| 9 | Comandante | 1.703.936+ |
-| 10 | Dom | 6.815.744+ |
-| 11 | Lorde | 27.262.976+ |
-| 12 | Senhor da Guerra | 109.051.904+ |
-| 13 | Suserano | 436.207.616+ |
-| 14 | Monarca | 1.744.830.464+ |
-| 15 | Dominador | 6.979.321.856+ |
-| 16 | Renovek | 27.917.287.424+ |
-| 17 | Omni | 111.669.149.696+ |
+| 2 | Escudeiro | 400+ |
+| 3 | Armeiro | 1.600+ |
+| 4 | Veterano | 6.400+ |
+| 5 | Mestre de Armas | 25.600+ |
+| 6 | Desafiante Legionário | 102.400+ |
+| 7 | Oficial | 409.600+ |
+| 8 | Centurião | 1.638.400+ |
+| 9 | Comandante | 6.553.600+ |
+| 10 | Dom | 26.214.400+ |
+| 11 | Lorde | 104.857.600+ |
+| 12 | Senhor da Guerra | 419.430.400+ |
+| 13 | Suserano | 1.677.721.600+ |
+| 14 | Monarca | 6.710.886.400+ |
+| 15 | Kyrios | 26.843.545.600+ |
+| 16 | Invictus | 107.374.182.400+ |
+| 17 | Dominus | 429.496.729.600+ |
+| 18 | Renovek | 1.717.986.918.400+ |
+| 19 | Omni | 6.871.947.673.600+ |
 
 **§1º.** Comandante é o patamar mínimo de elegibilidade ao Conselho Régio (`CARTA_INSTITUCIONAL.md`
 Art. III); Centurião é o patamar mínimo de elegibilidade a Tribuno (Art. V).
 
-**§2º.** Dominador é a autoridade suprema de uma Holding — visão global e controle direto sobre
+**§2º.** Kyrios (antes chamado Dominador) é a autoridade suprema de uma Holding — visão global e controle direto sobre
 ela. Renovek é o arquiteto de expansão: inicia e comanda a criação de novas Holdings ou verticais
 além da atual, renovando o alcance da TYTO. Omni é a autoridade onipresente: não administra uma
 Holding específica, e sim o ecossistema inteiro de Holdings que a TYTO se tornar — patamar
-simbólico, reservado a pouquíssimos.
+simbólico, reservado a pouquíssimos. Invictus e Dominus são títulos do nível divino, entre Kyrios e
+Renovek, cujas atribuições e benefícios ainda não foram definidos.
 
 **§3º.** Regra de cálculo: o patamar 1 (Neófito) começa em 0 XP; o patamar 2 (Escudeiro) exige
-104 XP; e **cada patamar seguinte exige exatamente 4 vezes o XP do anterior**, sem exceção
-(`XP(n) = 104 × 4^(n−2)`, para n ≥ 2). A regra vive em um único arquivo do código
+400 XP; e **cada patamar seguinte exige exatamente 4 vezes o XP do anterior**, sem exceção
+(`XP(n) = 400 × 4^(n−2)`, para n ≥ 2). A regra vive em um único arquivo do código
 (`src/constants/tiers.ts`) e esta tabela é a sua forma publicada.
 
 **§4º.** Esta regra substitui os limiares anteriores, que tinham razão de ~7× de Monarca para
-Dominador e de ~5× nos patamares 16 e 17, e valores arredondados nos patamares 3 a 14 (por exemplo,
-Armeiro em 415 e Comandante em 1.702.400). Por decorrência do Art. 1º §3º, a mudança só vale para a
-progressão daí em diante: a migração deve preservar a patente que cada membro já tinha alcançado
-pela escala anterior, mesmo que seu XP fique abaixo do novo limiar (os novos limiares de Armeiro a
-Monarca são ligeiramente maiores que os antigos). Os limiares desta tabela dependem de ratificação
-formal pelo Dominatium (Art. II).
+Kyrios (então Dominador) e de ~5× nos dois últimos patamares, e valores arredondados nos patamares 3 a 14 (por exemplo,
+Escudeiro em 104, Armeiro em 415 e Comandante em 1.702.400). Como Escudeiro passou a exigir 400 XP,
+todos os limiares seguintes ficaram cerca de 3,85 vezes maiores que os anteriores (Comandante, por
+exemplo, passou de 1.702.400 para 6.553.600 XP). Por decorrência do Art. 1º §3º, a mudança só vale para a
+progressão daí em diante, e nunca rebaixa quem já alcançou um patamar. A plataforma aplica isso
+assim: a patente de um membro é a **maior** entre a que o XP determina pela escala vigente e a que
+ele já tem registrada (`users.tier`); o backend só grava patente igual ou superior à registrada; e
+um membro cujo XP ficou abaixo do novo limiar mantém a patente, com a barra de progresso em 0% até
+alcançar a faixa seguinte. Nomes antigos de patente (`Elite`, `Barão`, `Comandante de Linha`,
+`Desafiante`) são equivalentes aos nomes oficiais correspondentes (Dom, Lorde, Comandante,
+Desafiante Legionário). Os limiares desta tabela dependem de ratificação formal pelo Dominatium
+(Art. II).
 
 ## Artigo 3 — Fontes de XP
 

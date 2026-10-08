@@ -341,11 +341,14 @@ service cloud.firestore {
 
     /** Elegibilidade mínima por patente (Carta Institucional, Art. III/V; escala oficial em docs/XP.md Art. 2º / `src/constants/tiers.ts`) — regras não importam `tierValidation.ts`, então a escada é repetida aqui (mesmo padrão já usado por `marketplace_services` abaixo). */
     function tribunoEligibleTiers() {
-      return ['Centurião', 'Comandante', 'Dom', 'Lorde', 'Senhor da Guerra', 'Suserano', 'Monarca', 'Dominador', 'Renovek', 'Omni'];
+      // 'Comandante de Linha', 'Elite', 'Barão' e 'Dominador' são nomes legados (= Comandante, Dom,
+      // Lorde, Kyrios); saem daqui quando a migração de patentes tiver rodado.
+      return ['Centurião', 'Comandante', 'Comandante de Linha', 'Dom', 'Elite', 'Lorde', 'Barão', 'Senhor da Guerra', 'Suserano', 'Monarca', 'Kyrios', 'Dominador', 'Invictus', 'Dominus', 'Renovek', 'Omni'];
     }
 
     function conselhoEligibleTiers() {
-      return ['Comandante', 'Dom', 'Lorde', 'Senhor da Guerra', 'Suserano', 'Monarca', 'Dominador', 'Renovek', 'Omni'];
+      // Nomes legados equivalentes (ver `tribunoEligibleTiers`).
+      return ['Comandante', 'Comandante de Linha', 'Dom', 'Elite', 'Lorde', 'Barão', 'Senhor da Guerra', 'Suserano', 'Monarca', 'Kyrios', 'Dominador', 'Invictus', 'Dominus', 'Renovek', 'Omni'];
     }
 
     // Pote Nacional — tesouro em Dracmas de cada país, alimentado pelo MINT

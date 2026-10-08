@@ -1,4 +1,4 @@
-import { CLAN_TIERS, getUserTier } from '../constants/tiers';
+import { CLAN_TIERS, getEffectiveTier } from '../constants/tiers';
 import {
   PROJECT_LOAN_BASE_LIMIT,
   PROJECT_LOAN_CONSELHEIRO_INTEREST_DISCOUNT,
@@ -7,8 +7,9 @@ import {
 } from '../constants/economy';
 
 /** Eixo 1 (XP): posição do tier atual na escada — 0 (Neófito) a 1 (Omni). */
-export function xpTierFactor(xp: number): number {
-  const tier = getUserTier(xp);
+export function xpTierFactor(xp: number, storedTierLabel?: string): number {
+  // Patente efetiva: quem já alcançou um patamar não perde crédito por mudança na escala.
+  const tier = getEffectiveTier(xp, storedTierLabel);
   return (tier.level - 1) / (CLAN_TIERS.length - 1);
 }
 
@@ -29,11 +30,12 @@ export function iptFactor(iptScore: number): number {
 export function calculateProjectLoanLimit(params: {
   iptScore: number;
   proponentXp: number;
+  proponentTier?: string;
   isConselheiro: boolean;
   potAvailable: number;
 }): number {
   const base =
-    PROJECT_LOAN_BASE_LIMIT * (0.6 * iptFactor(params.iptScore) + 0.4 * xpTierFactor(params.proponentXp));
+    PROJECT_LOAN_BASE_LIMIT * (0.6 * iptFactor(params.iptScore) + 0.4 * xpTierFactor(params.proponentXp, params.proponentTier));
   const withBonus = params.isConselheiro ? base * (1 + PROJECT_LOAN_CONSELHEIRO_LIMIT_BONUS) : base;
   return Math.max(0, Math.round(Math.min(withBonus, params.potAvailable)));
 }

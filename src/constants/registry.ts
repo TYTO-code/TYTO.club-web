@@ -6,7 +6,7 @@ import {
 export type MissionCategory = 'Web' | 'Infra' | 'IA' | 'Arquitetura' | 'Segurança' | 'Comercial' | 'Midia' | 'Pesquisa';
 
 export type UserTier =
-  | 'Omni' | 'Renovek' | 'Dominador'
+  | 'Omni' | 'Renovek' | 'Kyrios'
   | 'Monarca' | 'Suserano' | 'Senhor da Guerra'
   | 'Lorde' | 'Dom' | 'Comandante'
   | 'Centurião' | 'Oficial' | 'Legionário Desafiante'
@@ -131,8 +131,8 @@ export const USER_TIERS: Record<UserTier, TierDetail> = {
     longDesc: 'Membros que alcançaram um nível de contribuição e conhecimento que beira o impossível. São os guardiões do clube.',
     perks: ['500.000 Dracmas', 'Criação de sub-comunidades oficiais', 'Badge de perfil animada exclusiva', 'Convite para eventos presença VIP', 'Viagens pagas em até R$5.000 por semestre']
   },
-  Dominador: {
-    name: 'Dominador', xp: '13.421.772.800', icon: Crown, color: 'text-amber-400',
+  Kyrios: {
+    name: 'Kyrios', xp: '13.421.772.800', icon: Crown, color: 'text-amber-400',
     desc: 'Controle completo sobre todo o sistema. Inclusive, sobre outros monarcas.',
     longDesc: 'Aquele que domina todas as stacks e lidera projetos de escala global dentro do ecossistema.',
     perks: ['Sociedade na Holding', 'Acesso a todos os recursos da Atena', 'Cargo de moderador global']
@@ -227,7 +227,7 @@ export const USER_TIERS: Record<UserTier, TierDetail> = {
 export const HIERARCHY_TIERS: HierarchyGroup[] = [
   {
     title: 'Nível Divino', description: 'Zona exclusiva.', color: 'text-fuchsia-400', borderColor: 'border-fuchsia-500/50', bgGradient: 'from-fuchsia-950/20 to-purple-900/10',
-    ranks: ['Omni', 'Renovek', 'Dominador']
+    ranks: ['Omni', 'Renovek', 'Kyrios']
   },
   {
     title: 'Alto Comando', description: 'Cargos com remuneração.', color: 'text-amber-500', borderColor: 'border-amber-500/40', bgGradient: 'from-amber-950/20 to-orange-900/10',

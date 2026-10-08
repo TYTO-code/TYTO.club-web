@@ -55,7 +55,7 @@ TYTO.club é uma **plataforma de gamificação e gerenciamento de projetos em co
 Cada usuário tem um tier que define seu nível na comunidade:
 
 ```
-Omni → Renovek → Dominador → Monarca → Suserano → ... → Neófito
+Omni → Renovek → Dominus → Invictus → Kyrios → Monarca → Suserano → ... → Neófito
 (Máximo)                                              (Mínimo)
 ```
 

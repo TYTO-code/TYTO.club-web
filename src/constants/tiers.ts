@@ -15,6 +15,8 @@ import {
   Crown,
   Gem,
   Infinity as InfinityIcon,
+  Flame,
+  Sparkles,
 } from 'lucide-react';
 
 /** Chave de cada patamar — usada para indexar `locales.ts` (`hierarchyData.ranks.<id>`). */
@@ -33,7 +35,9 @@ export type PatenteId =
   | 'senhorDaGuerra'
   | 'suserano'
   | 'monarca'
-  | 'dominador'
+  | 'kyrios'
+  | 'invictus'
+  | 'dominus'
   | 'renovek'
   | 'omni';
 
@@ -74,7 +78,7 @@ export interface TierConfig {
  * mantêm cópias próprias que precisam seguir esta mesma regra; `firestore.rules` só lista os
  * `label`s e também deve ser mantido em sincronia manualmente.
  */
-export const TIER_BASE_XP = 104;
+export const TIER_BASE_XP = 400;
 export const TIER_MULTIPLIER = 4;
 
 /** XP mínimo de um patamar (1-based), pela regra acima. */
@@ -99,9 +103,11 @@ const TIER_DEFINITIONS: TierDefinition[] = [
   { id: 'senhorDaGuerra', level: 12, label: 'Senhor da Guerra', icon: Swords, color: 'text-red-400', group: 'highCommand' },
   { id: 'suserano', level: 13, label: 'Suserano', icon: Scroll, color: 'text-orange-400', group: 'highCommand' },
   { id: 'monarca', level: 14, label: 'Monarca', icon: Crown, color: 'text-yellow-400', group: 'highCommand' },
-  { id: 'dominador', level: 15, label: 'Dominador', icon: Crown, color: 'text-amber-400', group: 'divine' },
-  { id: 'renovek', level: 16, label: 'Renovek', icon: Gem, color: 'text-violet-300', group: 'divine' },
-  { id: 'omni', level: 17, label: 'Omni', icon: InfinityIcon, color: 'text-cyan-300', group: 'divine' },
+  { id: 'kyrios', level: 15, label: 'Kyrios', icon: Crown, color: 'text-amber-400', group: 'divine' },
+  { id: 'invictus', level: 16, label: 'Invictus', icon: Flame, color: 'text-rose-300', group: 'divine' },
+  { id: 'dominus', level: 17, label: 'Dominus', icon: Sparkles, color: 'text-fuchsia-300', group: 'divine' },
+  { id: 'renovek', level: 18, label: 'Renovek', icon: Gem, color: 'text-violet-300', group: 'divine' },
+  { id: 'omni', level: 19, label: 'Omni', icon: InfinityIcon, color: 'text-cyan-300', group: 'divine' },
 ];
 
 export const CLAN_TIERS: TierConfig[] = TIER_DEFINITIONS.map((tier) => ({
@@ -119,10 +125,49 @@ export const getNextTier = (currentXp: number): TierConfig | null => {
   return nextTier || null;
 };
 
+/**
+ * Nomes que a patente já teve em outros pontos do sistema (a lista antiga do backend e a do
+ * Firestore Rules). Cada um aponta para o patamar de limiar equivalente na escala oficial; o nome
+ * canônico é sempre o `label` de `CLAN_TIERS`.
+ */
+export const LEGACY_TIER_ALIASES: Record<string, string> = {
+  Iniciante: 'Neófito',
+  // "Dominador" foi renomeado para Kyrios (mesmo patamar, mesmo limiar).
+  Dominador: 'Kyrios',
+  Desafiante: 'Desafiante Legionário',
+  'Comandante de Linha': 'Comandante',
+  Elite: 'Dom',
+  Barão: 'Lorde',
+};
+
+/** Nome canônico de uma patente salva (resolve apelidos legados); `null` se for desconhecida. */
+export const canonicalTierLabel = (label: unknown): string | null => {
+  if (typeof label !== 'string') return null;
+  const name = label.trim();
+  const canonical = LEGACY_TIER_ALIASES[name] ?? name;
+  return CLAN_TIERS.some((tier) => tier.label === canonical) ? canonical : null;
+};
+
+export const getTierByLabel = (label: unknown): TierConfig | null => {
+  const canonical = canonicalTierLabel(label);
+  return canonical ? (CLAN_TIERS.find((tier) => tier.label === canonical) ?? null) : null;
+};
+
+/**
+ * Patente efetiva de um membro: a **maior** entre a que o XP determina pela escala atual e a que
+ * ele já tem salva. A patente é irrevogável (docs/XP.md Art. 1º §3º): mudar os limiares da escala
+ * vale só dali em diante e nunca rebaixa quem já alcançou um patamar.
+ */
+export const getEffectiveTier = (currentXp: number, storedLabel?: unknown): TierConfig => {
+  const byXp = getUserTier(currentXp);
+  const stored = getTierByLabel(storedLabel);
+  return stored && stored.level > byXp.level ? stored : byXp;
+};
+
 export interface TierProgress {
   current: TierConfig;
   next: TierConfig | null;
-  /** 0–100: avanço dentro da faixa atual (100 no último patamar). */
+  /** 0–100: avanço dentro da faixa atual (100 no último patamar; 0 se o XP ainda não alcançou a faixa preservada). */
   percent: number;
   /** XP ganho desde o início da faixa atual. */
   xpIntoTier: number;
@@ -131,10 +176,11 @@ export interface TierProgress {
 }
 
 /** O único cálculo de progressão: barra da navbar, perfil e qualquer tela futura usam este. */
-export const getTierProgress = (currentXp: number): TierProgress => {
+export const getTierProgress = (currentXp: number, storedLabel?: unknown): TierProgress => {
   const xp = Number.isFinite(currentXp) ? Math.max(currentXp, 0) : 0;
-  const current = getUserTier(xp);
-  const next = getNextTier(xp);
+  const current = getEffectiveTier(xp, storedLabel);
+  // O próximo é sempre o patamar logo acima do efetivo (que pode estar acima do que o XP dá).
+  const next = CLAN_TIERS[current.level] ?? null;
   if (!next) return { current, next: null, percent: 100, xpIntoTier: xp - current.minXp, xpToNext: 0 };
   const span = next.minXp - current.minXp;
   const xpIntoTier = xp - current.minXp;

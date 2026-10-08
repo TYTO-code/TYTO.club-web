@@ -265,7 +265,7 @@ indicação de confiança.
 ```
 Neófito · Escudeiro · Armeiro · Veterano · Mestre de Armas · Desafiante Legionário · Oficial · Centurião
 ──────────────────────────────────────────────────────────────────────────────────────────────────────
-Comandante ✓ · Dom ✓ · Lorde ✓ · Senhor da Guerra ✓ · Suserano ✓ · Monarca ✓ · Dominador ✓ · Renovek ✓ · Omni ✓
+Comandante ✓ · Dom ✓ · Lorde ✓ · Senhor da Guerra ✓ · Suserano ✓ · Monarca ✓ · Kyrios ✓ · Invictus ✓ · Dominus ✓ · Renovek ✓ · Omni ✓
 ```
 
 ### Dever de fomento à prosperidade empresarial

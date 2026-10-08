@@ -12,7 +12,7 @@ Todos os tipos TypeScript estão centralizados em `src/types/`. Use-os para gara
 
 ```typescript
 type UserTier = 
-  | 'Omni' | 'Renovek' | 'Dominador'
+  | 'Omni' | 'Renovek' | 'Dominus' | 'Invictus' | 'Kyrios'
   | 'Monarca' | 'Suserano' | 'Senhor da Guerra'
   | 'Lorde' | 'Dom' | 'Comandante'
   | 'Centurião' | 'Oficial' | 'Legionário Desafiante'
