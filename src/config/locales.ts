@@ -253,14 +253,14 @@ export const translations = {
         invictus: {
           name: 'Invictus',
           desc: 'Patamar do nível divino.',
-          longDesc: 'O Invictus é um título do nível divino. Suas atribuições e benefícios ainda não foram definidos.',
-          perks: []
+          longDesc: "O Invictus é um título do nível divino, entre o Kyrios e o Dominus.",
+          perks: ['Setup de trabalho de até R$10.000', 'Moldura de perfil exclusiva (aura)', 'Mentorias prioritárias: pode indicar convidados para a comunidade']
         },
         dominus: {
           name: 'Dominus',
           desc: 'Patamar do nível divino.',
-          longDesc: 'O Dominus é um título do nível divino. Suas atribuições e benefícios ainda não foram definidos.',
-          perks: []
+          longDesc: "O Dominus é um título do nível divino, entre o Invictus e o Renovek.",
+          perks: ['Assento consultivo nas decisões da Holding', 'Viagem paga para evento ou competição (até R$3.000 por ano)', 'Participa da curadoria dos regulamentos: revisa propostas de norma antes da votação']
         },
         monarca: {
           name: 'Monarca',
@@ -756,14 +756,14 @@ export const translations = {
         invictus: {
           name: 'Invictus',
           desc: 'A tier of the divine level.',
-          longDesc: 'Invictus is a title of the divine level. Its duties and benefits have not been defined yet.',
-          perks: []
+          longDesc: "Invictus is a title of the divine level, between Kyrios and Dominus.",
+          perks: ['Work setup worth up to R$10,000', 'Exclusive profile frame (aura)', 'Priority mentorship: may invite guests to the community']
         },
         dominus: {
           name: 'Dominus',
           desc: 'A tier of the divine level.',
-          longDesc: 'Dominus is a title of the divine level. Its duties and benefits have not been defined yet.',
-          perks: []
+          longDesc: "Dominus is a title of the divine level, between Invictus and Renovek.",
+          perks: ['Advisory seat in the Holding\'s decisions', 'Paid trip to an event or competition (up to R$3,000 per year)', 'Takes part in curating the regulations: reviews rule proposals before the vote']
         },
         monarca: {
           name: 'Monarch',
@@ -1259,14 +1259,14 @@ export const translations = {
         invictus: {
           name: 'Invictus',
           desc: 'Un rango del nivel divino.',
-          longDesc: 'Invictus es un título del nivel divino. Sus atribuciones y beneficios aún no han sido definidos.',
-          perks: []
+          longDesc: "Invictus es un título del nivel divino, entre Kyrios y Dominus.",
+          perks: ['Setup de trabajo de hasta R$10.000', 'Marco de perfil exclusivo (aura)', 'Mentorías prioritarias: puede invitar a personas a la comunidad']
         },
         dominus: {
           name: 'Dominus',
           desc: 'Un rango del nivel divino.',
-          longDesc: 'Dominus es un título del nivel divino. Sus atribuciones y beneficios aún no han sido definidos.',
-          perks: []
+          longDesc: "Dominus es un título del nivel divino, entre Invictus y Renovek.",
+          perks: ['Asiento consultivo en las decisiones de la Holding', 'Viaje pagado a un evento o competición (hasta R$3.000 por año)', 'Participa en la curaduría de los reglamentos: revisa propuestas de norma antes de la votación']
         },
         monarca: {
           name: 'Monarca',
