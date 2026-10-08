@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Landmark, ShieldOff } from 'lucide-react';
+import { Bell, ClipboardCheck, Landmark, Megaphone, Scale, ShieldOff } from 'lucide-react';
+import PanelSections from '../components/PanelSections';
 import Navbars from '../components/navbars.tsx';
 import CommunityEventPanel from '../components/CommunityEventPanel';
 import MandateHeader from '../components/dominatium/MandateHeader';
@@ -72,39 +73,61 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
             </p>
           </div>
         ) : (
-          <>
-            <MandateHeader countryCode={countryCode} weight={weight} pot={pot} />
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-              <MintApprovalQueue
-                countryCode={countryCode}
-                representativeUid={uid}
-                pot={pot}
-                onAuditLedger={setAuditTransactionId}
-              />
-              <InstitutionalAlerts countryCode={countryCode} representativeUid={uid} supply={supply} />
-            </div>
-
-            <div className="mb-6">
-              <LoanApprovalQueue countryCode={countryCode} representativeUid={uid} onAuditLedger={setAuditTransactionId} />
-            </div>
-
-            <div className="mb-6">
-              <DominatiumCasesPanel currentUid={uid} currentName={userData?.name} countryCode={countryCode} />
-            </div>
-
-            {uid && (
-              <div className="mb-6">
-                <CommunityEventPanel scope="global" currentUid={uid} currentName={userData?.name ?? 'Rex'} />
-              </div>
-            )}
-
-            <GlobalMintFeed
-              myCountryCode={countryCode}
-              onOpenDispute={setDisputeTarget}
-              onAuditLedger={setAuditTransactionId}
-            />
-          </>
+          <PanelSections
+            accent="violet"
+            label="Seções da Central do Rex"
+            sections={[
+              {
+                id: 'mandato',
+                label: 'Mandato',
+                icon: Landmark,
+                content: <MandateHeader countryCode={countryCode} weight={weight} pot={pot} />,
+              },
+              {
+                id: 'aprovacoes',
+                label: 'Aprovações',
+                icon: ClipboardCheck,
+                content: (
+                  <>
+                    <MintApprovalQueue
+                      countryCode={countryCode}
+                      representativeUid={uid}
+                      pot={pot}
+                      onAuditLedger={setAuditTransactionId}
+                    />
+                    <LoanApprovalQueue countryCode={countryCode} representativeUid={uid} onAuditLedger={setAuditTransactionId} />
+                  </>
+                ),
+              },
+              {
+                id: 'alertas',
+                label: 'Alertas',
+                icon: Bell,
+                content: (
+                  <>
+                    <InstitutionalAlerts countryCode={countryCode} representativeUid={uid} supply={supply} />
+                    <GlobalMintFeed
+                      myCountryCode={countryCode}
+                      onOpenDispute={setDisputeTarget}
+                      onAuditLedger={setAuditTransactionId}
+                    />
+                  </>
+                ),
+              },
+              {
+                id: 'contestacoes',
+                label: 'Contestações',
+                icon: Scale,
+                content: <DominatiumCasesPanel currentUid={uid} currentName={userData?.name} countryCode={countryCode} />,
+              },
+              {
+                id: 'eventos',
+                label: 'Eventos',
+                icon: Megaphone,
+                content: uid ? <CommunityEventPanel scope="global" currentUid={uid} currentName={userData?.name ?? 'Rex'} /> : null,
+              },
+            ]}
+          />
         )}
       </main>
 
