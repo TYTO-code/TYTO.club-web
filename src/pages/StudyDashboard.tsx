@@ -5,6 +5,7 @@ import {
   Tv
 } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
+import { loadSnippets, saveSnippets, type Snippet } from '../utils/studySnippets';
 
 // Interfaces
 interface Note {
@@ -12,13 +13,6 @@ interface Note {
   title: string;
   content: string;
   date: string;
-}
-
-interface Snippet {
-  id: string;
-  title: string;
-  code: string;
-  language: string;
 }
 
 const NOTES_STORAGE_KEY = 'tyto_study_notes_v1';
@@ -57,8 +51,12 @@ export default function StudyDashboard() {
     window.localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
   }, [notes]);
 
-  // --- STATE: SNIPPETS (Mockups Removidos) ---
-  const [snippets, setSnippets] = useState<Snippet[]>([]);
+  // --- STATE: SNIPPETS (persistidos em localStorage, só neste navegador) ---
+  const [snippets, setSnippets] = useState<Snippet[]>(() => loadSnippets());
+  useEffect(() => {
+    saveSnippets(snippets);
+  }, [snippets]);
+
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Estados para criação de novo Snippet
@@ -351,7 +349,6 @@ export default function StudyDashboard() {
             <div className="hud-corners-amber bg-amber-500/[0.06] border border-amber-500/20 p-5 flex gap-3.5 items-start">
               <Lightbulb className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <h4 className="hud-label text-amber-400 mb-1">Personalização Ativa</h4>
                 <p className="text-xs text-slate-400 leading-relaxed">
                   Você pode ajustar a duração antes de iniciar o cronômetro. Seus tempos customizados também serão refletidos no monitor flutuante!
                 </p>
