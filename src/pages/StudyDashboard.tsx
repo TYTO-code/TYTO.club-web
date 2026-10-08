@@ -234,10 +234,6 @@ export default function StudyDashboard() {
             </div>
             <p className="text-sm text-slate-500">Terminal de foco e documentação ativa - só neste dispositivo.</p>
           </div>
-          <div className="flex items-center gap-2 bg-black/30 border border-white/10 px-3 py-1.5 text-[10px] font-mono uppercase tracking-widest text-slate-400">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-            Sistema operacional ativo
-          </div>
         </div>
 
         {/* DASHBOARD GRID */}
