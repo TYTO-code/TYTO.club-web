@@ -10,7 +10,6 @@ import {
   Wallet,
   Trophy,
   UserCircle,
-  Sparkles,
   Radar,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -52,16 +51,6 @@ interface SalesHubSidebarProps {
 function SidebarContent({ activeTab, onTabChange }: { activeTab: SalesHubTab; onTabChange: (tab: SalesHubTab) => void }) {
   return (
     <>
-      <div className="h-20 flex items-center px-6 border-b border-white/10 gap-3">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-violet-500/30">
-          <Sparkles className="w-4.5 h-4.5 text-white" />
-        </div>
-        <div>
-          <span className="text-white font-black tracking-wider text-sm">TYTO</span>
-          <span className="text-violet-400 text-xs font-mono ml-1">SALES HUB</span>
-        </div>
-      </div>
-
       <nav className="p-4 space-y-1 overflow-y-auto">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
