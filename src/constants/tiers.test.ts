@@ -41,7 +41,7 @@ describe('regra de progressão (única fonte: tiers.ts)', () => {
 
   it('valores conhecidos da escala', () => {
     expect(CLAN_TIERS.map((t) => t.minXp).slice(0, 6)).toEqual([0, 400, 1600, 6400, 25600, 102400]);
-    expect(CLAN_TIERS[CLAN_TIERS.length - 1].minXp).toBe(400 * 4 ** 15);
+    expect(CLAN_TIERS[CLAN_TIERS.length - 1].minXp).toBe(400 * 4 ** 17);
   });
 });
 
@@ -58,7 +58,7 @@ describe('getUserTier', () => {
   });
 
   it('resolves the top tier for very large XP', () => {
-    expect(getUserTier(999_999_999_999).label).toBe('Omni');
+    expect(getUserTier(10 ** 14).label).toBe('Omni');
   });
 
   it('falls back to the lowest tier for XP that matches nothing (e.g. negative)', () => {
@@ -141,5 +141,30 @@ describe('patente irrevogável (Art. 1º §3º)', () => {
 
   it('sem patente salva o progresso é o mesmo de antes', () => {
     expect(getTierProgress(1000).percent).toBeCloseTo(getTierProgress(1000, 'Escudeiro').percent);
+  });
+});
+
+describe('nível divino: Kyrios, Invictus, Dominus, Renovek, Omni', () => {
+  const divine = CLAN_TIERS.filter((t) => t.group === 'divine').map((t) => t.label);
+
+  it('tem 19 patamares e o nível divino na ordem definida', () => {
+    expect(CLAN_TIERS).toHaveLength(19);
+    expect(divine).toEqual(['Kyrios', 'Invictus', 'Dominus', 'Renovek', 'Omni']);
+    expect(CLAN_TIERS.map((t) => t.level)).toEqual(Array.from({ length: 19 }, (_, i) => i + 1));
+  });
+
+  it('cada título do nível divino vale 4× o anterior', () => {
+    const [kyrios, invictus, dominus, renovek, omni] = CLAN_TIERS.slice(14).map((t) => t.minXp);
+    expect(invictus).toBe(kyrios * 4);
+    expect(dominus).toBe(invictus * 4);
+    expect(renovek).toBe(dominus * 4);
+    expect(omni).toBe(renovek * 4);
+    expect(Number.isSafeInteger(omni)).toBe(true);
+  });
+
+  it('Dominador agora é Kyrios: o nome antigo continua valendo e o nível não muda', () => {
+    expect(canonicalTierLabel('Dominador')).toBe('Kyrios');
+    expect(getTierByLabel('Dominador')?.level).toBe(15);
+    expect(getEffectiveTier(0, 'Dominador').label).toBe('Kyrios');
   });
 });

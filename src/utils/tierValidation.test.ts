@@ -11,7 +11,7 @@ describe('checkAccess', () => {
   });
 
   it('grants access above the required tier', () => {
-    expect(checkAccess('Dominador', 'Comandante')).toBe(true);
+    expect(checkAccess('Kyrios', 'Comandante')).toBe(true);
   });
 
   it('treats an unrecognized label as the lowest tier instead of throwing', () => {

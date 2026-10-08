@@ -28,11 +28,12 @@ retrocesso de patente, que este Regulamento não admite.
 
 ## Artigo 2 — Escala de Patentes
 
-A escala oficial tem 17 patamares, do ingresso à autoridade máxima:
+A escala oficial tem 19 patamares, do ingresso à autoridade máxima:
 
 ```
 Neófito → Escudeiro → Armeiro → Veterano → Mestre de Armas → Desafiante Legionário → Oficial → Centurião
-→ Comandante → Dom → Lorde → Senhor da Guerra → Suserano → Monarca → Dominador → Renovek → Omni
+→ Comandante → Dom → Lorde → Senhor da Guerra → Suserano → Monarca → Kyrios → Invictus → Dominus
+→ Renovek → Omni
 ```
 
 | # | Patamar | Limiar de XP |
@@ -51,18 +52,21 @@ Neófito → Escudeiro → Armeiro → Veterano → Mestre de Armas → Desafian
 | 12 | Senhor da Guerra | 419.430.400+ |
 | 13 | Suserano | 1.677.721.600+ |
 | 14 | Monarca | 6.710.886.400+ |
-| 15 | Dominador | 26.843.545.600+ |
-| 16 | Renovek | 107.374.182.400+ |
-| 17 | Omni | 429.496.729.600+ |
+| 15 | Kyrios | 26.843.545.600+ |
+| 16 | Invictus | 107.374.182.400+ |
+| 17 | Dominus | 429.496.729.600+ |
+| 18 | Renovek | 1.717.986.918.400+ |
+| 19 | Omni | 6.871.947.673.600+ |
 
 **§1º.** Comandante é o patamar mínimo de elegibilidade ao Conselho Régio (`CARTA_INSTITUCIONAL.md`
 Art. III); Centurião é o patamar mínimo de elegibilidade a Tribuno (Art. V).
 
-**§2º.** Dominador é a autoridade suprema de uma Holding — visão global e controle direto sobre
+**§2º.** Kyrios (antes chamado Dominador) é a autoridade suprema de uma Holding — visão global e controle direto sobre
 ela. Renovek é o arquiteto de expansão: inicia e comanda a criação de novas Holdings ou verticais
 além da atual, renovando o alcance da TYTO. Omni é a autoridade onipresente: não administra uma
 Holding específica, e sim o ecossistema inteiro de Holdings que a TYTO se tornar — patamar
-simbólico, reservado a pouquíssimos.
+simbólico, reservado a pouquíssimos. Invictus e Dominus são títulos do nível divino, entre Kyrios e
+Renovek, cujas atribuições e benefícios ainda não foram definidos.
 
 **§3º.** Regra de cálculo: o patamar 1 (Neófito) começa em 0 XP; o patamar 2 (Escudeiro) exige
 400 XP; e **cada patamar seguinte exige exatamente 4 vezes o XP do anterior**, sem exceção
@@ -70,7 +74,7 @@ simbólico, reservado a pouquíssimos.
 (`src/constants/tiers.ts`) e esta tabela é a sua forma publicada.
 
 **§4º.** Esta regra substitui os limiares anteriores, que tinham razão de ~7× de Monarca para
-Dominador e de ~5× nos patamares 16 e 17, e valores arredondados nos patamares 3 a 14 (por exemplo,
+Kyrios (então Dominador) e de ~5× nos dois últimos patamares, e valores arredondados nos patamares 3 a 14 (por exemplo,
 Escudeiro em 104, Armeiro em 415 e Comandante em 1.702.400). Como Escudeiro passou a exigir 400 XP,
 todos os limiares seguintes ficaram cerca de 3,85 vezes maiores que os anteriores (Comandante, por
 exemplo, passou de 1.702.400 para 6.553.600 XP). Por decorrência do Art. 1º §3º, a mudança só vale para a

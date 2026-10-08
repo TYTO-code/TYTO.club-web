@@ -15,6 +15,8 @@ import {
   Crown,
   Gem,
   Infinity as InfinityIcon,
+  Flame,
+  Sparkles,
 } from 'lucide-react';
 
 /** Chave de cada patamar — usada para indexar `locales.ts` (`hierarchyData.ranks.<id>`). */
@@ -33,7 +35,9 @@ export type PatenteId =
   | 'senhorDaGuerra'
   | 'suserano'
   | 'monarca'
-  | 'dominador'
+  | 'kyrios'
+  | 'invictus'
+  | 'dominus'
   | 'renovek'
   | 'omni';
 
@@ -99,9 +103,11 @@ const TIER_DEFINITIONS: TierDefinition[] = [
   { id: 'senhorDaGuerra', level: 12, label: 'Senhor da Guerra', icon: Swords, color: 'text-red-400', group: 'highCommand' },
   { id: 'suserano', level: 13, label: 'Suserano', icon: Scroll, color: 'text-orange-400', group: 'highCommand' },
   { id: 'monarca', level: 14, label: 'Monarca', icon: Crown, color: 'text-yellow-400', group: 'highCommand' },
-  { id: 'dominador', level: 15, label: 'Dominador', icon: Crown, color: 'text-amber-400', group: 'divine' },
-  { id: 'renovek', level: 16, label: 'Renovek', icon: Gem, color: 'text-violet-300', group: 'divine' },
-  { id: 'omni', level: 17, label: 'Omni', icon: InfinityIcon, color: 'text-cyan-300', group: 'divine' },
+  { id: 'kyrios', level: 15, label: 'Kyrios', icon: Crown, color: 'text-amber-400', group: 'divine' },
+  { id: 'invictus', level: 16, label: 'Invictus', icon: Flame, color: 'text-rose-300', group: 'divine' },
+  { id: 'dominus', level: 17, label: 'Dominus', icon: Sparkles, color: 'text-fuchsia-300', group: 'divine' },
+  { id: 'renovek', level: 18, label: 'Renovek', icon: Gem, color: 'text-violet-300', group: 'divine' },
+  { id: 'omni', level: 19, label: 'Omni', icon: InfinityIcon, color: 'text-cyan-300', group: 'divine' },
 ];
 
 export const CLAN_TIERS: TierConfig[] = TIER_DEFINITIONS.map((tier) => ({
@@ -126,6 +132,8 @@ export const getNextTier = (currentXp: number): TierConfig | null => {
  */
 export const LEGACY_TIER_ALIASES: Record<string, string> = {
   Iniciante: 'Neófito',
+  // "Dominador" foi renomeado para Kyrios (mesmo patamar, mesmo limiar).
+  Dominador: 'Kyrios',
   Desafiante: 'Desafiante Legionário',
   'Comandante de Linha': 'Comandante',
   Elite: 'Dom',

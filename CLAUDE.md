@@ -44,7 +44,7 @@ Required env vars live in `.env` (see `.env.example`): `VITE_FIREBASE_API_KEY`, 
 
 ### Tiers & economy
 
-`src/constants/tiers.ts` defines `CLAN_TIERS`, an ordered XP-threshold ladder (Neófito → Dominador) with `getUserTier`/`getNextTier` helpers. Economy types/config are in `src/constants/economy.ts` and `src/types/economy.ts`; transactions are recorded server-side and read via `economyService.getTransactions()`.
+`src/constants/tiers.ts` defines `CLAN_TIERS`, an ordered XP-threshold ladder (Neófito → Omni) with `getUserTier`/`getNextTier` helpers. Economy types/config are in `src/constants/economy.ts` and `src/types/economy.ts`; transactions are recorded server-side and read via `economyService.getTransactions()`.
 
 ### Projects & access control
 

@@ -210,6 +210,7 @@ export const translations = {
       close: 'Fechar',
       legacy: 'O Legado',
       privileges: 'Privilégios da Patente',
+      privilegesPending: 'Privilégios ainda não definidos.',
       xpRequired: 'XP Necessário',
       closeRecord: 'Fechar Registro',
       honorCode: 'Código de Honra TYTO.code',
@@ -243,11 +244,23 @@ export const translations = {
           longDesc: 'Membros que alcançaram um nível de contribuição e conhecimento que beira o impossível. São os guardiões do clube.',
           perks: ['500.000 Dracmas', 'Criação de sub-comunidades oficiais', 'Badge de perfil animada exclusiva', 'Convite para eventos presenciais VIP', 'Viagens pagas em até R$5.000 por semestre']
         },
-        dominador: {
-          name: 'Dominador',
+        kyrios: {
+          name: 'Kyrios',
           desc: 'Controle completo sobre todo o sistema. Inclusive, sobre outros monarcas.',
           longDesc: 'Aquele que domina todas as stacks e lidera projetos de escala global dentro do ecossistema.',
           perks: ['Sociedade na Holding', 'Acesso a todos os recursos da Atena', 'Cargo de moderador global']
+        },
+        invictus: {
+          name: 'Invictus',
+          desc: 'Patamar do nível divino.',
+          longDesc: 'O Invictus é um título do nível divino. Suas atribuições e benefícios ainda não foram definidos.',
+          perks: []
+        },
+        dominus: {
+          name: 'Dominus',
+          desc: 'Patamar do nível divino.',
+          longDesc: 'O Dominus é um título do nível divino. Suas atribuições e benefícios ainda não foram definidos.',
+          perks: []
         },
         monarca: {
           name: 'Monarca',
@@ -700,6 +713,7 @@ export const translations = {
       close: 'Close',
       legacy: 'The Legacy',
       privileges: 'Rank Privileges',
+      privilegesPending: 'Privileges not defined yet.',
       xpRequired: 'XP Required',
       closeRecord: 'Close Record',
       honorCode: 'TYTO.code Honor Code',
@@ -733,11 +747,23 @@ export const translations = {
           longDesc: 'Members who reached a level of contribution and knowledge that borders on the impossible. They are the guardians of the club.',
           perks: ['500,000 Dracmas', 'Creation of official sub-communities', 'Exclusive animated profile badge', 'Invitation to VIP in-person events', 'Paid trips worth up to R$5,000 per semester']
         },
-        dominador: {
-          name: 'Dominator',
+        kyrios: {
+          name: 'Kyrios',
           desc: 'Complete control over the entire system. Including over other monarchs.',
           longDesc: 'The one who masters every stack and leads global-scale projects within the ecosystem.',
           perks: ['Partnership in the Holding', 'Access to all Athena resources', 'Global moderator role']
+        },
+        invictus: {
+          name: 'Invictus',
+          desc: 'A tier of the divine level.',
+          longDesc: 'Invictus is a title of the divine level. Its duties and benefits have not been defined yet.',
+          perks: []
+        },
+        dominus: {
+          name: 'Dominus',
+          desc: 'A tier of the divine level.',
+          longDesc: 'Dominus is a title of the divine level. Its duties and benefits have not been defined yet.',
+          perks: []
         },
         monarca: {
           name: 'Monarch',
@@ -1190,6 +1216,7 @@ export const translations = {
       close: 'Cerrar',
       legacy: 'El Legado',
       privileges: 'Privilegios del Rango',
+      privilegesPending: 'Privilegios aún no definidos.',
       xpRequired: 'XP Necesarios',
       closeRecord: 'Cerrar Registro',
       honorCode: 'Código de Honor TYTO.code',
@@ -1223,11 +1250,23 @@ export const translations = {
           longDesc: 'Miembros que alcanzaron un nivel de contribución y conocimiento que roza lo imposible. Son los guardianes del club.',
           perks: ['500.000 Dracmas', 'Creación de subcomunidades oficiales', 'Insignia de perfil animada exclusiva', 'Invitación a eventos presenciales VIP', 'Viajes pagados de hasta R$5.000 por semestre']
         },
-        dominador: {
-          name: 'Dominador',
+        kyrios: {
+          name: 'Kyrios',
           desc: 'Control total sobre todo el sistema. Incluso sobre otros monarcas.',
           longDesc: 'Quien domina todas las stacks y lidera proyectos de escala global dentro del ecosistema.',
           perks: ['Sociedad en el Holding', 'Acceso a todos los recursos de Atena', 'Cargo de moderador global']
+        },
+        invictus: {
+          name: 'Invictus',
+          desc: 'Un rango del nivel divino.',
+          longDesc: 'Invictus es un título del nivel divino. Sus atribuciones y beneficios aún no han sido definidos.',
+          perks: []
+        },
+        dominus: {
+          name: 'Dominus',
+          desc: 'Un rango del nivel divino.',
+          longDesc: 'Dominus es un título del nivel divino. Sus atribuciones y beneficios aún no han sido definidos.',
+          perks: []
         },
         monarca: {
           name: 'Monarca',

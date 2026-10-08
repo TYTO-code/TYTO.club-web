@@ -186,6 +186,9 @@ export default function HierarquiaPage() {
                   <h5 className="text-xs font-black uppercase tracking-[0.2em] text-emerald-400 mb-4 flex items-center gap-2">
                     <Star className="h-4 w-4" /> {t.hierarchy.privileges}
                   </h5>
+                  {(selectedRank.perks?.length ?? 0) === 0 && (
+                    <p className="text-sm text-slate-500 font-medium">{t.hierarchy.privilegesPending}</p>
+                  )}
                   <ul className="space-y-3">
                     {selectedRank.perks?.map((perk: string, i: number) => (
                       <li key={i} className="flex items-start gap-3 text-sm text-slate-300 font-medium">
