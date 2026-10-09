@@ -5,7 +5,7 @@ import { useMyDisputes } from '../../hooks/useMyDisputes';
 import { castDisputeVote } from '../../services/disputeService';
 import { useAlertModal } from '../AlertModalProvider';
 
-/** Contestações de missão pendentes de voto do Conselheiro (1ª instância, `disputeService.ts`). */
+/** Contestações de missão pendentes de voto do Conselheiro ou do Tribuno (1ª instância; voto via API). */
 export default function DisputeVotingQueue() {
   const { showAlert, showConfirm } = useAlertModal();
   const { disputes: pendingDisputes, loading: disputesLoading } = useMyDisputes(auth.currentUser?.uid);
@@ -21,7 +21,7 @@ export default function DisputeVotingQueue() {
       {disputesLoading ? (
         <p className="text-sm text-slate-500 font-mono text-center py-8">Carregando...</p>
       ) : pendingDisputes.length === 0 ? (
-        <p className="text-sm text-slate-500 font-mono text-center py-8">Nenhuma contestação pendente para o seu escopo.</p>
+        <p className="text-sm text-slate-500 font-mono text-center py-8">Nenhuma contestação pendente para você votar.</p>
       ) : (
         <div className="flex flex-col gap-3">
           {pendingDisputes.map((dispute) => (
@@ -40,17 +40,17 @@ export default function DisputeVotingQueue() {
                   disabled={votingDisputeId === dispute.id}
                   onClick={async () => {
                     const confirmed = await showConfirm(
-                      'Confirma que a missão NÃO foi concluída de fato e deve ser revertida?',
+                      'Confirma que a missão NÃO foi concluída de fato? Se a maioria concordar, o Dracmas e o XP da missão são estornados e ela reabre (a patente não muda).',
                       { confirmLabel: 'Concordo', tone: 'danger' }
                     );
                     if (!confirmed || !auth.currentUser) return;
 
                     setVotingDisputeId(dispute.id);
                     try {
-                      await castDisputeVote(dispute.id, auth.currentUser.uid, 'uphold');
+                      await castDisputeVote(dispute.id, 'uphold');
                     } catch (error) {
                       console.error('Erro ao votar na disputa:', error);
-                      showAlert('Não foi possível registrar seu voto.', { type: 'error' });
+                      showAlert(error instanceof Error ? error.message : 'Não foi possível registrar seu voto.', { type: 'error' });
                     } finally {
                       setVotingDisputeId(null);
                     }
@@ -66,10 +66,10 @@ export default function DisputeVotingQueue() {
                     if (!auth.currentUser) return;
                     setVotingDisputeId(dispute.id);
                     try {
-                      await castDisputeVote(dispute.id, auth.currentUser.uid, 'dismiss');
+                      await castDisputeVote(dispute.id, 'dismiss');
                     } catch (error) {
                       console.error('Erro ao votar na disputa:', error);
-                      showAlert('Não foi possível registrar seu voto.', { type: 'error' });
+                      showAlert(error instanceof Error ? error.message : 'Não foi possível registrar seu voto.', { type: 'error' });
                     } finally {
                       setVotingDisputeId(null);
                     }

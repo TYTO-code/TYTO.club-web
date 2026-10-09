@@ -12,6 +12,11 @@ métrica que determina sua patente.
 revertido por nenhum motivo — nenhuma penalidade, disputa, destituição ou decisão administrativa
 pode subtrair XP já concedido a um membro.
 
+**§1º-A (exceção única).** O XP concedido por uma conclusão de missão **indevida** é estornado quando a
+contestação da conclusão é julgada procedente (Artigo 6). O estorno alcança apenas o XP que aquela missão
+concedeu a cada membro contestado — nunca XP de outra origem, e nunca uma penalidade adicional em XP — e não
+leva o XP abaixo de zero. Por decorrência do §3º, **a patente já alcançada não é afetada** pelo estorno.
+
 **§2º.** Um membro que cometer falta disciplinar pode perder privilégios, cargo, Dracmas ou a
 própria filiação à TYTO, mas nunca o XP já acumulado. As consequências aplicáveis a cada falta
 estão definidas no Artigo 6.
@@ -211,8 +216,8 @@ líder, nunca descontado de quem executou.
    repetidamente, para os mesmos poucos executantes, fica sujeito a auditoria do Conselheiro do
    núcleo ou do Conselho Régio.
 4. **Contestabilidade.** Um override obtido de forma fraudulenta é contestável pelo mecanismo de
-   disputa de missão já existente na plataforma. Se procedente, reverte-se o Dracmas da recompensa
-   indevida — o XP já concedido permanece, por força do Artigo 1.
+   disputa de missão já existente na plataforma. Se procedente, revertem-se o Dracmas e o XP da recompensa
+   indevida, na forma do Artigo 1, §1º-A.
 
 ## Artigo 5 — Representação e Competições
 
@@ -232,12 +237,13 @@ valores de XP deste Artigo.
 
 ## Artigo 6 — Consequências Disciplinares
 
-Nenhuma falta disciplinar resulta em desconto de XP. As consequências apropriadas, todas
-preservando o XP acumulado, são:
+Nenhuma falta disciplinar resulta em desconto de XP, salvo a exceção única do Artigo 1, §1º-A (estorno
+do XP de uma conclusão de missão indevida). As consequências apropriadas, todas preservando o restante do
+XP acumulado, são:
 
 | Falta | Consequência |
 |---|---|
-| Conclusão de missão indevida (disputa procedente) | Reversão do Dracmas da missão |
+| Conclusão de missão indevida (disputa procedente) | Reversão do Dracmas **e do XP** da missão (Art. 1º §1º-A); a patente não cai |
 | Desrespeito à hierarquia, toxicidade | Suspensão de privilégios, advertência formal, ou expulsão em caso grave |
 | Abuso de cargo institucional (Conselheiro, Tribuno) | Destituição do cargo — a patente do membro não é afetada |
 | Abuso comprovado por membro da Guarda Pretoriana | Destituição da função |

@@ -4,6 +4,9 @@ import { TASK_WEIGHTS, type Mission, type MissionTask, type TaskWeight } from ".
 import {
   assignMissionTaskCompleter,
   listAvailableClickUpTasks,
+  previewClickUpTasks,
+  type ClickUpPreviewIssue,
+  type PreviewedClickUpTask,
   setMissionClickUpTasks,
   setMissionTaskWeight,
   type AvailableClickUpTask,
@@ -23,6 +26,13 @@ function isDone(task: Pick<MissionTask, "statusType">): boolean {
   return task.statusType === "done" || task.statusType === "closed";
 }
 
+const ISSUE_LABELS: Record<ClickUpPreviewIssue, string> = {
+  not_found: "não encontrada no ClickUp",
+  other_list: "não é da lista deste projeto",
+  done: "já concluída",
+  other_mission: "já vinculada a outra missão",
+};
+
 function StatusIcon({ task }: { task: MissionTask }) {
   if (isDone(task)) return <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />;
   if (task.statusType !== "open") return <PlayCircle className="w-4 h-4 text-cyan-400 shrink-0" aria-hidden="true" />;
@@ -40,6 +50,10 @@ export default function MissionTaskPanel({ mission, canManage, onChanged }: Prop
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [pasted, setPasted] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [rejected, setRejected] = useState<PreviewedClickUpTask[]>([]);
+  const [invalidText, setInvalidText] = useState<string[]>([]);
   const [members, setMembers] = useState<ProjectTeamMember[]>([]);
   const [assignee, setAssignee] = useState<Record<string, string>>({});
 
@@ -75,6 +89,28 @@ export default function MissionTaskPanel({ mission, canManage, onChanged }: Prop
       setPicking(false);
     } finally {
       setLoading(false);
+    }
+  }
+
+  /** Busca no ClickUp o nome de cada ID/link colado; as válidas entram na lista, já marcadas. */
+  async function lookupPasted() {
+    if (!pasted.trim()) return;
+    setSearching(true);
+    try {
+      const result = await previewClickUpTasks(mission.id, pasted);
+      const usable = result.tasks.filter((task) => !task.issue);
+      setAvailable((current) => [
+        ...current,
+        ...usable.filter((task) => !current.some((existing) => existing.id === task.id)),
+      ]);
+      setSelected((current) => new Set([...current, ...usable.map((task) => task.id)]));
+      setRejected(result.tasks.filter((task) => task.issue));
+      setInvalidText(result.invalid);
+      setPasted("");
+    } catch (error) {
+      fail(error);
+    } finally {
+      setSearching(false);
     }
   }
 
@@ -143,6 +179,41 @@ export default function MissionTaskPanel({ mission, canManage, onChanged }: Prop
           </p>
         ) : (
           <div className="space-y-3">
+            <div>
+              <label htmlFor={`paste-${mission.id}`} className="block text-[10px] text-slate-500 uppercase font-bold mb-1">
+                Colar IDs ou links das tasks
+              </label>
+              <div className="flex gap-2">
+                <textarea
+                  id={`paste-${mission.id}`}
+                  value={pasted}
+                  onChange={(event) => setPasted(event.target.value)}
+                  rows={2}
+                  placeholder="86a1b2c3d, https://app.clickup.com/t/86a1b2c3e ..."
+                  className="flex-1 bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 placeholder:text-slate-600"
+                />
+                <button
+                  type="button"
+                  disabled={searching || !pasted.trim()}
+                  onClick={() => void lookupPasted()}
+                  className="px-3 text-xs font-bold rounded-lg bg-white/5 hover:bg-white/10 text-cyan-300 border border-cyan-500/30 disabled:opacity-40"
+                >
+                  {searching ? "Buscando..." : "Buscar nomes"}
+                </button>
+              </div>
+              {(rejected.length > 0 || invalidText.length > 0) && (
+                <ul className="mt-2 space-y-1 text-[11px] font-mono text-amber-400">
+                  {rejected.map((task) => (
+                    <li key={task.id}>
+                      {task.name ? `"${task.name}"` : task.id} — {ISSUE_LABELS[task.issue as ClickUpPreviewIssue]}
+                    </li>
+                  ))}
+                  {invalidText.map((text) => (
+                    <li key={text}>"{text}" — não parece um ID nem um link do ClickUp</li>
+                  ))}
+                </ul>
+              )}
+            </div>
             {available.length === 0 ? (
               <p className="text-xs text-slate-500 font-mono">Nenhuma task disponível na lista do projeto.</p>
             ) : (

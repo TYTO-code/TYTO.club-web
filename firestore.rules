@@ -45,7 +45,7 @@ service cloud.firestore {
     // (Admin SDK) grava. Nem admin nem líder alteram pelo cliente.
     function touchesServerOnlyMissionFields() {
       return request.resource.data.diff(resource.data).affectedKeys()
-        .hasAny(['clickupTasks', 'clickupProgress', 'clickupFrozen', 'clickupPayouts', 'clickupSettledAt']);
+        .hasAny(['clickupTasks', 'clickupProgress', 'clickupFrozen', 'clickupPayouts', 'clickupSettledAt', 'editCount', 'lastEditedAt']);
     }
 
     function suspendedTransitionOk() {
@@ -67,7 +67,7 @@ service cloud.firestore {
           )
         );
 
-      allow create: if !request.resource.data.keys().hasAny(['clickupTasks', 'clickupProgress', 'clickupFrozen', 'clickupPayouts', 'clickupSettledAt']) &&
+      allow create: if !request.resource.data.keys().hasAny(['clickupTasks', 'clickupProgress', 'clickupFrozen', 'clickupPayouts', 'clickupSettledAt', 'editCount', 'lastEditedAt']) &&
         (
           isAdmin() ||
           (
@@ -915,20 +915,17 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Contestação de conclusão de missão. Criação e votos passam só pela TYTO.club-API (Admin SDK):
+    // ela impõe o limite de 3 por mês, convoca Conselheiros + Tribuno da Polis, estorna o Dracmas e
+    // dispara os e-mails. O cliente apenas lê (autor, acusado e quem foi convocado a votar).
     match /disputes/{disputeId} {
       allow read: if isAuthenticated() &&
         (isAdmin() ||
          resource.data.raisedByUid == request.auth.uid ||
          resource.data.accusedUid == request.auth.uid ||
+         request.auth.uid in resource.data.get('accusedUids', []) ||
          request.auth.uid in resource.data.notifiedCouncilorUids);
-      allow create: if isAuthenticated() &&
-        request.resource.data.raisedByUid == request.auth.uid &&
-        request.resource.data.status == 'pending' &&
-        request.resource.data.accusedUid is string &&
-        request.resource.data.missionId is string &&
-        request.resource.data.notifiedCouncilorUids is list;
-      allow update: if isAdmin() && request.auth.uid in resource.data.notifiedCouncilorUids;
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
 
     // Direito de Contestação de Emissão do Dominatium (`docs/DOMINATIUM.md` Art. 2) — um

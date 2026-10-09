@@ -15,6 +15,7 @@ import { resolvePolisCouncilRequestIfDue } from '../services/polisCouncilRequest
 import { createNotification } from '../services/notificationService';
 import { useAlertModal } from '../components/AlertModalProvider';
 import { COUNTRY_OPTIONS } from '../constants/countries';
+import DisputeVotingQueue from '../components/council/DisputeVotingQueue';
 import PolisMediationPanel from '../components/tribuno/PolisMediationPanel';
 import PolisCouncilRequestsPanel from '../components/tribuno/PolisCouncilRequestsPanel';
 import PolisLocalMissionsPanel from '../components/tribuno/PolisLocalMissionsPanel';
@@ -550,6 +551,21 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                     currentName={userData?.name ?? 'Tribuno'}
                   />
                   <PolisProjectsPanel polisId={activePolis.id} />
+                </>
+              ),
+            },
+            {
+              id: 'contestacoes',
+              label: 'Contestações',
+              icon: Gavel,
+              content: (
+                <>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Quando um membro da sua Polis contesta a conclusão de uma missão, você vota junto com os
+                    Conselheiros. Maioria absoluta decide; se aceita, o Dracmas e o XP da missão são estornados e
+                    ela reabre (a patente não muda).
+                  </p>
+                  <DisputeVotingQueue />
                 </>
               ),
             },

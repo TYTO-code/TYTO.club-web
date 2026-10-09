@@ -1028,7 +1028,7 @@ export default function AdminPanel() {
 
                           setVotingDisputeId(dispute.id);
                           try {
-                            await castDisputeVote(dispute.id, auth.currentUser.uid, 'uphold');
+                            await castDisputeVote(dispute.id, 'uphold');
                           } catch (error) {
                             console.error('Erro ao votar na disputa:', error);
                             showAlert('Não foi possível registrar seu voto.', { type: 'error' });
@@ -1047,7 +1047,7 @@ export default function AdminPanel() {
                           if (!auth.currentUser) return;
                           setVotingDisputeId(dispute.id);
                           try {
-                            await castDisputeVote(dispute.id, auth.currentUser.uid, 'dismiss');
+                            await castDisputeVote(dispute.id, 'dismiss');
                           } catch (error) {
                             console.error('Erro ao votar na disputa:', error);
                             showAlert('Não foi possível registrar seu voto.', { type: 'error' });

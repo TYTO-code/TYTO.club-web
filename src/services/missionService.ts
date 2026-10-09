@@ -154,6 +154,26 @@ export function createMissionWithRewardPool(
   );
 }
 
+export interface EditMissionInput {
+  title?: string;
+  description?: string;
+  category?: string;
+  minTier?: string;
+  rewardXp?: number;
+  targetCountries?: string[];
+}
+
+/** Só o criador, no máximo 2 vezes, e só com a missão aberta. O pote em Dracmas não muda. */
+export function editMission(
+  missionId: string,
+  input: EditMissionInput
+): Promise<{ editCount: number; editsRemaining: number }> {
+  return authenticatedRequest<{ editCount: number; editsRemaining: number }>(
+    `/${encodeURIComponent(missionId)}`,
+    { method: 'PATCH', body: JSON.stringify(input) }
+  );
+}
+
 export function listMyContracts():
   Promise<UserMissionContract[]> {
   return authenticatedRequest<
