@@ -82,6 +82,30 @@ export function completerUid(mission: Pick<Mission, 'completedBy'>): string | un
   return mission.completedBy?.uid ?? mission.completedBy?.userId;
 }
 
+/**
+ * Todos que constam como concluintes: o concluinte único ou, na missão com tasks do ClickUp, quem consta
+ * como autor de task concluída. É contra eles que a contestação vale (mesma regra da API).
+ */
+export function completersOf(
+  mission: Pick<Mission, 'completedBy' | 'clickupTasks' | 'clickupPayouts'>
+): { uid: string; name: string }[] {
+  const found = new Map<string, string>();
+
+  const single = completerUid(mission);
+  if (single) found.set(single, mission.completedBy?.name ?? 'Membro');
+
+  for (const task of Object.values(mission.clickupTasks ?? {})) {
+    const uid = task.completedBy?.uid;
+    if (uid && !found.has(uid)) found.set(uid, task.completedBy?.name ?? 'Membro');
+  }
+
+  for (const [uid, payout] of Object.entries(mission.clickupPayouts ?? {})) {
+    if (!found.has(uid) && (payout.paidDracmas > 0 || payout.paidXp > 0)) found.set(uid, 'Membro');
+  }
+
+  return [...found].map(([uid, name]) => ({ uid, name }));
+}
+
 /** Quantas edições o criador ainda pode fazer (limite de 2, imposto pela API). */
 export const MAX_MISSION_EDITS = 2;
 

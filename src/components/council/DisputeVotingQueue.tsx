@@ -40,7 +40,7 @@ export default function DisputeVotingQueue() {
                   disabled={votingDisputeId === dispute.id}
                   onClick={async () => {
                     const confirmed = await showConfirm(
-                      'Confirma que a missão NÃO foi concluída de fato? Se a maioria concordar, o Dracmas da recompensa é estornado e a missão reabre (o XP permanece).',
+                      'Confirma que a missão NÃO foi concluída de fato? Se a maioria concordar, o Dracmas e o XP da missão são estornados e ela reabre (a patente não muda).',
                       { confirmLabel: 'Concordo', tone: 'danger' }
                     );
                     if (!confirmed || !auth.currentUser) return;

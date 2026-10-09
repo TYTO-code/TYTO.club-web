@@ -923,6 +923,7 @@ service cloud.firestore {
         (isAdmin() ||
          resource.data.raisedByUid == request.auth.uid ||
          resource.data.accusedUid == request.auth.uid ||
+         request.auth.uid in resource.data.get('accusedUids', []) ||
          request.auth.uid in resource.data.notifiedCouncilorUids);
       allow create, update, delete: if false;
     }

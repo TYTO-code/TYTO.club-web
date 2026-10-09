@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { getDisputeQuota, MAX_DISPUTES_PER_MONTH, type DisputeQuota } from '../../services/disputeService';
-import type { Mission } from '../../types/mission';
+import { completersOf, type Mission } from '../../types/mission';
 
 interface DisputeMissionModalProps {
   mission: Mission;
@@ -49,9 +49,14 @@ export default function DisputeMissionModal({ mission, isSubmitting, onClose, on
         <h3 className="text-lg font-bold text-white mb-1">Contestar conclusão</h3>
         <p className="text-xs text-slate-400 mb-4">
           Missão: <span className="text-slate-200 font-bold">{mission.title}</span>
-          {mission.completedBy?.name && (
+          {completersOf(mission).length > 0 && (
             <>
-              {' '}· concluída por <span className="text-slate-200 font-bold">{mission.completedBy.name}</span>
+              {' '}· concluída por{' '}
+              <span className="text-slate-200 font-bold">
+                {completersOf(mission)
+                  .map((completer) => completer.name)
+                  .join(', ')}
+              </span>
             </>
           )}
         </p>
@@ -66,8 +71,8 @@ export default function DisputeMissionModal({ mission, isSubmitting, onClose, on
 
         <p className="text-[11px] text-slate-500 mt-3 leading-relaxed">
           Os Conselheiros do país da missão e o Tribuno da sua Polis receberão sua explicação por e-mail e votarão
-          se a contestação procede; quem concluiu a missão também será avisado. Se aceita, o Dracmas da recompensa
-          é estornado e a missão volta a ficar aberta — o XP já concedido permanece.
+          se a contestação procede; quem consta como concluinte também será avisado. Se aceita, o Dracmas e o XP
+          concedidos pela missão são estornados e ela volta a ficar aberta (a patente não muda).
         </p>
         <p className={`text-[11px] mt-2 font-bold ${exhausted ? 'text-rose-400' : 'text-slate-400'}`}>
           {quota

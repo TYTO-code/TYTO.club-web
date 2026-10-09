@@ -562,8 +562,8 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                 <>
                   <p className="text-xs text-slate-400 leading-relaxed">
                     Quando um membro da sua Polis contesta a conclusão de uma missão, você vota junto com os
-                    Conselheiros. Maioria absoluta decide; se aceita, o Dracmas da recompensa é estornado e a
-                    missão reabre (o XP nunca é removido).
+                    Conselheiros. Maioria absoluta decide; se aceita, o Dracmas e o XP da missão são estornados e
+                    ela reabre (a patente não muda).
                   </p>
                   <DisputeVotingQueue />
                 </>

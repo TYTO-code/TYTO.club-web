@@ -35,7 +35,7 @@ import { createDispute } from "../services/disputeService";
 import DisputeMissionModal from "./modals/DisputeMissionModal";
 import MissionTaskPanel from "./clickup/MissionTaskPanel";
 import EditMissionModal from "./modals/EditMissionModal";
-import { completerUid, editsRemaining } from "../types/mission";
+import { completersOf, editsRemaining } from "../types/mission";
 import MissionTaskProgressBar from "./clickup/MissionTaskProgressBar";
 
 interface MissionBoardUser {
@@ -688,8 +688,9 @@ export default function MissionBoard({
                   )}
                 </div>
 
-                {completerUid(selectedMission) &&
-                  completerUid(selectedMission) !== auth.currentUser?.uid && (
+                {isMissionCompleted(selectedMission) &&
+                  completersOf(selectedMission).length > 0 &&
+                  !completersOf(selectedMission).some((completer) => completer.uid === auth.currentUser?.uid) && (
                     <button
                       type="button"
                       onClick={() => setIsDisputeModalOpen(true)}

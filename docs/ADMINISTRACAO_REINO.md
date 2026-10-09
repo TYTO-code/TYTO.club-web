@@ -81,7 +81,10 @@ mediante o fluxo de proposta e aprovação do Artigo 1.
 ## Artigo 4 — Resolução de Conflitos
 
 **§1º.** O Conselho julga disputas sobre conclusão de missão, no papel de origem do próprio
-Conselho Régio (`CARTA_INSTITUCIONAL.md`, Emenda e vigência).
+Conselho Régio (`CARTA_INSTITUCIONAL.md`, Emenda e vigência). Na plataforma, votam os Conselheiros do país
+da missão e o Tribuno da Polis de quem contestou; cada membro pode abrir até 3 contestações por mês, e todos
+os envolvidos são notificados por e-mail. A contestação procedente estorna o Dracmas e o XP da missão
+(`docs/XP.md` Art. 1º §1º-A).
 
 **§2º.** Um Rex pode contestar, perante o Dominatium, emissão de outro reino que julgue
 arriscar a estabilidade monetária global.
