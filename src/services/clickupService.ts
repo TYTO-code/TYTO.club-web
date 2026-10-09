@@ -100,6 +100,27 @@ export function listAvailableClickUpTasks(missionId: string): Promise<AvailableC
   return request(`/missions/${encodeURIComponent(missionId)}/clickup/available-tasks`);
 }
 
+export type ClickUpPreviewIssue = "not_found" | "other_list" | "done" | "other_mission";
+
+export interface PreviewedClickUpTask extends AvailableClickUpTask {
+  /** Por que a task não pode entrar na missão (ausente = pode). */
+  issue?: ClickUpPreviewIssue;
+}
+
+export interface ClickUpTaskPreview {
+  tasks: PreviewedClickUpTask[];
+  /** Trechos do texto colado que não deu para ler como ID nem link do ClickUp. */
+  invalid: string[];
+}
+
+/** Lê IDs/links colados e devolve o nome de cada task (buscado no ClickUp), sem gravar nada. */
+export function previewClickUpTasks(missionId: string, text: string): Promise<ClickUpTaskPreview> {
+  return request(`/missions/${encodeURIComponent(missionId)}/clickup/tasks/preview`, {
+    method: "POST",
+    body: { text },
+  });
+}
+
 export function setMissionClickUpTasks(missionId: string, taskIds: string[]): Promise<{ taskCount: number }> {
   return request(`/missions/${encodeURIComponent(missionId)}/clickup/tasks`, {
     method: "PUT",

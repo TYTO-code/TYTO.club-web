@@ -18,7 +18,10 @@ export interface Dispute {
   raisedByName: string;
   reason: string;
   status: DisputeStatus;
+  /** Quem vota: Conselheiros do país da missão + o Tribuno da Polis de quem contestou. */
   notifiedCouncilorUids: string[];
+  tribunoUid?: string | null;
+  raisedByPolisId?: string | null;
   votes: Record<string, DisputeVote>;
   createdAt?: unknown;
   resolution?: DisputeVote;

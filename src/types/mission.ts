@@ -1,5 +1,7 @@
 export interface MissionCompletedBy {
   uid?: string;
+  /** A API grava `userId`; missões antigas, `uid`. Use `completerUid(mission)`. */
+  userId?: string;
   name?: string;
   [key: string]: unknown;
 }
@@ -62,6 +64,8 @@ export interface Mission {
 
   /** Quem financiou a missão (criador). */
   donatedBy?: string;
+  /** Quantas vezes o criador já editou a missão (máximo 2) — só a API grava. */
+  editCount?: number;
 
   /** Tasks do ClickUp vinculadas — só a API grava estes campos. */
   clickupTasks?: Record<string, MissionTask>;
@@ -72,4 +76,15 @@ export interface Mission {
   clickupSettledAt?: { seconds?: number };
 
   [key: string]: unknown;
+}
+/** Quem concluiu a missão (a API grava `userId`, dados antigos `uid`). */
+export function completerUid(mission: Pick<Mission, 'completedBy'>): string | undefined {
+  return mission.completedBy?.uid ?? mission.completedBy?.userId;
+}
+
+/** Quantas edições o criador ainda pode fazer (limite de 2, imposto pela API). */
+export const MAX_MISSION_EDITS = 2;
+
+export function editsRemaining(mission: Pick<Mission, 'editCount'>): number {
+  return Math.max(0, MAX_MISSION_EDITS - Math.max(0, Math.trunc(mission.editCount ?? 0)));
 }

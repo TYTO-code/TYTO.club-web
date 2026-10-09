@@ -34,6 +34,8 @@ import {
 import { createDispute } from "../services/disputeService";
 import DisputeMissionModal from "./modals/DisputeMissionModal";
 import MissionTaskPanel from "./clickup/MissionTaskPanel";
+import EditMissionModal from "./modals/EditMissionModal";
+import { completerUid, editsRemaining } from "../types/mission";
 import MissionTaskProgressBar from "./clickup/MissionTaskProgressBar";
 
 interface MissionBoardUser {
@@ -104,6 +106,7 @@ export default function MissionBoard({
   ] = useState<string | null>(null);
 
   const [isDisputeModalOpen, setIsDisputeModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSubmittingDispute, setIsSubmittingDispute] = useState(false);
 
   const { userData } = useUserData();
@@ -125,11 +128,8 @@ export default function MissionBoard({
     setIsSubmittingDispute(true);
 
     try {
-      await createDispute(mission, reason, {
-        uid: currentUserUid,
-        name: userData?.name || userData?.displayName || auth.currentUser?.displayName || "Membro",
-      });
-      showAlert("Contestação enviada! Os Conselheiros do país da missão foram notificados.", { type: "success" });
+      await createDispute(mission, reason);
+      showAlert("Contestação enviada! Os Conselheiros, o Tribuno da sua Polis e quem concluiu a missão foram avisados.", { type: "success" });
       setIsDisputeModalOpen(false);
       setSelectedMission(null);
     } catch (disputeError) {
@@ -599,6 +599,23 @@ export default function MissionBoard({
                 </div>
               </div>
 
+              {auth.currentUser?.uid &&
+                selectedMission.donatedBy === auth.currentUser.uid &&
+                !isMissionCompleted(selectedMission) &&
+                selectedMission.status !== "cancelled" &&
+                !selectedMission.clickupFrozen && (
+                  <button
+                    type="button"
+                    disabled={editsRemaining(selectedMission) === 0}
+                    onClick={() => setIsEditModalOpen(true)}
+                    className="w-full py-2.5 bg-white/5 hover:bg-cyan-500/10 disabled:opacity-40 disabled:hover:bg-white/5 text-cyan-300 font-bold text-xs uppercase tracking-widest rounded-xl border border-cyan-500/20 transition-colors"
+                  >
+                    {editsRemaining(selectedMission) === 0
+                      ? "Edições esgotadas (2 de 2)"
+                      : `Editar missão (${editsRemaining(selectedMission)} de 2 restantes)`}
+                  </button>
+                )}
+
               <MissionTaskPanel
                 mission={selectedMission}
                 canManage={
@@ -671,8 +688,8 @@ export default function MissionBoard({
                   )}
                 </div>
 
-                {selectedMission.completedBy?.uid &&
-                  selectedMission.completedBy.uid !== auth.currentUser?.uid && (
+                {completerUid(selectedMission) &&
+                  completerUid(selectedMission) !== auth.currentUser?.uid && (
                     <button
                       type="button"
                       onClick={() => setIsDisputeModalOpen(true)}
@@ -709,6 +726,14 @@ export default function MissionBoard({
             )}
           </div>
         </div>
+      )}
+
+      {isEditModalOpen && selectedMission && (
+        <EditMissionModal
+          mission={selectedMission}
+          onClose={() => setIsEditModalOpen(false)}
+          onSaved={refreshMissions}
+        />
       )}
 
       {isDisputeModalOpen && selectedMission && (
