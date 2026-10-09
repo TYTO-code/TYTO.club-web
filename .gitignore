@@ -43,3 +43,7 @@ serviceAccountKey.json
 # Vite
 /node_modules
 /dist
+
+# Python (hooks do .claude)
+__pycache__/
+*.pyc
