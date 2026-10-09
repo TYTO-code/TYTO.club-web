@@ -44,7 +44,7 @@ Required env vars live in `.env` (see `.env.example`): `VITE_FIREBASE_API_KEY`, 
 
 ### Tiers & economy
 
-`src/constants/tiers.ts` defines `CLAN_TIERS`, an ordered XP-threshold ladder (Neófito → Omni) with `getUserTier`/`getNextTier` helpers. Economy types/config are in `src/constants/economy.ts` and `src/types/economy.ts`; transactions are recorded server-side and read via `economyService.getTransactions()`.
+`src/constants/tiers.ts` é a **fonte única** da escala de patentes: `TIER_BASE_XP = 400` e `TIER_MULTIPLIER = 4`; Neófito começa em 0, Escudeiro em 400 e cada patamar vale 4× o anterior (`tierMinXp(n) = 400 × 4^(n−2)`), 19 patamares até Omni (Kyrios, Invictus, Dominus e Renovek no topo). `CLAN_TIERS`, `getUserTier`/`getNextTier`, `getEffectiveTier` (a patente é irrevogável: vale a maior entre a do XP e a registrada) e a página de hierarquia derivam dessas constantes. A regra tem quatro cópias que mudam juntas (site, `TYTO.club-API`, bot Atena, `Elections-Services`) — ver `.claude/rules/escala-de-patentes.md`; `docs/XP.md` é a fonte institucional e `src/constants/tiers.docs.test.ts` falha se a tabela dele divergir de `CLAN_TIERS`. Benefícios por patente ficam em `src/constants/registry.ts`. Economy types/config are in `src/constants/economy.ts` and `src/types/economy.ts`; transactions are recorded server-side and read via `economyService.getTransactions()`.
 
 ### Projects & access control
 
@@ -53,6 +53,14 @@ Projects have a `members: { [uid]: 'leader' | 'partner' | 'contributor' }` map (
 ### Developer Tools page (`src/pages/DeveloperTools.tsx`)
 
 A generic registry pattern: the `DEV_TOOLS` array (id, name, description, icon, `Component`) drives search, the card grid, and the sidebar — adding a tool means creating a self-contained component in `src/components/dev-tools/` (built from the shared kit in `DevToolsUI.tsx`: `ToolPanel`, `CopyButton`, `ErrorBanner`/`SuccessBanner`/`InfoBanner`, shared input/button class strings) and appending one entry to `DEV_TOOLS`. No routing changes needed per tool.
+
+### Painéis em seções (`src/components/PanelSections.tsx`)
+
+`ConselheiroPanel`, `TribunoPanel` e `DominatiumCentral` (Rex) dividem o conteúdo em seções acessadas por botões, em vez de uma rolagem única. Painel novo com muitas áreas usa o mesmo componente.
+
+### Leads (Mercúrio)
+
+`/leads` (`src/pages/Leads.tsx`, `src/services/leadsService.ts`) fala só com a `TYTO.club-API`, que repassa ao serviço Mercúrio. A página mostra contatos mascarados (revelar é uma ação registrada e limitada no backend) e perfis de busca agnósticos de setor (`alvo` + `filtros`); líder escolhe do catálogo, Conselheiro/admin define. O front não decide acesso: a API e o Firestore decidem.
 
 ### i18n
 
@@ -69,6 +77,10 @@ Todo modal é um overlay `fixed inset-0` (que captura cliques). `src/styles/base
 ### Visual style
 
 Dark "cyberpunk" theme used consistently across pages: near-black backgrounds (`#020617`/`#05000d`), semi-transparent bordered cards (`bg-white/[0.03] border-white/10`), violet/cyan/emerald/rose accent colors, uppercase tracked-letter-spacing labels, `font-black` headings.
+
+## Harness (`.claude/`)
+
+`rules/` (instruções por caminho: `escala-de-patentes`, `modais-e-layout`), `agents/site-reviewer.md` (revisor — use depois de mexer em constants, services, `firestore.rules` ou telas), `skills/verificar-visual` (sobe emuladores + Vite, entra com usuário de teste, captura desktop/celular e reporta erros — **use antes de dar uma tela por pronta**; scripts versionados em `scripts/`). Hooks: `gate-testes.sh` (`tsc -b` + `npm test` antes de commit/push; libera com aviso sem `node_modules`), `bloquear-segredos.py` (barra commit com segredo ou e-mail pessoal — o repositório pode ficar público; teste: `python3 .claude/hooks/test_bloquear_segredos.py`) e `require-skill-author.py`.
 
 ## Note on root-level docs
 
