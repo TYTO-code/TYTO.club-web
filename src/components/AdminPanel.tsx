@@ -1,5 +1,6 @@
 'use client';
 
+import AmountField from './dracmas/AmountField';
 import React, { useState } from 'react';
 import { createUserByAdmin } from '../services/userService';
 import {
@@ -493,21 +494,12 @@ export default function AdminPanel() {
               }))
             }
           />
-          <input
-            type="number"
-            placeholder="Recompensa em Dracmas"
-            value={newMission.rewardDracmas || ''}
-            min={1}
-            step={1}
-            required
+          <AmountField
+            label="Recompensa em Dracmas"
+            value={newMission.rewardDracmas || 0}
+            onChange={(amount) => setNewMission((current) => ({ ...current, rewardDracmas: amount }))}
+            hint="Mínimo de 1 Ð."
             disabled={isSubmitting}
-            className="bg-black/50 border border-white/10 p-3 rounded-lg text-sm text-white focus:border-red-500/50 outline-none w-full disabled:opacity-50"
-            onChange={(event) =>
-              setNewMission((current) => ({
-                ...current,
-                rewardDracmas: Number(event.target.value),
-              }))
-            }
           />
           <button
             type="submit"

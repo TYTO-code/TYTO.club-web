@@ -1,3 +1,4 @@
+import AmountField from './dracmas/AmountField';
 import { formatDracmas } from '../utils/dracmas';
 import { useState, type FormEvent } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
@@ -266,8 +267,8 @@ export default function CMTPanel() {
           continuam passando pelo backend externo e não entram nesta soma - ver docs/DRACMAS.md.
         </p>
         <div className="flex items-center justify-between text-xs font-mono text-slate-400 mb-1.5">
-          <span>{supply.totalIssued.toLocaleString('pt-BR')} DRC emitidos</span>
-          <span>Teto: {supply.cap.toLocaleString('pt-BR')} DRC</span>
+          <span>{formatDracmas(supply.totalIssued)} emitidos</span>
+          <span>Teto: {formatDracmas(supply.cap)}</span>
         </div>
         <div className="w-full h-2.5 rounded-full bg-white/5 overflow-hidden">
           <div
@@ -342,15 +343,12 @@ export default function CMTPanel() {
               <option key={option.code} value={option.code}>{option.label}</option>
             ))}
           </select>
-          <input
-            type="number"
-            placeholder="Valor (DRC)"
-            value={mintAmount}
-            min={1}
-            step={1}
+          <AmountField
+            label="Valor a emitir"
+            value={Number(mintAmount) || 0}
+            onChange={(amount) => setMintAmount(amount > 0 ? String(amount) : '')}
+            hint="Dracmas novos, dentro do teto monetário."
             disabled={isMinting}
-            onChange={(e) => setMintAmount(e.target.value)}
-            className={inputClass}
           />
           <input
             type="text"
@@ -433,15 +431,12 @@ export default function CMTPanel() {
             onChange={(e) => setNationalMission((c) => ({ ...c, rewardXp: Number(e.target.value) }))}
             className={inputClass}
           />
-          <input
-            type="number"
-            placeholder="Recompensa em Dracmas"
-            value={nationalMission.rewardDracmas || ''}
-            min={1}
-            step={1}
+          <AmountField
+            label="Recompensa em Dracmas"
+            value={nationalMission.rewardDracmas || 0}
+            onChange={(amount) => setNationalMission((c) => ({ ...c, rewardDracmas: amount }))}
+            hint="Mint Nacional: só vale com a aprovação do Representante do Dominatium."
             disabled={isCreatingNationalMission}
-            onChange={(e) => setNationalMission((c) => ({ ...c, rewardDracmas: Number(e.target.value) }))}
-            className={inputClass}
           />
           <button
             type="submit"
@@ -475,7 +470,7 @@ export default function CMTPanel() {
                   <p className="text-sm font-bold text-white truncate">{mentoria.duxName}</p>
                   <p className="text-xs text-slate-400 truncate">
                     "{mentoria.missionTitle}" · +{Math.round((mentoria.rewardXp ?? 0) * 0.4)} XP · +
-                    {Math.round((mentoria.rewardDracmas ?? 0) * 0.4)} Ð
+                    {formatDracmas(Math.round((mentoria.rewardDracmas ?? 0) * 0.4))}
                   </p>
                 </div>
                 <button
