@@ -1,0 +1,148 @@
+import { describe, expect, it } from 'vitest';
+import {
+  activeEffects,
+  CONNECTION_CLOSE_MS,
+  CONNECTION_FADE_IN_MS,
+  CONNECTION_MAX_AGE_MS,
+  CONNECTION_SWEEP_MS,
+  connectionFromDoc,
+  describeEffect,
+  effectStyle,
+  IGNITE_MS,
+  isExpired,
+  MAX_ACTIVE_EFFECTS,
+  PULSE_MS,
+  pulseFromDoc,
+  rgbTriplet,
+  type ConnectionEffect,
+  type IgniteEffect,
+  type MapEffect,
+  type PulseEffect,
+} from './mapFx';
+
+const P = { lat: 38.7, lng: -9.1 };
+const Q = { lat: -23.5, lng: -46.6 };
+const pulse = (startedAt: number, id = 'p'): PulseEffect => ({ kind: 'pulse', id, at: P, startedAt });
+const conn = (over: Partial<ConnectionEffect> = {}): ConnectionEffect => ({ kind: 'connection', id: 'c', from: P, to: Q, startedAt: 0, state: 'active', ...over });
+const ignite = (startedAt: number): IgniteEffect => ({ kind: 'ignite', id: 'i', at: P, startedAt, color: '#0af' });
+
+describe('ciclo de vida', () => {
+  it('pulso e acendimento expiram sozinhos', () => {
+    expect(isExpired(pulse(0), PULSE_MS - 1)).toBe(false);
+    expect(isExpired(pulse(0), PULSE_MS)).toBe(true);
+    expect(isExpired(ignite(0), IGNITE_MS - 1)).toBe(false);
+    expect(isExpired(ignite(0), IGNITE_MS)).toBe(true);
+  });
+  it('conexão sem fim NÃO expira (fica ativa até o desafio acabar)', () => {
+    expect(isExpired(conn(), 60 * 60 * 1000)).toBe(false);
+    expect(isExpired(conn(), 3 * 24 * 60 * 60 * 1000)).toBe(false);
+  });
+  it('conexão que terminou apaga e expira depois do fechamento', () => {
+    const ended = conn({ endedAt: 10_000 });
+    expect(isExpired(ended, 10_000 + CONNECTION_CLOSE_MS - 1)).toBe(false);
+    expect(isExpired(ended, 10_000 + CONNECTION_CLOSE_MS)).toBe(true);
+  });
+  it('conexão sem fim registrado some depois do prazo de segurança', () => {
+    expect(isExpired(conn(), CONNECTION_MAX_AGE_MS)).toBe(true);
+  });
+});
+
+describe('estilo (função pura)', () => {
+  it('é determinístico', () => {
+    expect(effectStyle(pulse(0), 1234)).toEqual(effectStyle(pulse(0), 1234));
+  });
+  it('pulso abre e some: alpha cai e o anel cresce', () => {
+    const early = effectStyle(pulse(0), 500);
+    const late = effectStyle(pulse(0), 4000);
+    expect(late.scale).toBeGreaterThan(early.scale);
+    expect(late.alpha).toBeLessThan(early.alpha);
+    expect(effectStyle(pulse(0), PULSE_MS).alpha).toBe(0);
+  });
+  it('acendimento chega ao brilho cheio rápido e esmaece sem sumir', () => {
+    expect(effectStyle(ignite(0), 700).scale).toBeCloseTo(1, 5);
+    expect(effectStyle(ignite(0), IGNITE_MS).alpha).toBeGreaterThan(0.2);
+  });
+  it('conexão ativa: entra aos poucos, depois mantém o brilho e a luz percorre em laço', () => {
+    expect(effectStyle(conn(), 0).alpha).toBe(0);
+    expect(effectStyle(conn(), CONNECTION_FADE_IN_MS).alpha).toBeCloseTo(0.9, 5);
+    const a = effectStyle(conn(), 1000).lightT as number;
+    const b = effectStyle(conn(), 1000 + CONNECTION_SWEEP_MS).lightT as number;
+    expect(a).toBeGreaterThanOrEqual(0);
+    expect(a).toBeLessThan(1);
+    expect(b).toBeCloseTo(a, 5);
+  });
+  it('conexão pendente é tracejada, mais fraca e sem luz', () => {
+    const style = effectStyle(conn({ state: 'pending' }), 5000);
+    expect(style.dashed).toBe(true);
+    expect(style.lightT).toBeNull();
+    expect(style.alpha).toBeLessThan(0.9);
+  });
+  it('conexão que terminou apaga até zero e para a luz', () => {
+    const end = 20_000;
+    const mid = effectStyle(conn({ endedAt: end }), end + CONNECTION_CLOSE_MS / 2);
+    expect(mid.closing).toBe(true);
+    expect(mid.lightT).toBeNull();
+    expect(mid.alpha).toBeGreaterThan(0);
+    expect(effectStyle(conn({ endedAt: end }), end + CONNECTION_CLOSE_MS).alpha).toBe(0);
+  });
+});
+
+describe('activeEffects', () => {
+  it('tira os expirados e os que ainda não começaram', () => {
+    const now = 10_000;
+    const list: MapEffect[] = [pulse(now - 100, 'novo'), pulse(now - PULSE_MS - 1, 'velho'), pulse(now + 60_000, 'futuro')];
+    expect(activeEffects(list, now).map((e) => e.id)).toEqual(['novo']);
+  });
+  it('respeita o teto e dá prioridade às conexões em andamento', () => {
+    const now = 100_000;
+    const pulses = Array.from({ length: 40 }, (_, i) => pulse(now - i * 10, `p${i}`));
+    const list: MapEffect[] = [...pulses, conn({ id: 'c1', startedAt: now - 50_000 })];
+    const result = activeEffects(list, now, 10);
+    expect(result).toHaveLength(10);
+    expect(result.some((e) => e.id === 'c1')).toBe(true);
+    expect(result.filter((e) => e.kind === 'pulse')[0].id).toBe('p0');
+  });
+  it('o teto padrão existe', () => {
+    const now = 5_000;
+    const many = Array.from({ length: MAX_ACTIVE_EFFECTS + 20 }, (_, i) => pulse(now - i, `p${i}`));
+    expect(activeEffects(many, now)).toHaveLength(MAX_ACTIVE_EFFECTS);
+  });
+});
+
+describe('leitura dos documentos', () => {
+  it('pulso: aceita Timestamp do Firestore e número; recusa documento malformado', () => {
+    expect(pulseFromDoc('a', { at: P, startedAt: { toMillis: () => 5000 }, cityName: ' Lisbon ' })).toMatchObject({ kind: 'pulse', startedAt: 5000, label: 'Lisbon' });
+    expect(pulseFromDoc('b', { at: P, startedAt: { seconds: 7 } })?.startedAt).toBe(7000);
+    expect(pulseFromDoc('c', { at: { lat: 'x', lng: 1 }, startedAt: 1 })).toBeNull();
+    expect(pulseFromDoc('d', { at: { lat: 95, lng: 0 }, startedAt: 1 })).toBeNull();
+    expect(pulseFromDoc('e', { at: P })).toBeNull();
+  });
+  it('conexão: estados e fim', () => {
+    expect(connectionFromDoc('d1', { from: P, to: Q, startedAt: 1000, state: 'pending' })).toMatchObject({ state: 'pending' });
+    expect(connectionFromDoc('d1', { from: P, to: Q, startedAt: 1000, state: 'active' })?.endedAt).toBeUndefined();
+    expect(connectionFromDoc('d1', { from: P, to: Q, startedAt: 1000, state: 'ended', endedAt: 4000 })?.endedAt).toBe(4000);
+    expect(connectionFromDoc('d1', { from: P, to: Q, startedAt: 1000, state: 'ended' })?.endedAt).toBe(1000);
+    expect(connectionFromDoc('d1', { from: P, startedAt: 1000 })).toBeNull();
+  });
+  it('rótulos viram texto curto e vazio some', () => {
+    expect(connectionFromDoc('x', { from: P, to: Q, startedAt: 1, fromCity: '  ', toCity: 'São Paulo' })).toMatchObject({ fromLabel: undefined, toLabel: 'São Paulo' });
+  });
+});
+
+describe('describeEffect (lista de atividade, sem nomes de pessoas)', () => {
+  it('descreve pulso e conexão em andamento; conexão encerrada não aparece', () => {
+    expect(describeEffect({ ...pulse(0), label: 'Lisbon' })).toBe('Missão concluída em Lisbon');
+    expect(describeEffect(conn({ fromLabel: 'Lisbon', toLabel: 'São Paulo' }))).toBe('Desafio em andamento entre Lisbon e São Paulo');
+    expect(describeEffect(conn({ state: 'pending' }))).toBe('Desafio enviado entre duas Pólis');
+    expect(describeEffect(conn({ endedAt: 5 }))).toBeNull();
+  });
+});
+
+describe('rgbTriplet', () => {
+  it('aceita 3 e 6 dígitos; inválido cai no padrão', () => {
+    expect(rgbTriplet('#0af')).toBe('0, 170, 255');
+    expect(rgbTriplet('#FF8800')).toBe('255, 136, 0');
+    expect(rgbTriplet('azul')).toBe('255, 190, 40');
+    expect(rgbTriplet(undefined, '1, 2, 3')).toBe('1, 2, 3');
+  });
+});

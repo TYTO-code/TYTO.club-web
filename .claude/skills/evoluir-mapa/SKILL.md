@@ -47,7 +47,7 @@ documento), **pare e pergunte**.
   outras telas.
 - `connection`: arco com luz percorrendo em laço (reuse `arcPoints`), cor vinda do efeito; `prefers-reduced-motion`
   → linha estática.
-- Fonte: leitura de `map_events` (só membros). Quem **escreve** é o servidor (API/serviço de Duelos), com cidade
+- Fonte: leitura de `map_pulses` e `map_connections` (`useMapEffects`; só autenticados). Quem **escreve** é o servidor (API/serviço de Duelos), com cidade
   + tipo + cor, **sem nomes**. Decidido: o serviço de **Duelos emite** o evento do desafio e o mapa só lê (P4);
   efeitos de **todas** as Pólis (P5).
 

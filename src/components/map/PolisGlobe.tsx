@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { drawEffect, type FxView } from './fx';
+import { activeEffects, type GeoPoint, type MapEffect } from '../../utils/mapFx';
 import { arcPoints, hitTest, landDots, nearestEdges, project, rotate, shortestLngDelta, toVec, type ScreenPoint } from '../../utils/globe';
 
 export interface GlobeMarker {
@@ -17,6 +19,8 @@ interface PolisGlobeProps {
   onSelect: (id: string) => void;
   /** Rótulo lido por leitores de tela (o canvas é uma imagem; a lista ao lado é o caminho por teclado). */
   ariaLabel: string;
+  /** Efeitos vivos (pulsos, conexões…); o motor decide o que ainda cabe na tela. */
+  effects?: MapEffect[];
 }
 
 const AMBER = '255, 190, 40';
@@ -27,7 +31,7 @@ const CYAN = '120, 220, 255';
  * rede de arcos entre as mais próximas. Arrastar gira; solto, gira devagar sozinho (menos com
  * `prefers-reduced-motion`); clicar numa Pólis centraliza nela.
  */
-export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, onSelect, ariaLabel }: PolisGlobeProps) {
+export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, onSelect, ariaLabel, effects = [] }: PolisGlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dots = useMemo(() => landDots(1.5), []);
   const vectors = useMemo(() => markers.map((m) => toVec(m.lat, m.lng)), [markers]);
@@ -46,11 +50,11 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
     screen: [] as ScreenPoint[],
     zoom: 1,
   });
-  const live = useRef({ markers, selectedId, hoveredId, vectors, edges });
+  const live = useRef({ markers, selectedId, hoveredId, vectors, edges, effects });
 
   useEffect(() => {
-    live.current = { markers, selectedId, hoveredId, vectors, edges };
-  }, [markers, selectedId, hoveredId, vectors, edges]);
+    live.current = { markers, selectedId, hoveredId, vectors, edges, effects };
+  }, [markers, selectedId, hoveredId, vectors, edges, effects]);
 
   // Centraliza na Pólis selecionada.
   useEffect(() => {
@@ -84,7 +88,7 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
 
     const draw = (now: number) => {
       const s = state.current;
-      const { markers: ms, selectedId: sel, hoveredId: hov, vectors: vs, edges: es } = live.current;
+      const { markers: ms, selectedId: sel, hoveredId: hov, vectors: vs, edges: es, effects: fx } = live.current;
 
       // Movimento: voo até a Pólis > arrasto > giro lento.
       if (s.fly) {
@@ -197,6 +201,19 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
           ctx.stroke();
         }
       });
+
+      // Efeitos (pulsos, conexões): por cima dos pontos.
+      if (fx.length > 0) {
+        const geo = (g: GeoPoint) => project(rotate(toVec(g.lat, g.lng), s.lat, s.lng), cx, cy, radius);
+        const view: FxView = {
+          radius,
+          reducedMotion: reduced,
+          project: geo,
+          arc: (a, b) => arcPoints(toVec(a.lat, a.lng), toVec(b.lat, b.lng), 28, 0.18).map((p) => project(rotate(p, s.lat, s.lng), cx, cy, radius)),
+        };
+        const wall = Date.now();
+        for (const effect of activeEffects(fx, wall)) drawEffect(ctx, effect, wall, view);
+      }
 
       frame = requestAnimationFrame(draw);
     };

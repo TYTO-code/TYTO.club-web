@@ -5,6 +5,8 @@ import PolisGlobe, { type GlobeMarker } from '../components/map/PolisGlobe';
 import PolisCard from '../components/map/PolisCard';
 import { useUserData } from '../hooks/useUserData';
 import { usePolisPresence } from '../hooks/usePolisPresence';
+import { useMapEffects } from '../hooks/useMapEffects';
+import { describeEffect } from '../utils/mapFx';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 import { polisCoordinates } from '../utils/globe';
 
@@ -21,6 +23,8 @@ function countryName(code?: string): string {
 export default function MapaPolisPage() {
   const { presence, loading, error } = usePolisPresence();
   const { userData } = useUserData();
+  const effects = useMapEffects();
+  const activity = useMemo(() => effects.map((e) => ({ id: e.id, text: describeEffect(e) })).filter((a): a is { id: string; text: string } => !!a.text).slice(0, 5), [effects]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
@@ -88,6 +92,7 @@ export default function MapaPolisPage() {
                 hoveredId={hoveredId}
                 onHover={setHoveredId}
                 onSelect={setSelectedId}
+                effects={effects}
                 ariaLabel={`Globo com ${located.length} Pólis com membros, em ${countries} países. Use a lista ao lado para navegar.`}
               />
             )}
@@ -115,6 +120,16 @@ export default function MapaPolisPage() {
                 approximate={selected.coords?.approximate}
                 onClose={() => setSelectedId(null)}
               />
+            )}
+            {activity.length > 0 && (
+              <section aria-label="Atividade" className="px-4 pt-4">
+                <h2 className="pb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">Atividade</h2>
+                <ul className="space-y-1 text-xs text-slate-300">
+                  {activity.map((a) => (
+                    <li key={a.id} className="truncate">{a.text}</li>
+                  ))}
+                </ul>
+              </section>
             )}
             <h2 className="px-4 pt-4 pb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">Pólis com membros</h2>
             {error && <p role="alert" className="mx-4 mb-2 text-xs text-rose-300">{error}</p>}

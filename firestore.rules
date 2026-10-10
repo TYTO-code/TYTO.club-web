@@ -570,6 +570,17 @@ service cloud.firestore {
     }
 
 
+    // Mapa das Pólis (`docs/MAPA_DAS_POLIS.md`): efeitos do globo (missão concluída, desafio entre Pólis).
+    // Escritos só pelo servidor (Admin SDK); sem nome de pessoa. Leitura para qualquer autenticado.
+    match /map_pulses/{id} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+    match /map_connections/{id} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
     // Orçamento da Polis (`docs/ADMINISTRACAO_POLIS.md` Art. 1º) — saldo/reservado em
     // Dracmas, alimentado por transferência do Pote Nacional do país na aprovação de
     // `polis_budget_requests` abaixo. Leitura aberta (transparência); escrita só via
