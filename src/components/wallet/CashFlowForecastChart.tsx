@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
 import type { BalancePoint } from '../../hooks/useMemberStatement';
 import type { CashFlowForecast } from '../../utils/cashFlowForecast';
@@ -73,7 +74,7 @@ export default function CashFlowForecastChart({ history, forecast }: CashFlowFor
           <YAxis stroke="#4b4b53" fontSize={10} axisLine={false} tickLine={false} width={56} />
           <Tooltip
             contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(255,255,255,0.05)', borderRadius: '8px', fontSize: '12px', color: '#cbcdd4' }}
-            formatter={(value: number, name: string) => [`${value.toLocaleString('pt-BR')} Ð`, LEGEND_LABELS[name] ?? name]}
+            formatter={(value: number, name: string) => [`${formatDracmas(value)}`, LEGEND_LABELS[name] ?? name]}
           />
           <Legend
             verticalAlign="top"

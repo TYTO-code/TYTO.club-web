@@ -1,3 +1,4 @@
+import { formatDracmas } from '../utils/dracmas';
 import { collection, doc, getDocs, query, runTransaction, serverTimestamp, where } from 'firebase/firestore';
 import { db } from './firebase';
 import { createNotificationsForUsers } from './notificationService';
@@ -44,7 +45,7 @@ export async function checkAndNotifyScarcity(totalIssued: number, cap: number): 
 
   await createNotificationsForUsers(uids, {
     title: `Alerta de Escassez — ${Math.round(crossedThreshold * 100)}% do teto`,
-    message: `A oferta global de Dracmas atingiu ${Math.round(ratio * 100)}% do teto monetário de ${cap.toLocaleString('pt-BR')} Ð.`,
+    message: `A oferta global de Dracmas atingiu ${Math.round(ratio * 100)}% do teto monetário de ${formatDracmas(cap)}.`,
     type: 'critical',
   });
 }

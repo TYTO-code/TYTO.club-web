@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { useState } from 'react';
 import { CheckCircle2, XCircle, Loader2, Landmark, ScrollText } from 'lucide-react';
 import { useCountryLoans } from '../../hooks/useNationalLoans';
@@ -95,14 +96,14 @@ export default function LoanApprovalQueue({ countryCode, representativeUid, onAu
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="font-mono font-black text-emerald-400">{loan.principal.toLocaleString('pt-BR')} Ð</p>
-                  <p className="font-mono text-xs text-violet-400">+{loan.interestAmount.toLocaleString('pt-BR')} Ð juros</p>
+                  <p className="font-mono font-black text-emerald-400">{formatDracmas(loan.principal)}</p>
+                  <p className="font-mono text-xs text-violet-400">+{formatDracmas(loan.interestAmount)} juros</p>
                 </div>
               </div>
 
               <p className="text-xs text-slate-300 italic mb-2">"{loan.justification}"</p>
               <p className="text-[11px] text-slate-500 font-mono mb-3">
-                Total a retornar: {loan.totalDue.toLocaleString('pt-BR')} Ð · Vencimento: {formatDueDate(loan.dueDate)} · Taxa: {loan.interestRatePercent}%
+                Total a retornar: {formatDracmas(loan.totalDue)} · Vencimento: {formatDueDate(loan.dueDate)} · Taxa: {loan.interestRatePercent}%
               </p>
 
               {vetoingId === loan.id ? (

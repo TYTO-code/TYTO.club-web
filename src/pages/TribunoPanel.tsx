@@ -1,3 +1,4 @@
+import { formatDracmas } from '../utils/dracmas';
 import { useEffect, useMemo, useState } from 'react';
 import { Briefcase, Coins, FileText, Gavel, Landmark, LayoutDashboard, Loader2, Scale, ShieldOff, Trophy, UserPlus, Users, X } from 'lucide-react';
 import PanelSections from '../components/PanelSections';
@@ -306,16 +307,16 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
                         <div className="p-3 cmd-card">
                           <p className="text-[10px] uppercase tracking-widest text-slate-500">Saldo</p>
-                          <p className="neon-text text-lg font-black font-mono">{(pot?.balance ?? 0).toLocaleString('pt-BR')} Ð</p>
+                          <p className="neon-text text-lg font-black font-mono">{formatDracmas(pot?.balance ?? 0)}</p>
                         </div>
                         <div className="p-3 cmd-card">
                           <p className="text-[10px] uppercase tracking-widest text-slate-500">Reservado</p>
-                          <p className="text-lg font-black text-slate-300 font-mono">{(pot?.reserved ?? 0).toLocaleString('pt-BR')} Ð</p>
+                          <p className="text-lg font-black text-slate-300 font-mono">{formatDracmas(pot?.reserved ?? 0)}</p>
                         </div>
                         <div className="relative overflow-hidden bg-black/30 border border-emerald-500/10 rounded-lg p-3">
                           <p className="text-[10px] uppercase tracking-widest text-emerald-400">Disponível</p>
                           <p className="text-lg font-black text-emerald-300 font-mono">
-                            {((pot?.balance ?? 0) - (pot?.reserved ?? 0)).toLocaleString('pt-BR')} Ð
+                            {formatDracmas(((pot?.balance ?? 0) - (pot?.reserved ?? 0)))}
                           </p>
                           <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-yellow-300 bg-[length:200%_100%] animate-[holo-shift_6s_linear_infinite]" />
                         </div>
@@ -372,7 +373,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                                 <div>
                                   <p className="text-sm font-bold text-slate-200">
-                                    {request.amount.toLocaleString('pt-BR')} Ð
+                                    {formatDracmas(request.amount)}
                                     <span className="text-slate-500 font-normal"> - {request.justification}</span>
                                   </p>
                                   {request.status === 'vetoed' && request.vetoReason && (

@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { useState } from 'react';
 import { Gauge, Flame, Landmark, Lock, Coins } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
@@ -55,21 +56,21 @@ export default function SupplyHeadroomPanel({
       .filter((h) => h.dracmas > 0)
       .sort((a, b) => b.dracmas - a.dracmas)
       .slice(0, 50)
-      .map((h) => ({ label: h.name ?? h.id, value: `${h.dracmas.toLocaleString('pt-BR')} Ð` })),
+      .map((h) => ({ label: h.name ?? h.id, value: `${formatDracmas(h.dracmas)}` })),
     reserve: pots
       .filter((p) => p.balance > 0)
       .sort((a, b) => b.balance - a.balance)
-      .map((p) => ({ label: countryLabel(p.countryCode), value: `${p.balance.toLocaleString('pt-BR')} Ð` })),
+      .map((p) => ({ label: countryLabel(p.countryCode), value: `${formatDracmas(p.balance)}` })),
     locked: pots
       .filter((p) => p.reserved > 0)
       .sort((a, b) => b.reserved - a.reserved)
-      .map((p) => ({ label: countryLabel(p.countryCode), value: `${p.reserved.toLocaleString('pt-BR')} Ð` })),
+      .map((p) => ({ label: countryLabel(p.countryCode), value: `${formatDracmas(p.reserved)}` })),
     burned: burnEntries
       .slice()
       .sort((a, b) => b.sequence - a.sequence)
       .map((entry) => ({
         label: entry.reason,
-        value: `${entry.amount.toLocaleString('pt-BR')} Ð`,
+        value: `${formatDracmas(entry.amount)}`,
         onAuditLedger: () => onAuditLedger(entry.transactionId),
       })),
   };
@@ -94,9 +95,9 @@ export default function SupplyHeadroomPanel({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
         <div>
           <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Capacidade de Emissão (Headroom)</p>
-          <p className="text-4xl font-black text-emerald-400 font-mono">{headroom.toLocaleString('pt-BR')} Ð</p>
+          <p className="text-4xl font-black text-emerald-400 font-mono">{formatDracmas(headroom)}</p>
           <p className="text-xs text-slate-500 font-mono mt-1">
-            {(headroomRatio * 100).toFixed(1)}% do teto ainda disponível · {supply.totalIssued.toLocaleString('pt-BR')} / {supply.cap.toLocaleString('pt-BR')} Ð emitidos
+            {(headroomRatio * 100).toFixed(1)}% do teto ainda disponível · {supply.totalIssued.toLocaleString('pt-BR')} / {formatDracmas(supply.cap)} emitidos
           </p>
 
           <div className="mt-5 space-y-1.5">
@@ -111,7 +112,7 @@ export default function SupplyHeadroomPanel({
                   <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: bucket.color }} />
                   {bucket.name}
                 </span>
-                <span className="font-mono text-xs font-bold text-white">{bucket.value.toLocaleString('pt-BR')} Ð</span>
+                <span className="font-mono text-xs font-bold text-white">{formatDracmas(bucket.value)}</span>
               </button>
             ))}
           </div>
@@ -126,7 +127,7 @@ export default function SupplyHeadroomPanel({
                 ))}
               </Pie>
               <Tooltip
-                formatter={(value: number) => `${value.toLocaleString('pt-BR')} Ð`}
+                formatter={(value: number) => `${formatDracmas(value)}`}
                 contentStyle={{ background: '#0a0a0c', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }}
               />
             </PieChart>
@@ -135,7 +136,7 @@ export default function SupplyHeadroomPanel({
       </div>
 
       <p className="text-[10px] text-slate-600 font-mono mt-4">
-        Total dos 4 baldes: {composition.total.toLocaleString('pt-BR')} Ð - pode divergir do teto de 7B porque Circulante
+        Total dos 4 baldes: {formatDracmas(composition.total)} - pode divergir do teto de 7B porque Circulante
         inclui saldo emitido fora da CMT (ver docs/CMT_DASHBOARD.md).
       </p>
 

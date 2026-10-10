@@ -1,3 +1,4 @@
+import { formatDracmas } from '../utils/dracmas';
 import { collection, doc, increment, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { db, auth } from './firebase';
 import { API_URL } from './api';
@@ -110,7 +111,7 @@ export async function createPolisMission(input: CreatePolisMissionInput): Promis
 
     if (balance - reserved < input.rewardDracmas) {
       throw new Error(
-        `Saldo disponível insuficiente no orçamento da Polis (disponível: ${(balance - reserved).toLocaleString('pt-BR')} Ð).`
+        `Saldo disponível insuficiente no orçamento da Polis (disponível: ${formatDracmas(balance - reserved)}).`
       );
     }
 

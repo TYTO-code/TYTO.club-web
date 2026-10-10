@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { Scale, Landmark } from 'lucide-react';
 import { COUNTRY_OPTIONS } from '../../constants/countries';
 import type { DominatiumWeight } from '../../utils/councilFormulas';
@@ -41,11 +42,11 @@ export default function MandateHeader({ countryCode, weight, pot }: MandateHeade
           Pote Nacional
         </h3>
         <p className="neon-text-magenta text-4xl sm:text-5xl font-black font-mono leading-none">
-          {(pot?.balance ?? 0).toLocaleString('pt-BR')} Ð
+          {formatDracmas(pot?.balance ?? 0)}
         </p>
         <p className="text-xs text-slate-500 font-mono mt-3">
-          {(pot?.reserved ?? 0).toLocaleString('pt-BR')} Ð reservado em aprovações pendentes ·{' '}
-          <span className="text-slate-300">{available.toLocaleString('pt-BR')} Ð disponível</span>
+          {formatDracmas(pot?.reserved ?? 0)} reservado em aprovações pendentes ·{' '}
+          <span className="text-slate-300">{formatDracmas(available)} disponível</span>
         </p>
       </div>
     </div>

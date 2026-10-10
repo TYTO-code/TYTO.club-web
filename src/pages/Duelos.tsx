@@ -1,3 +1,4 @@
+import { formatDracmas } from '../utils/dracmas';
 import { useCallback, useEffect, useState } from 'react';
 import { Swords, Gavel, Trophy, Plus } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
@@ -141,7 +142,7 @@ export default function DuelosPage({ userData }: DuelosPageProps) {
 
   const handleConfirm = async (duel: Duel) => {
     const confirmed = await showConfirm(
-      `Confirmar a derrota e pagar ${duel.wagerAmount.toLocaleString('pt-BR')} Ð para ${nameOf(duel, duel.reportedWinnerId)}?`,
+      `Confirmar a derrota e pagar ${formatDracmas(duel.wagerAmount)} para ${nameOf(duel, duel.reportedWinnerId)}?`,
       { confirmLabel: 'Pagar' }
     );
     if (confirmed) {
@@ -245,7 +246,7 @@ export default function DuelosPage({ userData }: DuelosPageProps) {
             </span>
           </div>
           <p className="text-xs text-slate-400">
-            {describeType(duel)} · {duel.wagerAmount.toLocaleString('pt-BR')} Ð · {formatDate(duel)}
+            {describeType(duel)} · {formatDracmas(duel.wagerAmount)} · {formatDate(duel)}
           </p>
           <p className="text-xs text-slate-500 mt-1 line-clamp-2">{duel.rules}</p>
           {duel.reportedWinnerId && duel.status !== 'completed' && (

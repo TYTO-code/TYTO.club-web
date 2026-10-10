@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { useState } from 'react';
 import { Landmark, Loader2, Lock, ScrollText, ShieldAlert, User, X } from 'lucide-react';
 import { Dialog, DialogContent } from '../ui/dialog';
@@ -113,15 +114,15 @@ export default function CheckoutModal({
             <div className="p-4 bg-white/5 rounded-xl border border-white/5 mb-4 space-y-2 text-sm">
               <div className="flex justify-between text-slate-300">
                 <span>Subtotal</span>
-                <span className="font-mono">{amount.toLocaleString('pt-BR')} Ð</span>
+                <span className="font-mono">{formatDracmas(amount)}</span>
               </div>
               <div className="flex justify-between text-slate-400">
                 <span>Taxa da CMT ({MARKETPLACE_FEE_PERCENT}%)</span>
-                <span className="font-mono">{fee.toLocaleString('pt-BR')} Ð</span>
+                <span className="font-mono">{formatDracmas(fee)}</span>
               </div>
               <div className="flex justify-between text-white font-bold border-t border-white/10 pt-2">
                 <span>Total</span>
-                <span className="font-mono">{total.toLocaleString('pt-BR')} Ð</span>
+                <span className="font-mono">{formatDracmas(total)}</span>
               </div>
               <p className="text-[11px] text-slate-500 font-mono pt-1">{BILLING_CADENCE_LABEL[billingCadence]}</p>
             </div>
@@ -154,7 +155,7 @@ export default function CheckoutModal({
             {!canConfirm && !useNationalPot && (
               <div className="flex items-start gap-2 text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl p-3 mb-4">
                 <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
-                Saldo insuficiente: você tem {buyerBalance.toLocaleString('pt-BR')} Ð, precisa de {total.toLocaleString('pt-BR')} Ð.
+                Saldo insuficiente: você tem {formatDracmas(buyerBalance)}, precisa de {formatDracmas(total)}.
               </div>
             )}
             {error && <p className="text-xs text-rose-400 mb-4">{error}</p>}
@@ -199,7 +200,7 @@ export default function CheckoutModal({
               </div>
               <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Valor</p>
-                <p className="font-bold text-emerald-400 font-mono">{receipt.amount.toLocaleString('pt-BR')} Ð</p>
+                <p className="font-bold text-emerald-400 font-mono">{formatDracmas(receipt.amount)}</p>
               </div>
               <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Data</p>
@@ -233,7 +234,7 @@ export default function CheckoutModal({
             <div>
               <h2 className="text-lg font-bold text-white">Solicitação enviada</h2>
               <p className="text-sm text-slate-400 mt-1">
-                O pagamento de {total.toLocaleString('pt-BR')} Ð para "{itemName}" via Pote Nacional aguarda a
+                O pagamento de {formatDracmas(total)} para "{itemName}" via Pote Nacional aguarda a
                 aprovação do Representante do Dominatium.
               </p>
             </div>

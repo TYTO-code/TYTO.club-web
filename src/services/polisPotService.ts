@@ -1,3 +1,4 @@
+import { formatDracmas } from '../utils/dracmas';
 import {
   collection,
   doc,
@@ -89,7 +90,7 @@ export async function proposePolisBudgetRequest(input: ProposeInput): Promise<st
   if (conselheiroUids.length > 0) {
     await createNotificationsForUsers(conselheiroUids, {
       title: 'Solicitação de orçamento de Polis pendente',
-      message: `${input.proposedByName} solicitou ${input.amount.toLocaleString('pt-BR')} Ð pra ${input.polisName}. Sua aprovação é necessária em até 7 dias — sem decisão, é aprovada automaticamente.`,
+      message: `${input.proposedByName} solicitou ${formatDracmas(input.amount)} pra ${input.polisName}. Sua aprovação é necessária em até 7 dias — sem decisão, é aprovada automaticamente.`,
       type: 'alert',
     });
   }
@@ -119,7 +120,7 @@ async function settleApproval(requestRef: ReturnType<typeof doc>, decidedByUid: 
 
     if (balance - reserved < request.amount) {
       throw new Error(
-        `Saldo disponível insuficiente no Pote Nacional pra transferir (disponível: ${(balance - reserved).toLocaleString('pt-BR')} Ð).`
+        `Saldo disponível insuficiente no Pote Nacional pra transferir (disponível: ${formatDracmas(balance - reserved)}).`
       );
     }
 
@@ -162,7 +163,7 @@ export async function approvePolisBudgetRequest(requestId: string, approverUid: 
 
   await createNotificationsForUsers([result.request.proposedByUid], {
     title: 'Orçamento de Polis aprovado',
-    message: `Sua solicitação de ${result.request.amount.toLocaleString('pt-BR')} Ð pra ${result.request.polisName} foi aprovada.`,
+    message: `Sua solicitação de ${formatDracmas(result.request.amount)} pra ${result.request.polisName} foi aprovada.`,
     type: 'success',
   });
 
@@ -201,7 +202,7 @@ export async function vetoPolisBudgetRequest(
 
   await createNotificationsForUsers([result.request.proposedByUid], {
     title: 'Orçamento de Polis vetado',
-    message: `Sua solicitação de ${result.request.amount.toLocaleString('pt-BR')} Ð pra ${result.request.polisName} foi vetada: "${vetoReason}"`,
+    message: `Sua solicitação de ${formatDracmas(result.request.amount)} pra ${result.request.polisName} foi vetada: "${vetoReason}"`,
     type: 'alert',
   });
 
@@ -229,7 +230,7 @@ export async function resolvePolisBudgetRequestIfDue(requestId: string, triggere
 
   await createNotificationsForUsers([result.request.proposedByUid], {
     title: 'Orçamento de Polis aprovado automaticamente',
-    message: `Sua solicitação de ${result.request.amount.toLocaleString('pt-BR')} Ð pra ${result.request.polisName} venceu o prazo de 7 dias sem decisão do Conselho e foi aprovada automaticamente.`,
+    message: `Sua solicitação de ${formatDracmas(result.request.amount)} pra ${result.request.polisName} venceu o prazo de 7 dias sem decisão do Conselho e foi aprovada automaticamente.`,
     type: 'success',
   });
 

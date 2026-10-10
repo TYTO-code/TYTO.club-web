@@ -1,3 +1,4 @@
+import { formatDracmas } from '../utils/dracmas';
 import { addDoc, collection, doc, getDocs, query, runTransaction, serverTimestamp, where } from 'firebase/firestore';
 import { db } from './firebase';
 import { createNotificationsForUsers } from './notificationService';
@@ -102,7 +103,7 @@ export async function openEconomicDispute(
 
   await createNotificationsForUsers(notifiedRepresentativeUids, {
     title: 'Convocação de Voto — Disputa Econômica',
-    message: `${raisedBy.name} (${raisedBy.countryCode}) contestou uma emissão de ${targetCountryCode} (${targetEntry.amount.toLocaleString('pt-BR')} Ð). Decisão ordinária — maioria simples do peso votante.`,
+    message: `${raisedBy.name} (${raisedBy.countryCode}) contestou uma emissão de ${targetCountryCode} (${formatDracmas(targetEntry.amount)}). Decisão ordinária — maioria simples do peso votante.`,
     type: 'alert',
   });
 

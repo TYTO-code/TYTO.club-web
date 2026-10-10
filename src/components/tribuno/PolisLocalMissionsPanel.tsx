@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { useState } from 'react';
 import { Loader2, Target } from 'lucide-react';
 import { createPolisMission } from '../../services/polisMissionService';
@@ -49,7 +50,7 @@ export default function PolisLocalMissionsPanel({ polis, pot, missions, loading,
       return;
     }
     if (rewardDracmas > available) {
-      showAlert(`Excede o saldo disponível da Polis (${available.toLocaleString('pt-BR')} Ð).`, { type: 'warning' });
+      showAlert(`Excede o saldo disponível da Polis (${formatDracmas(available)}).`, { type: 'warning' });
       return;
     }
 
@@ -86,7 +87,7 @@ export default function PolisLocalMissionsPanel({ polis, pot, missions, loading,
       </h3>
       <p className="text-xs text-slate-500 mb-4">
         Pagas pelo orçamento da Polis - poder exclusivo do Tribuno, sem aprovação do Conselho (Art. 3º).
-        Disponível: <span className="text-emerald-400 font-mono">{available.toLocaleString('pt-BR')} Ð</span>.
+        Disponível: <span className="text-emerald-400 font-mono">{formatDracmas(available)}</span>.
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-3 mb-5">
@@ -198,7 +199,7 @@ export default function PolisLocalMissionsPanel({ polis, pot, missions, loading,
                 )}
               </div>
               <div className="text-right shrink-0">
-                <p className="font-mono font-black text-emerald-400">{mission.rewardDracmas.toLocaleString('pt-BR')} Ð</p>
+                <p className="font-mono font-black text-emerald-400">{formatDracmas(mission.rewardDracmas)}</p>
                 <p className="font-mono text-xs text-cyan-400">+{mission.rewardXp.toLocaleString('pt-BR')} XP</p>
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import type { BalancePoint } from '../../hooks/useMemberStatement';
 
@@ -41,7 +42,7 @@ export default function BalanceEvolutionChart({ points }: BalanceEvolutionChartP
             <YAxis stroke="#4b4b53" fontSize={10} axisLine={false} tickLine={false} width={56} />
             <Tooltip
               contentStyle={{ backgroundColor: '#111113', borderColor: 'rgba(255,255,255,0.05)', borderRadius: '8px', fontSize: '12px', color: '#cbcdd4' }}
-              formatter={(value: number) => [`${value.toLocaleString('pt-BR')} Ð`, 'Saldo']}
+              formatter={(value: number) => [`${formatDracmas(value)}`, 'Saldo']}
             />
             <Area type="monotone" dataKey="balance" stroke="#eab308" strokeWidth={2} fillOpacity={1} fill="url(#balanceGlow)" />
           </AreaChart>

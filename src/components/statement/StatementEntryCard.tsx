@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { Award, ArrowLeftRight, Receipt, Flame, Sparkles, RotateCcw, SearchCheck, Landmark } from 'lucide-react';
 import type { StatementEntry, StatementVisualType } from '../../types/statement';
 
@@ -69,7 +70,7 @@ export default function StatementEntryCard({ entry, onAudit }: StatementEntryCar
       <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 shrink-0">
         <span className={`text-lg font-black font-mono ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
           {isPositive ? '+' : ''}
-          {entry.signedAmount.toLocaleString('pt-BR')} Ð
+          {formatDracmas(entry.signedAmount)}
         </span>
         {entry.auditLink && onAudit && (
           <button

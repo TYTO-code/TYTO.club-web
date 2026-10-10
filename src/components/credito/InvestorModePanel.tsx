@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { useMemo, useState } from 'react';
 import { TrendingUp, Loader2, Landmark } from 'lucide-react';
 import { useProjectStats } from '../../hooks/useProjectStats';
@@ -175,9 +176,9 @@ export default function InvestorModePanel({ uid, name, countryCode, xp, tier, is
 
         <div className="p-4 mb-5 cmd-card">
           <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Limite de crédito calculado</p>
-          <p className="text-2xl font-black text-emerald-400 font-mono">{limit.toLocaleString('pt-BR')} Ð</p>
+          <p className="text-2xl font-black text-emerald-400 font-mono">{formatDracmas(limit)}</p>
           <p className="text-[11px] text-slate-500 font-mono mt-1">
-            Juros: {interestRate}% {isConselheiro && <span className="text-violet-400">(condição de Conselheiro)</span>} · Capado pelo saldo disponível do Pote ({potAvailable.toLocaleString('pt-BR')} Ð)
+            Juros: {interestRate}% {isConselheiro && <span className="text-violet-400">(condição de Conselheiro)</span>} · Capado pelo saldo disponível do Pote ({formatDracmas(potAvailable)})
           </p>
         </div>
 
@@ -219,9 +220,9 @@ export default function InvestorModePanel({ uid, name, countryCode, xp, tier, is
         </div>
 
         <div className="p-4 bg-violet-500/[0.06] border border-violet-500/20 rounded-lg mb-5 text-sm space-y-1.5 font-mono">
-          <div className="flex justify-between text-slate-300"><span>Valor solicitado</span><span>{totals.principal.toLocaleString('pt-BR')} Ð</span></div>
-          <div className="flex justify-between text-slate-400"><span>Juros ({interestRate}%)</span><span>{totals.interestAmount.toLocaleString('pt-BR')} Ð</span></div>
-          <div className="flex justify-between text-white font-bold border-t border-white/10 pt-1.5"><span>Total a retornar ao Pote</span><span>{totals.totalDue.toLocaleString('pt-BR')} Ð</span></div>
+          <div className="flex justify-between text-slate-300"><span>Valor solicitado</span><span>{formatDracmas(totals.principal)}</span></div>
+          <div className="flex justify-between text-slate-400"><span>Juros ({interestRate}%)</span><span>{formatDracmas(totals.interestAmount)}</span></div>
+          <div className="flex justify-between text-white font-bold border-t border-white/10 pt-1.5"><span>Total a retornar ao Pote</span><span>{formatDracmas(totals.totalDue)}</span></div>
           <div className="flex justify-between text-slate-400"><span>Data de Vencimento</span><span>{dueDate.toLocaleDateString('pt-BR')}</span></div>
         </div>
 
@@ -232,7 +233,7 @@ export default function InvestorModePanel({ uid, name, countryCode, xp, tier, is
               {installments.map((installment) => (
                 <div key={installment.installmentNumber} className="p-2 text-center cmd-card">
                   <p className="text-[10px] text-slate-500">Parcela {installment.installmentNumber}</p>
-                  <p className="text-xs font-mono text-slate-200">{installment.amount.toLocaleString('pt-BR')} Ð</p>
+                  <p className="text-xs font-mono text-slate-200">{formatDracmas(installment.amount)}</p>
                 </div>
               ))}
             </div>
@@ -259,7 +260,7 @@ export default function InvestorModePanel({ uid, name, countryCode, xp, tier, is
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-white truncate">{loan.projectName}</p>
                   <p className="text-[10px] text-slate-500 font-mono">
-                    {loan.totalDue.toLocaleString('pt-BR')} Ð · {STATUS_LABELS[loan.status] ?? loan.status}
+                    {formatDracmas(loan.totalDue)} · {STATUS_LABELS[loan.status] ?? loan.status}
                   </p>
                 </div>
               </div>

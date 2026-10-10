@@ -1,3 +1,4 @@
+import { formatDracmas } from '../utils/dracmas';
 import {
   collection,
   doc,
@@ -93,7 +94,7 @@ export async function proposeProtectionCredit(input: ProposeProtectionInput): Pr
   if (conselheiroUids.length > 0) {
     await createNotificationsForUsers(conselheiroUids, {
       title: 'Crédito de Proteção urgente',
-      message: `${input.borrowerName} está prestes a ser suspenso por saldo insuficiente e solicitou Crédito de Proteção (${PROTECTION_CREDIT_AMOUNT.toLocaleString('pt-BR')} Ð do Pote).`,
+      message: `${input.borrowerName} está prestes a ser suspenso por saldo insuficiente e solicitou Crédito de Proteção (${formatDracmas(PROTECTION_CREDIT_AMOUNT)} do Pote).`,
       type: 'critical',
     });
   }
@@ -148,7 +149,7 @@ export async function proposeProjectLoan(input: ProposeProjectLoanInput): Promis
   if (representativeUids.length > 0) {
     await createNotificationsForUsers(representativeUids, {
       title: 'Solicitação de Financiamento de Projeto',
-      message: `${input.borrowerName} propôs financiar "${input.projectName}" com ${totals.principal.toLocaleString('pt-BR')} Ð do Pote (+${totals.interestAmount.toLocaleString('pt-BR')} Ð de juros). Sua aprovação é necessária.`,
+      message: `${input.borrowerName} propôs financiar "${input.projectName}" com ${formatDracmas(totals.principal)} do Pote (+${formatDracmas(totals.interestAmount)} de juros). Sua aprovação é necessária.`,
       type: 'alert',
     });
   }
@@ -187,7 +188,7 @@ export async function approveLoan(loanId: string, approverUid: string): Promise<
 
     if (balance - reserved < loan.principal) {
       throw new Error(
-        `Saldo disponível insuficiente no Pote Nacional (disponível: ${(balance - reserved).toLocaleString('pt-BR')} Ð).`
+        `Saldo disponível insuficiente no Pote Nacional (disponível: ${formatDracmas(balance - reserved)}).`
       );
     }
 
@@ -217,7 +218,7 @@ export async function approveLoan(loanId: string, approverUid: string): Promise<
 
   await createNotificationsForUsers([result.loan.borrowerUid], {
     title: result.loan.kind === 'protection' ? 'Crédito de Proteção ativado' : 'Financiamento de Projeto aprovado',
-    message: `${result.loan.principal.toLocaleString('pt-BR')} Ð creditados. Total a devolver ao Pote: ${result.loan.totalDue.toLocaleString('pt-BR')} Ð — Data Acordada: ${formatDueDate(result.loan.dueDate)}.`,
+    message: `${formatDracmas(result.loan.principal)} creditados. Total a devolver ao Pote: ${formatDracmas(result.loan.totalDue)} — Data Acordada: ${formatDueDate(result.loan.dueDate)}.`,
     type: 'success',
   });
 
@@ -308,7 +309,7 @@ export async function repayLoan(loanId: string, executorUid: string): Promise<Lo
 
     if (borrowerBalance < loan.totalDue) {
       throw new Error(
-        `Saldo insuficiente do tomador para quitar (saldo: ${borrowerBalance.toLocaleString('pt-BR')} Ð, devido: ${loan.totalDue.toLocaleString('pt-BR')} Ð).`
+        `Saldo insuficiente do tomador para quitar (saldo: ${formatDracmas(borrowerBalance)}, devido: ${formatDracmas(loan.totalDue)}).`
       );
     }
 
@@ -358,7 +359,7 @@ export async function repayLoan(loanId: string, executorUid: string): Promise<Lo
 
   await createNotificationsForUsers([result.loan.borrowerUid], {
     title: 'Empréstimo quitado',
-    message: `Seu empréstimo de ${result.loan.principal.toLocaleString('pt-BR')} Ð foi quitado — ${result.loan.totalDue.toLocaleString('pt-BR')} Ð devolvidos ao Pote Nacional.`,
+    message: `Seu empréstimo de ${formatDracmas(result.loan.principal)} foi quitado — ${formatDracmas(result.loan.totalDue)} devolvidos ao Pote Nacional.`,
     type: 'success',
   });
 

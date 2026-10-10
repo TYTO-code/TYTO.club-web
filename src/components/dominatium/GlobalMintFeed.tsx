@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { Globe2, Gavel, ScrollText } from 'lucide-react';
 import { useGlobalMintFeed } from '../../hooks/useGlobalMintFeed';
 import { extractPotCountryCode } from '../../services/economicDisputeService';
@@ -46,7 +47,7 @@ export default function GlobalMintFeed({ myCountryCode, onOpenDispute, onAuditLe
                   <p className="text-xs text-slate-500 truncate max-w-md">{entry.reason}</p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  <span className="font-mono font-bold text-emerald-400">{entry.amount.toLocaleString('pt-BR')} Ð</span>
+                  <span className="font-mono font-bold text-emerald-400">{formatDracmas(entry.amount)}</span>
                   <button
                     type="button"
                     onClick={() => onAuditLedger(entry.transactionId)}

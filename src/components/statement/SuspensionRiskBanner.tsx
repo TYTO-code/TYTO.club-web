@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { AlertTriangle } from 'lucide-react';
 
 interface SuspensionRiskBannerProps {
@@ -21,7 +22,7 @@ export default function SuspensionRiskBanner({ dracmas, suspended }: SuspensionR
       <div>
         <p className="text-sm font-bold text-rose-300 uppercase tracking-wide">Risco de Suspensão Automática</p>
         <p className="text-xs text-rose-200/80 mt-1">
-          Seu saldo está negativo ({dracmas.toLocaleString('pt-BR')} Ð). O sistema suspende contas com
+          Seu saldo está negativo ({formatDracmas(dracmas)}). O sistema suspende contas com
           saldo negativo automaticamente - isso pode acontecer a qualquer momento.
         </p>
       </div>

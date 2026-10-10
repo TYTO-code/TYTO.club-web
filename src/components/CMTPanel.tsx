@@ -1,3 +1,4 @@
+import { formatDracmas } from '../utils/dracmas';
 import { useState, type FormEvent } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { Coins, Landmark, Flame, AlertTriangle, Loader2, Search, CheckCircle2, XCircle, ScrollText, ShieldCheck } from 'lucide-react';
@@ -313,7 +314,7 @@ export default function CMTPanel() {
                       <td className="py-2 pr-4 text-slate-200 font-bold">
                         {COUNTRY_OPTIONS.find((option) => option.code === entry.countryCode)?.label ?? entry.countryCode}
                       </td>
-                      <td className="py-2 pr-4 font-mono text-emerald-400">{entry.potBalance.toLocaleString('pt-BR')} Ð</td>
+                      <td className="py-2 pr-4 font-mono text-emerald-400">{formatDracmas(entry.potBalance)}</td>
                       <td className="py-2 pr-4 font-mono text-slate-300">{entry.potSharePercent.toFixed(1)}%</td>
                       <td className="py-2 pr-4 font-mono text-slate-400">
                         {entry.memberSharePercent.toFixed(1)}%
@@ -513,7 +514,7 @@ export default function CMTPanel() {
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-white truncate">{loan.borrowerName}</p>
                     <p className="text-xs text-slate-400">
-                      {COUNTRY_OPTIONS.find((option) => option.code === loan.countryCode)?.label ?? loan.countryCode} · {loan.totalDue.toLocaleString('pt-BR')} Ð
+                      {COUNTRY_OPTIONS.find((option) => option.code === loan.countryCode)?.label ?? loan.countryCode} · {formatDracmas(loan.totalDue)}
                     </p>
                   </div>
                   {vetoingLoanId !== loan.id && (
@@ -600,7 +601,7 @@ export default function CMTPanel() {
                     {loan.borrowerName} <span className="text-slate-500 font-normal">· {loan.kind === 'protection' ? 'Proteção' : loan.projectName}</span>
                   </p>
                   <p className="text-xs text-slate-400">
-                    Devido: {loan.totalDue.toLocaleString('pt-BR')} Ð
+                    Devido: {formatDracmas(loan.totalDue)}
                     {loan.status === 'defaulted' && <span className="text-rose-400"> · inadimplente</span>}
                     {loan.repaymentRequestedAt && <span className="text-emerald-400"> · sinalizado pelo tomador</span>}
                   </p>
@@ -653,12 +654,12 @@ export default function CMTPanel() {
             <div className="p-3 cmd-card">
               <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Saldo real (users.dracmas)</p>
               <p className="font-mono text-white font-bold">
-                {reconcileResult.realBalance === null ? '-' : `${reconcileResult.realBalance.toLocaleString('pt-BR')} Ð`}
+                {reconcileResult.realBalance === null ? '-' : `${formatDracmas(reconcileResult.realBalance)}`}
               </p>
             </div>
             <div className="p-3 cmd-card">
               <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Reconstruído do Ledger</p>
-              <p className="font-mono text-cyan-400 font-bold">{reconcileResult.reconstructedBalance.toLocaleString('pt-BR')} Ð</p>
+              <p className="font-mono text-cyan-400 font-bold">{formatDracmas(reconcileResult.reconstructedBalance)}</p>
             </div>
             <div className="p-3 cmd-card">
               <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">
@@ -667,7 +668,7 @@ export default function CMTPanel() {
               <p className="font-mono text-amber-400 font-bold">
                 {reconcileResult.realBalance === null
                   ? '-'
-                  : `${(reconcileResult.realBalance - reconcileResult.reconstructedBalance).toLocaleString('pt-BR')} Ð`}
+                  : `${formatDracmas(reconcileResult.realBalance - reconcileResult.reconstructedBalance)}`}
               </p>
             </div>
           </div>
@@ -707,7 +708,7 @@ export default function CMTPanel() {
                     </td>
                     <td className="py-2 pr-4 font-mono text-slate-300">{formatLedgerParty(entry.origin)}</td>
                     <td className="py-2 pr-4 font-mono text-slate-300">{formatLedgerParty(entry.destination)}</td>
-                    <td className="py-2 pr-4 font-mono text-white font-bold">{entry.amount.toLocaleString('pt-BR')} Ð</td>
+                    <td className="py-2 pr-4 font-mono text-white font-bold">{formatDracmas(entry.amount)}</td>
                     <td className="py-2 pr-4 text-slate-400 max-w-xs truncate" title={entry.reason}>{entry.reason}</td>
                   </tr>
                 ))}

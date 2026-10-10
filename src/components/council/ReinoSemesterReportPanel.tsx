@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { useEffect, useState } from 'react';
 import { FileText, Loader2 } from 'lucide-react';
 import { getSemesterBounds } from '../../utils/semester';
@@ -129,7 +130,7 @@ export default function ReinoSemesterReportPanel({ countryCode, currentUid, curr
               <p className="text-xs font-bold text-slate-200">{report.label}</p>
               <p className="text-xs text-slate-500 mt-1">
                 {report.stats.tribunosNomeadosCount} Tribunos nomeados · {report.stats.disputasJulgadasCount} disputas ·{' '}
-                {report.stats.poteRegiaoUsadoDracmas.toLocaleString('pt-BR')} Ð do Pote Régio
+                {formatDracmas(report.stats.poteRegiaoUsadoDracmas)} do Pote Régio
               </p>
             </div>
           ))}
