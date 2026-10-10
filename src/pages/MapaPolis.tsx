@@ -1,0 +1,167 @@
+import { useMemo, useState } from 'react';
+import { Globe2, Loader2, MapPin, Users } from 'lucide-react';
+import Navbars from '../components/navbars.tsx';
+import PolisGlobe, { type GlobeMarker } from '../components/map/PolisGlobe';
+import PolisCard from '../components/map/PolisCard';
+import { useUserData } from '../hooks/useUserData';
+import { usePolisPresence } from '../hooks/usePolisPresence';
+import { COUNTRY_OPTIONS } from '../constants/countries';
+import { polisCoordinates } from '../utils/globe';
+
+function countryName(code?: string): string {
+  const option = COUNTRY_OPTIONS.find((item) => item.code === code);
+  // O rótulo traz bandeira e sigla ("🇧🇷 Brasil (BR)"): para o texto corrido, só o nome.
+  return option ? option.label.replace(/^\S+\s/, '').replace(/\s\(\w+\)$/, '') : (code ?? '—');
+}
+
+/**
+ * Mapa das Pólis: cada ponto do globo é uma Pólis com pelo menos um membro. A lista ao lado é o
+ * caminho por teclado/leitor de tela e o único jeito de ler os dados no celular sem arrastar o globo.
+ */
+export default function MapaPolisPage() {
+  const { presence, loading, error } = usePolisPresence();
+  const { userData } = useUserData();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  const located = useMemo(
+    () =>
+      presence
+        .map((row) => ({ ...row, coords: polisCoordinates({ id: row.polis.id, countryCode: row.polis.countryCode, lat: row.polis.lat, lng: row.polis.lng }) }))
+        .sort((a, b) => b.members - a.members || a.polis.name.localeCompare(b.polis.name)),
+    [presence]
+  );
+
+  const maxMembers = Math.max(1, ...located.map((row) => row.members));
+  const markers: GlobeMarker[] = useMemo(
+    () =>
+      located
+        .filter((row) => row.coords)
+        .map((row) => ({ id: row.polis.id, lat: row.coords!.lat, lng: row.coords!.lng, weight: row.members / maxMembers })),
+    [located, maxMembers]
+  );
+
+  const totalMembers = located.reduce((sum, row) => sum + row.members, 0);
+  const countries = new Set(located.map((row) => row.polis.countryCode).filter(Boolean)).size;
+  const focusId = hoveredId ?? selectedId;
+  const focus = located.find((row) => row.polis.id === focusId);
+  const anyApproximate = located.some((row) => row.coords?.approximate);
+  const selected = located.find((row) => row.polis.id === selectedId) ?? null;
+
+  return (
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-amber-500/30">
+      <Navbars />
+
+      <main className="container mx-auto px-4 py-8 max-w-7xl">
+        <header className="mb-4 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-amber-300">TYTO · Presença global</p>
+            <h1 className="flex items-center gap-3 text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
+              <Globe2 className="w-7 h-7 text-amber-400" aria-hidden="true" /> Mapa das Pólis
+            </h1>
+          </div>
+          <dl className="flex gap-6 font-mono text-xs">
+            {[
+              ['Pólis ativas', located.length],
+              ['Membros', totalMembers],
+              ['Países', countries],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-[10px] uppercase tracking-widest text-slate-500">{label}</dt>
+                <dd className="text-xl font-black text-amber-300 tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </header>
+
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <section aria-label="Globo" className="relative h-[56vh] min-h-[340px] lg:h-[calc(100vh-14rem)] rounded-xl border border-cyan-500/15 bg-black/60 overflow-hidden">
+            <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(120,220,255,0.06),transparent_65%)]" />
+            {loading ? (
+              <div role="status" className="absolute inset-0 flex items-center justify-center gap-2 text-xs font-mono text-slate-400">
+                <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> Localizando as Pólis…
+              </div>
+            ) : (
+              <PolisGlobe
+                markers={markers}
+                selectedId={selectedId}
+                hoveredId={hoveredId}
+                onHover={setHoveredId}
+                onSelect={setSelectedId}
+                ariaLabel={`Globo com ${located.length} Pólis com membros, em ${countries} países. Use a lista ao lado para navegar.`}
+              />
+            )}
+
+            {focus && (
+              <div role="status" className="absolute left-3 bottom-3 max-w-[16rem] rounded-lg border border-amber-500/30 bg-black/80 backdrop-blur px-3 py-2 pointer-events-none">
+                <p className="text-sm font-black text-white truncate">{focus.polis.name}</p>
+                <p className="font-mono text-[11px] text-slate-400">
+                  {countryName(focus.polis.countryCode)} · {focus.members} {focus.members === 1 ? 'membro' : 'membros'}
+                </p>
+              </div>
+            )}
+            <p className="absolute right-3 bottom-3 hidden sm:block text-[10px] font-mono uppercase tracking-widest text-slate-600 pointer-events-none">
+              Arraste para girar · role para aproximar
+            </p>
+          </section>
+
+          <aside aria-label="Pólis com membros" className="rounded-xl border border-white/10 bg-white/[0.03] flex flex-col lg:h-[calc(100vh-14rem)]">
+            {selected && (
+              <PolisCard
+                polis={selected.polis}
+                members={selected.members}
+                countryName={countryName(selected.polis.countryCode)}
+                mine={userData?.polisId === selected.polis.id}
+                approximate={selected.coords?.approximate}
+                onClose={() => setSelectedId(null)}
+              />
+            )}
+            <h2 className="px-4 pt-4 pb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">Pólis com membros</h2>
+            {error && <p role="alert" className="mx-4 mb-2 text-xs text-rose-300">{error}</p>}
+            {!loading && located.length === 0 && !error && (
+              <p className="px-4 pb-4 text-sm text-slate-500">Nenhuma Pólis com membros ainda.</p>
+            )}
+            <ul className="flex-1 overflow-y-auto px-2 pb-2 space-y-1 max-h-72 lg:max-h-none">
+              {located.map((row) => {
+                const active = row.polis.id === selectedId;
+                return (
+                  <li key={row.polis.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(row.polis.id)}
+                      onMouseEnter={() => setHoveredId(row.polis.id)}
+                      onMouseLeave={() => setHoveredId(null)}
+                      aria-pressed={active}
+                      disabled={!row.coords}
+                      className={`w-full flex items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors disabled:opacity-40 ${
+                        active ? 'border-amber-500/50 bg-amber-500/10' : 'border-transparent hover:bg-white/5'
+                      }`}
+                    >
+                      <MapPin className={`w-4 h-4 shrink-0 ${active ? 'text-amber-300' : 'text-slate-500'}`} aria-hidden="true" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-bold text-white">{row.polis.name}</span>
+                        <span className="block truncate text-[11px] text-slate-500">
+                          {countryName(row.polis.countryCode)}
+                          {!row.coords && ' · sem localização'}
+                          {row.coords?.approximate && ' · posição aproximada'}
+                        </span>
+                      </span>
+                      <span className="flex items-center gap-1 font-mono text-xs font-bold text-amber-300 tabular-nums">
+                        <Users className="w-3.5 h-3.5" aria-hidden="true" /> {row.members}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {anyApproximate && (
+              <p className="border-t border-white/5 px-4 py-3 text-[11px] leading-relaxed text-slate-500">
+                Pólis sem cidade cadastrada aparecem perto do centro do país. O Conselheiro define a cidade no painel.
+              </p>
+            )}
+          </aside>
+        </div>
+      </main>
+    </div>
+  );
+}

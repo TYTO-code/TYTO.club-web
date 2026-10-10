@@ -1,0 +1,44 @@
+// Semeia no emulador do Firestore (porta 8080, projeto demo-tyto) Pólis e membros fictícios para
+// conferir o /mapa-polis. Uso: node semear-polis.cjs   (depois de `iniciar.sh` da skill verificar-visual)
+// Dados 100% sintéticos; nunca aponta para o Firebase real.
+const FS = 'http://127.0.0.1:8080/v1/projects/demo-tyto/databases/(default)/documents';
+const val = (v) => (typeof v === 'string' ? { stringValue: v } : typeof v === 'boolean' ? { booleanValue: v } : Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v });
+const put = (path, obj) =>
+  fetch(`${FS}/${path}`, {
+    method: 'PATCH',
+    headers: { 'content-type': 'application/json', Authorization: 'Bearer owner' },
+    body: JSON.stringify({ fields: Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, val(v)])) }),
+  });
+
+// [id, nome, país, membros, cidade?, lat?, lng?] — sem lat/lng, o mapa usa o centro do país (provisório).
+const POLIS = [
+  ['p-sp', 'Pólis São Paulo', 'BR', 5, 'São Paulo', -23.5475, -46.6361],
+  ['p-rj', 'Pólis Rio', 'BR', 3],
+  ['p-bsb', 'Pólis Brasília', 'BR', 2],
+  ['p-nyc', 'Pólis New York', 'US', 2, 'New York City', 40.7143, -74.006],
+  ['p-sf', 'Pólis Bay Area', 'US', 1],
+  ['p-lis', 'Pólis Lisboa', 'PT', 4, 'Lisbon', 38.7167, -9.1333],
+  ['p-mad', 'Pólis Madrid', 'ES', 1],
+  ['p-cas', 'Pólis Casablanca', 'MA', 2],
+  ['p-dub', 'Pólis Dublin', 'IE', 1],
+  ['p-lon', 'Pólis Londres', 'UK', 2],
+  ['p-vazia', 'Pólis Vazia (não deve aparecer)', 'BR', 0],
+];
+
+(async () => {
+  let n = 0;
+  for (const [id, name, countryCode, members, cityName, lat, lng] of POLIS) {
+    await put(`polis/${id}`, { name, countryCode, tribunoUid: id === 'p-lis' ? 'membro-9' : '', ...(lat !== undefined ? { cityName, lat, lng } : {}) });
+    for (let i = 0; i < members; i++) {
+      n += 1;
+      await put(`users/membro-${n}`, { uid: `membro-${n}`, name: `Membro ${n}`, polisId: id, tier: 'Neófito' });
+    }
+  }
+  // Cartão da Pólis: missões locais e um evento em andamento em Lisboa.
+  await put('polis_missions/m1', { polisId: 'p-lis', polisName: 'Pólis Lisboa', title: 'Mutirão de código', countryCode: 'PT' });
+  await put('polis_missions/m2', { polisId: 'p-lis', polisName: 'Pólis Lisboa', title: 'Aula aberta', countryCode: 'PT' });
+  const hoje = new Date();
+  const iso = (d) => d.toISOString().slice(0, 10);
+  await put('community_events/ev1', { type: 'hackathon', name: 'Hackathon Lisboa', scope: 'polis', polisId: 'p-lis', countryCode: 'PT', startDate: iso(new Date(hoje.getTime() - 86400000)), endDate: iso(new Date(hoje.getTime() + 5 * 86400000)), createdByUid: 'x', createdByName: 'X' });
+  console.log(`semeadas ${POLIS.length} Pólis e ${n} membros`);
+})();

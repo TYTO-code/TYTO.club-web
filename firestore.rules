@@ -899,16 +899,26 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Localização da Pólis no mapa (`/mapa-polis`): ou nenhum dos campos, ou lat/lng numéricos dentro da
+    // faixa válida (mais o nome da cidade, texto).
+    function validPolisLocation(data) {
+      return !data.keys().hasAny(['lat', 'lng', 'cityName']) ||
+        (data.get('lat', null) is number && data.get('lng', null) is number &&
+         data.lat >= -90 && data.lat <= 90 && data.lng >= -180 && data.lng <= 180 &&
+         data.get('cityName', '') is string);
+    }
+
     match /polis/{polisId} {
       allow read: if isAuthenticated();
       // Conselheiro cria Polis só no próprio reino (docs/POLIS.md Art. 4º §1º trata a criação
       // como ação do Conselho Régio sobre o próprio território, nunca cross-reino); admin cria
       // em qualquer país.
-      allow create: if isAdmin() || isConselheiroFor(request.resource.data.countryCode);
+      allow create: if (isAdmin() || isConselheiroFor(request.resource.data.countryCode)) &&
+        validPolisLocation(request.resource.data);
       // O Tribuno em exercício pode nomear/remover responsáveis operacionais locais —
       // poder exclusivo, sem aprovação do Conselho (docs/ADMINISTRACAO_POLIS.md Art. 2º §2º).
       // Restrito a esse único campo; tudo o mais (tribunoUid, name, countryCode) fica com o admin.
-      allow update: if isAdmin() ||
+      allow update: if (isAdmin() && validPolisLocation(request.resource.data)) ||
         (isAuthenticated() &&
          resource.data.tribunoUid == request.auth.uid &&
          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['operationalRoles']));

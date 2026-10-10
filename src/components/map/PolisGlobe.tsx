@@ -1,0 +1,267 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { arcPoints, hitTest, landDots, nearestEdges, project, rotate, shortestLngDelta, toVec, type ScreenPoint } from '../../utils/globe';
+
+export interface GlobeMarker {
+  id: string;
+  lat: number;
+  lng: number;
+  /** Tamanho relativo do ponto (0–1), pelo número de membros. */
+  weight: number;
+}
+
+interface PolisGlobeProps {
+  markers: GlobeMarker[];
+  selectedId: string | null;
+  hoveredId: string | null;
+  onHover: (id: string | null) => void;
+  onSelect: (id: string) => void;
+  /** Rótulo lido por leitores de tela (o canvas é uma imagem; a lista ao lado é o caminho por teclado). */
+  ariaLabel: string;
+}
+
+const AMBER = '255, 190, 40';
+const CYAN = '120, 220, 255';
+
+/**
+ * Globo de pontos (canvas 2D, sem biblioteca): continentes pontilhados, Pólis como pontos que pulsam,
+ * rede de arcos entre as mais próximas. Arrastar gira; solto, gira devagar sozinho (menos com
+ * `prefers-reduced-motion`); clicar numa Pólis centraliza nela.
+ */
+export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, onSelect, ariaLabel }: PolisGlobeProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const dots = useMemo(() => landDots(1.5), []);
+  const vectors = useMemo(() => markers.map((m) => toVec(m.lat, m.lng)), [markers]);
+  const edges = useMemo(() => nearestEdges(vectors, 2), [vectors]);
+
+  // Estado de animação fora do React: o laço de desenho lê daqui sem re-renderizar.
+  const state = useRef({
+    lat: 12,
+    lng: -40,
+    velocity: 0,
+    dragging: false,
+    lastX: 0,
+    lastY: 0,
+    moved: 0,
+    fly: null as null | { fromLat: number; fromLng: number; toLat: number; toLng: number; start: number },
+    screen: [] as ScreenPoint[],
+    zoom: 1,
+  });
+  const live = useRef({ markers, selectedId, hoveredId, vectors, edges });
+
+  useEffect(() => {
+    live.current = { markers, selectedId, hoveredId, vectors, edges };
+  }, [markers, selectedId, hoveredId, vectors, edges]);
+
+  // Centraliza na Pólis selecionada.
+  useEffect(() => {
+    const target = markers.find((m) => m.id === selectedId);
+    if (!target) return;
+    const s = state.current;
+    s.fly = { fromLat: s.lat, fromLng: s.lng, toLat: Math.max(-70, Math.min(70, target.lat)), toLng: target.lng, start: performance.now() };
+  }, [selectedId, markers]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let frame = 0;
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+
+    const draw = (now: number) => {
+      const s = state.current;
+      const { markers: ms, selectedId: sel, hoveredId: hov, vectors: vs, edges: es } = live.current;
+
+      // Movimento: voo até a Pólis > arrasto > giro lento.
+      if (s.fly) {
+        const t = Math.min(1, (now - s.fly.start) / (reduced ? 1 : 900));
+        const ease = 1 - Math.pow(1 - t, 3);
+        s.lat = s.fly.fromLat + (s.fly.toLat - s.fly.fromLat) * ease;
+        s.lng = s.fly.fromLng + shortestLngDelta(s.fly.fromLng, s.fly.toLng) * ease;
+        if (t >= 1) s.fly = null;
+      } else if (!s.dragging) {
+        if (Math.abs(s.velocity) > 0.001) {
+          s.lng += s.velocity;
+          s.velocity *= 0.95;
+        } else if (!reduced && !sel) {
+          s.lng += 0.06;
+        }
+      }
+      s.lng = ((((s.lng + 180) % 360) + 360) % 360) - 180;
+
+      const cx = width / 2;
+      const cy = height / 2;
+      const radius = Math.min(width, height) * 0.42 * s.zoom;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      // Brilho de atmosfera e contorno.
+      const glow = ctx.createRadialGradient(cx, cy, radius * 0.9, cx, cy, radius * 1.25);
+      glow.addColorStop(0, `rgba(${CYAN}, 0.10)`);
+      glow.addColorStop(1, `rgba(${CYAN}, 0)`);
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 1.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = `rgba(${CYAN}, 0.35)`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(${CYAN}, 0.12)`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 1.06, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Continentes: hemisfério da frente nítido; o de trás, só um fantasma (efeito de "vidro").
+      for (let i = 0; i < dots.length; i += 3) {
+        const v = rotate({ x: dots[i], y: dots[i + 1], z: dots[i + 2] }, s.lat, s.lng);
+        const x = cx + v.x * radius;
+        const y = cy - v.y * radius;
+        if (v.z > 0) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.25 + v.z * 0.6})`;
+          ctx.fillRect(x - 0.7, y - 0.7, 1.4, 1.4);
+        } else {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+          ctx.fillRect(x - 0.5, y - 0.5, 1, 1);
+        }
+      }
+
+      // Rede entre as Pólis.
+      ctx.lineWidth = 1;
+      for (const [a, b] of es) {
+        const va = vs[a];
+        const vb = vs[b];
+        if (!va || !vb) continue;
+        const points = arcPoints(va, vb, 20, 0.14).map((p) => rotate(p, s.lat, s.lng));
+        ctx.beginPath();
+        let pen = false;
+        for (const p of points) {
+          if (p.z <= 0) {
+            pen = false;
+            continue;
+          }
+          const sp = project(p, cx, cy, radius);
+          if (!pen) ctx.moveTo(sp.x, sp.y);
+          else ctx.lineTo(sp.x, sp.y);
+          pen = true;
+        }
+        ctx.strokeStyle = `rgba(${AMBER}, 0.35)`;
+        ctx.stroke();
+      }
+
+      // Pólis.
+      const screen: ScreenPoint[] = vs.map((v) => project(rotate(v, s.lat, s.lng), cx, cy, radius));
+      s.screen = screen;
+      const pulse = reduced ? 0.5 : (Math.sin(now / 450) + 1) / 2;
+      screen.forEach((p, index) => {
+        const marker = ms[index];
+        if (!marker) return;
+        const active = marker.id === sel || marker.id === hov;
+        const size = 2.6 + marker.weight * 3.4;
+        if (p.z <= 0) {
+          ctx.fillStyle = `rgba(${AMBER}, 0.12)`;
+          ctx.fillRect(p.x - 1, p.y - 1, 2, 2);
+          return;
+        }
+        const fade = Math.min(1, 0.4 + p.z);
+        ctx.strokeStyle = `rgba(${AMBER}, ${(0.5 - pulse * 0.4) * fade})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, size + 3 + pulse * 7, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = `rgba(${active ? '255, 255, 255' : AMBER}, ${fade})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, active ? size + 1.5 : size, 0, Math.PI * 2);
+        ctx.fill();
+        if (active) {
+          ctx.strokeStyle = `rgba(${AMBER}, 0.9)`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, size + 7, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      });
+
+      frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [dots]);
+
+  const local = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  };
+
+  return (
+    <canvas
+      ref={canvasRef}
+      role="img"
+      aria-label={ariaLabel}
+      className="w-full h-full touch-none select-none cursor-grab active:cursor-grabbing"
+      onPointerDown={(event) => {
+        const s = state.current;
+        const p = local(event);
+        s.dragging = true;
+        s.moved = 0;
+        s.lastX = p.x;
+        s.lastY = p.y;
+        s.velocity = 0;
+        s.fly = null;
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={(event) => {
+        const s = state.current;
+        const p = local(event);
+        if (s.dragging) {
+          const dx = p.x - s.lastX;
+          const dy = p.y - s.lastY;
+          s.moved += Math.abs(dx) + Math.abs(dy);
+          s.lng -= dx * 0.35;
+          s.lat = Math.max(-80, Math.min(80, s.lat + dy * 0.35));
+          s.velocity = -dx * 0.05;
+          s.lastX = p.x;
+          s.lastY = p.y;
+          return;
+        }
+        const index = hitTest(s.screen, p.x, p.y, 14);
+        const id = index >= 0 ? (live.current.markers[index]?.id ?? null) : null;
+        if (id !== live.current.hoveredId) onHover(id);
+      }}
+      onPointerUp={(event) => {
+        const s = state.current;
+        s.dragging = false;
+        if (s.moved < 5) {
+          const p = local(event);
+          const index = hitTest(s.screen, p.x, p.y, 16);
+          const marker = index >= 0 ? live.current.markers[index] : undefined;
+          if (marker) onSelect(marker.id);
+        }
+      }}
+      onPointerLeave={() => onHover(null)}
+      onWheel={(event) => {
+        state.current.zoom = Math.max(0.7, Math.min(1.6, state.current.zoom - event.deltaY * 0.001));
+      }}
+    />
+  );
+}

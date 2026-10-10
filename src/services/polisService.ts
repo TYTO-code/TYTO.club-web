@@ -1,15 +1,43 @@
 import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { openMandate } from './mandateService';
+import { isValidCoordinate } from '../utils/cities';
 import type { PolisOperationalRole } from '../types/polis';
 import type { MandateOrigin } from '../types/mandate';
 
-export async function createPolis(name: string, countryCode: string): Promise<void> {
+/** Onde a Pólis fica: a cidade e o ponto exato (graus). */
+export interface PolisLocation {
+  cityName: string;
+  lat: number;
+  lng: number;
+}
+
+function assertLocation(location: PolisLocation): void {
+  if (!location.cityName.trim() || !isValidCoordinate(location.lat, location.lng)) {
+    throw new Error('Escolha uma cidade válida para a Pólis.');
+  }
+}
+
+export async function createPolis(name: string, countryCode: string, location: PolisLocation): Promise<void> {
+  assertLocation(location);
   await addDoc(collection(db, 'polis'), {
     name,
     countryCode,
+    cityName: location.cityName.trim(),
+    lat: location.lat,
+    lng: location.lng,
     tribunoUid: null,
     createdAt: serverTimestamp(),
+  });
+}
+
+/** Define (ou corrige) a cidade de uma Pólis já existente — só admin/Conselheiro (regras do Firestore). */
+export async function setPolisLocation(polisId: string, location: PolisLocation): Promise<void> {
+  assertLocation(location);
+  await updateDoc(doc(db, 'polis', polisId), {
+    cityName: location.cityName.trim(),
+    lat: location.lat,
+    lng: location.lng,
   });
 }
 

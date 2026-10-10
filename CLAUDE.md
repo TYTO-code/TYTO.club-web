@@ -62,6 +62,10 @@ A generic registry pattern: the `DEV_TOOLS` array (id, name, description, icon, 
 
 `/leads` (`src/pages/Leads.tsx`, `src/services/leadsService.ts`) fala só com a `TYTO.club-API`, que repassa ao serviço Mercúrio. A página mostra contatos mascarados (revelar é uma ação registrada e limitada no backend) e perfis de busca agnósticos de setor (`alvo` + `filtros`); líder escolhe do catálogo, Conselheiro/admin define. O front não decide acesso: a API e o Firestore decidem.
 
+### Mapa das Pólis (`/mapa-polis`)
+
+Globo de pontos em canvas 2D, sem biblioteca (`src/components/map/PolisGlobe.tsx`; a matemática — projeção, pontilhado dos continentes, arcos, acerto de clique — é pura e testada em `src/utils/globe.ts`). Cada ponto é uma Pólis com pelo menos um membro (`usePolisPresence`: contagem agregada de `users` por `polisId`, sem baixar perfis). A Pólis é a **cidade**: o Conselheiro escolhe a cidade ao criá-la (`PolisCreateForm` + `CityPicker`; lista embutida em `src/data/cities.ts`, gerada por `scripts/gerar-cidades.mjs`, GeoNames CC BY 4.0, carregada sob demanda) e grava `cityName`/`lat`/`lng`; Pólis antigas são localizadas pelo botão "localizar" (`PolisLocation`). Sem coordenadas o ponto cai perto do centro do país (provisório). Selecionar uma Pólis abre o cartão (`PolisCard`, `usePolisCard`). A máscara terra/mar é `src/data/landMask.ts`, gerada por `scripts/gerar-mascara-terrestre.mjs` a partir do Natural Earth — não edite à mão. **Conceito, fases e decisões em aberto: `docs/MAPA_DAS_POLIS.md`** (leia antes de mexer); regras em `.claude/rules/mapa-das-polis.md`; passo a passo na skill `evoluir-mapa`; revisor `mapa-reviewer`.
+
 ### i18n
 
 `src/hooks/useTranslation.tsx` provides a `LanguageProvider`/`useTranslation` pair resolving `pt`/`en` from the user's `locale` field (fallback: browser language, default `en`). Strings live in `src/config/locales.ts`.
@@ -80,7 +84,7 @@ Dark "cyberpunk" theme used consistently across pages: near-black backgrounds (`
 
 ## Harness (`.claude/`)
 
-`rules/` (instruções por caminho: `escala-de-patentes`, `modais-e-layout`), `agents/site-reviewer.md` (revisor — use depois de mexer em constants, services, `firestore.rules` ou telas), `skills/verificar-visual` (sobe emuladores + Vite, entra com usuário de teste, captura desktop/celular e reporta erros — **use antes de dar uma tela por pronta**; scripts versionados em `scripts/`). Hooks: `gate-testes.sh` (`tsc -b` + `npm test` antes de commit/push; libera com aviso sem `node_modules`), `bloquear-segredos.py` (barra commit com segredo ou e-mail pessoal — o repositório pode ficar público; teste: `python3 .claude/hooks/test_bloquear_segredos.py`) e `require-skill-author.py`.
+`rules/` (instruções por caminho: `escala-de-patentes`, `modais-e-layout`, `mapa-das-polis`), `agents/site-reviewer.md` e `agents/mapa-reviewer.md`, `skills/evoluir-mapa` (como evoluir o mapa), (revisor — use depois de mexer em constants, services, `firestore.rules` ou telas), `skills/verificar-visual` (sobe emuladores + Vite, entra com usuário de teste, captura desktop/celular e reporta erros — **use antes de dar uma tela por pronta**; scripts versionados em `scripts/`). Hooks: `gate-testes.sh` (`tsc -b` + `npm test` antes de commit/push; libera com aviso sem `node_modules`), `bloquear-segredos.py` (barra commit com segredo ou e-mail pessoal — o repositório pode ficar público; teste: `python3 .claude/hooks/test_bloquear_segredos.py`) e `require-skill-author.py`.
 
 ## Note on root-level docs
 

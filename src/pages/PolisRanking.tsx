@@ -1,4 +1,4 @@
-import { AlertTriangle, BadgeCheck, Landmark, Loader2, Trophy } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, Globe2, Landmark, Loader2, Trophy } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import { usePolisIPPRanking } from '../hooks/usePolisIPPRanking';
 import { useReinoIPR } from '../hooks/useReinoIPR';
@@ -26,6 +26,9 @@ export default function PolisRankingPage() {
             Ranking de Prosperidade das Polis
           </h1>
         </div>
+        <a href="/mapa-polis" className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-300 hover:text-amber-200">
+          <Globe2 className="w-4 h-4" aria-hidden="true" /> Ver no mapa
+        </a>
         <p className="text-sm text-slate-500 mb-6">
           Índice de Prosperidade da Polis (IPP) - pública, tempo real, sem depender de nenhuma
           publicação do Conselho (<span className="font-mono">docs/ADMINISTRACAO_POLIS.md</span> Art. 9º §5º).
