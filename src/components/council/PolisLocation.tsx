@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MapPin } from 'lucide-react';
 import CityPicker from '../map/CityPicker';
 import { setPolisLocation } from '../../services/polisService';
 import type { Polis } from '../../types/polis';
-import type { City } from '../../utils/cities';
+import { loadCities, suggestCity, type City } from '../../utils/cities';
 import { useAlertModal } from '../AlertModalProvider';
 
 /**
@@ -15,7 +15,22 @@ export default function PolisLocation({ polis }: { polis: Polis }) {
   const [editing, setEditing] = useState(false);
   const [city, setCity] = useState<City | null>(null);
   const [saving, setSaving] = useState(false);
+  const [suggestion, setSuggestion] = useState<City | null>(null);
   const located = Number.isFinite(polis.lat) && Number.isFinite(polis.lng);
+
+  // Sugestão pelo nome da Pólis ("Pólis Lisboa" → Lisboa): só aparece como botão, nada é gravado sem confirmar.
+  useEffect(() => {
+    if (!editing) return;
+    let cancelled = false;
+    loadCities(polis.countryCode)
+      .then((cities) => {
+        if (!cancelled) setSuggestion(suggestCity(polis.name, cities));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [editing, polis.countryCode, polis.name]);
 
   const save = async () => {
     if (!city) return;
@@ -36,6 +51,11 @@ export default function PolisLocation({ polis }: { polis: Polis }) {
     return (
       <span className="flex flex-col gap-2 basis-full w-full sm:w-72 font-normal">
         <CityPicker label={`Cidade de ${polis.name}`} countryCode={polis.countryCode} value={city} onChange={setCity} disabled={saving} />
+        {suggestion && !city && (
+          <button type="button" onClick={() => setCity(suggestion)} className="text-left text-[11px] text-amber-300 underline decoration-dotted hover:text-amber-200">
+            Sugestão pelo nome: {suggestion.name} — usar
+          </button>
+        )}
         <span className="flex gap-2">
           <button type="button" disabled={!city || saving} onClick={() => void save()} className="px-3 h-8 rounded-md bg-red-600 hover:bg-red-500 disabled:opacity-40 text-white text-[10px] font-black uppercase tracking-widest">
             {saving ? 'Salvando…' : 'Salvar'}

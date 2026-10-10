@@ -51,6 +51,10 @@ export default function PolisCard({ polis, members, countryName, mine = false, a
           <dd className="mt-0.5 font-mono text-base font-black text-amber-300 tabular-nums">{loading ? '…' : (data?.localMissions ?? 0)}</dd>
         </div>
         <div className="col-span-2 rounded-lg bg-black/30 p-2">
+          <dt className="text-[10px] uppercase tracking-widest text-slate-500">Projetos</dt>
+          <dd className="mt-0.5 font-mono text-base font-black text-amber-300 tabular-nums">{loading ? '…' : (data?.projects ?? '—')}</dd>
+        </div>
+        <div className="col-span-2 rounded-lg bg-black/30 p-2">
           <dt className="flex items-center gap-1 text-[10px] uppercase tracking-widest text-slate-500"><Landmark className="w-3 h-3" aria-hidden="true" /> Tribuno</dt>
           <dd className="mt-0.5 text-sm font-bold text-white">
             {loading ? '…' : polis.tribunoUid ? (data?.tribunoName ?? 'Em exercício') : <span className="font-normal text-slate-500">Sem Tribuno por enquanto</span>}

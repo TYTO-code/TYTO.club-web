@@ -27,3 +27,23 @@ export function formatIsoDate(iso: string): string {
 export function pluralize(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
 }
+
+/** O líder de cada projeto (o primeiro `leader` dos `members`); projeto sem líder fica de fora. */
+export function projectLeaders(projects: Array<{ members?: Record<string, string> }>): string[] {
+  return projects.flatMap((project) => {
+    const leader = Object.entries(project.members ?? {}).find(([, role]) => role === 'leader')?.[0];
+    return leader ? [leader] : [];
+  });
+}
+
+/** Projetos de uma Pólis = os cujo líder pertence a ela (território derivado; docs/EMPRESAS.md Art. 7º §1º). */
+export function countProjectsOfPolis(leaders: string[], uidsInPolis: ReadonlySet<string>): number {
+  return leaders.filter((uid) => uidsInPolis.has(uid)).length;
+}
+
+/** Divide em blocos (o `in` do Firestore aceita até 30 valores). */
+export function chunk<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}

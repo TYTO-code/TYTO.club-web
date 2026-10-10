@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CommunityEvent } from '../types/communityEvent';
-import { formatIsoDate, pluralize, summarizePolisEvents } from './polisCard';
+import { chunk, countProjectsOfPolis, formatIsoDate, projectLeaders, pluralize, summarizePolisEvents } from './polisCard';
 
 const ev = (over: Partial<CommunityEvent>): CommunityEvent => ({
   id: 'e', type: 'hackathon', name: 'Evento', scope: 'polis', polisId: 'p1', startDate: '2026-10-01', endDate: '2026-10-31', createdByUid: 'u', createdByName: 'U', ...over,
@@ -36,5 +36,20 @@ describe('formatação', () => {
     expect(formatIsoDate('lixo')).toBe('lixo');
     expect(pluralize(1, 'membro', 'membros')).toBe('1 membro');
     expect(pluralize(0, 'membro', 'membros')).toBe('0 membros');
+  });
+});
+
+describe('projetos da Pólis', () => {
+  const projects = [{ members: { a: 'leader', b: 'partner' } }, { members: { c: 'leader' } }, { members: { a: 'leader' } }, { members: { d: 'partner' } }, {}];
+  it('pega o líder de cada projeto', () => {
+    expect(projectLeaders(projects)).toEqual(['a', 'c', 'a']);
+  });
+  it('conta os projetos cujo líder é da Pólis (um líder, dois projetos = dois)', () => {
+    expect(countProjectsOfPolis(projectLeaders(projects), new Set(['a']))).toBe(2);
+    expect(countProjectsOfPolis(projectLeaders(projects), new Set())).toBe(0);
+  });
+  it('chunk divide em blocos', () => {
+    expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
+    expect(chunk([], 30)).toEqual([]);
   });
 });

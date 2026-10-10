@@ -20,7 +20,7 @@ Depois, a mesma base serve a **recrutamento** e à **credibilidade pública** (v
 | Fase | Quem vê | O que entrega | Estado |
 |---|---|---|---|
 | 0 | membros | Globo de pontos; cada ponto é uma Pólis com ao menos um membro; lista acessível | **feito** (`claude/mapa-polis`) |
-| 1 | membros | **Localização exata da Pólis** (cidade, no ponto exato, definida pelo Conselheiro ao criá-la) + **cartão da Pólis** | **feito** (`claude/mapa-polis`); falta o número de projetos no cartão (ver §8) e migrar as Pólis antigas |
+| 1 | membros | **Localização exata da Pólis** (cidade, no ponto exato, definida pelo Conselheiro ao criá-la) + **cartão da Pólis** | **feito**, com número de projetos no cartão; Pólis antigas são localizadas pelo Conselheiro (botão "localizar", com sugestão pelo nome da Pólis) |
 | 2 | membros | **Motor de efeitos** modular (§4) + efeito de **missão concluída** + **conexão de desafio** (linha ativa até o desafio acabar) | **feito** (emissores: API `MapEventService` ao concluir missão; `TYTO-duel` `mapConnection.ts`) |
 | 3 | membros | **Camada de equipes**: cidades onde cada equipe tem clientes, por cor; ponto repartido quando há várias equipes; efeito de **cliente novo** (ponto acende na cor da equipe) | **feito** (`map_clients`, `mapTeams.ts`, `ProjectMapClients`) |
 | 4 | público | Versão aberta: **só pontos aproximados** onde há membros, sem detalhe (endpoint agregado na API) | **feito** (`GET /api/public/mapa` + `/mapa`) |
@@ -124,7 +124,7 @@ resto atrás de uma função pura/constante fácil de trocar e perguntam.
 | Dado | Fonte | Observação |
 |---|---|---|
 | Pólis (nome, país, Tribuno, **cidade e lat/lng**) | `polis/{id}` (`cityName`, `lat`, `lng`) | capturados na criação e validados nas regras do Firestore; Pólis antigas são localizadas pelo Conselheiro no painel |
-| Cartão da Pólis | `usePolisCard`: Tribuno (`users`), missões locais (`polis_missions`), eventos (`community_events`) | **número de projetos fica de fora**: o território do projeto é derivado do líder (`usePolisProjects` assina todos os `project_stats` e `users`, pesado demais para o mapa). Precisa de um contador agregado (ex.: na API) |
+| Cartão da Pólis | `usePolisCard`: Tribuno (`users`), missões locais (`polis_missions`), eventos (`community_events`) | `projects`: o território do projeto é derivado do líder (nada guardado). Ao selecionar a Pólis, lê `project_stats` uma vez, acha os líderes dela (consulta por blocos de 30 ids) e conta — `projectLeaders`/`countProjectsOfPolis` em `polisCard.ts`. Se o projeto crescer muito, vale um contador agregado na API |
 | Membros por Pólis | contagem agregada de `users.polisId` | `usePolisPresence` |
 | Posição | `lat`/`lng` da Pólis (exata). Sem elas, hoje: centro do país + deslocamento — **provisório** | remover o provisório quando todas tiverem cidade |
 | Continentes | `src/data/landMask.ts` (Natural Earth) | gerado por `scripts/gerar-mascara-terrestre.mjs` |
