@@ -44,5 +44,11 @@ const POLIS = [
   const agora = new Date().toISOString();
   await put('map_pulses/pulso1', { kind: 'mission_completed', at: { point: [38.7167, -9.1333] }, cityName: 'Lisbon', startedAt: { time: agora } });
   await put('map_connections/duel_1', { kind: 'duel', state: 'active', from: { point: [-23.5475, -46.6361] }, to: { point: [38.7167, -9.1333] }, startedAt: { time: agora }, endedAt: null });
+  // Camada de equipes: duas equipes em Lisboa (ponto repartido), uma em São Paulo e uma em New York.
+  const cliente = (id, team, nome, cidade, lat, lng) => put(`map_clients/${id}`, { projectId: team, teamId: team, teamName: nome, cityName: cidade, lat, lng, createdBy: 'x', createdAt: { time: '2026-01-01T00:00:00Z' } });
+  await cliente('k1', 'proj-a', 'Equipe Alfa', 'Lisbon', 38.7167, -9.1333);
+  await cliente('k2', 'proj-b', 'Equipe Beta', 'Lisbon', 38.7167, -9.1333);
+  await cliente('k3', 'proj-a', 'Equipe Alfa', 'São Paulo', -23.5475, -46.6361);
+  await cliente('k4', 'proj-b', 'Equipe Beta', 'New York City', 40.7143, -74.006);
   console.log(`semeadas ${POLIS.length} Pólis e ${n} membros`);
 })();

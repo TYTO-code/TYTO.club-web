@@ -51,6 +51,7 @@ const exe = execSync('ls -d /opt/pw-browsers/chromium*/chrome-linux/chrome | hea
     for (const rota of rotas.length ? rotas : ['/']) {
       erros.length = 0;
       await p.goto(SITE + rota); await p.waitForTimeout(Number(val('espera', 1500)));
+      if (val('clicar', '')) { await p.getByRole('button', { name: val('clicar', '') }).first().click(); await p.waitForTimeout(1500); }
       const rolagem = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       const arq = path.join(out, `${nome}${rota.replace(/\W+/g, '_') || '_home'}.png`);
       await p.screenshot({ path: arq, fullPage: true });

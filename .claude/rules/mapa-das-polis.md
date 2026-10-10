@@ -55,7 +55,7 @@ Invariantes:
   cliente.
 - **Camada de equipes** (§5): ponto repartido por cores via funções puras (`cityTeamBreakdown`, `pieSegments`);
   cor da equipe é função do id, num lugar só; nunca só cor (legenda/lista dizem o mesmo). **Cidade de cliente só
-  com opt-in do líder, por cliente** (P2) — padrão é não divulgar.
+  com opt-in do líder, por cliente** (P2) — padrão é não divulgar. Vive em `map_clients` (sem nome de cliente), nunca em `project_stats.clients`, que qualquer autenticado lê.
 - **Versão pública = só pontos, sem localização exata** (sem cartão, nome, contagem, conexão). O servidor
   devolve pontos **arredondados (~1°) e sem repetição**; o arredondamento é feito **no servidor**, nunca no
   navegador. A localização exata da cidade é só do mapa de membros.

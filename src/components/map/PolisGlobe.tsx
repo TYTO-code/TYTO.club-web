@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { drawEffect, type FxView } from './fx';
+import { igniteEffects, pieSegments, type MapClient, type TeamCity } from '../../utils/mapTeams';
 import { activeEffects, type GeoPoint, type MapEffect } from '../../utils/mapFx';
 import { arcPoints, hitTest, landDots, nearestEdges, project, rotate, shortestLngDelta, toVec, type ScreenPoint } from '../../utils/globe';
 
@@ -21,6 +22,10 @@ interface PolisGlobeProps {
   ariaLabel: string;
   /** Efeitos vivos (pulsos, conexões…); o motor decide o que ainda cabe na tela. */
   effects?: MapEffect[];
+  /** Camada de equipes: cidades com clientes, cada uma com as equipes presentes (ponto repartido por cor). */
+  teamCities?: TeamCity[];
+  /** Clientes divulgados: os recém-registrados acendem o ponto na cor da equipe (efeito `ignite`). */
+  clients?: MapClient[];
 }
 
 const AMBER = '255, 190, 40';
@@ -31,7 +36,7 @@ const CYAN = '120, 220, 255';
  * rede de arcos entre as mais próximas. Arrastar gira; solto, gira devagar sozinho (menos com
  * `prefers-reduced-motion`); clicar numa Pólis centraliza nela.
  */
-export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, onSelect, ariaLabel, effects = [] }: PolisGlobeProps) {
+export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, onSelect, ariaLabel, effects = [], teamCities, clients }: PolisGlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dots = useMemo(() => landDots(1.5), []);
   const vectors = useMemo(() => markers.map((m) => toVec(m.lat, m.lng)), [markers]);
@@ -50,11 +55,11 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
     screen: [] as ScreenPoint[],
     zoom: 1,
   });
-  const live = useRef({ markers, selectedId, hoveredId, vectors, edges, effects });
+  const live = useRef({ markers, selectedId, hoveredId, vectors, edges, effects, teamCities, clients });
 
   useEffect(() => {
-    live.current = { markers, selectedId, hoveredId, vectors, edges, effects };
-  }, [markers, selectedId, hoveredId, vectors, edges, effects]);
+    live.current = { markers, selectedId, hoveredId, vectors, edges, effects, teamCities, clients };
+  }, [markers, selectedId, hoveredId, vectors, edges, effects, teamCities, clients]);
 
   // Centraliza na Pólis selecionada.
   useEffect(() => {
@@ -88,7 +93,7 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
 
     const draw = (now: number) => {
       const s = state.current;
-      const { markers: ms, selectedId: sel, hoveredId: hov, vectors: vs, edges: es, effects: fx } = live.current;
+      const { markers: ms, selectedId: sel, hoveredId: hov, vectors: vs, edges: es, effects: fx, teamCities: teams, clients: teamClients } = live.current;
 
       // Movimento: voo até a Pólis > arrasto > giro lento.
       if (s.fly) {
@@ -202,8 +207,37 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
         }
       });
 
+      // Camada de equipes: cada cidade com clientes é um disco repartido entre as cores das equipes.
+      if (teams) {
+        for (const city of teams) {
+          const p = project(rotate(toVec(city.lat, city.lng), s.lat, s.lng), cx, cy, radius);
+          if (p.z <= 0) continue;
+          const fade = Math.min(1, 0.4 + p.z);
+          const r = 8;
+          ctx.globalAlpha = fade;
+          const segments = pieSegments(city.teams);
+          for (const seg of segments) {
+            ctx.fillStyle = seg.color;
+            ctx.beginPath();
+            if (segments.length > 1) ctx.moveTo(p.x, p.y);
+            ctx.arc(p.x, p.y, r, seg.start, seg.end);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      }
+
       // Efeitos (pulsos, conexões): por cima dos pontos.
-      if (fx.length > 0) {
+      const wallNow = Date.now();
+      const ignites = teamClients ? igniteEffects(teamClients, wallNow) : [];
+      const all = ignites.length > 0 ? [...fx, ...ignites] : fx;
+      if (all.length > 0) {
         const geo = (g: GeoPoint) => project(rotate(toVec(g.lat, g.lng), s.lat, s.lng), cx, cy, radius);
         const view: FxView = {
           radius,
@@ -211,8 +245,7 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
           project: geo,
           arc: (a, b) => arcPoints(toVec(a.lat, a.lng), toVec(b.lat, b.lng), 28, 0.18).map((p) => project(rotate(p, s.lat, s.lng), cx, cy, radius)),
         };
-        const wall = Date.now();
-        for (const effect of activeEffects(fx, wall)) drawEffect(ctx, effect, wall, view);
+        for (const effect of activeEffects(all, wallNow)) drawEffect(ctx, effect, wallNow, view);
       }
 
       frame = requestAnimationFrame(draw);

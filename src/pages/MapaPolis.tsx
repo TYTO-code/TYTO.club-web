@@ -7,6 +7,8 @@ import { useUserData } from '../hooks/useUserData';
 import { usePolisPresence } from '../hooks/usePolisPresence';
 import { useMapEffects } from '../hooks/useMapEffects';
 import { describeEffect } from '../utils/mapFx';
+import { useMapClients } from '../hooks/useMapClients';
+import { cityTeamBreakdown, teamLegend } from '../utils/mapTeams';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 import { polisCoordinates } from '../utils/globe';
 
@@ -24,6 +26,17 @@ export default function MapaPolisPage() {
   const { presence, loading, error } = usePolisPresence();
   const { userData } = useUserData();
   const effects = useMapEffects();
+  const { clients: mapClients } = useMapClients();
+  const [layer, setLayer] = useState<'polis' | 'teams'>('polis');
+  const [hiddenTeams, setHiddenTeams] = useState<ReadonlySet<string>>(new Set());
+  const legend = useMemo(() => teamLegend(mapClients), [mapClients]);
+  const teamCities = useMemo(() => cityTeamBreakdown(mapClients, hiddenTeams), [mapClients, hiddenTeams]);
+  const toggleTeam = (teamId: string) =>
+    setHiddenTeams((current) => {
+      const next = new Set(current);
+      if (!next.delete(teamId)) next.add(teamId);
+      return next;
+    });
   const activity = useMemo(() => effects.map((e) => ({ id: e.id, text: describeEffect(e) })).filter((a): a is { id: string; text: string } => !!a.text).slice(0, 5), [effects]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -78,6 +91,24 @@ export default function MapaPolisPage() {
           </dl>
         </header>
 
+        {legend.length > 0 && (
+          <div role="group" aria-label="Camada do mapa" className="mb-3 flex flex-wrap items-center gap-2">
+            {([['polis', 'Pólis'], ['teams', 'Clientes por equipe']] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={layer === id}
+                onClick={() => setLayer(id)}
+                className={`rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-widest transition-colors ${
+                  layer === id ? 'border-amber-500/60 bg-amber-500/10 text-amber-300' : 'border-white/10 text-slate-400 hover:bg-white/5'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
           <section aria-label="Globo" className="relative h-[56vh] min-h-[340px] lg:h-[calc(100vh-14rem)] rounded-xl border border-cyan-500/15 bg-black/60 overflow-hidden">
             <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(120,220,255,0.06),transparent_65%)]" />
@@ -87,12 +118,14 @@ export default function MapaPolisPage() {
               </div>
             ) : (
               <PolisGlobe
-                markers={markers}
+                markers={layer === 'polis' ? markers : []}
                 selectedId={selectedId}
                 hoveredId={hoveredId}
                 onHover={setHoveredId}
                 onSelect={setSelectedId}
                 effects={effects}
+                teamCities={layer === 'teams' ? teamCities : undefined}
+                clients={mapClients}
                 ariaLabel={`Globo com ${located.length} Pólis com membros, em ${countries} países. Use a lista ao lado para navegar.`}
               />
             )}
@@ -128,6 +161,30 @@ export default function MapaPolisPage() {
                   {activity.map((a) => (
                     <li key={a.id} className="truncate">{a.text}</li>
                   ))}
+                </ul>
+              </section>
+            )}
+            {layer === 'teams' && (
+              <section aria-label="Equipes" className="px-4 pt-4">
+                <h2 className="pb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">Equipes com clientes</h2>
+                <ul className="space-y-1">
+                  {legend.map((team) => {
+                    const hidden = hiddenTeams.has(team.teamId);
+                    return (
+                      <li key={team.teamId}>
+                        <button
+                          type="button"
+                          aria-pressed={!hidden}
+                          onClick={() => toggleTeam(team.teamId)}
+                          className={`w-full flex items-center gap-3 rounded-lg border px-3 py-2 text-left transition-opacity ${hidden ? 'opacity-40 border-transparent' : 'border-white/10'}`}
+                        >
+                          <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: team.color }} aria-hidden="true" />
+                          <span className="min-w-0 flex-1 truncate text-sm font-bold text-white">{team.teamName}</span>
+                          <span className="font-mono text-xs text-slate-400">{team.cities} {team.cities === 1 ? 'cidade' : 'cidades'}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               </section>
             )}
