@@ -48,7 +48,8 @@ documento), **pare e pergunte**.
 - `connection`: arco com luz percorrendo em laço (reuse `arcPoints`), cor vinda do efeito; `prefers-reduced-motion`
   → linha estática.
 - Fonte: leitura de `map_events` (só membros). Quem **escreve** é o servidor (API/serviço de Duelos), com cidade
-  + tipo + cor, **sem nomes**. Antes: responder P4/P5.
+  + tipo + cor, **sem nomes**. Decidido: o serviço de **Duelos emite** o evento do desafio e o mapa só lê (P4);
+  efeitos de **todas** as Pólis (P5).
 
 ### Missão concluída e conexão de desafio (fase 2)
 - Missão concluída → `pulse` na cidade da Pólis do membro (sem nome). Desafio → `connection` entre as cidades
@@ -62,8 +63,8 @@ documento), **pare e pergunte**.
 - Desenhe o ponto como pizza (segmentos nas cores das equipes); alternância "Pólis" ↔ "Clientes por equipe" e
   legenda com liga/desliga **acessível** (botão `aria-pressed`, lista textual equivalente — não só cor).
 - `ignite`: cliente novo acende o ponto na cor da equipe.
-- **Pré-requisitos:** cidade no cadastro do cliente (P3) e **consentimento do líder** para divulgar (P2). Sem
-  consentimento, a cidade não entra na camada.
+- **Pré-requisitos:** cidade no cadastro do cliente (P3, a confirmar) e **opt-in do líder por cliente** (P2;
+  padrão = não divulgar). Sem opt-in, a cidade não entra na camada.
 
 ### Pulsos de atividade — resumo (fase 2)
 - Um pulso é `{ lat, lng, tipo, em }` **sem nome nem horário exato** (§5). Quem emite o pulso é um evento
@@ -80,13 +81,16 @@ documento), **pare e pergunte**.
 ### Localização exata da Pólis (fase 1 — decidido)
 - A Pólis é a **cidade**, no ponto exato. O **Conselheiro** informa a cidade ao criar a Pólis (o formulário em
   `AdminPanel`/`createPolis` ganha o campo; hoje só pede nome e país).
-- Fonte de cidades com coordenadas: lista embutida, sem serviço externo (P6); busca por nome com
-  `lat`/`lng`. **Não** chute cidade a partir do nome da Pólis.
+- Fonte de cidades com coordenadas (**P6, a confirmar**): hoje o site tem a lista de **Pólis** (nome + país), não
+  de cidades com `lat`/`lng`. Proposta: lista embutida gerada por script versionado (como a máscara de terra),
+  sem serviço externo; busca por nome devolvendo `lat`/`lng`. **Não** chute cidade a partir do nome da Pólis.
 - Pólis antigas sem coordenadas: o Conselheiro completa; até lá, o centro do país é provisório e a lista as
   marca "sem localização exata". Migração dos documentos existentes é tarefa à parte.
 
 ### Versão pública (fase 4) — só pontos
-- Decidido: **apenas pontos de origem**, sem detalhe. Rota pública sem login, **sem usar `users`/`polis` direto**: consome um endpoint agregado da API
+- Decidido: **apenas pontos onde há membros, sem localização exata** (P1): o endpoint arredonda para uma grade
+  de ~1° e remove repetidos; função pura `coarsePoints(polis)` testada (dois pontos na mesma célula viram um;
+  nada de contagem; coordenada nunca sai exata). Rota pública sem login, **sem usar `users`/`polis` direto**: consome um endpoint agregado da API
   (`GET /api/public/mapa`) que já devolve só país/região, contagem e Pólis acima do limite mínimo (D).
 - Teste do limite mínimo no servidor (função pura) — é a defesa de privacidade, não o filtro do navegador.
 - Sem dado individual, sem horário exato, sem nomes. Revisar com `mapa-reviewer` e `security-review`.

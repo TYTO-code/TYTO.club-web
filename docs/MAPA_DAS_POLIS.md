@@ -23,7 +23,7 @@ Depois, a mesma base serve a **recrutamento** e à **credibilidade pública** (v
 | 1 | membros | **Localização exata da Pólis** (cidade, no ponto exato, definida pelo Conselheiro ao criá-la) + **cartão da Pólis** | a fazer |
 | 2 | membros | **Motor de efeitos** modular (§4) + efeito de **missão concluída** + **conexão de desafio** (linha ativa até o desafio acabar) | a fazer |
 | 3 | membros | **Camada de equipes**: cidades onde cada equipe tem clientes, por cor; ponto repartido quando há várias equipes; efeito de **cliente novo** (ponto acende na cor da equipe) | a fazer |
-| 4 | público | Versão aberta: **só pontos** de origem dos membros, sem detalhe | a fazer; ver §6 |
+| 4 | público | Versão aberta: **só pontos aproximados** onde há membros, sem detalhe (endpoint agregado na API) | a fazer; ver §6 |
 
 ## 3. Decisões tomadas
 
@@ -33,8 +33,8 @@ Depois, a mesma base serve a **recrutamento** e à **credibilidade pública** (v
   da Pólis, **no ponto exato** (lat/lng da cidade) — não o centro do país.
 - **Quem localiza:** o **Conselheiro**, que já é quem cria as Pólis e atribui as pessoas; a localização entra
   no mesmo fluxo de criação (hoje a criação só pede nome e país). O Tribuno não altera a localização.
-- **Versão pública: apenas pontos** mostrando a origem dos membros. Sem cartão, sem nomes, sem contagem, sem
-  detalhe. (Resta o risco do §6-P1.)
+- **Versão pública: apenas pontos** mostrando onde há membros, **sem localização exata** (pontos arredondados
+  no servidor, ver §6-P1). Sem cartão, nomes, contagem ou conexões.
 - **O que o pulso mostra: missão concluída** (sem nome da pessoa). Além dele, o mapa mostra **conexões entre
   Pólis** (§4) e **clientes por equipe** (§5).
 - **Contagem agregada** de membros por Pólis (nunca baixar perfis para contar).
@@ -88,17 +88,24 @@ cidade, o ponto **acende com a cor dela**.
 - **Dado que falta:** hoje o cliente do projeto (`clients`) não tem cidade. É preciso um campo de **cidade**
   (ponto exato) no cadastro do cliente — e **o líder decide se a cidade é divulgada** (§6-P2).
 
-## 6. Em aberto — precisa de decisão antes da fase indicada
+## 6. Decisões de privacidade e dados (resolvidas) e o que segue em aberto
+
+**Resolvidas:**
+
+| # | Decisão |
+|---|---|
+| P1 | **Versão pública = só pontos, sem localização exata.** Mostra onde a TYTO tem membros, nada mais: sem cartão, nome, contagem, conexão nem cidade exata. O servidor devolve pontos **arredondados** (grade de ~1°, ≈ 100 km) e **sem repetição**, de modo que um ponto nunca identifica uma cidade pequena nem uma pessoa. A localização exata da cidade é só do mapa de **membros**. |
+| P2 | **Cidade de cliente:** divulgar exige **opt-in do líder do projeto, por cliente**; o padrão é **não divulgar**. |
+| P4 | **Desafio entre membros:** o **serviço de Duelos** (`TYTO-duel`) emite o evento (aberto → aceito → encerrado); o mapa só lê `map_events`. |
+| P5 | **Conexões e pulsos mostram todas as Pólis** (não só as do país do membro), sempre sem nomes. |
+| P7 | **A conexão não aparece na versão pública** (consequência de P1: público = só pontos). |
+
+**Em aberto / a confirmar:**
 
 | # | Pergunta | Antes de | Inclinação atual |
 |---|---|---|---|
-| P1 | Público mostra **todo ponto de origem**, mesmo cidade com 1 membro? Cidade exata + 1 membro quase localiza uma pessoa | fase 4 | esconder cidades com menos de 3 membros, ou arredondar o ponto para a região, no servidor |
-| P2 | **Divulgar a cidade de um cliente** exige consentimento? Quem autoriza (líder do projeto)? Há cláusula de confidencialidade? | fase 3 | opt-in do líder por cliente; padrão = não divulgar |
-| P3 | Quem **registra a cidade do cliente** (líder no cadastro do cliente) e de onde vem a lista de cidades (busca de cidade com coordenadas) | fase 3 | líder, com busca de cidade |
-| P4 | Qual o **evento exato** do desafio entre membros (abertura → aceito → encerrado) e onde ele vive hoje (`TYTO-duel`) | fase 2 | a API do serviço de Duelos emite o evento; o mapa só lê `map_events` |
-| P5 | O mapa de **membros** mostra conexões/pulsos de todas as Pólis ou só as do país do membro | fase 2 | todas (é o efeito "alcance"), sem nomes |
-| P6 | Fonte de **cidades com coordenadas** para o formulário (lista própria, geocodificação, serviço externo) — externo exige CSP | fase 1 | lista própria embutida de cidades (sem origem externa) |
-| P7 | A conexão aparece na versão **pública**? | fase 4 | não — o público vê só pontos |
+| P3 | Quem **registra a cidade do cliente**: o líder, no cadastro do cliente (com opt-in do P2) | fase 3 | líder; **a confirmar** |
+| P6 | **Fonte de cidades com coordenadas.** Foi dito que já existe uma lista no site. Verificado: existe a **lista de Pólis** (nome + país) no painel do Conselheiro e o formulário de criação (`AdminPanel`, `createPolis`), mas **não há lista de cidades com latitude/longitude** | fase 1 | confirmar o que é "a lista"; se for a de Pólis, falta o ponto exato da cidade — proposta: lista embutida de cidades (≥100 mil hab., Natural Earth/GeoNames, gerada por script versionado, sem serviço externo) para o Conselheiro escolher |
 
 Até serem respondidas, **agentes não decidem por conta própria**: implementam o que está decidido, deixam o
 resto atrás de uma função pura/constante fácil de trocar e perguntam.
@@ -109,7 +116,7 @@ resto atrás de uma função pura/constante fácil de trocar e perguntam.
 - O mapa de membros nunca mostra o que o resto do site esconde.
 - Dado novo para o mapa público passa por **endpoint agregado na API**, com as regras de omissão aplicadas **no
   servidor** (nunca só no navegador).
-- Cidade de cliente só aparece com o **consentimento** registrado (P2).
+- Cidade de cliente só aparece com o **opt-in do líder**, por cliente (P2); padrão = não divulgar.
 - Eventos (`map_events`) não carregam identificação de pessoa nem de cliente.
 
 ## 8. Dados

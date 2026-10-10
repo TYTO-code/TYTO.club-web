@@ -37,6 +37,8 @@ Invariantes:
   e pergunte.
 - **Localização exata.** A Pólis é a **cidade**, no ponto exato (`lat`/`lng`); quem define é o Conselheiro ao
   criá-la. O centro do país é provisório e deve sumir quando todas tiverem cidade.
+- **Conexões e pulsos mostram todas as Pólis** (P5), sem nomes. O evento de desafio é emitido pelo serviço de
+  Duelos; o mapa só lê `map_events` (P4).
 - **Efeitos são dados + motor** (`docs/MAPA_DAS_POLIS.md` §4): `pulse`, `connection`, `ignite`… Estilo é função
   pura de `(efeito, agora)` em `src/utils/mapFx.ts` (testada); o canvas só aplica. Efeito novo = tipo + estilo +
   desenhista, **sem mexer no laço principal**. Teto de efeitos simultâneos. A `connection` fica ativa até o fim
@@ -45,6 +47,8 @@ Invariantes:
   cliente.
 - **Camada de equipes** (§5): ponto repartido por cores via funções puras (`cityTeamBreakdown`, `pieSegments`);
   cor da equipe é função do id, num lugar só; nunca só cor (legenda/lista dizem o mesmo). **Cidade de cliente só
-  com consentimento do líder** (P2) — padrão é não divulgar.
-- **Versão pública = só pontos** (sem cartão, nome, contagem, conexão). Regras de omissão no servidor.
+  com opt-in do líder, por cliente** (P2) — padrão é não divulgar.
+- **Versão pública = só pontos, sem localização exata** (sem cartão, nome, contagem, conexão). O servidor
+  devolve pontos **arredondados (~1°) e sem repetição**; o arredondamento é feito **no servidor**, nunca no
+  navegador. A localização exata da cidade é só do mapa de membros.
 - Pólis sem posição conhecida não é plotada (aparece na lista como "sem localização"); nunca chutar coordenada.

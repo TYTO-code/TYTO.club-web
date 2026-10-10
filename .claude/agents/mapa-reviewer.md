@@ -27,10 +27,11 @@ Você revisa, nunca escreve. Leia o diff e reporte; não corrija. Contexto: `doc
 9. **Efeitos e motor.** Efeito novo desenhado dentro do laço em vez de tipo + estilo puro + desenhista? Falta
    teste do ciclo de vida (`connection` ativa até `endedAt`, expiração, teto)? Evento com nome de pessoa ou de
    cliente? Fonte de eventos que não seja `map_events` escrito pelo servidor?
-10. **Camada de equipes.** Cidade de cliente exibida sem consentimento do líder? Cor só como informação (sem
+10. **Camada de equipes.** Cidade de cliente exibida sem opt-in do líder (padrão = não divulgar)? Cor só como informação (sem
     legenda/lista equivalente)? Cor da equipe calculada fora do lugar único? Ponto repartido sem limite de
     segmentos?
-11. **Versão pública.** Algo além de pontos (cartão, contagem, nome, conexão)? Omissão feita só no navegador?
+11. **Versão pública.** Algo além de pontos (cartão, contagem, nome, conexão)? Coordenada exata saindo do
+    servidor (deve ser arredondada, ~1°, sem repetição)? Arredondamento/omissão feitos só no navegador?
 12. **Máscara.** `landMask.ts` editado à mão em vez de gerado?
 
 Reporte por severidade, citando arquivo:linha.
