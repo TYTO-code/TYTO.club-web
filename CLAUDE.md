@@ -64,7 +64,7 @@ A generic registry pattern: the `DEV_TOOLS` array (id, name, description, icon, 
 
 ### Mapa das Pólis (`/mapa-polis`)
 
-Globo de pontos em canvas 2D, sem biblioteca (`src/components/map/PolisGlobe.tsx`; a matemática — projeção, pontilhado dos continentes, arcos, acerto de clique — é pura e testada em `src/utils/globe.ts`). Cada ponto é uma Pólis com pelo menos um membro (`usePolisPresence`: contagem agregada de `users` por `polisId`, sem baixar perfis). A Pólis pode ter `lat`/`lng` no documento; sem eles o ponto cai perto do centro do país (`COUNTRY_CENTROIDS`). A máscara terra/mar é `src/data/landMask.ts`, gerada por `scripts/gerar-mascara-terrestre.mjs` a partir do Natural Earth — não edite à mão.
+Globo de pontos em canvas 2D, sem biblioteca (`src/components/map/PolisGlobe.tsx`; a matemática — projeção, pontilhado dos continentes, arcos, acerto de clique — é pura e testada em `src/utils/globe.ts`). Cada ponto é uma Pólis com pelo menos um membro (`usePolisPresence`: contagem agregada de `users` por `polisId`, sem baixar perfis). A Pólis pode ter `lat`/`lng` no documento; sem eles o ponto cai perto do centro do país (`COUNTRY_CENTROIDS`). A máscara terra/mar é `src/data/landMask.ts`, gerada por `scripts/gerar-mascara-terrestre.mjs` a partir do Natural Earth — não edite à mão. **Conceito, fases e decisões em aberto: `docs/MAPA_DAS_POLIS.md`** (leia antes de mexer); regras em `.claude/rules/mapa-das-polis.md`; passo a passo na skill `evoluir-mapa`; revisor `mapa-reviewer`.
 
 ### i18n
 
@@ -84,7 +84,7 @@ Dark "cyberpunk" theme used consistently across pages: near-black backgrounds (`
 
 ## Harness (`.claude/`)
 
-`rules/` (instruções por caminho: `escala-de-patentes`, `modais-e-layout`), `agents/site-reviewer.md` (revisor — use depois de mexer em constants, services, `firestore.rules` ou telas), `skills/verificar-visual` (sobe emuladores + Vite, entra com usuário de teste, captura desktop/celular e reporta erros — **use antes de dar uma tela por pronta**; scripts versionados em `scripts/`). Hooks: `gate-testes.sh` (`tsc -b` + `npm test` antes de commit/push; libera com aviso sem `node_modules`), `bloquear-segredos.py` (barra commit com segredo ou e-mail pessoal — o repositório pode ficar público; teste: `python3 .claude/hooks/test_bloquear_segredos.py`) e `require-skill-author.py`.
+`rules/` (instruções por caminho: `escala-de-patentes`, `modais-e-layout`, `mapa-das-polis`), `agents/site-reviewer.md` e `agents/mapa-reviewer.md`, `skills/evoluir-mapa` (como evoluir o mapa), (revisor — use depois de mexer em constants, services, `firestore.rules` ou telas), `skills/verificar-visual` (sobe emuladores + Vite, entra com usuário de teste, captura desktop/celular e reporta erros — **use antes de dar uma tela por pronta**; scripts versionados em `scripts/`). Hooks: `gate-testes.sh` (`tsc -b` + `npm test` antes de commit/push; libera com aviso sem `node_modules`), `bloquear-segredos.py` (barra commit com segredo ou e-mail pessoal — o repositório pode ficar público; teste: `python3 .claude/hooks/test_bloquear_segredos.py`) e `require-skill-author.py`.
 
 ## Note on root-level docs
 
