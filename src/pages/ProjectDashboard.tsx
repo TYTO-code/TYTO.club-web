@@ -19,6 +19,7 @@ import ProjectDashboardTabs from '../components/project-dashboard/ProjectDashboa
 import { useTranslation } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
 import { calculateProjectIpt } from '../utils/companyTier';
+import { formatBRL } from '../utils/projectDashboardFormat';
 
 export interface ProjectStatsWithId extends ProjectStats {
   id: string;
@@ -217,16 +218,15 @@ export default function ProjectDashboard() {
     const financials = effectiveProject?.financials || { mrr: 0, arr: 0, growth: 0, burnRate: 0, runwayMonths: 0 };
     const productMetrics = effectiveProject?.productMetrics || { dau: 0, mau: 0, retentionRate: 0, churnRate: 0 };
     const safeUsersCount = users?.length || 0;
-    const currency = locale === 'en' ? 'en-US' : 'pt-BR';
-
+    
     return [
-      { title: t.projectDashboard.mrr, val: `R$ ${(financials.mrr || 0).toLocaleString(currency)}`, change: financials.growth ? `+${financials.growth}%` : '-', up: (financials.growth || 0) >= 0 },
-      { title: t.projectDashboard.arr, val: `R$ ${(financials.arr || 0).toLocaleString(currency)}`, change: t.projectDashboard.annual, up: true },
+      { title: t.projectDashboard.mrr, val: formatBRL(financials.mrr, locale), change: financials.growth ? `+${financials.growth}%` : '-', up: (financials.growth || 0) >= 0 },
+      { title: t.projectDashboard.arr, val: formatBRL(financials.arr, locale), change: t.projectDashboard.annual, up: true },
       { title: t.projectDashboard.health, val: `${effectiveProject?.healthScore ?? 0}/100`, change: t.projectDashboard.performance, up: (effectiveProject?.healthScore ?? 0) >= 70 },
       { title: t.projectDashboard.dau, val: `${productMetrics.dau || 0}`, change: `${t.projectDashboard.retention} ${productMetrics.retentionRate ?? 0}%`, up: (productMetrics.retentionRate ?? 0) >= 70 },
       { title: t.projectDashboard.team, val: `${effectiveProject?.teamSize ?? safeUsersCount}`, change: `${effectiveProject?.devsCount ?? 0} devs`, up: true },
       { title: t.projectDashboard.delivery, val: `${effectiveProject?.deliveryHealth ?? 0}/100`, change: locale === 'en' ? 'Delivery' : 'Entrega', up: (effectiveProject?.deliveryHealth ?? 0) >= 70 },
-      { title: t.projectDashboard.burnRate, val: `R$ ${(financials.burnRate || 0).toLocaleString(currency)}`, change: `${financials.runwayMonths ?? 0} ${t.projectDashboard.months}`, up: (financials.burnRate || 0) <= 30000 },
+      { title: t.projectDashboard.burnRate, val: formatBRL(financials.burnRate, locale), change: `${financials.runwayMonths ?? 0} ${t.projectDashboard.months}`, up: (financials.burnRate || 0) <= 30000 },
       { title: t.projectDashboard.criticalBugs, val: `${effectiveProject?.criticalBugsOpen ?? 0}`, change: t.projectDashboard.active, up: (effectiveProject?.criticalBugsOpen ?? 0) === 0 }
     ];
   }, [effectiveProject, users, locale, t]);
@@ -578,7 +578,12 @@ export default function ProjectDashboard() {
         <Navbars />
 
         <div className="flex flex-1 overflow-hidden">
-          <ProjectDashboardSidebar activeTab={activeTab} onTabChange={setActiveTab} />
+          <ProjectDashboardSidebar
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            userName={userData?.name || userData?.displayName}
+            userTier={userData?.tier}
+          />
 
           <div className="flex-1 flex flex-col overflow-y-auto">
             <ProjectDashboardHeader

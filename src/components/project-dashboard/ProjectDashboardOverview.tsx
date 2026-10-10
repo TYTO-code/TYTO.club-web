@@ -1,6 +1,7 @@
 import React from 'react';
-import { TrendingUp, DollarSign, Users, Kanban, Pencil, Save, X, Loader2, ShieldAlert } from 'lucide-react';
+import { DollarSign, Users, Kanban, Pencil, Save, X, Loader2, ShieldAlert } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
+import { formatPercent, leaderDisplayName } from '../../utils/projectDashboardFormat';
 import type { Mission } from '../../types/mission';
 import {
   ResponsiveContainer,
@@ -84,7 +85,10 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
     isSavingMetrics,
     metricsError,
   } = props;
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const en = locale === 'en';
+  const growth = activeProject?.financials?.growth;
+  const retention = activeProject?.productMetrics?.retentionRate;
 
   return (
     <>
@@ -93,9 +97,6 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           <div>
             <div className="flex justify-between items-center mb-4">
               <span className="hud-label text-cyan-400">{t.projectDashboard.health} Operacional</span>
-              <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 border border-emerald-500/20 flex items-center gap-1">
-                <TrendingUp className="w-3 h-3" /> +4.2%
-              </span>
             </div>
             <div className="flex items-baseline gap-2">
               <span className="neon-text text-5xl font-black tracking-tight">{activeProject?.healthScore ?? 0}</span>
@@ -107,9 +108,9 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           </div>
           <div className="holo-divider my-4 opacity-60" />
           <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-mono text-slate-400">
-            <div><p className="text-cyan-400 font-bold">96%</p><p>Growth</p></div>
-            <div><p className="text-cyan-400 font-bold">{activeProject?.deliveryHealth ?? 0}%</p><p>Delivery</p></div>
-            <div><p className="text-cyan-400 font-bold">94%</p><p>NPS</p></div>
+            <div><p className="text-cyan-400 font-bold">{formatPercent(growth)}</p><p>{en ? 'Growth' : 'Crescimento'}</p></div>
+            <div><p className="text-cyan-400 font-bold">{formatPercent(activeProject?.deliveryHealth)}</p><p>{en ? 'Delivery' : 'Entrega'}</p></div>
+            <div><p className="text-cyan-400 font-bold">{formatPercent(retention)}</p><p>{t.projectDashboard.retention}</p></div>
           </div>
         </div>
 
@@ -233,11 +234,11 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
               <Users className="w-4 h-4 text-cyan-400" />
               <h3 className="hud-label text-white">{t.projectDashboard.retention} & {t.projectDashboard.team}</h3>
             </div>
-            <span className="text-[10px] font-mono text-slate-500">Weekly traffic average</span>
+            <span className="text-[10px] font-mono text-slate-500">{en ? 'Weekly active users' : 'Usuários ativos por semana'}</span>
           </div>
           <div className="h-64">
             {productMetricsHistory.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs font-mono text-slate-600 border border-dashed border-cyan-500/10">Engagement metrics not found</div>
+              <div className="h-full flex items-center justify-center text-xs font-mono text-slate-600 border border-dashed border-cyan-500/10">{en ? 'No engagement metrics yet' : 'Nenhuma métrica de engajamento ainda'}</div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={productMetricsHistory} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -267,7 +268,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
         <div className="hud-panel-cyan p-6 flex flex-col gap-4">
           <div>
             <h3 className="hud-label text-cyan-400 mb-3">
-              <Kanban className="w-3.5 h-3.5" /> Project Stats
+              <Kanban className="w-3.5 h-3.5" /> {en ? 'Project data' : 'Dados do projeto'}
             </h3>
             <div className="space-y-3">
               <div className="p-3 bg-slate-950/60 border border-cyan-500/10">
@@ -277,16 +278,16 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
                   activeProject.status === 'Development' ? 'text-cyan-400' :
                   activeProject.status === 'Research' ? 'text-cyan-400' :
                   'text-slate-400'
-                }`}>{activeProject.status || 'Nenhum'}</p>
+                }`}>{activeProject.status || (en ? 'None' : 'Nenhum')}</p>
               </div>
               <div className="p-3 bg-slate-950/60 border border-cyan-500/10">
                 <p className="text-[9px] font-mono text-slate-500 uppercase">{t.projectDashboard.projectLead}</p>
-                <p className="text-sm font-bold text-white mt-1">{activeProject.leader || 'Nenhum'}</p>
+                <p className="text-sm font-bold text-white mt-1">{leaderDisplayName(teamMembers, activeProject.leader, en ? 'Not set' : 'Não informado')}</p>
               </div>
               <div className="p-3 bg-slate-950/60 border border-cyan-500/10">
-                <p className="text-[9px] font-mono text-slate-500 uppercase">ClickUp Integration</p>
+                <p className="text-[9px] font-mono text-slate-500 uppercase">{en ? 'ClickUp integration' : 'Integração com o ClickUp'}</p>
                 <p className={`text-sm font-bold mt-1 ${activeProject.clickupConnected ? 'text-cyan-400' : 'text-slate-500'}`}>
-                  {activeProject.clickupConnected ? '✓ Connected' : '✗ Not configured'}
+                  {activeProject.clickupConnected ? (en ? '✓ Connected' : '✓ Conectado') : (en ? '✗ Not configured' : '✗ Não configurado')}
                 </p>
               </div>
             </div>
@@ -299,11 +300,11 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
         <div className="p-6">
           <div className="flex items-center gap-2 mb-4">
             <ShieldAlert className="w-4 h-4 text-amber-400" />
-            <h3 className="hud-label text-amber-400">{t.projectDashboard.criticalBugs} Center</h3>
+            <h3 className="hud-label text-amber-400">{en ? `${t.projectDashboard.criticalBugs} center` : `Central de ${t.projectDashboard.criticalBugs}`}</h3>
           </div>
         <div className="space-y-2">
           {alerts.length === 0 ? (
-            <p className="text-[10px] font-mono text-slate-600 italic">Nenhum incidente ou anomalia operacional ativa.</p>
+            <p className="text-[10px] font-mono text-slate-600 italic">{en ? 'No active incidents or operational anomalies.' : 'Nenhum incidente ou anomalia operacional ativa.'}</p>
           ) : (
             alerts.map((alert: any, id: number) => (
               <div key={alert.id || id} className={`p-3.5 border flex items-center justify-between text-xs font-mono transition-all ${
