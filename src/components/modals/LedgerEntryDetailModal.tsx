@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { useEffect, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { ScrollText, X, Loader2, Lock } from 'lucide-react';
@@ -117,7 +118,7 @@ export default function LedgerEntryDetailModal({ transactionId, onClose }: Ledge
               </div>
               <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Valor</p>
-                <p className="font-bold text-emerald-400 font-mono">{entry.amount.toLocaleString('pt-BR')} Ð</p>
+                <p className="font-bold text-emerald-400 font-mono">{formatDracmas(entry.amount)}</p>
               </div>
               <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Origem</p>

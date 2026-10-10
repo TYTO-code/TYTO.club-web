@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { useState } from 'react';
 import { Activity, Gauge, TrendingUp, TrendingDown, PieChart as PieChartIcon } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
@@ -115,7 +116,7 @@ export default function EconomicHealthPanel({ velocity, tei, concentration, hist
           subtitle={`Top 1%: ${concentration.top1PctShare.toFixed(1)}% · Top 5%: ${concentration.top5PctShare.toFixed(1)}% · Top 10%: ${concentration.top10PctShare.toFixed(1)}%`}
           rows={concentration.topHolders.map((holder) => ({
             label: holder.name ?? holder.id,
-            value: `${holder.dracmas.toLocaleString('pt-BR')} Ð (${holder.share.toFixed(1)}%)`,
+            value: `${formatDracmas(holder.dracmas)} (${holder.share.toFixed(1)}%)`,
           }))}
           onClose={() => setShowConcentration(false)}
         />

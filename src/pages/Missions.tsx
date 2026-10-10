@@ -34,6 +34,7 @@ interface MissionsPageUser {
   tier?: string
   role?: string
   isLeader?: boolean
+  dracmas?: number
 }
 
 interface MissionsPageProps {
@@ -354,6 +355,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           leaderProjects={leaderProjectOptions}
+          balance={user?.dracmas}
           onMissionCreated={refreshMissions}
         />
       )}

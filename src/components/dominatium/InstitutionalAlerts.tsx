@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { useState } from 'react';
 import { AlertOctagon, Users, Gavel, ThumbsUp, ThumbsDown, Loader2 } from 'lucide-react';
 import { useTerritorialMismatch } from '../../hooks/useTerritorialMismatch';
@@ -56,7 +57,7 @@ export default function InstitutionalAlerts({ countryCode, representativeUid, su
           severity="critical"
           icon={AlertOctagon}
           title={`Escassez - ${(supplyRatio * 100).toFixed(1)}% do teto monetário`}
-          message={`Oferta global: ${supply.totalIssued.toLocaleString('pt-BR')} / ${supply.cap.toLocaleString('pt-BR')} Ð.`}
+          message={`Oferta global: ${supply.totalIssued.toLocaleString('pt-BR')} / ${formatDracmas(supply.cap)}.`}
         />
       )}
 
@@ -82,7 +83,7 @@ export default function InstitutionalAlerts({ countryCode, representativeUid, su
           <p className="text-xs text-slate-300">
             {dispute.raisedByName} ({dispute.raisedByCountryCode}) contestou uma emissão de{' '}
             <span className="font-bold text-white">{dispute.targetCountryCode}</span> -{' '}
-            {dispute.targetAmount.toLocaleString('pt-BR')} Ð.
+            {formatDracmas(dispute.targetAmount)}.
           </p>
           <p className="text-xs text-slate-500 italic mt-1">"{dispute.disputeReason}"</p>
           <p className="text-[10px] text-slate-600 font-mono mt-1 uppercase tracking-wider">

@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { useEffect, useState } from 'react';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { Handshake, Loader2, Sparkles, Star } from 'lucide-react';
@@ -161,7 +162,7 @@ export default function PolisFomentoPanel({ polisId, currentUid, currentName }: 
           </form>
           {investments.length > 0 && (
             <div className="mt-3 pt-3 border-t border-white/5 flex flex-col gap-1">
-              {investments.map((i) => <p key={i.id} className="text-xs text-slate-400">{i.projectTitle} - {i.amount.toLocaleString('pt-BR')} Ð</p>)}
+              {investments.map((i) => <p key={i.id} className="text-xs text-slate-400">{i.projectTitle} - {formatDracmas(i.amount)}</p>)}
             </div>
           )}
         </div>

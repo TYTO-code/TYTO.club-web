@@ -1,3 +1,4 @@
+import { formatDracmas } from '../utils/dracmas';
 import { Wallet, TrendingUp, TrendingDown, Minus, HandCoins, LineChart as LineChartIcon, Rocket } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import StatementPanel from '../components/StatementPanel';
@@ -44,7 +45,7 @@ export default function CarteiraDracmasPage({ userData }: CarteiraDracmasPagePro
 
           <div className="armored-panel p-5 sm:p-6">
             <p className="text-xs text-slate-400 uppercase tracking-widest mb-1">Saldo Atual</p>
-            <p className="neon-text-magenta neon-flicker text-4xl font-black">{dracmas.toLocaleString('pt-BR')} Ð</p>
+            <p className="neon-text-magenta neon-flicker text-4xl font-black">{formatDracmas(dracmas)}</p>
           </div>
 
           <section className="hud-corners-cyan p-5 sm:p-6 bg-white/[0.03] border border-cyan-500/10">
@@ -69,7 +70,7 @@ export default function CarteiraDracmasPage({ userData }: CarteiraDracmasPagePro
                   <div key={proj.daysFromNow} className="text-center p-3 cmd-card">
                     <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Em {proj.daysFromNow} dias</p>
                     <p className={`text-sm font-black font-mono ${proj.projectedBalance < 0 ? 'text-rose-400' : 'text-slate-200'}`}>
-                      {proj.projectedBalance.toLocaleString('pt-BR')} Ð
+                      {formatDracmas(proj.projectedBalance)}
                     </p>
                   </div>
                 ))}

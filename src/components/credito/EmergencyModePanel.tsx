@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { useState } from 'react';
 import { AlertOctagon, Loader2, ShieldCheck, Clock, CheckCircle2 } from 'lucide-react';
 import { useProtectionCreditEligibility } from '../../hooks/useProtectionCreditEligibility';
@@ -79,7 +80,7 @@ export default function EmergencyModePanel({ uid, name, countryCode, dracmas }: 
           <h3 className="text-sm font-bold text-white">Crédito de Proteção</h3>
         </div>
         <p className="text-xs text-slate-500 mb-5">
-          Cobre exatamente a taxa mensal ({PROTECTION_CREDIT_AMOUNT.toLocaleString('pt-BR')} Ð), isento de juros, pago
+          Cobre exatamente a taxa mensal ({formatDracmas(PROTECTION_CREDIT_AMOUNT)}), isento de juros, pago
           pelo Pote Nacional do seu país - evita a suspensão automática por saldo negativo.
         </p>
 
@@ -121,7 +122,7 @@ export default function EmergencyModePanel({ uid, name, countryCode, dracmas }: 
             {protectionLoans.map((loan) => (
               <div key={loan.id} className="flex items-center justify-between gap-3 p-3 cmd-card">
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-white">{loan.totalDue.toLocaleString('pt-BR')} Ð</p>
+                  <p className="text-sm font-bold text-white">{formatDracmas(loan.totalDue)}</p>
                   <p className="text-[10px] text-slate-500 font-mono">
                     {STATUS_LABELS[loan.status] ?? loan.status} · Vencimento: {formatDate(loan.dueDate)}
                   </p>

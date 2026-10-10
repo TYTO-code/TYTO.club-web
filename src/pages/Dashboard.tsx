@@ -1,5 +1,6 @@
 'use client'
 
+import { formatDracmas } from '../utils/dracmas';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, BookmarkCheck, ShieldAlert, TerminalSquare, FlaskConical, Wallet, ArrowRight } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
@@ -242,7 +243,7 @@ export default function Dashboard({ userData }: DashboardProps) {
               <div>
                 <p className="text-sm font-bold text-white">Carteira de Dracmas</p>
                 <p className="text-xs text-slate-500">
-                  Saldo: <span className="neon-text-magenta font-mono font-bold">{(userData?.dracmas ?? 0).toLocaleString('pt-BR')} Ð</span>
+                  Saldo: <span className="neon-text-magenta font-mono font-bold">{formatDracmas(userData?.dracmas ?? 0)}</span>
                   {' '}· extrato, propensão futura e crédito nacional
                 </p>
               </div>

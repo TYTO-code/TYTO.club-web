@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { Globe2, AlertTriangle } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts';
 import { calculateTerritorialBalance } from '../../utils/economicIndex';
@@ -53,7 +54,7 @@ export default function TerritorialLiquidityPanel({ pots, memberCounts }: Territ
                 <XAxis type="number" stroke="#787a84" fontSize={10} />
                 <YAxis type="category" dataKey="country" stroke="#787a84" fontSize={10} width={90} />
                 <Tooltip
-                  formatter={(value: number) => `${value.toLocaleString('pt-BR')} Ð`}
+                  formatter={(value: number) => `${formatDracmas(value)}`}
                   contentStyle={{ background: '#0a0a0c', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }}
                 />
                 <Bar dataKey="Saldo do Pote (Ð)" fill="#34d399" radius={[0, 4, 4, 0]} />

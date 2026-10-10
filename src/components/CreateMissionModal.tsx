@@ -1,5 +1,6 @@
 'use client';
 
+import AmountField from './dracmas/AmountField';
 import { useEffect, useState, type FormEvent, } from 'react';
 
 import {
@@ -25,6 +26,8 @@ interface CreateMissionModalProps {
   isOpen: boolean;
   onClose: () => void;
   leaderProjects: LeaderProject[];
+  /** Saldo de quem cria: o pool sai da carteira dele, então o campo avisa se não cobrir. */
+  balance?: number;
   onMissionCreated?: () => void | Promise<void>;
 }
 
@@ -32,6 +35,7 @@ export default function CreateMissionModal({
   isOpen,
   onClose,
   leaderProjects,
+  balance,
   onMissionCreated,
 }: CreateMissionModalProps) {
   const { showAlert } = useAlertModal();
@@ -466,31 +470,14 @@ export default function CreateMissionModal({
               />
             </div>
 
-            <div className="space-y-2">
-              <label
-                htmlFor="mission-dracmas"
-                className="text-[10px] font-bold uppercase tracking-widest text-slate-400"
-              >
-                Pool de Dracmas
-              </label>
-
-              <input
-                id="mission-dracmas"
-                type="number"
-                min="1"
-                step="1"
-                value={rewardDracmas}
-                onChange={(event) =>
-                  setRewardDracmas(
-                    Number(
-                      event.target.value
-                    )
-                  )
-                }
-                disabled={submitting}
-                className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50"
-              />
-            </div>
+            <AmountField
+              label="Pool de Dracmas"
+              value={rewardDracmas}
+              onChange={setRewardDracmas}
+              balance={balance}
+              hint="Sai da sua carteira agora e é pago a quem concluir a missão."
+              disabled={submitting}
+            />
           </div>
 
           <div className="space-y-3">

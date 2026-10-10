@@ -1,3 +1,4 @@
+import { formatDracmas } from '../utils/dracmas';
 import { addDoc, collection, doc, getDoc, getDocs, increment, query, runTransaction, serverTimestamp, updateDoc, where } from 'firebase/firestore';
 import { db } from './firebase';
 import { createNotificationsForUsers } from './notificationService';
@@ -47,7 +48,7 @@ export async function proposeProjectInvestment(input: ProposeInvestmentInput): P
   if (rexUids.length > 0) {
     await createNotificationsForUsers(rexUids, {
       title: 'Investimento direto proposto',
-      message: `${input.proposedByName} propôs investir ${input.amount.toLocaleString('pt-BR')} Ð em "${input.projectTitle}".`,
+      message: `${input.proposedByName} propôs investir ${formatDracmas(input.amount)} em "${input.projectTitle}".`,
       type: 'alert',
     });
   }
@@ -71,7 +72,7 @@ export async function approveProjectInvestment(investmentId: string, rexUid: str
     const ledgerMeta = await readLedgerMeta(transaction);
 
     if (balance - reserved < investment.amount) {
-      throw new Error(`Saldo disponível insuficiente no Pote Nacional (disponível: ${(balance - reserved).toLocaleString('pt-BR')} Ð).`);
+      throw new Error(`Saldo disponível insuficiente no Pote Nacional (disponível: ${formatDracmas(balance - reserved)}).`);
     }
 
     writeLedgerEntry(transaction, ledgerMeta, {
@@ -100,7 +101,7 @@ export async function approveProjectInvestment(investmentId: string, rexUid: str
   if (investment) {
     await createNotificationsForUsers([investment.leaderUid], {
       title: 'Investimento direto aprovado',
-      message: `O Rex aprovou um investimento de ${investment.amount.toLocaleString('pt-BR')} Ð em "${investment.projectTitle}".`,
+      message: `O Rex aprovou um investimento de ${formatDracmas(investment.amount)} em "${investment.projectTitle}".`,
       type: 'success',
     });
   }

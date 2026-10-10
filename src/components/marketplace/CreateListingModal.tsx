@@ -1,3 +1,4 @@
+import AmountField from '../dracmas/AmountField';
 import type { ChangeEvent, FormEvent } from 'react';
 import { Coins, Repeat, Store, Sparkles, User, Users, X } from 'lucide-react';
 import type { MarketplaceBillingCadence, MarketplaceListingType, MarketplaceResourceKind } from '../../types/marketplace';
@@ -177,24 +178,13 @@ export default function CreateListingModal({
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                Preço (Dracmas{form.billingCadence === 'monthly' ? '/mês' : ''})
-              </label>
-              <div className="relative">
-                <Coins className="absolute left-3 top-1/2 -translate-y-1/2 text-yellow-500 h-4 w-4" />
-                <input
-                  type="number"
-                  name="price"
-                  value={form.price}
-                  onChange={onInputChange}
-                  placeholder="500"
-                  min="1"
-                  required
-                  className="w-full pl-9 pr-3 rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 placeholder-slate-600"
-                />
-              </div>
-            </div>
+            <AmountField
+              label={`Preço (Dracmas${form.billingCadence === 'monthly' ? '/mês' : ''})`}
+              value={Number(form.price) || 0}
+              onChange={(amount) => onFieldChange('price', amount > 0 ? String(amount) : '')}
+              hint="Quanto o comprador paga em Dracmas."
+              disabled={isSubmitting}
+            />
           </div>
 
           <div className="flex flex-col-reverse gap-3 border-t border-white/10 pt-5 sm:flex-row sm:justify-end">

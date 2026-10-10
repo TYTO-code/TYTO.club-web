@@ -1,3 +1,4 @@
+import { formatDracmas } from '../utils/dracmas';
 import { addDoc, collection, doc, increment, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
 import { createNotificationsForUsers } from './notificationService';
@@ -34,7 +35,7 @@ export async function investLocal(input: InvestLocalInput): Promise<string> {
     const ledgerMeta = await readLedgerMeta(transaction);
 
     if (balance - reserved < input.amount) {
-      throw new Error(`Saldo disponível insuficiente no orçamento da Polis (disponível: ${(balance - reserved).toLocaleString('pt-BR')} Ð).`);
+      throw new Error(`Saldo disponível insuficiente no orçamento da Polis (disponível: ${formatDracmas(balance - reserved)}).`);
     }
 
     writeLedgerEntry(transaction, ledgerMeta, {
@@ -67,7 +68,7 @@ export async function investLocal(input: InvestLocalInput): Promise<string> {
 
   await createNotificationsForUsers([input.leaderUid], {
     title: 'Investimento local recebido',
-    message: `O Tribuno investiu ${input.amount.toLocaleString('pt-BR')} Ð em "${input.projectTitle}".`,
+    message: `O Tribuno investiu ${formatDracmas(input.amount)} em "${input.projectTitle}".`,
     type: 'success',
   });
 

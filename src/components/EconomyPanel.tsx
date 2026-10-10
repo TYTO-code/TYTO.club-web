@@ -2,7 +2,8 @@ import { MONTHLY_FEE, CHARGE_DAY } from "../constants/economy";
 import { Coins } from "lucide-react";
 import TransactionHistory from "../components/TransactionHistory";
 import { useTransactions } from "../hooks/useTransactions";
-import DonateModal from "./DonateModal";
+import TransferPanel from "./dracmas/TransferPanel";
+import DracmaAmount from "./dracmas/DracmaAmount";
 
 interface EconomyPanelProps {
   dracmas: number;
@@ -49,7 +50,7 @@ export default function EconomyPanel({
     : "Nenhuma";
 
   return (
-    <section className="p-6 h-[600px] flex flex-col cmd-card">
+    <section className="p-6 min-h-[600px] flex flex-col cmd-card">
       <div className="flex items-center gap-2 mb-6 shrink-0">
         <Coins className="text-yellow-500 w-5 h-5" />
 
@@ -64,22 +65,20 @@ export default function EconomyPanel({
             Saldo Atual
           </p>
 
-          <p className="text-3xl font-black text-yellow-500">
-            {dracmas.toLocaleString("pt-BR")} Ð
-          </p>
+          <DracmaAmount value={dracmas} tone="gold" size="xl" className="font-black" />
         </div>
 
-        <DonateModal
+        <TransferPanel
           currentUserId={userId}
           currentUserName={userName}
           currentBalance={dracmas}
-          onDonationSuccess={refreshTransactions}
+          onTransferred={refreshTransactions}
         />
 
         <div className="border-t border-white/5 pt-4 space-y-2.5 text-sm">
           <div className="flex justify-between items-center">
             <span className="text-xs uppercase tracking-wide text-slate-400">Taxa Mensal</span>
-            <span className="font-bold text-slate-200">{MONTHLY_FEE} Ð</span>
+            <DracmaAmount value={MONTHLY_FEE} size="sm" />
           </div>
 
           <div className="flex justify-between items-center">
@@ -105,12 +104,12 @@ export default function EconomyPanel({
         </div>
       </div>
 
-      <div className="border-t border-white/5 pt-4 mt-4 flex-1 min-h-0 flex flex-col">
+      <div className="border-t border-white/5 pt-4 mt-4 flex-1 min-h-[240px] flex flex-col">
         <h4 className="text-xs uppercase tracking-widest text-slate-400 mb-3 shrink-0">
-          Histórico Recente
+          Extrato
         </h4>
 
-        <div className="overflow-y-auto flex-1 pr-1 -mr-1">
+        <div className="overflow-y-auto flex-1 max-h-[520px] pr-1 -mr-1">
           <TransactionHistory
             transactions={transactions}
             currentUserId={userId}

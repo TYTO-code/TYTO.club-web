@@ -1,16 +1,11 @@
-import {
-  ArrowUpRight,
-  ArrowDownLeft,
-  Receipt,
-} from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Gift, Receipt, RotateCcw, ShoppingBag, Target } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import type { EconomyTransaction } from '../services/economyService';
+import { usePagination } from '../hooks/usePagination';
+import { describeTransaction, groupTransactionsByDay, transactionAmountLabel, transactionTime, type TransactionIconKind } from '../utils/dracmas';
+import PaginationControls from './PaginationControls';
 
-import type {
-  EconomyTransaction,
-} from "../services/economyService";
-import { usePagination } from "../hooks/usePagination";
-import PaginationControls from "./PaginationControls";
-
-const TRANSACTION_HISTORY_PAGE_SIZE = 5;
+const PAGE_SIZE = 8;
 
 interface TransactionHistoryProps {
   transactions: EconomyTransaction[];
@@ -18,113 +13,85 @@ interface TransactionHistoryProps {
   loading?: boolean;
 }
 
-function getTransactionTime(
-  transaction: EconomyTransaction
-): number {
-  const timestamp = transaction.timestamp;
+const ICONS: Record<TransactionIconKind, LucideIcon> = {
+  transfer: ArrowUpRight,
+  fee: Receipt,
+  purchase: ShoppingBag,
+  reward: Gift,
+  reversal: RotateCcw,
+  pool: Target,
+};
 
-  if (!timestamp) {
-    return 0;
-  }
-
-  if (
-    typeof timestamp._seconds === "number"
-  ) {
-    return timestamp._seconds * 1000;
-  }
-
-  if (
-    typeof timestamp.seconds === "number"
-  ) {
-    return timestamp.seconds * 1000;
-  }
-
-  return 0;
+function timeLabel(transaction: EconomyTransaction): string {
+  const time = transactionTime(transaction);
+  return time ? new Date(time).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
 }
 
-export default function TransactionHistory({
-  transactions,
-  currentUserId,
-  loading = false,
-}: TransactionHistoryProps) {
-  const sortedTransactions = [...transactions].sort(
-    (first, second) => getTransactionTime(second) - getTransactionTime(first)
-  );
-  const { page, totalPages, pageItems, goNext, goPrev } = usePagination(sortedTransactions, TRANSACTION_HISTORY_PAGE_SIZE);
+/** Extrato: agrupado por dia, ícone e rótulo por tipo, valor com sinal e cor (entrada/saída). */
+export default function TransactionHistory({ transactions, currentUserId, loading = false }: TransactionHistoryProps) {
+  const sorted = [...transactions].sort((a, b) => transactionTime(b) - transactionTime(a));
+  const { page, totalPages, pageItems, goNext, goPrev } = usePagination(sorted, PAGE_SIZE);
 
   if (loading) {
     return (
-      <p className="text-xs text-slate-500">
-        Carregando transações...
-      </p>
+      <ul aria-busy="true" aria-label="Carregando extrato" className="space-y-2">
+        {[0, 1, 2].map((index) => (
+          <li key={index} className="h-12 rounded-lg bg-white/[0.04] animate-pulse motion-reduce:animate-none" />
+        ))}
+      </ul>
+    );
+  }
+
+  if (sorted.length === 0) {
+    return (
+      <div className="rounded-lg border border-dashed border-white/10 px-4 py-8 text-center">
+        <p className="text-sm font-bold text-slate-300">Nenhuma movimentação ainda</p>
+        <p className="mt-1 text-xs text-slate-500">Recompensas, envios e compras aparecem aqui.</p>
+      </div>
     );
   }
 
   return (
-    <div className="space-y-2">
-      {sortedTransactions.length === 0 ? (
-        <p className="text-xs text-slate-500">
-          Nenhuma transação encontrada.
-        </p>
-      ) : (
-        <>
-        {pageItems.map((transaction) => {
-          const isSent =
-            transaction.fromId === currentUserId;
+    <div className="space-y-4">
+      {groupTransactionsByDay(pageItems).map((group) => (
+        <section key={group.label} aria-label={group.label}>
+          <h5 className="mb-1.5 text-[10px] font-black uppercase tracking-widest text-slate-500">{group.label}</h5>
+          <ul className="space-y-1.5">
+            {group.items.map((transaction) => {
+              const view = describeTransaction(transaction, currentUserId);
+              const incoming = view.direction === 'in';
+              const Icon = view.icon === 'transfer' ? (incoming ? ArrowDownLeft : ArrowUpRight) : ICONS[view.icon];
+              const when = timeLabel(transaction);
 
-          const isFee =
-            transaction.type ===
-            "maintenance_fee";
-
-          return (
-            <div
-              key={transaction.id}
-              className="flex items-center justify-between text-xs px-3 py-2 cmd-card"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                {isFee ? (
-                  <Receipt className="w-4 h-4 text-red-400 shrink-0" />
-                ) : isSent ? (
-                  <ArrowUpRight className="w-4 h-4 text-red-400 shrink-0" />
-                ) : (
-                  <ArrowDownLeft className="w-4 h-4 text-green-400 shrink-0" />
-                )}
-
-                <span className="text-slate-300 truncate">
-                  {isFee
-                    ? "Taxa mensal"
-                    : transaction.type ===
-                        "purchase"
-                      ? "Compra realizada"
-                      : isSent
-                        ? transaction.toName
-                          ? `Transação para ${transaction.toName}`
-                          : "Transação enviada"
-                        : transaction.fromName
-                          ? `Transação de ${transaction.fromName}`
-                          : "Transação recebida"}
-                </span>
-              </div>
-
-              <span
-                className={
-                  isFee || isSent
-                    ? "text-red-400 font-bold shrink-0 ml-2"
-                    : "text-green-400 font-bold shrink-0 ml-2"
-                }
-              >
-                {isFee || isSent ? "-" : "+"}
-                {transaction.amount.toLocaleString(
-                  "pt-BR"
-                )}{" "}
-                Ð
-              </span>
-            </div>
-          );
-        })}
-        <PaginationControls page={page} totalPages={totalPages} onPrev={goPrev} onNext={goNext} />
-        </>
-      )}
+              return (
+                <li key={transaction.id} className="flex items-center gap-3 rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2">
+                  <span
+                    aria-hidden="true"
+                    className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center ${
+                      incoming ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-slate-100">{view.label}</p>
+                    {(view.detail || when) && (
+                      <p className="truncate text-[11px] text-slate-500">{[view.detail, when].filter(Boolean).join(' · ')}</p>
+                    )}
+                  </div>
+                  <span
+                    className={`shrink-0 font-mono text-sm font-bold tabular-nums ${incoming ? 'text-emerald-400' : 'text-rose-400'}`}
+                    aria-label={`${incoming ? 'Entrada' : 'Saída'} de ${transaction.amount} dracmas`}
+                  >
+                    {transactionAmountLabel(transaction, currentUserId)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+      <PaginationControls page={page} totalPages={totalPages} onPrev={goPrev} onNext={goNext} />
     </div>
   );
 }

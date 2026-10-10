@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { useState } from 'react';
 import { CheckCircle2, XCircle, Loader2, AlertTriangle, ScrollText } from 'lucide-react';
 import { usePendingMintRequests } from '../../hooks/usePendingMintRequests';
@@ -102,7 +103,7 @@ export default function MintApprovalQueue({ countryCode, representativeUid, pot,
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="font-mono font-black text-emerald-400">{request.rewardDracmas.toLocaleString('pt-BR')} Ð</p>
+                    <p className="font-mono font-black text-emerald-400">{formatDracmas(request.rewardDracmas)}</p>
                     {!isMarketplacePurchase && (
                       <p className="font-mono text-xs text-cyan-400">+{request.rewardXp.toLocaleString('pt-BR')} XP</p>
                     )}

@@ -1,3 +1,4 @@
+import { formatDracmas } from '../utils/dracmas';
 import {
   addDoc,
   collection,
@@ -61,7 +62,7 @@ export async function proposeNationalMintRequest(input: ProposeInput): Promise<s
 
     if (balance - reserved < input.rewardDracmas) {
       throw new Error(
-        `Saldo disponível insuficiente no Pote Nacional (disponível: ${(balance - reserved).toLocaleString('pt-BR')} Ð).`
+        `Saldo disponível insuficiente no Pote Nacional (disponível: ${formatDracmas(balance - reserved)}).`
       );
     }
 
@@ -138,7 +139,7 @@ export async function proposeNationalMarketplacePurchase(input: ProposeMarketpla
 
     if (balance - reserved < input.amount) {
       throw new Error(
-        `Saldo disponível insuficiente no Pote Nacional (disponível: ${(balance - reserved).toLocaleString('pt-BR')} Ð).`
+        `Saldo disponível insuficiente no Pote Nacional (disponível: ${formatDracmas(balance - reserved)}).`
       );
     }
 
@@ -291,7 +292,7 @@ export async function approveNationalMintRequest(requestId: string, representati
   if (isMarketplacePurchase && result.request.sellerId) {
     await createNotificationsForUsers([result.request.sellerId], {
       title: 'Pagamento recebido via Pote Nacional',
-      message: `Você recebeu ${result.request.rewardDracmas.toLocaleString('pt-BR')} Ð do Pote Nacional de ${result.request.countryCode} por "${result.request.missionTitle}".`,
+      message: `Você recebeu ${formatDracmas(result.request.rewardDracmas)} do Pote Nacional de ${result.request.countryCode} por "${result.request.missionTitle}".`,
       type: 'success',
     });
   }

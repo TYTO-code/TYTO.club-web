@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { useMemo, useState } from 'react';
 import { useLedgerEntries } from '../../hooks/useLedgerEntries';
 import { useNationalPots } from '../../hooks/useNationalPots';
@@ -79,7 +80,7 @@ export default function CMTVisibilityDashboard() {
         id: 'scarcity',
         severity: 'critical',
         title: `Escassez - ${(supplyRatio * 100).toFixed(1)}% do teto monetário`,
-        message: `Oferta global: ${supply.totalIssued.toLocaleString('pt-BR')} / ${supply.cap.toLocaleString('pt-BR')} Ð.`,
+        message: `Oferta global: ${supply.totalIssued.toLocaleString('pt-BR')} / ${formatDracmas(supply.cap)}.`,
       });
     }
 

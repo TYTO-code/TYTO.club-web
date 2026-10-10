@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { useEffect, useState } from 'react';
 import { FileText, Loader2 } from 'lucide-react';
 import { getSemesterBounds } from '../../utils/semester';
@@ -160,7 +161,7 @@ export default function PolisSemesterReportPanel({ polis, currentUid, currentNam
               <p className="text-xs font-bold text-slate-200">{report.label}</p>
               <p className="text-xs text-slate-500 mt-1">
                 {report.stats.missionsCount} missões · {report.stats.mediationsCount} mediações ·{' '}
-                {report.stats.budgetUsedDracmas.toLocaleString('pt-BR')} Ð usados
+                {formatDracmas(report.stats.budgetUsedDracmas)} usados
                 {report.ipp && (
                   <>
                     {' · IPP '}

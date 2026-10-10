@@ -1,3 +1,4 @@
+import { formatDracmas } from '../utils/dracmas';
 import React, { useState, useEffect, useMemo } from 'react';
 import { db, auth } from '../services/firebase';
 import {
@@ -365,7 +366,7 @@ export default function Marketplace() {
 
     await createNotificationsForUsers([listing.sellerId], {
       title: 'Venda no Marketplace',
-      message: `${userData?.name || 'Um membro'} pagou "${listing.resourceName}" — +${listing.priceInDracmas.toLocaleString('pt-BR')} Ð`,
+      message: `${userData?.name || 'Um membro'} pagou "${listing.resourceName}" — +${formatDracmas(listing.priceInDracmas)}`,
       type: 'success',
     });
 
@@ -412,7 +413,7 @@ export default function Marketplace() {
 
     await createNotificationsForUsers([listing.offererId], {
       title: 'Venda no Marketplace',
-      message: `${userData?.name || 'Um membro'} comprou "${listing.resourceName}" — +${listing.priceInDracmas.toLocaleString('pt-BR')} Ð`,
+      message: `${userData?.name || 'Um membro'} comprou "${listing.resourceName}" — +${formatDracmas(listing.priceInDracmas)}`,
       type: 'success',
     });
 
@@ -698,7 +699,7 @@ export default function Marketplace() {
                 <span className="text-[10px] font-black uppercase text-slate-500">Saldo</span>
                 <span className="text-sm font-black text-yellow-500 uppercase flex items-center gap-1">
                   <Coins className="h-4 w-4" />
-                  {loadingUserData ? '...' : userBalance.toLocaleString('pt-BR')} Ð
+                  {loadingUserData ? '...' : formatDracmas(userBalance)}
                 </span>
               </div>
             </div>
@@ -759,7 +760,7 @@ export default function Marketplace() {
                   <div key={purchase.id} className="flex items-center justify-between gap-3 bg-black/20 border border-white/5 rounded-lg p-3">
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-white truncate">{purchase.listingName || 'Assinatura'}</p>
-                      <p className="text-[10px] text-slate-500 font-mono">{purchase.amount?.toLocaleString('pt-BR')} Ð/mês</p>
+                      <p className="text-[10px] text-slate-500 font-mono">{formatDracmas(purchase.amount ?? 0)}/mês</p>
                     </div>
                     <span className="text-[10px] font-mono text-cyan-400 shrink-0 text-right">
                       Próxima cobrança

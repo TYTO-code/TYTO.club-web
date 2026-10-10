@@ -1,3 +1,4 @@
+import { formatDracmas } from '../utils/dracmas';
 import { addDoc, collection, doc, getDoc, getDocs, increment, query, runTransaction, serverTimestamp, updateDoc, where } from 'firebase/firestore';
 import { db } from './firebase';
 import { createNotificationsForUsers } from './notificationService';
@@ -125,7 +126,7 @@ export async function resolveGuardaRequest(requestId: string, resolvedByUid: str
       const balance = (potSnap.data()?.balance as number | undefined) ?? 0;
       const reserved = (potSnap.data()?.reserved as number | undefined) ?? 0;
       if (balance - reserved < costDracmas) {
-        throw new Error(`Saldo disponível insuficiente no Pote Régio (disponível: ${(balance - reserved).toLocaleString('pt-BR')} Ð).`);
+        throw new Error(`Saldo disponível insuficiente no Pote Régio (disponível: ${formatDracmas(balance - reserved)}).`);
       }
 
       const ledgerMeta = await readLedgerMeta(transaction);

@@ -1,3 +1,4 @@
+import { formatDracmas } from '../../utils/dracmas';
 import { useEffect, useState } from 'react';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { Handshake, Loader2, Sparkles, Star, TrendingUp } from 'lucide-react';
@@ -219,7 +220,7 @@ export default function FomentoRegioPanel({ countryCode, currentUid, currentName
             <div className="mt-3 pt-3 border-t border-white/5 flex flex-col gap-2">
               {investments.map((inv) => (
                 <div key={inv.id} className="bg-black/30 rounded-lg p-2">
-                  <p className="text-xs text-slate-300 mb-2">{inv.projectTitle} - {inv.amount.toLocaleString('pt-BR')} Ð</p>
+                  <p className="text-xs text-slate-300 mb-2">{inv.projectTitle} - {formatDracmas(inv.amount)}</p>
                   <div className="flex gap-2">
                     <button disabled={busy} onClick={() => approveProjectInvestment(inv.id, currentUid).then(() => showAlert('Aprovado.', { type: 'success' }))} className="flex-1 bg-emerald-600 hover:bg-emerald-500 py-1.5 rounded-lg text-[10px] font-bold uppercase text-white">Aprovar</button>
                     <button disabled={busy} onClick={() => vetoProjectInvestment(inv.id, currentUid, 'Vetado pelo Rex').then(() => showAlert('Vetado.', { type: 'info' }))} className="flex-1 bg-black/40 border border-white/10 py-1.5 rounded-lg text-[10px] font-bold uppercase text-slate-300">Vetar</button>
