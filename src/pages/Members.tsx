@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Navbars from '../components/navbars.tsx';
 import { Users, User, Search, Shield, Zap, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check, Settings, Crown, Landmark, Gavel, Swords } from 'lucide-react';
 // MODIFICADO: Importado o 'auth' do seu serviço Firebase
 import { db, auth } from '../services/firebase';
+import { invalidateAllUsersCache } from '../services/allUsersCache';
 import { onAuthStateChanged } from 'firebase/auth';
-import { collection, onSnapshot, doc, updateDoc, getDoc } from 'firebase/firestore';
+import { collection, getDocs, doc, updateDoc, getDoc } from 'firebase/firestore';
 import { useTranslation } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
 import { usePolisList } from '../hooks/usePolisList';
@@ -35,6 +36,34 @@ interface Member {
   conselheiro?: boolean;
   dominatium?: boolean;
   researchField?: string | null;
+}
+
+
+async function fetchDirectory(): Promise<{ members: Member[]; assignments: Record<string, string[]> }> {
+  const [membersSnapshot, projectsSnapshot] = await Promise.all([
+    getDocs(collection(db, 'users')),
+    getDocs(collection(db, 'project_stats')),
+  ]);
+
+  const members: Member[] = membersSnapshot.docs
+    .map((doc) => ({ id: doc.id, ...(doc.data() as Omit<Member, 'id'>) }))
+    .sort((a, b) => (b.xp || 0) - (a.xp || 0));
+
+  const assignments: Record<string, string[]> = {};
+  projectsSnapshot.docs.forEach((doc) => {
+    const data = doc.data() as { title?: string; members?: Record<string, unknown> };
+    const title = typeof data.title === 'string' ? data.title : doc.id;
+    const projectMembers = typeof data.members === 'object' && data.members !== null ? data.members : {};
+
+    Object.keys(projectMembers).forEach((uid) => {
+      if (!assignments[uid]) assignments[uid] = [];
+      if (!assignments[uid].includes(title)) {
+        assignments[uid].push(title);
+      }
+    });
+  });
+
+  return { members, assignments };
 }
 
 export default function MembersPage() {
@@ -93,50 +122,22 @@ export default function MembersPage() {
     return () => unsubscribeAuth();
   }, []);
 
-  useEffect(() => {
-    const membersCollectionRef = collection(db, 'users');
-    const projectsCollectionRef = collection(db, 'project_stats');
-
-    const unsubscribeMembers = onSnapshot(membersCollectionRef, (snapshot) => {
-      const membersData: Member[] = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...(doc.data() as Omit<Member, 'id'>)
-      }));
-      
-      const sortedMembers = membersData.sort((a, b) => (b.xp || 0) - (a.xp || 0));
-      setMembers(sortedMembers);
-      setLoading(false);
-    }, (error) => {
-      console.error(error);
-      setLoading(false);
-    });
-
-    const unsubscribeProjects = onSnapshot(projectsCollectionRef, (snapshot) => {
-      const nextAssignments: Record<string, string[]> = {};
-
-      snapshot.docs.forEach((doc) => {
-        const data = doc.data() as { title?: string; members?: Record<string, unknown> };
-        const title = typeof data.title === 'string' ? data.title : doc.id;
-        const projectMembers = typeof data.members === 'object' && data.members !== null ? data.members : {};
-
-        Object.keys(projectMembers).forEach((uid) => {
-          if (!nextAssignments[uid]) nextAssignments[uid] = [];
-          if (!nextAssignments[uid].includes(title)) {
-            nextAssignments[uid].push(title);
-          }
-        });
-      });
-
-      setMemberProjects(nextAssignments);
-    }, (error) => {
-      console.error('Error loading project assignments:', error);
-    });
-
-    return () => {
-      unsubscribeMembers();
-      unsubscribeProjects();
-    };
+  // Leitura única, não `onSnapshot`: um listener na coleção `users` inteira reenviava (e cobrava)
+  // cada XP ou Dracma ganho por qualquer membro para todos com esta página aberta. Depois de salvar
+  // uma edição, `loadDirectory` roda de novo para refletir a mudança.
+  const loadDirectory = useCallback(() => {
+    return fetchDirectory()
+      .then(({ members: nextMembers, assignments }) => {
+        setMembers(nextMembers);
+        setMemberProjects(assignments);
+      })
+      .catch((error) => console.error(error))
+      .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    void loadDirectory();
+  }, [loadDirectory]);
 
   const handleSaveRegionalData = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -192,6 +193,8 @@ export default function MembersPage() {
       }
 
       setSelectedMember(null);
+      invalidateAllUsersCache();
+      void loadDirectory();
     } catch (error) {
       console.error("Erro ao salvar dados regionais:", error);
       showAlert(t.members.saveRegionalError, { type: "error" });
