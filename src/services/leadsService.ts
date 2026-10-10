@@ -86,6 +86,9 @@ export const leadsService = {
   preview: (body: unknown) => request<ProfilePreview>('POST', '/perfis/preview', body),
   propose: (body: unknown) =>
     request<{ nicho_id: string; versao: number; sensivel: boolean }>('POST', '/perfis', body),
+  /** Pede ao Mercúrio uma rodada agora (o perfil precisa estar ativo). */
+  run: (nicho: string) =>
+    request<{ status: string; rodada: string }>('POST', `/perfis/${encodeURIComponent(nicho)}/executar`),
   decide: (nicho: string, versao: number, acao: 'aprovar' | 'rejeitar', motivo: string) =>
     request<{ status: string }>('POST', `/perfis/${encodeURIComponent(nicho)}/versoes/${versao}/${acao}`, { motivo }),
 
