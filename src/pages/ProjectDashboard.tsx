@@ -624,6 +624,7 @@ export default function ProjectDashboard() {
                 <ProjectDashboardTabs
                   activeTab={activeTab}
                   activeProjectId={activeProject.id}
+                  activeProjectTitle={activeProject.title}
                   currentUserUid={userData?.uid || ''}
                   isAdmin={isAdmin}
                   kanbanTasks={kanbanTasks}

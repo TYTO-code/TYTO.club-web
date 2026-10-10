@@ -1,3 +1,4 @@
+import ProjectMapClients from './ProjectMapClients';
 import React from 'react';
 import { Plus, Clock, UserMinus, Trash2, Loader2 } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -6,6 +7,7 @@ import ProjectSellersPanel from './ProjectSellersPanel';
 interface ProjectDashboardTabsProps {
   activeTab: string;
   activeProjectId: string;
+  activeProjectTitle: string;
   currentUserUid: string;
   isAdmin: boolean;
   kanbanTasks: any[];
@@ -48,6 +50,7 @@ interface ProjectDashboardTabsProps {
 export default function ProjectDashboardTabs({
   activeTab,
   activeProjectId,
+  activeProjectTitle,
   currentUserUid,
   isAdmin,
   kanbanTasks,
@@ -420,6 +423,7 @@ export default function ProjectDashboardTabs({
                 </div>
               )}
             </div>
+            {isProjectLeader && <ProjectMapClients projectId={activeProjectId} projectTitle={activeProjectTitle} uid={currentUserUid} />}
           </div>
         )}
       </div>

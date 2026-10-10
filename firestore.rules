@@ -581,6 +581,28 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Clientes por cidade no Mapa das Pólis (`docs/MAPA_DAS_POLIS.md` §5/P2): só existe a entrada que o líder
+    // do projeto escolheu divulgar (opt-in por cliente). Sem nome de cliente nem de pessoa — só equipe
+    // (projeto), cidade e ponto. Sem update: para mudar, apaga e cria de novo.
+    match /map_clients/{id} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.keys().hasOnly(['projectId', 'teamId', 'teamName', 'cityName', 'lat', 'lng', 'createdAt', 'createdBy']) &&
+        request.resource.data.projectId is string &&
+        request.resource.data.teamId == request.resource.data.projectId &&
+        request.resource.data.teamName is string && request.resource.data.teamName.size() <= 80 &&
+        request.resource.data.cityName is string && request.resource.data.cityName.size() > 0 && request.resource.data.cityName.size() <= 80 &&
+        request.resource.data.lat is number && request.resource.data.lng is number &&
+        request.resource.data.lat >= -90 && request.resource.data.lat <= 90 &&
+        request.resource.data.lng >= -180 && request.resource.data.lng <= 180 &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.createdAt == request.time &&
+        (isAdmin() || getProjectRole(getProjectData(request.resource.data.projectId)) == 'leader');
+      allow update: if false;
+      allow delete: if isAuthenticated() &&
+        (isAdmin() || getProjectRole(getProjectData(resource.data.projectId)) == 'leader');
+    }
+
     // Orçamento da Polis (`docs/ADMINISTRACAO_POLIS.md` Art. 1º) — saldo/reservado em
     // Dracmas, alimentado por transferência do Pote Nacional do país na aprovação de
     // `polis_budget_requests` abaixo. Leitura aberta (transparência); escrita só via
