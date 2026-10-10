@@ -40,6 +40,7 @@ import VagasPage from './pages/Vagas';
 import DominatiumCentral from './pages/DominatiumCentral';
 import TribunoPanel from './pages/TribunoPanel';
 import PolisRankingPage from './pages/PolisRanking';
+import MapaPolisPage from './pages/MapaPolis';
 import ConselheiroPanel from './pages/ConselheiroPanel';
 import CreditoPage from './pages/CreditoPage';
 import EleicoesPage from './pages/Eleicoes';
@@ -320,6 +321,18 @@ const App = () => {
             user ? (
               <RequireMemberAccount userData={userData}>
                 <ConselheiroPanel userData={userData} />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/mapa-polis"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <MapaPolisPage />
               </RequireMemberAccount>
             ) : (
               <Navigate to="/login" />

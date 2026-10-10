@@ -62,6 +62,10 @@ A generic registry pattern: the `DEV_TOOLS` array (id, name, description, icon, 
 
 `/leads` (`src/pages/Leads.tsx`, `src/services/leadsService.ts`) fala só com a `TYTO.club-API`, que repassa ao serviço Mercúrio. A página mostra contatos mascarados (revelar é uma ação registrada e limitada no backend) e perfis de busca agnósticos de setor (`alvo` + `filtros`); líder escolhe do catálogo, Conselheiro/admin define. O front não decide acesso: a API e o Firestore decidem.
 
+### Mapa das Pólis (`/mapa-polis`)
+
+Globo de pontos em canvas 2D, sem biblioteca (`src/components/map/PolisGlobe.tsx`; a matemática — projeção, pontilhado dos continentes, arcos, acerto de clique — é pura e testada em `src/utils/globe.ts`). Cada ponto é uma Pólis com pelo menos um membro (`usePolisPresence`: contagem agregada de `users` por `polisId`, sem baixar perfis). A Pólis pode ter `lat`/`lng` no documento; sem eles o ponto cai perto do centro do país (`COUNTRY_CENTROIDS`). A máscara terra/mar é `src/data/landMask.ts`, gerada por `scripts/gerar-mascara-terrestre.mjs` a partir do Natural Earth — não edite à mão.
+
 ### i18n
 
 `src/hooks/useTranslation.tsx` provides a `LanguageProvider`/`useTranslation` pair resolving `pt`/`en` from the user's `locale` field (fallback: browser language, default `en`). Strings live in `src/config/locales.ts`.
