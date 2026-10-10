@@ -26,7 +26,7 @@ Você revisa, nunca escreve. Leia o diff e reporte; não corrija. Contexto: `doc
    `security/headers.ts`?
 9. **Efeitos e motor.** Efeito novo desenhado dentro do laço em vez de tipo + estilo puro + desenhista? Falta
    teste do ciclo de vida (`connection` ativa até `endedAt`, expiração, teto)? Evento com nome de pessoa ou de
-   cliente? Fonte de eventos que não seja `map_events` escrito pelo servidor?
+   cliente? Fonte de eventos que não seja `map_pulses`/`map_connections` escritos pelo servidor?
 10. **Camada de equipes.** Cidade de cliente exibida sem opt-in do líder (padrão = não divulgar)? Cor só como informação (sem
     legenda/lista equivalente)? Cor da equipe calculada fora do lugar único? Ponto repartido sem limite de
     segmentos?

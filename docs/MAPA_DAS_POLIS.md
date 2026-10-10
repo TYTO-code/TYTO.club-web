@@ -21,7 +21,7 @@ Depois, a mesma base serve a **recrutamento** e à **credibilidade pública** (v
 |---|---|---|---|
 | 0 | membros | Globo de pontos; cada ponto é uma Pólis com ao menos um membro; lista acessível | **feito** (`claude/mapa-polis`) |
 | 1 | membros | **Localização exata da Pólis** (cidade, no ponto exato, definida pelo Conselheiro ao criá-la) + **cartão da Pólis** | **feito** (`claude/mapa-polis`); falta o número de projetos no cartão (ver §8) e migrar as Pólis antigas |
-| 2 | membros | **Motor de efeitos** modular (§4) + efeito de **missão concluída** + **conexão de desafio** (linha ativa até o desafio acabar) | a fazer |
+| 2 | membros | **Motor de efeitos** modular (§4) + efeito de **missão concluída** + **conexão de desafio** (linha ativa até o desafio acabar) | **feito** (emissores: API `MapEventService` ao concluir missão; `TYTO-duel` `mapConnection.ts`) |
 | 3 | membros | **Camada de equipes**: cidades onde cada equipe tem clientes, por cor; ponto repartido quando há várias equipes; efeito de **cliente novo** (ponto acende na cor da equipe) | a fazer |
 | 4 | público | Versão aberta: **só pontos aproximados** onde há membros, sem detalhe (endpoint agregado na API) | a fazer; ver §6 |
 
@@ -66,7 +66,7 @@ type MapEffect =
   desenhista, sem mexer no laço principal. O mesmo motor pode desenhar efeitos em outras telas (ex.: ligar
   duas Pólis na página do ranking, ou membros num duelo).
 - **Teto de efeitos simultâneos** (ex.: 24) e descarte do mais antigo — o mapa nunca pesa por excesso de eventos.
-- **Fonte dos eventos:** um lugar só, `map_events`, escrito **pelo servidor** (API) quando algo acontece
+- **Fonte dos eventos:** um lugar só, `map_pulses` e `map_connections`, escritos **pelo servidor** (API) quando algo acontece
   (missão concluída, desafio aberto/encerrado, cliente registrado). Só cidade/ponto + tipo + cor da equipe;
   **nunca nome de pessoa ou de cliente**. O navegador só lê (membros).
 - **Conexão de desafio:** liga a cidade da Pólis de um membro à cidade da Pólis do outro (só quando são Pólis
@@ -96,7 +96,7 @@ cidade, o ponto **acende com a cor dela**.
 |---|---|
 | P1 | **Versão pública = só pontos, sem localização exata.** Mostra onde a TYTO tem membros, nada mais: sem cartão, nome, contagem, conexão nem cidade exata. O servidor devolve pontos **arredondados** (grade de ~1°, ≈ 100 km) e **sem repetição**, de modo que um ponto nunca identifica uma cidade pequena nem uma pessoa. A localização exata da cidade é só do mapa de **membros**. |
 | P2 | **Cidade de cliente:** divulgar exige **opt-in do líder do projeto, por cliente**; o padrão é **não divulgar**. |
-| P4 | **Desafio entre membros:** o **serviço de Duelos** (`TYTO-duel`) emite o evento (aberto → aceito → encerrado); o mapa só lê `map_events`. |
+| P4 | **Desafio entre membros:** o **serviço de Duelos** (`TYTO-duel`) emite o evento (aberto → aceito → encerrado); o mapa só lê `map_connections`. |
 | P5 | **Conexões e pulsos mostram todas as Pólis** (não só as do país do membro), sempre sem nomes. |
 | P7 | **A conexão não aparece na versão pública** (consequência de P1: público = só pontos). |
 
@@ -117,7 +117,7 @@ resto atrás de uma função pura/constante fácil de trocar e perguntam.
 - Dado novo para o mapa público passa por **endpoint agregado na API**, com as regras de omissão aplicadas **no
   servidor** (nunca só no navegador).
 - Cidade de cliente só aparece com o **opt-in do líder**, por cliente (P2); padrão = não divulgar.
-- Eventos (`map_events`) não carregam identificação de pessoa nem de cliente.
+- Eventos (`map_pulses`, `map_connections`) não carregam identificação de pessoa nem de cliente.
 
 ## 8. Dados
 
@@ -128,6 +128,6 @@ resto atrás de uma função pura/constante fácil de trocar e perguntam.
 | Membros por Pólis | contagem agregada de `users.polisId` | `usePolisPresence` |
 | Posição | `lat`/`lng` da Pólis (exata). Sem elas, hoje: centro do país + deslocamento — **provisório** | remover o provisório quando todas tiverem cidade |
 | Continentes | `src/data/landMask.ts` (Natural Earth) | gerado por `scripts/gerar-mascara-terrestre.mjs` |
-| Eventos de efeito | `map_events` (a criar) | escrito pelo servidor; ver §4 |
+| Eventos de efeito | `map_pulses` + `map_connections` | escrito pelo servidor; ver §4 |
 | Clientes por equipe/cidade | `project.clients` + **cidade** (a criar) + consentimento | ver §5 e P2/P3 |
 | Cor da equipe | função pura do id da equipe | um único lugar |
