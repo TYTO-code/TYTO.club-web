@@ -23,7 +23,7 @@ Depois, a mesma base serve a **recrutamento** e à **credibilidade pública** (v
 | 1 | membros | **Localização exata da Pólis** (cidade, no ponto exato, definida pelo Conselheiro ao criá-la) + **cartão da Pólis** | **feito** (`claude/mapa-polis`); falta o número de projetos no cartão (ver §8) e migrar as Pólis antigas |
 | 2 | membros | **Motor de efeitos** modular (§4) + efeito de **missão concluída** + **conexão de desafio** (linha ativa até o desafio acabar) | **feito** (emissores: API `MapEventService` ao concluir missão; `TYTO-duel` `mapConnection.ts`) |
 | 3 | membros | **Camada de equipes**: cidades onde cada equipe tem clientes, por cor; ponto repartido quando há várias equipes; efeito de **cliente novo** (ponto acende na cor da equipe) | **feito** (`map_clients`, `mapTeams.ts`, `ProjectMapClients`) |
-| 4 | público | Versão aberta: **só pontos aproximados** onde há membros, sem detalhe (endpoint agregado na API) | a fazer; ver §6 |
+| 4 | público | Versão aberta: **só pontos aproximados** onde há membros, sem detalhe (endpoint agregado na API) | **feito** (`GET /api/public/mapa` + `/mapa`) |
 
 ## 3. Decisões tomadas
 
