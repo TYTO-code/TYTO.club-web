@@ -27,6 +27,7 @@ import Dashboard from './pages/Dashboard';
 import MerchantDashboard from './pages/MerchantDashboard';
 import SuspendedScreen from './pages/SuspendedScreen';
 import HierarquiaPage from './pages/Hierarquia';
+import MapaPublicoPage from './pages/MapaPublico';
 import MissionsPage from './pages/Missions';
 import ProjectsBoard from './pages/Projects';
 import MembersPage from './pages/Members';
@@ -205,6 +206,7 @@ const App = () => {
         {/* --- ROTAS PÚBLICAS --- */}
         <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
         <Route path="/hierarquia" element={<HierarquiaPage />} />
+        <Route path="/mapa" element={<MapaPublicoPage />} />
         <Route path="/candidatura" element={<CandidaturaPage />} />
         <Route path="/halftone-lab" element={<HalftoneLab />} />
         <Route path="/skills" element={<SkillsPage />} />
