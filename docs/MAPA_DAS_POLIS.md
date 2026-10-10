@@ -20,7 +20,7 @@ Depois, a mesma base serve a **recrutamento** e à **credibilidade pública** (v
 | Fase | Quem vê | O que entrega | Estado |
 |---|---|---|---|
 | 0 | membros | Globo de pontos; cada ponto é uma Pólis com ao menos um membro; lista acessível | **feito** (`claude/mapa-polis`) |
-| 1 | membros | **Localização exata da Pólis** (cidade, no ponto exato, definida pelo Conselheiro ao criá-la) + **cartão da Pólis** | a fazer |
+| 1 | membros | **Localização exata da Pólis** (cidade, no ponto exato, definida pelo Conselheiro ao criá-la) + **cartão da Pólis** | **feito** (`claude/mapa-polis`); falta o número de projetos no cartão (ver §8) e migrar as Pólis antigas |
 | 2 | membros | **Motor de efeitos** modular (§4) + efeito de **missão concluída** + **conexão de desafio** (linha ativa até o desafio acabar) | a fazer |
 | 3 | membros | **Camada de equipes**: cidades onde cada equipe tem clientes, por cor; ponto repartido quando há várias equipes; efeito de **cliente novo** (ponto acende na cor da equipe) | a fazer |
 | 4 | público | Versão aberta: **só pontos aproximados** onde há membros, sem detalhe (endpoint agregado na API) | a fazer; ver §6 |
@@ -105,7 +105,7 @@ cidade, o ponto **acende com a cor dela**.
 | # | Pergunta | Antes de | Inclinação atual |
 |---|---|---|---|
 | P3 | Quem **registra a cidade do cliente**: o líder, no cadastro do cliente (com opt-in do P2) | fase 3 | líder; **a confirmar** |
-| P6 | **Fonte de cidades com coordenadas.** Foi dito que já existe uma lista no site. Verificado: existe a **lista de Pólis** (nome + país) no painel do Conselheiro e o formulário de criação (`AdminPanel`, `createPolis`), mas **não há lista de cidades com latitude/longitude** | fase 1 | confirmar o que é "a lista"; se for a de Pólis, falta o ponto exato da cidade — proposta: lista embutida de cidades (≥100 mil hab., Natural Earth/GeoNames, gerada por script versionado, sem serviço externo) para o Conselheiro escolher |
+| P6 (resolvido) | **Fonte de cidades com coordenadas.** Lista embutida de cidades com 30 mil habitantes ou mais (GeoNames, CC BY 4.0), gerada por `scripts/gerar-cidades.mjs` e carregada sob demanda; o Conselheiro busca a cidade ao criar a Pólis (e "localiza" as antigas). Limitação: os nomes vêm em inglês quando o GeoNames os tem assim ("Lisbon"), e a Pólis tem nome próprio, que pode ser em português. Era a pergunta original: Foi dito que já existe uma lista no site. Verificado: existe a **lista de Pólis** (nome + país) no painel do Conselheiro e o formulário de criação (`AdminPanel`, `createPolis`), mas **não há lista de cidades com latitude/longitude** | fase 1 | confirmar o que é "a lista"; se for a de Pólis, falta o ponto exato da cidade — proposta: lista embutida de cidades (≥100 mil hab., Natural Earth/GeoNames, gerada por script versionado, sem serviço externo) para o Conselheiro escolher |
 
 Até serem respondidas, **agentes não decidem por conta própria**: implementam o que está decidido, deixam o
 resto atrás de uma função pura/constante fácil de trocar e perguntam.
@@ -123,7 +123,8 @@ resto atrás de uma função pura/constante fácil de trocar e perguntam.
 
 | Dado | Fonte | Observação |
 |---|---|---|
-| Pólis (nome, país, Tribuno, **lat/lng da cidade**) | `polis/{id}` | `lat`/`lng` já existem no tipo; falta capturar na criação (fase 1) |
+| Pólis (nome, país, Tribuno, **cidade e lat/lng**) | `polis/{id}` (`cityName`, `lat`, `lng`) | capturados na criação e validados nas regras do Firestore; Pólis antigas são localizadas pelo Conselheiro no painel |
+| Cartão da Pólis | `usePolisCard`: Tribuno (`users`), missões locais (`polis_missions`), eventos (`community_events`) | **número de projetos fica de fora**: o território do projeto é derivado do líder (`usePolisProjects` assina todos os `project_stats` e `users`, pesado demais para o mapa). Precisa de um contador agregado (ex.: na API) |
 | Membros por Pólis | contagem agregada de `users.polisId` | `usePolisPresence` |
 | Posição | `lat`/`lng` da Pólis (exata). Sem elas, hoje: centro do país + deslocamento — **provisório** | remover o provisório quando todas tiverem cidade |
 | Continentes | `src/data/landMask.ts` (Natural Earth) | gerado por `scripts/gerar-mascara-terrestre.mjs` |

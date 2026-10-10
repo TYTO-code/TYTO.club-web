@@ -23,7 +23,8 @@ import { useMyDisputes } from '../hooks/useMyDisputes';
 import { useCountryMemberCounts } from '../hooks/useCountryMemberCounts';
 import { calculateCouncilSeats } from '../utils/councilFormulas';
 import { usePolisList } from '../hooks/usePolisList';
-import { createPolis } from '../services/polisService';
+import PolisCreateForm from './council/PolisCreateForm';
+import PolisLocation from './council/PolisLocation';
 import { revokeLegacyAdmin } from '../services/conselhoService';
 import { openElection } from '../services/eleicaoApiService';
 import { addDays } from '../utils/loanEngine';
@@ -45,9 +46,6 @@ export default function AdminPanel() {
   const [votingDisputeId, setVotingDisputeId] = useState<string | null>(null);
   const { counts: countryMemberCounts, loading: loadingCountryCounts } = useCountryMemberCounts();
   const { polisList, loading: loadingPolis } = usePolisList();
-  const [newPolisName, setNewPolisName] = useState('');
-  const [newPolisCountry, setNewPolisCountry] = useState('BR');
-  const [isCreatingPolis, setIsCreatingPolis] = useState(false);
   const [myConselheiroStatus, setMyConselheiroStatus] = useState<{ conselheiro: boolean; countryCode?: string } | null>(null);
   const [legacyAdmins, setLegacyAdmins] = useState<Array<{ id: string; name?: string; email?: string }>>([]);
   const [loadingLegacyAdmins, setLoadingLegacyAdmins] = useState(false);
@@ -801,55 +799,7 @@ export default function AdminPanel() {
               página Eleições.
             </p>
 
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const name = newPolisName.trim();
-                if (!name) {
-                  showAlert('Informe o nome da Polis.', { type: 'warning' });
-                  return;
-                }
-
-                setIsCreatingPolis(true);
-                try {
-                  await createPolis(name, newPolisCountry);
-                  setNewPolisName('');
-                  showAlert('Polis criada com sucesso.', { type: 'success' });
-                } catch (error) {
-                  console.error('Erro ao criar Polis:', error);
-                  showAlert('Não foi possível criar a Polis.', { type: 'error' });
-                } finally {
-                  setIsCreatingPolis(false);
-                }
-              }}
-              className="flex flex-col sm:flex-row gap-3 mb-5"
-            >
-              <input
-                type="text"
-                placeholder="Nome da Polis (ex: São Paulo)"
-                value={newPolisName}
-                onChange={(e) => setNewPolisName(e.target.value)}
-                disabled={isCreatingPolis}
-                className="flex-1 bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-white h-11 px-3 outline-none transition-all disabled:opacity-50"
-              />
-              <select
-                value={newPolisCountry}
-                onChange={(e) => setNewPolisCountry(e.target.value)}
-                disabled={isCreatingPolis}
-                className="bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-slate-200 h-11 px-3 outline-none transition-all cursor-pointer disabled:opacity-50"
-              >
-                {COUNTRY_OPTIONS.filter((option) => option.code !== 'GLOBAL').map((option) => (
-                  <option key={option.code} value={option.code}>{option.label}</option>
-                ))}
-              </select>
-              <button
-                type="submit"
-                disabled={isCreatingPolis}
-                className="bg-red-600 hover:bg-red-500 disabled:opacity-50 px-5 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors flex items-center justify-center gap-2"
-              >
-                {isCreatingPolis ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Criar'}
-              </button>
-            </form>
+            <PolisCreateForm isAdmin defaultCountry="BR" />
 
             {loadingPolis ? (
               <p className="text-sm text-slate-500 font-mono">Carregando...</p>
@@ -871,6 +821,7 @@ export default function AdminPanel() {
                             className="flex items-center gap-2 text-xs font-bold text-slate-200 bg-slate-800/60 px-3 py-1.5 rounded-full border border-white/10"
                           >
                             {polis.name}
+                            <PolisLocation polis={polis} />
                             {!polis.tribunoUid && (
                               <button
                                 type="button"

@@ -10,7 +10,9 @@ export interface Polis {
   name: string;
   countryCode: string;
   tribunoUid?: string | null;
-  /** Posição no mapa (graus). Sem elas, o mapa usa o centro do país. */
+  /** Cidade da Pólis e posição exata no mapa (graus), escolhidas pelo Conselheiro. Sem elas, o mapa usa o
+   * centro do país (provisório) e a lista marca "sem localização exata". */
+  cityName?: string;
   lat?: number;
   lng?: number;
   createdAt?: unknown;

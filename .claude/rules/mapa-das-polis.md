@@ -6,6 +6,11 @@ paths:
   - "src/hooks/usePolisPresence.ts"
   - "src/utils/globe*.ts"
   - "src/data/landMask.ts"
+  - "src/data/cities.ts"
+  - "src/utils/cities*.ts"
+  - "src/utils/polisCard*.ts"
+  - "src/components/council/Polis*.tsx"
+  - "scripts/gerar-cidades.mjs"
   - "scripts/gerar-mascara-terrestre.mjs"
   - "docs/MAPA_DAS_POLIS.md"
 ---
@@ -31,7 +36,10 @@ Invariantes:
 - **Privacidade:** nenhum dado individual (nome, foto, contato, saldo) no mapa público nem em pulso. Contagem
   vem agregada (`usePolisPresence`), nunca baixando perfis. A versão pública só com agregados e limite mínimo,
   aplicado **no servidor** (endpoint agregado na API), não no navegador. Ver §5 do documento.
-- **`src/data/landMask.ts` é gerado.** Não edite; refaça com `scripts/gerar-mascara-terrestre.mjs`.
+- **`src/data/landMask.ts` e `src/data/cities.ts` são gerados.** Não edite; refaça com
+  `scripts/gerar-mascara-terrestre.mjs` / `scripts/gerar-cidades.mjs`. Ao incluir um país em `COUNTRY_OPTIONS`,
+  inclua-o em `gerar-cidades.mjs` (o teste `cities.test.ts` falha se faltar). Crédito GeoNames (CC BY 4.0) fica
+  visível no seletor de cidade.
 - **Não decida sozinho** o que está em aberto (§4 do documento: localização, cidade × país, privacidade
   pública, o que o pulso revela). Implemente o decidido, deixe o resto atrás de uma função/constante trocável
   e pergunte.

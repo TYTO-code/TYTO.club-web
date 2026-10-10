@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { Globe2, Loader2, MapPin, Users } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import PolisGlobe, { type GlobeMarker } from '../components/map/PolisGlobe';
+import PolisCard from '../components/map/PolisCard';
+import { useUserData } from '../hooks/useUserData';
 import { usePolisPresence } from '../hooks/usePolisPresence';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 import { polisCoordinates } from '../utils/globe';
@@ -18,6 +20,7 @@ function countryName(code?: string): string {
  */
 export default function MapaPolisPage() {
   const { presence, loading, error } = usePolisPresence();
+  const { userData } = useUserData();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
@@ -43,6 +46,7 @@ export default function MapaPolisPage() {
   const focusId = hoveredId ?? selectedId;
   const focus = located.find((row) => row.polis.id === focusId);
   const anyApproximate = located.some((row) => row.coords?.approximate);
+  const selected = located.find((row) => row.polis.id === selectedId) ?? null;
 
   return (
     <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-amber-500/30">
@@ -102,6 +106,16 @@ export default function MapaPolisPage() {
           </section>
 
           <aside aria-label="Pólis com membros" className="rounded-xl border border-white/10 bg-white/[0.03] flex flex-col lg:h-[calc(100vh-14rem)]">
+            {selected && (
+              <PolisCard
+                polis={selected.polis}
+                members={selected.members}
+                countryName={countryName(selected.polis.countryCode)}
+                mine={userData?.polisId === selected.polis.id}
+                approximate={selected.coords?.approximate}
+                onClose={() => setSelectedId(null)}
+              />
+            )}
             <h2 className="px-4 pt-4 pb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">Pólis com membros</h2>
             {error && <p role="alert" className="mx-4 mb-2 text-xs text-rose-300">{error}</p>}
             {!loading && located.length === 0 && !error && (
@@ -129,6 +143,7 @@ export default function MapaPolisPage() {
                         <span className="block truncate text-[11px] text-slate-500">
                           {countryName(row.polis.countryCode)}
                           {!row.coords && ' · sem localização'}
+                          {row.coords?.approximate && ' · posição aproximada'}
                         </span>
                       </span>
                       <span className="flex items-center gap-1 font-mono text-xs font-bold text-amber-300 tabular-nums">
@@ -141,7 +156,7 @@ export default function MapaPolisPage() {
             </ul>
             {anyApproximate && (
               <p className="border-t border-white/5 px-4 py-3 text-[11px] leading-relaxed text-slate-500">
-                Enquanto uma Pólis não tem coordenadas cadastradas, o ponto fica perto do centro do país.
+                Pólis sem cidade cadastrada aparecem perto do centro do país. O Conselheiro define a cidade no painel.
               </p>
             )}
           </aside>
