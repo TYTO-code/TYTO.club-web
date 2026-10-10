@@ -35,7 +35,37 @@ documento), **pare e pergunte**.
 - Dados vêm de hooks pequenos por Pólis (`usePolisCard(polisId)`), com contagens agregadas; nada de baixar
   perfis. Carregue sob demanda ao selecionar.
 
-### Pulsos de atividade (fase 2)
+### Motor de efeitos (fase 2) — comece por aqui
+- Crie `src/utils/mapFx.ts`: tipo `MapEffect` (`pulse` | `connection` | `ignite`), `effectStyle(efeito, agora)`
+  puro (raio, opacidade, posição da luz no arco, fase de fechamento) e `isExpired(efeito, agora)`. **Teste** o
+  ciclo de vida: temporizado some após `durationMs`; `connection` sem `endedAt` nunca expira; com `endedAt`
+  faz o fechamento e expira; teto de simultâneos descarta o mais antigo.
+- Em `src/components/map/fx/`, um **registro de desenhistas por `kind`** (`drawPulse`, `drawConnection`,
+  `drawIgnite`). O laço do `PolisGlobe` só percorre os efeitos ativos e chama o desenhista do `kind`. Adicionar
+  efeito = tipo + estilo + desenhista; **não** mexa no laço.
+- Mantenha o motor **independente do globo** (recebe `project(lat,lng)` e um contexto 2D), para reutilizar em
+  outras telas.
+- `connection`: arco com luz percorrendo em laço (reuse `arcPoints`), cor vinda do efeito; `prefers-reduced-motion`
+  → linha estática.
+- Fonte: leitura de `map_events` (só membros). Quem **escreve** é o servidor (API/serviço de Duelos), com cidade
+  + tipo + cor, **sem nomes**. Antes: responder P4/P5.
+
+### Missão concluída e conexão de desafio (fase 2)
+- Missão concluída → `pulse` na cidade da Pólis do membro (sem nome). Desafio → `connection` entre as cidades
+  das duas Pólis (só se forem diferentes), ativa até o desafio ser encerrado. Teste a regra de "quando abre /
+  quando fecha" como função pura.
+
+### Camada de equipes (fase 3)
+- Funções puras e testadas: `teamColor(teamId)` (determinística, paleta distinguível, um lugar só),
+  `cityTeamBreakdown(clientes)` → por cidade, equipes distintas, `pieSegments(cores)` → ângulos (limite de
+  segmentos, "+n").
+- Desenhe o ponto como pizza (segmentos nas cores das equipes); alternância "Pólis" ↔ "Clientes por equipe" e
+  legenda com liga/desliga **acessível** (botão `aria-pressed`, lista textual equivalente — não só cor).
+- `ignite`: cliente novo acende o ponto na cor da equipe.
+- **Pré-requisitos:** cidade no cadastro do cliente (P3) e **consentimento do líder** para divulgar (P2). Sem
+  consentimento, a cidade não entra na camada.
+
+### Pulsos de atividade — resumo (fase 2)
 - Um pulso é `{ lat, lng, tipo, em }` **sem nome nem horário exato** (§5). Quem emite o pulso é um evento
   público agregado vindo de um lugar só (decisão E antes de começar).
 - Função pura `pulseStyle(tipo, idade)` → raio/opacidade (testada); o laço de desenho só aplica. Pulso expira
@@ -47,13 +77,16 @@ documento), **pare e pergunte**.
   `aria-pressed`). Ex.: missões por região a partir de `targetCountries`.
 - Cor por camada vinda do tema (violeta/ciano/esmeralda/rosa); âmbar fica das Pólis.
 
-### Localização da Pólis (decisões A–C)
-- Hoje: `lat`/`lng` opcionais no documento; senão centro do país. **Não** chute cidade a partir do nome.
-- Para cadastrar localização, o formulário de criação de Pólis (Conselheiro) ganha campo de cidade/coordenadas
-  — só depois da decisão A.
+### Localização exata da Pólis (fase 1 — decidido)
+- A Pólis é a **cidade**, no ponto exato. O **Conselheiro** informa a cidade ao criar a Pólis (o formulário em
+  `AdminPanel`/`createPolis` ganha o campo; hoje só pede nome e país).
+- Fonte de cidades com coordenadas: lista embutida, sem serviço externo (P6); busca por nome com
+  `lat`/`lng`. **Não** chute cidade a partir do nome da Pólis.
+- Pólis antigas sem coordenadas: o Conselheiro completa; até lá, o centro do país é provisório e a lista as
+  marca "sem localização exata". Migração dos documentos existentes é tarefa à parte.
 
-### Versão pública (fase 4)
-- Rota pública sem login, **sem usar `users`/`polis` direto**: consome um endpoint agregado da API
+### Versão pública (fase 4) — só pontos
+- Decidido: **apenas pontos de origem**, sem detalhe. Rota pública sem login, **sem usar `users`/`polis` direto**: consome um endpoint agregado da API
   (`GET /api/public/mapa`) que já devolve só país/região, contagem e Pólis acima do limite mínimo (D).
 - Teste do limite mínimo no servidor (função pura) — é a defesa de privacidade, não o filtro do navegador.
 - Sem dado individual, sem horário exato, sem nomes. Revisar com `mapa-reviewer` e `security-review`.

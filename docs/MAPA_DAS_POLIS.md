@@ -8,67 +8,118 @@
 O mapa existe por duas razões que andam juntas:
 
 1. **Credibilidade e orgulho (para quem já é membro).** Ver o alcance da TYTO — Pólis em vários países, gente
-   de verdade em cada ponto — dá a sensação de fazer parte de algo grande. Precisa **impressionar**: estética
-   cuidada, rede que parece viva.
-2. **Utilidade (para o membro agir).** O mapa não é só enfeite: é a porta de entrada para as Pólis e para o que
-   acontece nelas (missões, eventos, projetos, Tribuno).
+   de verdade em cada ponto, a rede se movendo — dá a sensação de fazer parte de algo grande. Precisa
+   **impressionar**: estética cuidada, rede que parece viva.
+2. **Utilidade (para o membro agir).** O mapa é a porta de entrada para as Pólis e para o que acontece nelas
+   (missões, eventos, projetos, Tribuno) e mostra onde cada equipe tem clientes.
 
-Depois, a mesma base serve a **recrutamento** (quem está de fora vê "tem TYTO perto de mim" e o próximo passo
-é claro) e a **credibilidade pública** (versão aberta, só com números agregados).
+Depois, a mesma base serve a **recrutamento** e à **credibilidade pública** (versão aberta, só pontos).
 
 ## 2. Fases
 
 | Fase | Quem vê | O que entrega | Estado |
 |---|---|---|---|
-| 0 | membros | Globo de pontos; cada ponto é uma Pólis com ao menos um membro; lista acessível ao lado | **feito** (branch `claude/mapa-polis`) |
-| 1 | membros | **Cartão da Pólis** (membros, Tribuno, projetos, missões e eventos locais, "entrar / falar com o Tribuno") | a fazer |
-| 2 | membros | **Pulsos de atividade** (membro novo, missão concluída, projeto com cliente) — a rede parece viva | a fazer |
-| 3 | membros | Camadas ligáveis (missões abertas por região, eventos) | a fazer |
-| 4 | público | Versão aberta, **só agregados**, para recrutamento e credibilidade | a fazer; ver §4 |
+| 0 | membros | Globo de pontos; cada ponto é uma Pólis com ao menos um membro; lista acessível | **feito** (`claude/mapa-polis`) |
+| 1 | membros | **Localização exata da Pólis** (cidade, no ponto exato, definida pelo Conselheiro ao criá-la) + **cartão da Pólis** | a fazer |
+| 2 | membros | **Motor de efeitos** modular (§4) + efeito de **missão concluída** + **conexão de desafio** (linha ativa até o desafio acabar) | a fazer |
+| 3 | membros | **Camada de equipes**: cidades onde cada equipe tem clientes, por cor; ponto repartido quando há várias equipes; efeito de **cliente novo** (ponto acende na cor da equipe) | a fazer |
+| 4 | público | Versão aberta: **só pontos** de origem dos membros, sem detalhe | a fazer; ver §6 |
 
-Ordem recomendada: 1 → 2 → 3 → 4. A 1 dá utilidade real, a 2 dá o efeito de impressionar; as duas juntas são o
-pedido.
+## 3. Decisões tomadas
 
-## 3. Decisões já tomadas
-
-- **Globo de pontos em canvas 2D, sem biblioteca 3D.** Leve, sem mexer na política de segurança do navegador.
-  A matemática é pura e testada (`src/utils/globe.ts`); o canvas só desenha.
-- **Um ponto = uma Pólis com pelo menos um membro.** Pólis vazia não aparece.
+- **Globo de pontos em canvas 2D, sem biblioteca 3D.** A matemática é pura e testada (`src/utils/globe.ts`);
+  o canvas só desenha.
+- **Um ponto = uma Pólis com pelo menos um membro.** Pólis vazia não aparece. O ponto representa **a cidade**
+  da Pólis, **no ponto exato** (lat/lng da cidade) — não o centro do país.
+- **Quem localiza:** o **Conselheiro**, que já é quem cria as Pólis e atribui as pessoas; a localização entra
+  no mesmo fluxo de criação (hoje a criação só pede nome e país). O Tribuno não altera a localização.
+- **Versão pública: apenas pontos** mostrando a origem dos membros. Sem cartão, sem nomes, sem contagem, sem
+  detalhe. (Resta o risco do §6-P1.)
+- **O que o pulso mostra: missão concluída** (sem nome da pessoa). Além dele, o mapa mostra **conexões entre
+  Pólis** (§4) e **clientes por equipe** (§5).
 - **Contagem agregada** de membros por Pólis (nunca baixar perfis para contar).
-- **Estética:** tema escuro do site, âmbar para as Pólis, ciano para o globo. Beleza é requisito, não luxo.
-- **Acessibilidade:** o globo é imagem; a lista ao lado é o caminho por teclado, leitor de tela e celular.
-  `prefers-reduced-motion` desliga giro automático e pulsação.
-- **Honestidade dos números:** só mostrar o que é real. Com poucas Pólis, dizer "em expansão" em vez de inflar.
+- **Estética:** tema escuro do site, âmbar para as Pólis, ciano para o globo; cada equipe tem a própria cor.
+  Beleza é requisito, não luxo.
+- **Acessibilidade:** o globo é imagem; a lista/cartão é o caminho por teclado, leitor de tela e celular.
+  `prefers-reduced-motion` desliga giro automático e pulsação (e as conexões viram linha estática).
+- **Honestidade dos números:** só mostrar o que é real; sem atividade, nada de simular.
 
-## 4. Em aberto — precisa de decisão antes da fase indicada
+## 4. Motor de efeitos (animações modulares e reutilizáveis)
+
+Pedido: a animação de "conexão" ou "linha" deve ser **modularizada e componentizada**, para servir a outras
+coisas depois. Por isso os efeitos não são desenhados "à mão" dentro do globo: são **dados** + um **motor**.
+
+**Modelo** (ver `src/utils/mapFx.ts` quando existir):
+
+```ts
+type MapEffect =
+  | { kind: 'pulse';      id; at: GeoPoint; startedAt; color? }                       // missão concluída
+  | { kind: 'connection'; id; from: GeoPoint; to: GeoPoint; startedAt; endedAt?; color? } // desafio: ativa até endedAt
+  | { kind: 'ignite';     id; at: GeoPoint; startedAt; color }                        // cliente novo da equipe
+```
+
+- **Ciclo de vida:** efeito *temporizado* (some sozinho após `durationMs`) ou *persistente* (`connection` fica
+  ativa enquanto `endedAt` não existe; ao terminar, faz um fechamento curto e some).
+- **Estilo é função pura** de `(efeito, agora)` → raio, opacidade, posição da luz ao longo do arco; testada em
+  `src/utils/mapFx.ts`. O canvas só **aplica**.
+- **Registro de desenhistas por `kind`:** adicionar um efeito novo = um tipo novo + uma função de estilo + um
+  desenhista, sem mexer no laço principal. O mesmo motor pode desenhar efeitos em outras telas (ex.: ligar
+  duas Pólis na página do ranking, ou membros num duelo).
+- **Teto de efeitos simultâneos** (ex.: 24) e descarte do mais antigo — o mapa nunca pesa por excesso de eventos.
+- **Fonte dos eventos:** um lugar só, `map_events`, escrito **pelo servidor** (API) quando algo acontece
+  (missão concluída, desafio aberto/encerrado, cliente registrado). Só cidade/ponto + tipo + cor da equipe;
+  **nunca nome de pessoa ou de cliente**. O navegador só lê (membros).
+- **Conexão de desafio:** liga a cidade da Pólis de um membro à cidade da Pólis do outro (só quando são Pólis
+  diferentes); a luz percorre o arco em laço até o desafio ser finalizado.
+
+## 5. Camada de equipes (clientes por cidade)
+
+Pedido: ver **quais cidades cada equipe (empresa, startup…) tem clientes**, por cores; quando mais de uma equipe
+está na mesma cidade, o ponto é **dividido/repartido entre as cores**; quando uma equipe ganha um cliente numa
+cidade, o ponto **acende com a cor dela**.
+
+- **Visão por equipe:** alternância "Pólis" ↔ "Clientes por equipe"; legenda com liga/desliga por equipe.
+- **Ponto repartido:** funções puras `cityTeamBreakdown(clientes) → por cidade, equipes distintas` e
+  `pieSegments(cores) → ângulos`; o ponto vira um pequeno gráfico de pizza (limite de segmentos, ex.: 6 e
+  "+n"). Acessível: a legenda e a lista dizem o mesmo que as cores (não depender só de cor).
+- **Cor da equipe:** determinística a partir do id da equipe (mesma equipe, mesma cor sempre), de uma paleta
+  distinguível (inclusive para daltonismo), definida em um lugar só.
+- **Efeito `ignite`:** cliente novo acende o ponto da cidade na cor da equipe (efeito do §4).
+- **Dado que falta:** hoje o cliente do projeto (`clients`) não tem cidade. É preciso um campo de **cidade**
+  (ponto exato) no cadastro do cliente — e **o líder decide se a cidade é divulgada** (§6-P2).
+
+## 6. Em aberto — precisa de decisão antes da fase indicada
 
 | # | Pergunta | Antes de | Inclinação atual |
 |---|---|---|---|
-| A | **Quem define a localização** de uma Pólis (cidade/coordenadas): o Conselheiro ao criar, o Tribuno depois? | fase 1 | Conselheiro ao criar (já é quem cria a Pólis); Tribuno corrige |
-| B | **Cidade exata ou centro do país?** O cartão "perto de mim" pede cidade; a versão pública talvez só região | fase 1 / 4 | cidade para membros, arredondada para região no público |
-| C | **O ponto representa a cidade ou o território** que a Pólis cobre? | fase 1 | cidade-sede |
-| D | **Privacidade na versão pública:** limite mínimo de membros para uma Pólis aparecer; nunca nomes | fase 4 | só agregados por país/região; esconder Pólis com menos de 3 membros |
-| E | **O que o pulso revela** sem expor pessoas (ex.: "novo membro em Lisboa", sem nome) | fase 2 | sem nome nem horário exato |
-| F | Mapa plano alternativo ao globo? | depois | talvez, como alternância |
+| P1 | Público mostra **todo ponto de origem**, mesmo cidade com 1 membro? Cidade exata + 1 membro quase localiza uma pessoa | fase 4 | esconder cidades com menos de 3 membros, ou arredondar o ponto para a região, no servidor |
+| P2 | **Divulgar a cidade de um cliente** exige consentimento? Quem autoriza (líder do projeto)? Há cláusula de confidencialidade? | fase 3 | opt-in do líder por cliente; padrão = não divulgar |
+| P3 | Quem **registra a cidade do cliente** (líder no cadastro do cliente) e de onde vem a lista de cidades (busca de cidade com coordenadas) | fase 3 | líder, com busca de cidade |
+| P4 | Qual o **evento exato** do desafio entre membros (abertura → aceito → encerrado) e onde ele vive hoje (`TYTO-duel`) | fase 2 | a API do serviço de Duelos emite o evento; o mapa só lê `map_events` |
+| P5 | O mapa de **membros** mostra conexões/pulsos de todas as Pólis ou só as do país do membro | fase 2 | todas (é o efeito "alcance"), sem nomes |
+| P6 | Fonte de **cidades com coordenadas** para o formulário (lista própria, geocodificação, serviço externo) — externo exige CSP | fase 1 | lista própria embutida de cidades (sem origem externa) |
+| P7 | A conexão aparece na versão **pública**? | fase 4 | não — o público vê só pontos |
 
-Até as perguntas A–E serem respondidas, **agentes não decidem por conta própria**: implementam o que está
-decidido, deixam o resto atrás de uma função pura/constante fácil de trocar e perguntam.
+Até serem respondidas, **agentes não decidem por conta própria**: implementam o que está decidido, deixam o
+resto atrás de uma função pura/constante fácil de trocar e perguntam.
 
-## 5. Princípios de privacidade (valem desde já)
+## 7. Princípios de privacidade (valem desde já)
 
-- Um ponto com 1–2 membros em cidade pequena é quase um endereço. **Nada de nome, foto ou contato no mapa
-  público**, e nenhum dado individual em pulso.
-- O mapa de membros pode mostrar mais, mas **nunca o que o resto do site já esconde** (ex.: e-mail, saldo).
-- Dado novo para o mapa público passa por um **endpoint agregado** na API (`TYTO.club-API`), com o limite
-  mínimo (D) aplicado no servidor — nunca filtrado só no navegador.
+- Nada de **nome, foto, contato ou saldo** no mapa, em pulso, em conexão ou na camada de equipes.
+- O mapa de membros nunca mostra o que o resto do site esconde.
+- Dado novo para o mapa público passa por **endpoint agregado na API**, com as regras de omissão aplicadas **no
+  servidor** (nunca só no navegador).
+- Cidade de cliente só aparece com o **consentimento** registrado (P2).
+- Eventos (`map_events`) não carregam identificação de pessoa nem de cliente.
 
-## 6. Dados
+## 8. Dados
 
-| Dado | Fonte hoje | Observação |
+| Dado | Fonte | Observação |
 |---|---|---|
-| Pólis (nome, país, Tribuno) | `polis/{id}` no Firestore | `lat`/`lng` opcionais já existem no tipo |
+| Pólis (nome, país, Tribuno, **lat/lng da cidade**) | `polis/{id}` | `lat`/`lng` já existem no tipo; falta capturar na criação (fase 1) |
 | Membros por Pólis | contagem agregada de `users.polisId` | `usePolisPresence` |
-| Posição | `lat`/`lng` da Pólis; senão centro do país + deslocamento estável (`COUNTRY_CENTROIDS`) | só BR, US, PT, ES, MA, IE, UK; outro país não aparece até ganhar coordenadas |
-| Continentes | `src/data/landMask.ts` (Natural Earth, domínio público) | gerado por `scripts/gerar-mascara-terrestre.mjs`; não editar à mão |
-| Missões por região | `missions.targetCountries` | para a fase 3 |
-| Atividade (pulsos) | a definir (fila de eventos públicos agregados) | fase 2; ver E |
+| Posição | `lat`/`lng` da Pólis (exata). Sem elas, hoje: centro do país + deslocamento — **provisório** | remover o provisório quando todas tiverem cidade |
+| Continentes | `src/data/landMask.ts` (Natural Earth) | gerado por `scripts/gerar-mascara-terrestre.mjs` |
+| Eventos de efeito | `map_events` (a criar) | escrito pelo servidor; ver §4 |
+| Clientes por equipe/cidade | `project.clients` + **cidade** (a criar) + consentimento | ver §5 e P2/P3 |
+| Cor da equipe | função pura do id da equipe | um único lugar |
