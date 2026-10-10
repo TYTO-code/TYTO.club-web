@@ -52,6 +52,21 @@ export function searchCities(cities: City[], query: string, limit = 8): City[] {
   return [...starts.sort(byPopulation), ...contains.sort(byPopulation)].slice(0, limit);
 }
 
+/**
+ * Cidade que o **nome da Pólis** sugere ("Pólis Lisboa" → Lisboa): a cidade de nome mais específico (mais longo; empate, a maior) cujo nome aparece como palavra(s)
+ * inteira(s) no nome da Pólis. É só uma sugestão — o Conselheiro confirma; nada é gravado sem ele.
+ */
+export function suggestCity(polisName: string, cities: City[]): City | null {
+  const haystack = ` ${normalizeText(polisName).replace(/[^a-z0-9]+/g, ' ')} `;
+  let best: { city: City; length: number } | null = null;
+  for (const city of cities) {
+    const needle = normalizeText(city.name).replace(/[^a-z0-9]+/g, ' ').trim();
+    if (needle.length < 3 || !haystack.includes(` ${needle} `)) continue;
+    if (!best || needle.length > best.length || (needle.length === best.length && city.population > best.city.population)) best = { city, length: needle.length };
+  }
+  return best?.city ?? null;
+}
+
 const cache = new Map<string, City[]>();
 
 /** Cidades de um país, carregadas sob demanda (o arquivo grande vira um pedaço separado do pacote). */

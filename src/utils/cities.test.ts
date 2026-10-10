@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COUNTRY_OPTIONS } from '../constants/countries';
-import { isValidCoordinate, loadCities, normalizeText, parseCityRows, searchCities } from './cities';
+import { isValidCoordinate, loadCities, normalizeText, parseCityRows, searchCities, suggestCity } from './cities';
 
 describe('normalizeText', () => {
   it('tira acento e caixa', () => {
@@ -62,11 +62,33 @@ describe('dados gerados (src/data/cities.ts)', () => {
     expect(sp.name).toBe('São Paulo');
     expect(sp.lat).toBeCloseTo(-23.55, 0);
     expect(sp.lng).toBeCloseTo(-46.63, 0);
-    const lis = searchCities(await loadCities('PT'), 'Lisbon')[0];
+    const lis = searchCities(await loadCities('PT'), 'Lisboa')[0];
     expect(lis.lat).toBeCloseTo(38.7, 0);
-    expect(searchCities(await loadCities('UK'), 'London')[0].lng).toBeCloseTo(-0.1, 0);
+    expect(searchCities(await loadCities('UK'), 'Londres')[0].lng).toBeCloseTo(-0.1, 0);
+  });
+  it('cidades com nome consagrado em português saem em português', async () => {
+    expect((await loadCities('PT'))[0].name).toBe('Lisboa');
+    expect(searchCities(await loadCities('UK'), 'Londres')[0].name).toBe('Londres');
   });
   it('país sem dados devolve lista vazia', async () => {
     expect(await loadCities('ZZ')).toEqual([]);
+  });
+});
+
+describe('suggestCity', () => {
+  const cities = [
+    { name: 'São Paulo', lat: 0, lng: 0, population: 12000000, countryCode: 'BR' },
+    { name: 'São Paulo do Potengi', lat: 1, lng: 1, population: 16000, countryCode: 'BR' },
+    { name: 'Rio', lat: 2, lng: 2, population: 5000, countryCode: 'BR' },
+  ];
+  it('acha a cidade citada no nome da Pólis, sem acento nem caixa', () => {
+    expect(suggestCity('Pólis SAO PAULO', cities)?.name).toBe('São Paulo');
+  });
+  it('prefere o nome mais específico quando mais de uma cabe', () => {
+    expect(suggestCity('Pólis São Paulo do Potengi', cities)?.name).toBe('São Paulo do Potengi');
+  });
+  it('só palavra inteira e sem chute', () => {
+    expect(suggestCity('Pólis Riogrande', cities)).toBeNull();
+    expect(suggestCity('Pólis Norte', cities)).toBeNull();
   });
 });
