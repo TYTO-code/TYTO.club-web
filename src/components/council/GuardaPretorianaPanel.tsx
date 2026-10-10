@@ -1,3 +1,4 @@
+import AmountField from '../dracmas/AmountField';
 import { useEffect, useState } from 'react';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { Shield, Loader2 } from 'lucide-react';
@@ -186,7 +187,7 @@ export default function GuardaPretorianaPanel({ countryCode, currentUid, current
                   <div className="flex flex-col gap-1">
                     <input type="text" placeholder="Ações tomadas" value={resolveNote[r.id]?.actions ?? ''} onChange={(e) => setResolveNote((prev) => ({ ...prev, [r.id]: { actions: e.target.value, result: prev[r.id]?.result ?? '', cost: prev[r.id]?.cost ?? '' } }))} className="bg-black/50 border border-white/10 rounded text-xs text-white h-7 px-2 outline-none" />
                     <input type="text" placeholder="Resultado" value={resolveNote[r.id]?.result ?? ''} onChange={(e) => setResolveNote((prev) => ({ ...prev, [r.id]: { actions: prev[r.id]?.actions ?? '', result: e.target.value, cost: prev[r.id]?.cost ?? '' } }))} className="bg-black/50 border border-white/10 rounded text-xs text-white h-7 px-2 outline-none" />
-                    <input type="number" min="0" step="1" placeholder="Custo em Dracmas (opcional - debita o Pote Régio)" value={resolveNote[r.id]?.cost ?? ''} onChange={(e) => setResolveNote((prev) => ({ ...prev, [r.id]: { actions: prev[r.id]?.actions ?? '', result: prev[r.id]?.result ?? '', cost: e.target.value } }))} className="bg-black/50 border border-white/10 rounded text-xs text-white h-7 px-2 outline-none" />
+                    <AmountField label="Custo em Dracmas (opcional)" value={Number(resolveNote[r.id]?.cost) || 0} onChange={(n) => setResolveNote((prev) => ({ ...prev, [r.id]: { actions: prev[r.id]?.actions ?? '', result: prev[r.id]?.result ?? '', cost: n > 0 ? String(n) : '' } }))} hint="Se informado, debita o Pote Régio." />
                     <button
                       onClick={() => {
                         const cost = resolveNote[r.id]?.cost ? Number(resolveNote[r.id].cost) : undefined;

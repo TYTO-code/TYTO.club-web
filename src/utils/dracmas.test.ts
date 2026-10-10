@@ -65,6 +65,9 @@ describe('amountProblem', () => {
     expect(amountProblem(100, 100)).toBeNull();
     expect(amountProblemMessage(null, 100)).toBeNull();
   });
+  it('quando o teto é um limite, a mensagem diz limite', () => {
+    expect(amountProblemMessage('insufficient', 5000, 'limite')).toBe('Acima do limite — o máximo é 5.000 Ð.');
+  });
 });
 
 describe('quickAmounts', () => {

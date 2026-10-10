@@ -16,3 +16,6 @@ paths:
   acessadas por botões, não uma rolagem infinita.
 - Valor de métrica nunca é inventado na interface (nada de "96%" fixo): vem do dado ou não aparece.
 - Terminou uma tela? Rode a skill `verificar-visual` em desktop e celular antes de dar por pronta.
+- Dracmas: nunca `toLocaleString(...) + ' Ð'` solto. Texto usa `formatDracmas` (`utils/dracmas.ts`), valor em
+  tela usa `DracmaAmount`, e todo campo de valor usa `AmountField` (Ð, milhar, "Máx", aviso de saldo/limite).
+  Extrato e rótulos de transação vêm de `describeTransaction` — tipo novo de transação entra lá.

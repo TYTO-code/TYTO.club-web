@@ -1,3 +1,4 @@
+import AmountField from '../dracmas/AmountField';
 import { useState } from 'react';
 import { Swords, Loader2, X } from 'lucide-react';
 import { useAlertModal } from '../AlertModalProvider';
@@ -84,8 +85,7 @@ export default function ChallengeDuelModal({ opponent, onClose }: ChallengeDuelM
           <label className={labelClass}>Regras</label>
           <textarea value={rules} onChange={(e) => setRules(e.target.value)} rows={3} placeholder="Como o duelo será decidido?" className={inputClass} />
 
-          <label className={labelClass}>Aposta (Ð)</label>
-          <input type="number" min={1} step={1} value={wager} onChange={(e) => setWager(e.target.value)} className={inputClass} />
+          <AmountField label="Aposta" value={Number(wager) || 0} onChange={(n) => setWager(n > 0 ? String(n) : '')} hint="A aposta só sai da conta de quem perder, quando ele confirmar o resultado." disabled={creating} />
 
           <button
             type="button"

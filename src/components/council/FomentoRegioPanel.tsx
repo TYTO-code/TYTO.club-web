@@ -1,3 +1,4 @@
+import AmountField from '../dracmas/AmountField';
 import { formatDracmas } from '../../utils/dracmas';
 import { useEffect, useState } from 'react';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
@@ -211,7 +212,7 @@ export default function FomentoRegioPanel({ countryCode, currentUid, currentName
               <option value="">Projeto...</option>
               {projects.map((p) => <option key={p.id} value={p.id}>{projectOptionLabel(p)}</option>)}
             </select>
-            <input type="number" min={1} placeholder="Valor em Dracmas" value={investAmount} onChange={(e) => setInvestAmount(e.target.value)} disabled={busy} className={inputClass} />
+            <AmountField label="Valor do investimento" value={Number(investAmount) || 0} onChange={(n) => setInvestAmount(n > 0 ? String(n) : '')} hint="Sai do Pote Nacional, com aprovação do Rex." disabled={busy} />
             <input type="text" placeholder="Justificativa" value={investJustification} onChange={(e) => setInvestJustification(e.target.value)} disabled={busy} className={inputClass} />
             <button type="submit" disabled={busy} className={btnClass}>Propor ao Rex</button>
           </form>
