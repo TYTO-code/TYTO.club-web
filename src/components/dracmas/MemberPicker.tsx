@@ -118,7 +118,7 @@ export default function MemberPicker({ label, members, selectedUid, onSelect, lo
               setOpen(false);
             }
           }}
-          className="flex-1 min-w-0 h-full bg-transparent pr-3 text-sm text-white outline-none placeholder:text-slate-600"
+          className="flex-1 min-w-0 h-full bg-transparent pr-3 text-sm text-white outline-none focus-visible:outline-none placeholder:text-slate-600"
         />
       </div>
 

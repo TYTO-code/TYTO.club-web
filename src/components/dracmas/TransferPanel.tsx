@@ -127,7 +127,7 @@ export default function TransferPanel({ currentUserId, currentUserName, currentB
             }}
             className={primaryButton}
           >
-            Nova transferência
+            Enviar outra
           </button>
         </div>
       </div>
@@ -167,7 +167,7 @@ export default function TransferPanel({ currentUserId, currentUserName, currentB
           </button>
           <button type="button" onClick={() => void confirm()} disabled={busy} className={primaryButton}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Send className="w-4 h-4" aria-hidden="true" />}
-            {busy ? 'Enviando…' : 'Confirmar envio'}
+            {busy ? 'Enviando…' : 'Confirmar'}
           </button>
         </div>
       </div>

@@ -52,7 +52,7 @@ export default function AmountField({ label, value, onChange, balance, hint, dis
           onChange={(event) => onChange(parseAmountInput(event.target.value))}
           aria-invalid={Boolean(message)}
           aria-describedby={hintId}
-          className="flex-1 min-w-0 h-full bg-transparent text-right font-mono text-lg font-bold tabular-nums text-white outline-none placeholder:text-slate-700 pr-2"
+          className="flex-1 min-w-0 h-full bg-transparent text-right font-mono text-lg font-bold tabular-nums text-white outline-none focus-visible:outline-none placeholder:text-slate-700 pr-2"
         />
         {hasBalance ? (
           <button
