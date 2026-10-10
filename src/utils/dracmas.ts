@@ -37,9 +37,10 @@ export function amountProblem(amount: number, balance: number): AmountProblem | 
   return null;
 }
 
-export function amountProblemMessage(problem: AmountProblem | null, balance: number): string | null {
-  if (problem === 'insufficient') return `Saldo insuficiente — você tem ${formatDracmas(balance)}.`;
-  return null;
+/** `noun`: de que é o teto — "saldo" (carteira) ou "limite" (ex.: limite de crédito, orçamento da Polis). */
+export function amountProblemMessage(problem: AmountProblem | null, balance: number, noun: 'saldo' | 'limite' = 'saldo'): string | null {
+  if (problem !== 'insufficient') return null;
+  return noun === 'limite' ? `Acima do limite — o máximo é ${formatDracmas(balance)}.` : `Saldo insuficiente — você tem ${formatDracmas(balance)}.`;
 }
 
 /** Atalhos de valor: os redondos que cabem no saldo (no máximo 4). O "Máx" é um botão à parte. */

@@ -1,3 +1,4 @@
+import AmountField from '../dracmas/AmountField';
 import { formatDracmas } from '../../utils/dracmas';
 import { useState } from 'react';
 import { Loader2, Target } from 'lucide-react';
@@ -142,15 +143,13 @@ export default function PolisLocalMissionsPanel({ polis, pot, missions, loading,
             disabled={isCreating}
             className="bg-black/50 border border-white/10 focus:border-emerald-500/50 rounded-lg text-sm text-white h-11 px-3 outline-none transition-all disabled:opacity-50"
           />
-          <input
-            type="number"
-            min={1}
-            step={1}
-            placeholder="Dracmas"
-            value={form.rewardDracmas}
-            onChange={(event) => setForm((f) => ({ ...f, rewardDracmas: event.target.value }))}
+          <AmountField
+            label="Recompensa em Dracmas"
+            value={Number(form.rewardDracmas) || 0}
+            onChange={(n) => setForm((f) => ({ ...f, rewardDracmas: n > 0 ? String(n) : '' }))}
+            balance={Math.max(0, available)}
+            noun="limite"
             disabled={isCreating}
-            className="bg-black/50 border border-white/10 focus:border-emerald-500/50 rounded-lg text-sm text-white h-11 px-3 outline-none transition-all disabled:opacity-50"
           />
           <button
             type="submit"

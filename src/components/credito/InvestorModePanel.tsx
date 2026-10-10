@@ -1,3 +1,4 @@
+import AmountField from '../dracmas/AmountField';
 import { formatDracmas } from '../../utils/dracmas';
 import { useMemo, useState } from 'react';
 import { TrendingUp, Loader2, Landmark } from 'lucide-react';
@@ -184,16 +185,7 @@ export default function InvestorModePanel({ uid, name, countryCode, xp, tier, is
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
           <div className="space-y-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Valor solicitado (Ð)</label>
-            <input
-              type="number"
-              min={1}
-              max={limit}
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder={`Até ${limit.toLocaleString('pt-BR')}`}
-              className="w-full bg-black/50 border border-white/10 focus:border-violet-500/50 rounded-lg text-sm text-white h-11 px-3 outline-none transition-all"
-            />
+            <AmountField label="Valor solicitado" value={Number(amount) || 0} onChange={(n) => setAmount(n > 0 ? String(n) : '')} balance={limit} noun="limite" />
           </div>
           <div className="space-y-1.5">
             <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Prazo (parcelas simuladas)</label>

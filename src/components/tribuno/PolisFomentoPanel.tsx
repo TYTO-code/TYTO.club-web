@@ -1,3 +1,4 @@
+import AmountField from '../dracmas/AmountField';
 import { formatDracmas } from '../../utils/dracmas';
 import { useEffect, useState } from 'react';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
@@ -156,7 +157,7 @@ export default function PolisFomentoPanel({ polisId, currentUid, currentName }: 
               <option value="">Projeto...</option>
               {projects.map((p) => <option key={p.id} value={p.id}>{projectOptionLabel(p)}</option>)}
             </select>
-            <input type="number" min={1} placeholder="Dracmas" value={investAmount} onChange={(e) => setInvestAmount(e.target.value)} disabled={busy} className={inputClass} />
+            <AmountField label="Valor do investimento" value={Number(investAmount) || 0} onChange={(n) => setInvestAmount(n > 0 ? String(n) : '')} hint="Sai do orçamento da Polis." disabled={busy} />
             <input type="text" placeholder="Justificativa" value={investJustification} onChange={(e) => setInvestJustification(e.target.value)} disabled={busy} className={inputClass} />
             <button type="submit" disabled={busy} className={btnClass}>{busy ? <Loader2 className="w-3.5 h-3.5 animate-spin mx-auto" /> : 'Investir'}</button>
           </form>

@@ -10,6 +10,9 @@ interface AmountFieldProps {
   balance?: number;
   /** Texto de apoio quando não há saldo a mostrar. */
   hint?: string;
+  /** O teto é o saldo da carteira (padrão) ou um limite (crédito, orçamento da Polis…). */
+  noun?: 'saldo' | 'limite';
+  /** Campo opcional: vazio é válido e o aviso só aparece se passar do teto. */
   disabled?: boolean;
   autoFocus?: boolean;
 }
@@ -18,12 +21,12 @@ interface AmountFieldProps {
  * Campo de valor em Dracmas: prefixo Ð, só dígitos, milhar enquanto digita, atalhos e "Máx".
  * O aviso de saldo aparece na hora (não só ao clicar em enviar) e é lido por leitores de tela.
  */
-export default function AmountField({ label, value, onChange, balance, hint, disabled = false, autoFocus = false }: AmountFieldProps) {
+export default function AmountField({ label, value, onChange, balance, hint, noun = 'saldo', disabled = false, autoFocus = false }: AmountFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const hasBalance = typeof balance === 'number';
   const problem = hasBalance ? amountProblem(value, balance) : null;
-  const message = hasBalance && value > 0 ? amountProblemMessage(problem, balance) : null;
+  const message = hasBalance && value > 0 ? amountProblemMessage(problem, balance, noun) : null;
   const shortcuts = hasBalance ? quickAmounts(balance) : [];
 
   return (
@@ -69,7 +72,7 @@ export default function AmountField({ label, value, onChange, balance, hint, dis
       </div>
 
       <p id={hintId} role={message ? 'alert' : undefined} className={`mt-1.5 min-h-4 text-[11px] ${message ? 'text-rose-400' : 'text-slate-500'}`}>
-        {message ?? (hasBalance ? `Saldo disponível: ${formatDracmas(balance)}` : hint ?? '')}
+        {message ?? (hasBalance ? `${noun === 'limite' ? 'Limite disponível' : 'Saldo disponível'}: ${formatDracmas(balance)}` : hint ?? '')}
       </p>
 
       {shortcuts.length > 0 && (
