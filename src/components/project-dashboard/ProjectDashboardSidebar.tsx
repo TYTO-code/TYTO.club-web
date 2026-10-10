@@ -12,9 +12,12 @@ import { useTranslation } from '../../hooks/useTranslation';
 interface ProjectDashboardSidebarProps {
   activeTab: string;
   onTabChange: (tab: string) => void;
+  /** Quem está logado — o rodapé mostra a pessoa de verdade, não um nome fixo. */
+  userName?: string;
+  userTier?: string;
 }
 
-export default function ProjectDashboardSidebar({ activeTab, onTabChange }: ProjectDashboardSidebarProps) {
+export default function ProjectDashboardSidebar({ activeTab, onTabChange, userName, userTier }: ProjectDashboardSidebarProps) {
   const { t } = useTranslation();
   const sidebarItemsLocalized = [
     { id: 'dashboard', label: t.common.dashboard, icon: LayoutDashboard, accent: 'cyan' },
@@ -62,11 +65,11 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange }: Proj
         <div className="hud-divider absolute top-0 left-0 right-0" />
         <div className="flex items-center gap-3">
           <div className="hud-corners-cyan w-9 h-9 bg-slate-900 border border-cyan-500/30 overflow-hidden flex items-center justify-center text-xs font-bold font-mono text-cyan-400">
-            CM
+            {(userName ?? '?').trim().slice(0, 2).toUpperCase()}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-bold text-slate-100 truncate">Commander Tyto</p>
-            <p className="text-[10px] font-mono text-slate-500 truncate">Alpha Unit Leader</p>
+            <p className="text-xs font-bold text-slate-100 truncate">{userName || '—'}</p>
+            <p className="text-[10px] font-mono text-slate-500 truncate">{userTier || ''}</p>
           </div>
         </div>
       </div>

@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { ExternalLink, Eye, Loader2, Minus } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Check, ExternalLink, Eye, Loader2, Minus, Plus } from 'lucide-react';
+import { auth } from '../../services/firebase';
+import { addLead, useSalesHub } from '../../hooks/useSalesHub';
+import { alreadyInCrm, leadToCrmInput } from '../../utils/leadsToCrm';
 import { leadsService, LeadsApiError } from '../../services/leadsService';
 import type { LeadRow } from '../../types/leads';
 import { displaySite, ENTIDADE_LABEL, formatCnpj, safeHref, SITUACAO_LABEL, STATUS_LABEL } from '../../utils/leadsForm';
@@ -28,6 +32,19 @@ function ContactCell({ lead }: { lead: LeadRow }) {
   const [revealed, setRevealed] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const crm = useSalesHub();
+  const inCrm = alreadyInCrm(crm.leads, lead.lead_id);
+
+  const takeToCrm = () => {
+    const user = auth.currentUser;
+    if (!user) return;
+    const byChannel = {
+      email: lead.contato_email_id ? revealed[lead.contato_email_id] : undefined,
+      telefone: lead.contato_telefone_id ? revealed[lead.contato_telefone_id] : undefined,
+    };
+    addLead(leadToCrmInput(lead, byChannel, { uid: user.uid, name: user.displayName || 'Vendedor' }));
+  };
 
   const items = [
     { id: lead.contato_email_id, masked: lead.contato_email_mascarado },
@@ -68,6 +85,19 @@ function ContactCell({ lead }: { lead: LeadRow }) {
         </div>
       ))}
       {error && <p role="alert" className="text-[10px] text-rose-400">{error}</p>}
+      {inCrm ? (
+        <Link to="/sales-hub" className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider text-emerald-300">
+          <Check className="w-3 h-3" aria-hidden="true" /> No CRM — abrir
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={takeToCrm}
+          className="inline-flex items-center gap-1 border border-violet-500/30 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-violet-300 hover:text-white hover:border-violet-400"
+        >
+          <Plus className="w-3 h-3" aria-hidden="true" /> Levar para o CRM
+        </button>
+      )}
     </div>
   );
 }

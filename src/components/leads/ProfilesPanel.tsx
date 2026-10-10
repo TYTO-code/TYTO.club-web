@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Loader2, Plus, ShieldAlert, X } from 'lucide-react';
+import { Check, Loader2, Play, Plus, ShieldAlert, X } from 'lucide-react';
 import { auth } from '../../services/firebase';
 import { leadsService, LeadsApiError } from '../../services/leadsService';
 import type { LeadProject, ProfileStatus, ProfileVersion } from '../../types/leads';
@@ -13,6 +13,43 @@ const TONE: Record<ProfileStatus, string> = {
   arquivada: 'text-slate-400 border-white/10 bg-white/5',
   rejeitada: 'text-rose-300 border-rose-500/30 bg-rose-500/10',
 };
+
+/** Pede uma rodada agora; o resultado aparece na página de leads quando o pipeline publicar. */
+function RunBox({ version }: { version: ProfileVersion }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const run = async () => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      await leadsService.run(version.nicho_id);
+      setMessage({ ok: true, text: 'Execução pedida. Os leads novos aparecem aqui quando a rodada terminar.' });
+    } catch (e) {
+      setMessage({ ok: false, text: e instanceof LeadsApiError ? e.message : 'Não foi possível pedir a execução.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        onClick={run}
+        disabled={busy}
+        className="inline-flex items-center gap-1.5 border border-violet-500/40 px-4 py-1.5 text-xs font-bold uppercase text-violet-200 hover:bg-violet-500/10 disabled:opacity-40"
+      >
+        {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" /> : <Play className="w-3.5 h-3.5" />} Executar agora
+      </button>
+      {message && (
+        <p role={message.ok ? 'status' : 'alert'} className={`text-[11px] ${message.ok ? 'text-emerald-300' : 'text-rose-300'}`}>
+          {message.text}
+        </p>
+      )}
+    </div>
+  );
+}
 
 function DecisionBox({ version, onDone }: { version: ProfileVersion; onDone: () => void }) {
   const [motivo, setMotivo] = useState('');
@@ -131,6 +168,7 @@ export default function ProfilesPanel({ project }: { project: LeadProject }) {
                   Sensível ({v.motivos_sensivel.join('; ')}) — exige Conselheiro ou admin.
                 </p>
               )}
+              {v.status === 'ativa' && <RunBox version={v} />}
               {v.status === 'rascunho' &&
                 (mine ? (
                   <p className="mt-2 text-[11px] text-slate-500">Você propôs este perfil: peça a outra pessoa para aprová-lo.</p>
