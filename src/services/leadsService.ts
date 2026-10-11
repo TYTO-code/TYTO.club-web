@@ -1,6 +1,8 @@
 import { auth } from './firebase';
 import { API_URL } from './api';
 import type {
+  CollectorState,
+  CreatedSelection,
   CredentialMeta,
   LeadPage,
   LeadProject,
@@ -8,6 +10,7 @@ import type {
   ProfilePreview,
   ProfileVersion,
   RevealedContact,
+  SelectionRow,
 } from '../types/leads';
 
 /** Erro da API de leads com o status HTTP e, quando houver, os erros por campo do formulário. */
@@ -81,6 +84,14 @@ export const leadsService = {
   reveal: (leadId: string, contactId: string) =>
     request<RevealedContact>('POST', `/${encodeURIComponent(leadId)}/contatos/${encodeURIComponent(contactId)}/revelar`),
 
+  /** As seleções do próprio usuário (mercador), das ativas para as encerradas. */
+  selections: (projeto?: string) =>
+    request<SelectionRow[]>('GET', `/selecoes${projeto ? `?projeto=${encodeURIComponent(projeto)}` : ''}`),
+  select: (leadId: string) => request<CreatedSelection>('POST', `/${encodeURIComponent(leadId)}/selecionar`),
+  convert: (selectionId: string) => request<void>('POST', `/selecoes/${encodeURIComponent(selectionId)}/converter`),
+
+  collector: (projeto: string) => request<CollectorState>('GET', `/coletor?projeto=${encodeURIComponent(projeto)}`),
+
   catalogs: () => request<ProfileCatalogs>('GET', '/perfis/catalogos'),
   profiles: (projeto: string) => request<ProfileVersion[]>('GET', `/perfis?projeto=${encodeURIComponent(projeto)}`),
   preview: (body: unknown) => request<ProfilePreview>('POST', '/perfis/preview', body),
@@ -88,7 +99,7 @@ export const leadsService = {
     request<{ nicho_id: string; versao: number; sensivel: boolean }>('POST', '/perfis', body),
   /** Pede ao Mercúrio uma rodada agora (o perfil precisa estar ativo). */
   run: (nicho: string) =>
-    request<{ status: string; rodada: string }>('POST', `/perfis/${encodeURIComponent(nicho)}/executar`),
+    request<{ status: 'pedida' | 'enfileirada'; rodada: string }>('POST', `/perfis/${encodeURIComponent(nicho)}/executar`),
   decide: (nicho: string, versao: number, acao: 'aprovar' | 'rejeitar', motivo: string) =>
     request<{ status: string }>('POST', `/perfis/${encodeURIComponent(nicho)}/versoes/${versao}/${acao}`, { motivo }),
 

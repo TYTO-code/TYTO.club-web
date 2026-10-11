@@ -158,3 +158,47 @@ export interface CredentialMeta {
   definido_por: string;
   definido_em: string;
 }
+
+/** Seleção de um lead pelo mercador (vendedor do projeto). O prazo e o limite são do banco do Mercúrio. */
+export type SelectionStatus = 'ativa' | 'convertida' | 'expirada';
+
+export interface SelectionRow {
+  selecao_id: string;
+  lead_id: string;
+  projeto_id: string;
+  nicho_id: string;
+  empresa: string | null;
+  uf: string | null;
+  selecionado_em: string;
+  prazo_vence_em: string;
+  status: SelectionStatus;
+  encerrada_em: string | null;
+  contato_email_id: string | null;
+  contato_email_mascarado: string | null;
+  contato_telefone_id: string | null;
+  contato_telefone_mascarado: string | null;
+}
+
+export interface CreatedSelection {
+  selecao_id: string;
+  prazo_vence_em: string;
+}
+
+/** Pedido de coleta (fila do coletor do Mercúrio). */
+export interface CollectorRequest {
+  id: string;
+  perfil: string;
+  motivo: 'manual' | 'ativacao' | 'agenda';
+  pedido_em: string;
+  status: 'pendente' | 'rodando' | 'concluida' | 'falhou';
+  concluido_em: string | null;
+  resultado: string | null;
+}
+
+/** Estado do coletor (`GET /api/leads/coletor`): está vivo? tem os arquivos da Receita? o que rodou? */
+export interface CollectorState {
+  online: boolean;
+  batimento_em: string | null;
+  arquivos_cnpj: { estabelecimentos: number; empresas: number } | null;
+  pedidos: CollectorRequest[];
+}
