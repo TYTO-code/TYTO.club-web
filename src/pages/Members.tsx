@@ -299,7 +299,7 @@ export default function MembersPage() {
         <div className="w-full max-w-6xl space-y-8">
           
           <section className="p-6 cmd-card">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-6 2xl:flex-row 2xl:items-center 2xl:justify-between">
               <div className="flex items-center gap-4">
                 <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl shadow-[0_0_15px_rgba(168,85,247,0.1)]">
                   <Users className="w-8 h-8 text-cyan-400" />
@@ -314,38 +314,38 @@ export default function MembersPage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-3 justify-start lg:justify-end">
+              <div className="flex flex-wrap gap-3 justify-start lg:flex-nowrap 2xl:justify-end">
                 <a
                   href="/specialroles"
-                  className="mech-button inline-flex items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
+                  className="mech-button inline-flex shrink-0 whitespace-nowrap items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
                 >
                   <Shield className="w-4 h-4 text-cyan-300" />
                   {t.members.specialRoles}
                 </a>
                 <a
                   href="/projects"
-                  className="mech-button inline-flex items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
+                  className="mech-button inline-flex shrink-0 whitespace-nowrap items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
                 >
                   <Briefcase className="w-4 h-4 text-cyan-300" />
                   {t.members.projects}
                 </a>
                 <a
                   href="/duelos"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
                 >
                   <Swords className="w-4 h-4 text-violet-300" />
                   {t.nav.duelos}
                 </a>
                 <a
                   href="/mapa-polis"
-                  className="mech-button inline-flex items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
+                  className="mech-button inline-flex shrink-0 whitespace-nowrap items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
                 >
                   <Globe className="w-4 h-4 text-cyan-300" />
                   {t.nav.mapa}
                 </a>
                 <a
                   href="/vagas"
-                  className="mech-button inline-flex items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
+                  className="mech-button inline-flex shrink-0 whitespace-nowrap items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
                 >
                   <BriefcaseBusiness className="w-4 h-4 text-cyan-300" />
                   {t.nav.vagas}
