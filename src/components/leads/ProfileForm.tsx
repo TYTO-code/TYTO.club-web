@@ -6,6 +6,7 @@ import {
   buildSpec,
   CADENCIAS,
   emptyForm,
+  suggestedSignals,
   fieldsFor,
   filterCnae,
   pruneToEntities,
@@ -229,7 +230,12 @@ export default function ProfileForm({
     let cancelled = false;
     leadsService
       .catalogs()
-      .then((c) => !cancelled && setCatalogs(c))
+      .then((c) => {
+        if (cancelled) return;
+        setCatalogs(c);
+        // Perfil novo parte dos sinais que já dá para medir (com o peso sugerido), para a lista sair ordenada.
+        setForm((f) => (f.sinais.length === 0 ? { ...f, sinais: suggestedSignals(c.sinais, f.entidades) } : f));
+      })
       .catch((e) => !cancelled && setCatalogError(e instanceof LeadsApiError ? e.message : 'Não foi possível carregar o formulário.'));
     return () => {
       cancelled = true;
@@ -313,7 +319,7 @@ export default function ProfileForm({
         {fieldsFor(catalogs.campos, form.entidades).length === 0 && <p className="text-xs text-slate-500">Escolha primeiro quem você procura.</p>}
       </Section>
 
-      <Section n={4} title="Sinais de que o lead pode comprar" hint="Marque o que importa e dê um peso de 1 a 5. Sinais marcados “precisa de fonte nova” ainda não podem ser medidos.">
+      <Section n={4} title="Sinais de que o lead pode comprar" hint="Já marcamos os sinais que dá para medir hoje, com um peso inicial — desmarque ou mude o peso (1 a 5) conforme o seu projeto. Quanto mais sinais variados, mais a nota separa os leads. Os marcados “precisa de fonte nova” ainda não podem ser medidos.">
         <ul className="space-y-2">
           {signalsFor(catalogs.sinais, form.entidades).map((s) => {
             const chosen = form.sinais.find((x) => x.id === s.id);
@@ -323,7 +329,7 @@ export default function ProfileForm({
                   type="checkbox"
                   id={`sinal-${s.id}`}
                   checked={Boolean(chosen)}
-                  onChange={() => set('sinais', chosen ? form.sinais.filter((x) => x.id !== s.id) : [...form.sinais, { id: s.id, peso: 3 }])}
+                  onChange={() => set('sinais', chosen ? form.sinais.filter((x) => x.id !== s.id) : [...form.sinais, { id: s.id, peso: s.peso_sugerido ?? 3 }])}
                   className="accent-violet-500"
                 />
                 <label htmlFor={`sinal-${s.id}`} className="flex-1 min-w-[200px] text-xs text-slate-300 cursor-pointer">

@@ -60,7 +60,7 @@ A generic registry pattern: the `DEV_TOOLS` array (id, name, description, icon, 
 
 ### Leads (Mercúrio)
 
-`/leads` (`src/pages/Leads.tsx`, `src/services/leadsService.ts`) fala só com a `TYTO.club-API`, que repassa ao serviço Mercúrio. A página mostra contatos mascarados (revelar é uma ação registrada e limitada no backend) e perfis de busca agnósticos de setor (`alvo` + `filtros`); líder escolhe do catálogo, Conselheiro/admin define. O front não decide acesso: a API e o Firestore decidem.
+`/leads` (`src/pages/Leads.tsx`, `src/services/leadsService.ts`) fala só com a `TYTO.club-API`, que repassa ao serviço Mercúrio. A página mostra contatos mascarados (revelar é uma ação registrada e limitada no backend) e perfis de busca agnósticos de setor (`alvo` + `filtros`); líder escolhe do catálogo, Conselheiro/admin define. O front não decide acesso: a API e o Firestore decidem. A lista mostra a cidade do lead (filtro por cidade) e o perfil novo já vem com os sinais da Receita marcados (`suggestedSignals`, peso sugerido pelo Mercúrio), para a nota separar os leads.
 
 ### Mapa das Pólis (`/mapa-polis`)
 

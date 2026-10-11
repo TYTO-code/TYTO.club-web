@@ -14,6 +14,7 @@ import {
   signalsFor,
   slugify,
   splitLines,
+  suggestedSignals,
   toggle,
   validateForm,
   type ProfileFormState,
@@ -193,5 +194,25 @@ describe('exibição segura', () => {
     expect(displaySite('lixo com espaço')).toBeNull();
     expect(formatCnpj('11222333000181')).toBe('11.222.333/0001-81');
     expect(formatCnpj(null)).toBeNull();
+  });
+});
+
+describe('suggestedSignals', () => {
+  const sinal = (id: string, extra: Partial<ProfileCatalogs['sinais'][number]>) => ({ id, descricao: id, fontes: ['cnpj_receita'], entidades: [], avaliavel_hoje: true, ...extra });
+  it('pré-seleciona só o que dá para medir hoje e tem peso sugerido, limitado a 1–5', () => {
+    const sinais = [
+      sinal('empresa_estabelecida', { peso_sugerido: 2 }),
+      sinal('capital_social_alto', { peso_sugerido: 9 }),
+      sinal('edificacao_antiga', { peso_sugerido: 3, avaliavel_hoje: false }),
+      sinal('sem_sugestao', {}),
+      sinal('so_pessoa', { peso_sugerido: 1, entidades: ['pessoa'] }),
+    ];
+    expect(suggestedSignals(sinais, ['empresa'])).toEqual([
+      { id: 'empresa_estabelecida', peso: 2 },
+      { id: 'capital_social_alto', peso: 5 },
+    ]);
+  });
+  it('sem sugestões, o formulário começa sem sinais', () => {
+    expect(suggestedSignals([], ['empresa'])).toEqual([]);
   });
 });
