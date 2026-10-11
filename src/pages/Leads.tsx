@@ -5,6 +5,8 @@ import Navbars from '../components/navbars';
 import LeadsPanel from '../components/leads/LeadsPanel';
 import ProfilesPanel from '../components/leads/ProfilesPanel';
 import SelectionsPanel from '../components/leads/SelectionsPanel';
+import CollectorBanner from '../components/leads/CollectorBanner';
+import { canSellRole } from '../utils/leadSelection';
 import { useLeadProjects } from '../hooks/useLeads';
 
 type Tab = 'leads' | 'selecoes' | 'perfis';
@@ -17,7 +19,7 @@ export default function Leads() {
 
   const project = projects.find((p) => p.id === selectedId) ?? projects[0];
   const canManage = project?.pode_gerir_perfis === true;
-  const isSeller = project?.meu_papel === 'seller';
+  const isSeller = canSellRole(project?.meu_papel);
   const activeTab: Tab = tab === 'perfis' && canManage ? 'perfis' : tab === 'selecoes' && isSeller ? 'selecoes' : 'leads';
 
   return (
@@ -59,6 +61,7 @@ export default function Leads() {
 
         {project && (
           <>
+            {canManage && <CollectorBanner key={project.id} projectId={project.id} />}
             <div role="tablist" aria-label="Seções" className="flex gap-1 border-b border-white/10">
               {([['leads', 'Leads'], ['selecoes', 'Minhas seleções'], ['perfis', 'Perfis de busca']] as Array<[Tab, string]>)
                 .filter(([id]) => id === 'leads' || (id === 'selecoes' && isSeller) || (id === 'perfis' && canManage))

@@ -1,8 +1,13 @@
 import type { LeadRow, SelectionStatus } from '../types/leads';
 
+/** Quem vende os projetos hoje: vendedor aprovado, líder do projeto, Conselheiro e admin (`meu_papel` da API). */
+export function canSellRole(projectRole: string | undefined): boolean {
+  return projectRole === 'seller' || projectRole === 'leader' || projectRole === 'conselheiro' || projectRole === 'admin';
+}
+
 /** O servidor decide de verdade (limite, prazo, cooldown); aqui só se esconde o botão que não faria sentido. */
-export function canSelectLead(projectRole: string, lead: Pick<LeadRow, 'status' | 'situacao'>): boolean {
-  return projectRole === 'seller' && (lead.status === 'disponivel' || lead.status === 'expirado_retornado') && lead.situacao !== 'dormente';
+export function canSelectLead(projectRole: string | undefined, lead: Pick<LeadRow, 'status' | 'situacao'>): boolean {
+  return canSellRole(projectRole) && (lead.status === 'disponivel' || lead.status === 'expirado_retornado') && lead.situacao !== 'dormente';
 }
 
 /** Dias inteiros que faltam (arredonda para cima); nunca negativo. */

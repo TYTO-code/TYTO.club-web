@@ -23,8 +23,14 @@ function RunBox({ version }: { version: ProfileVersion }) {
     setBusy(true);
     setMessage(null);
     try {
-      await leadsService.run(version.nicho_id);
-      setMessage({ ok: true, text: 'Execução pedida. Os leads novos aparecem aqui quando a rodada terminar.' });
+      const result = await leadsService.run(version.nicho_id);
+      setMessage({
+        ok: true,
+        text:
+          result.status === 'enfileirada'
+            ? 'Coleta na fila. O coletor começa em instantes — acompanhe pela faixa no topo; os leads aparecem na aba Leads.'
+            : 'Execução pedida. Os leads novos aparecem aqui quando a rodada terminar.',
+      });
     } catch (e) {
       setMessage({ ok: false, text: e instanceof LeadsApiError ? e.message : 'Não foi possível pedir a execução.' });
     } finally {

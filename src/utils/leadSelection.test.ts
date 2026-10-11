@@ -10,8 +10,9 @@ describe('canSelectLead', () => {
     expect(canSelectLead('seller', { status: 'descartado', situacao: 'ativo' })).toBe(false);
     expect(canSelectLead('seller', { status: 'disponivel', situacao: 'dormente' })).toBe(false);
   });
-  it('líder, parceiro e admin veem, mas não selecionam', () => {
-    for (const role of ['leader', 'partner', 'admin', 'membro']) expect(canSelectLead(role, ok)).toBe(false);
+  it('líder, Conselheiro e admin também vendem; parceiro e membro só veem', () => {
+    for (const role of ['leader', 'conselheiro', 'admin']) expect(canSelectLead(role, ok)).toBe(true);
+    for (const role of ['partner', 'membro', undefined]) expect(canSelectLead(role, ok)).toBe(false);
   });
 });
 

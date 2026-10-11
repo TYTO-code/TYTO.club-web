@@ -1,6 +1,7 @@
 import { auth } from './firebase';
 import { API_URL } from './api';
 import type {
+  CollectorState,
   CreatedSelection,
   CredentialMeta,
   LeadPage,
@@ -89,6 +90,8 @@ export const leadsService = {
   select: (leadId: string) => request<CreatedSelection>('POST', `/${encodeURIComponent(leadId)}/selecionar`),
   convert: (selectionId: string) => request<void>('POST', `/selecoes/${encodeURIComponent(selectionId)}/converter`),
 
+  collector: (projeto: string) => request<CollectorState>('GET', `/coletor?projeto=${encodeURIComponent(projeto)}`),
+
   catalogs: () => request<ProfileCatalogs>('GET', '/perfis/catalogos'),
   profiles: (projeto: string) => request<ProfileVersion[]>('GET', `/perfis?projeto=${encodeURIComponent(projeto)}`),
   preview: (body: unknown) => request<ProfilePreview>('POST', '/perfis/preview', body),
@@ -96,7 +99,7 @@ export const leadsService = {
     request<{ nicho_id: string; versao: number; sensivel: boolean }>('POST', '/perfis', body),
   /** Pede ao Mercúrio uma rodada agora (o perfil precisa estar ativo). */
   run: (nicho: string) =>
-    request<{ status: string; rodada: string }>('POST', `/perfis/${encodeURIComponent(nicho)}/executar`),
+    request<{ status: 'pedida' | 'enfileirada'; rodada: string }>('POST', `/perfis/${encodeURIComponent(nicho)}/executar`),
   decide: (nicho: string, versao: number, acao: 'aprovar' | 'rejeitar', motivo: string) =>
     request<{ status: string }>('POST', `/perfis/${encodeURIComponent(nicho)}/versoes/${versao}/${acao}`, { motivo }),
 

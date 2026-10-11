@@ -5,6 +5,7 @@ import type { LeadProject } from '../../types/leads';
 import { ENTIDADE_LABEL, STATUS_LABEL } from '../../utils/leadsForm';
 import { useAlertModal } from '../AlertModalProvider';
 import { leadsService, LeadsApiError } from '../../services/leadsService';
+import { canSellRole } from '../../utils/leadSelection';
 import type { LeadRow } from '../../types/leads';
 import LeadsTable, { type SelectProps } from './LeadsTable';
 
@@ -58,7 +59,9 @@ export default function LeadsPanel({ project }: { project: LeadProject }) {
       setBusyId(null);
     }
   };
-  const select: SelectProps | undefined = project.meu_papel === 'seller' ? { role: 'seller', busyId, onSelect: selectLead } : undefined;
+  const select: SelectProps | undefined = canSellRole(project.meu_papel)
+    ? { role: project.meu_papel ?? '', busyId, onSelect: selectLead }
+    : undefined;
 
   const totals = project.perfis.reduce((acc, p) => acc + p.leads_ativos, 0);
   const lastRun = project.perfis

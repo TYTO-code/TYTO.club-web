@@ -183,3 +183,22 @@ export interface CreatedSelection {
   selecao_id: string;
   prazo_vence_em: string;
 }
+
+/** Pedido de coleta (fila do coletor do Mercúrio). */
+export interface CollectorRequest {
+  id: string;
+  perfil: string;
+  motivo: 'manual' | 'ativacao' | 'agenda';
+  pedido_em: string;
+  status: 'pendente' | 'rodando' | 'concluida' | 'falhou';
+  concluido_em: string | null;
+  resultado: string | null;
+}
+
+/** Estado do coletor (`GET /api/leads/coletor`): está vivo? tem os arquivos da Receita? o que rodou? */
+export interface CollectorState {
+  online: boolean;
+  batimento_em: string | null;
+  arquivos_cnpj: { estabelecimentos: number; empresas: number } | null;
+  pedidos: CollectorRequest[];
+}
