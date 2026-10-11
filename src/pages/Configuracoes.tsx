@@ -189,24 +189,41 @@ export default function ConfiguracoesPage() {
             </div>
 
             <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mt-2 mb-3">
-              Ouvir os sons — pacote {sound.pack.name}
+              Ouvir e ajustar cada som — pacote {sound.pack.name}
             </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {SOUND_NAMES.map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  onClick={() => sound.play(name, { force: true })}
-                  title={SOUND_LABELS[name].description}
-                  className="flex items-center gap-2 text-left px-3 py-2.5 rounded-lg border border-white/10 bg-white/[0.02] hover:border-violet-500/40 hover:bg-violet-500/[0.06] text-sm font-bold text-white transition-colors"
-                >
-                  <Play className="w-3.5 h-3.5 text-violet-400 shrink-0" />
-                  <span className="truncate">{SOUND_LABELS[name].label}</span>
-                </button>
-              ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {SOUND_NAMES.map((name) => {
+                const muted = sound.settings.mutedSounds.includes(name);
+                return (
+                  <div
+                    key={name}
+                    className={`flex items-stretch rounded-lg border border-white/10 bg-white/[0.02] transition-opacity ${muted ? 'opacity-60' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => sound.play(name, { force: true })}
+                      title={SOUND_LABELS[name].description}
+                      className="flex min-w-0 flex-1 items-center gap-2 text-left px-3 py-2.5 rounded-l-lg hover:bg-violet-500/[0.06] text-sm font-bold text-white transition-colors"
+                    >
+                      <Play className="w-3.5 h-3.5 text-violet-400 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{SOUND_LABELS[name].label}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => sound.toggleMuted(name)}
+                      aria-pressed={muted}
+                      aria-label={`${muted ? 'Ativar' : 'Silenciar'} o som ${SOUND_LABELS[name].label}`}
+                      title={muted ? 'Silenciado — clique para ativar' : 'Clique para silenciar só este som'}
+                      className="flex w-10 shrink-0 items-center justify-center rounded-r-lg border-l border-white/10 text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
+                    >
+                      {muted ? <VolumeX className="w-4 h-4 text-rose-300" aria-hidden="true" /> : <Volume2 className="w-4 h-4" aria-hidden="true" />}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
             <p className="text-[11px] text-slate-500 pt-4">
-              Os sons são gerados no próprio navegador (nenhum arquivo é baixado). A escolha fica salva neste navegador.
+              Toque no nome para ouvir; o alto-falante ao lado silencia só aquele som. Os sons são gerados no próprio navegador (nenhum arquivo é baixado). A escolha fica salva neste navegador.
             </p>
           </section>
 

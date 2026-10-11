@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { soundManager, type SoundSettings } from '../audio/soundManager';
+import { toggleMutedSound } from '../audio/rules';
 import type { SoundName } from '../audio/types';
 
 /** Elementos que fazem "tick" ao passar o mouse / "click" ao clicar. */
@@ -76,5 +77,6 @@ export function useSound() {
   );
   const play = useCallback((name: SoundName, options?: { force?: boolean }) => soundManager.play(name, options), []);
   const update = useCallback((patch: Partial<SoundSettings>) => soundManager.update(patch), []);
-  return { settings, play, update, pack: soundManager.pack };
+  const toggleMuted = useCallback((name: SoundName) => soundManager.update({ mutedSounds: toggleMutedSound(soundManager.getSettings().mutedSounds, name) }), []);
+  return { settings, play, update, toggleMuted, pack: soundManager.pack };
 }
