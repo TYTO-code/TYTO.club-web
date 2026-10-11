@@ -16,6 +16,7 @@ import {
   Mail,
   Lock,
   Users,
+  Globe2,
 } from 'lucide-react';
 
 import { auth, db } from '../services/firebase';
@@ -348,6 +349,9 @@ export default function Login() {
                 <p className="text-[11px] text-slate-500">
                   {t.login.helpContact}
                 </p>
+                <a href="/mapa" className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-slate-400 hover:text-amber-300 transition-colors">
+                  <Globe2 className="h-3.5 w-3.5" aria-hidden="true" /> {t.login.publicMap}
+                </a>
               </div>
             </div>
           </div>

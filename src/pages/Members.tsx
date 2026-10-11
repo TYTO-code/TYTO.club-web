@@ -337,6 +337,13 @@ export default function MembersPage() {
                   {t.nav.duelos}
                 </a>
                 <a
+                  href="/mapa-polis"
+                  className="mech-button inline-flex items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
+                >
+                  <Globe className="w-4 h-4 text-cyan-300" />
+                  {t.nav.mapa}
+                </a>
+                <a
                   href="/vagas"
                   className="mech-button inline-flex items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
                 >

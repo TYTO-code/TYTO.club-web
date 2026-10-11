@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   AlertCircle,
   RotateCcw,
+  Globe2,
 } from 'lucide-react';
 import {
   enviarCandidatura,
@@ -601,6 +602,11 @@ export default function CandidaturaPage() {
               )}
             </div>
           </div>
+          <p className="mt-6 text-center">
+            <a href="/mapa" className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-amber-300 transition-colors">
+              <Globe2 className="h-4 w-4" aria-hidden="true" /> Veja onde a TYTO já está
+            </a>
+          </p>
         </div>
       </main>
 
