@@ -3,7 +3,10 @@ import { AlertTriangle, Loader2 } from 'lucide-react';
 import { useLeadList } from '../../hooks/useLeads';
 import type { LeadProject } from '../../types/leads';
 import { ENTIDADE_LABEL, STATUS_LABEL } from '../../utils/leadsForm';
-import LeadsTable from './LeadsTable';
+import { useAlertModal } from '../AlertModalProvider';
+import { leadsService, LeadsApiError } from '../../services/leadsService';
+import type { LeadRow } from '../../types/leads';
+import LeadsTable, { type SelectProps } from './LeadsTable';
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 const selectClass =
@@ -28,7 +31,34 @@ export default function LeadsPanel({ project }: { project: LeadProject }) {
     () => ({ projeto: project.id, perfil: perfil || undefined, uf: uf || undefined, porte: porte || undefined, entidade: entidade || undefined, status: status || undefined, dormentes }),
     [project.id, perfil, uf, porte, entidade, status, dormentes],
   );
-  const { items, loading, loadingMore, hasMore, error, loadMore } = useLeadList(query);
+  const { items: fetched, loading, loadingMore, hasMore, error, loadMore } = useLeadList(query);
+
+  // Seleção pelo mercador: o servidor decide (limite, prazo, cooldown); aqui só se reflete o resultado.
+  const { showAlert } = useAlertModal();
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const items = useMemo(
+    () => fetched.map((lead): LeadRow => (selected.has(lead.lead_id) ? { ...lead, status: 'selecionado' } : lead)),
+    [fetched, selected],
+  );
+  const selectLead = async (lead: LeadRow) => {
+    setBusyId(lead.lead_id);
+    try {
+      const created = await leadsService.select(lead.lead_id);
+      setSelected((prev) => new Set(prev).add(lead.lead_id));
+      showAlert(
+        `Lead selecionado! Você tem até ${new Date(created.prazo_vence_em).toLocaleDateString('pt-BR')} (20 dias) para trabalhá-lo — acompanhe em "Minhas seleções".`,
+        { type: 'success' },
+      );
+    } catch (e) {
+      showAlert(e instanceof LeadsApiError ? e.message : 'Não foi possível selecionar o lead.', { type: 'error' });
+      // 409 = alguém chegou antes ou o limite foi atingido: o status da lista pode estar velho.
+      if (e instanceof LeadsApiError && e.status === 409) setSelected((prev) => new Set(prev).add(lead.lead_id));
+    } finally {
+      setBusyId(null);
+    }
+  };
+  const select: SelectProps | undefined = project.meu_papel === 'seller' ? { role: 'seller', busyId, onSelect: selectLead } : undefined;
 
   const totals = project.perfis.reduce((acc, p) => acc + p.leads_ativos, 0);
   const lastRun = project.perfis
@@ -103,7 +133,7 @@ export default function LeadsPanel({ project }: { project: LeadProject }) {
         </div>
       ) : (
         <>
-          <LeadsTable items={items} />
+          <LeadsTable items={items} select={select} />
           {hasMore && (
             <div className="flex justify-center">
               <button type="button" onClick={loadMore} disabled={loadingMore} className="inline-flex items-center gap-2 border border-white/10 px-5 py-2 text-xs font-bold uppercase tracking-widest text-slate-300 hover:text-white hover:border-violet-400/50 disabled:opacity-50">

@@ -1,6 +1,7 @@
 import { auth } from './firebase';
 import { API_URL } from './api';
 import type {
+  CreatedSelection,
   CredentialMeta,
   LeadPage,
   LeadProject,
@@ -8,6 +9,7 @@ import type {
   ProfilePreview,
   ProfileVersion,
   RevealedContact,
+  SelectionRow,
 } from '../types/leads';
 
 /** Erro da API de leads com o status HTTP e, quando houver, os erros por campo do formulário. */
@@ -80,6 +82,12 @@ export const leadsService = {
   list: (q: LeadQuery) => request<LeadPage>('GET', `/?${queryString(q)}`),
   reveal: (leadId: string, contactId: string) =>
     request<RevealedContact>('POST', `/${encodeURIComponent(leadId)}/contatos/${encodeURIComponent(contactId)}/revelar`),
+
+  /** As seleções do próprio usuário (mercador), das ativas para as encerradas. */
+  selections: (projeto?: string) =>
+    request<SelectionRow[]>('GET', `/selecoes${projeto ? `?projeto=${encodeURIComponent(projeto)}` : ''}`),
+  select: (leadId: string) => request<CreatedSelection>('POST', `/${encodeURIComponent(leadId)}/selecionar`),
+  convert: (selectionId: string) => request<void>('POST', `/selecoes/${encodeURIComponent(selectionId)}/converter`),
 
   catalogs: () => request<ProfileCatalogs>('GET', '/perfis/catalogos'),
   profiles: (projeto: string) => request<ProfileVersion[]>('GET', `/perfis?projeto=${encodeURIComponent(projeto)}`),

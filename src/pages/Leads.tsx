@@ -4,9 +4,10 @@ import { ShieldAlert } from 'lucide-react';
 import Navbars from '../components/navbars';
 import LeadsPanel from '../components/leads/LeadsPanel';
 import ProfilesPanel from '../components/leads/ProfilesPanel';
+import SelectionsPanel from '../components/leads/SelectionsPanel';
 import { useLeadProjects } from '../hooks/useLeads';
 
-type Tab = 'leads' | 'perfis';
+type Tab = 'leads' | 'selecoes' | 'perfis';
 
 /** Leads por projeto (Mercúrio): tabela com contato mascarado + perfis de busca (o formulário). */
 export default function Leads() {
@@ -16,7 +17,8 @@ export default function Leads() {
 
   const project = projects.find((p) => p.id === selectedId) ?? projects[0];
   const canManage = project?.pode_gerir_perfis === true;
-  const activeTab: Tab = tab === 'perfis' && canManage ? 'perfis' : 'leads';
+  const isSeller = project?.meu_papel === 'seller';
+  const activeTab: Tab = tab === 'perfis' && canManage ? 'perfis' : tab === 'selecoes' && isSeller ? 'selecoes' : 'leads';
 
   return (
     <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-violet-500/30">
@@ -58,8 +60,8 @@ export default function Leads() {
         {project && (
           <>
             <div role="tablist" aria-label="Seções" className="flex gap-1 border-b border-white/10">
-              {([['leads', 'Leads'], ['perfis', 'Perfis de busca']] as Array<[Tab, string]>)
-                .filter(([id]) => id === 'leads' || canManage)
+              {([['leads', 'Leads'], ['selecoes', 'Minhas seleções'], ['perfis', 'Perfis de busca']] as Array<[Tab, string]>)
+                .filter(([id]) => id === 'leads' || (id === 'selecoes' && isSeller) || (id === 'perfis' && canManage))
                 .map(([id, label]) => (
                   <button
                     key={id}
@@ -75,7 +77,9 @@ export default function Leads() {
                 ))}
             </div>
             {/* `key` reinicia filtros e formulário ao trocar de projeto */}
-            {activeTab === 'leads' ? <LeadsPanel key={project.id} project={project} /> : <ProfilesPanel key={project.id} project={project} />}
+            {activeTab === 'leads' && <LeadsPanel key={project.id} project={project} />}
+            {activeTab === 'selecoes' && <SelectionsPanel key={project.id} project={project} />}
+            {activeTab === 'perfis' && <ProfilesPanel key={project.id} project={project} />}
           </>
         )}
       </main>

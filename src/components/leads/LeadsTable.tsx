@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ExternalLink, Eye, Loader2, Minus, Plus } from 'lucide-react';
+import { Check, ExternalLink, Eye, Hand, Loader2, Minus, Plus } from 'lucide-react';
 import { auth } from '../../services/firebase';
 import { addLead, useSalesHub } from '../../hooks/useSalesHub';
 import { alreadyInCrm, leadToCrmInput } from '../../utils/leadsToCrm';
 import { leadsService, LeadsApiError } from '../../services/leadsService';
 import type { LeadRow } from '../../types/leads';
+import { canSelectLead } from '../../utils/leadSelection';
 import { displaySite, ENTIDADE_LABEL, formatCnpj, safeHref, SITUACAO_LABEL, STATUS_LABEL } from '../../utils/leadsForm';
 
 const STATUS_TONE: Record<string, string> = {
@@ -102,8 +103,32 @@ function ContactCell({ lead }: { lead: LeadRow }) {
   );
 }
 
+export interface SelectProps {
+  /** Papel do usuário no projeto (`seller` seleciona). */
+  role: string;
+  busyId: string | null;
+  onSelect: (lead: LeadRow) => void;
+}
+
+/** "Selecionar" aparece só para vendedor em lead disponível; o servidor decide de verdade (limite, prazo, cooldown). */
+function SelectButton({ lead, select }: { lead: LeadRow; select?: SelectProps }) {
+  if (!select || !canSelectLead(select.role, lead)) return null;
+  const busy = select.busyId === lead.lead_id;
+  return (
+    <button
+      type="button"
+      onClick={() => select.onSelect(lead)}
+      disabled={select.busyId !== null}
+      className="mt-1.5 inline-flex items-center gap-1 border border-emerald-500/40 bg-emerald-500/10 px-2 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-50"
+    >
+      {busy ? <Loader2 className="w-3 h-3 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Hand className="w-3 h-3" aria-hidden="true" />}
+      Selecionar
+    </button>
+  );
+}
+
 /** Celular: um cartão por lead (a tabela de 8 colunas não cabe em 390px). */
-function LeadCard({ lead }: { lead: LeadRow }) {
+function LeadCard({ lead, select }: { lead: LeadRow; select?: SelectProps }) {
   const href = safeHref(lead.site_url);
   return (
     <li className={`cmd-card p-4 space-y-3 ${lead.situacao === 'dormente' ? 'opacity-60' : ''}`}>
@@ -123,6 +148,7 @@ function LeadCard({ lead }: { lead: LeadRow }) {
         </span>
       </div>
       <ContactCell lead={lead} />
+      <SelectButton lead={lead} select={select} />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400">
         <Score value={lead.pontuacao} />
         <span className="font-mono">{[lead.uf, lead.porte].filter(Boolean).join(' · ') || '—'}</span>
@@ -137,18 +163,18 @@ function LeadCard({ lead }: { lead: LeadRow }) {
   );
 }
 
-export default function LeadsTable({ items }: { items: LeadRow[] }) {
+export default function LeadsTable({ items, select }: { items: LeadRow[]; select?: SelectProps }) {
   return (
     <>
       <ul className="md:hidden space-y-3" aria-label="Leads do projeto">
-        {items.map((lead) => <LeadCard key={lead.lead_id} lead={lead} />)}
+        {items.map((lead) => <LeadCard key={lead.lead_id} lead={lead} select={select} />)}
       </ul>
-      <DesktopTable items={items} />
+      <DesktopTable items={items} select={select} />
     </>
   );
 }
 
-function DesktopTable({ items }: { items: LeadRow[] }) {
+function DesktopTable({ items, select }: { items: LeadRow[]; select?: SelectProps }) {
   return (
     <div className="hidden md:block overflow-x-auto cmd-card">
       <table className="w-full text-left text-sm">
@@ -196,6 +222,7 @@ function DesktopTable({ items }: { items: LeadRow[] }) {
                   <span className={`inline-block border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${STATUS_TONE[lead.status] ?? STATUS_TONE.descartado}`}>
                     {STATUS_LABEL[lead.status] ?? lead.status}
                   </span>
+                  <div><SelectButton lead={lead} select={select} /></div>
                 </td>
               </tr>
             );
