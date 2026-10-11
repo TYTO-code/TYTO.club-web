@@ -116,6 +116,16 @@ export function pruneToEntities(f: ProfileFormState, cat: ProfileCatalogs): Prof
   };
 }
 
+/**
+ * Sinais que já dá para medir hoje, com o peso que o Mercúrio sugere: ponto de partida de um perfil novo, para
+ * a lista sair com notas que separam os leads em vez de começar do zero. O líder desmarca ou muda o peso.
+ */
+export function suggestedSignals(sinais: SignalCatalog[], entidades: EntityId[]): SignalChoice[] {
+  return signalsFor(sinais, entidades)
+    .filter((s) => s.avaliavel_hoje && typeof s.peso_sugerido === 'number')
+    .map((s) => ({ id: s.id, peso: Math.min(5, Math.max(1, Math.round(s.peso_sugerido as number))) }));
+}
+
 const NUMBER = /^\d+(\.\d+)?$/;
 
 export function validateForm(f: ProfileFormState): string[] {

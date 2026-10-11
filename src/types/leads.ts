@@ -14,6 +14,8 @@ export interface LeadRow {
   cnpj: string | null;
   site_url: string | null;
   uf: string | null;
+  /** Nome da cidade (arquivo Municipios da Receita, sem acento); `null` se não foi resolvido. */
+  municipio: string | null;
   porte: Porte | null;
   tipo_entidade: EntityId;
   pontuacao: string;
@@ -73,6 +75,8 @@ export interface SignalCatalog {
   /** Tipos de alvo a que o sinal se aplica (vazio = todos). */
   entidades: EntityId[];
   avaliavel_hoje: boolean;
+  /** Peso inicial sugerido pelo Mercúrio (1–5); o líder ajusta. */
+  peso_sugerido?: number | null;
 }
 export interface EntityCatalog {
   id: EntityId;
@@ -169,6 +173,7 @@ export interface SelectionRow {
   nicho_id: string;
   empresa: string | null;
   uf: string | null;
+  municipio: string | null;
   selecionado_em: string;
   prazo_vence_em: string;
   status: SelectionStatus;

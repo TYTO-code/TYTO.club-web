@@ -120,7 +120,7 @@ export default function SelectionsPanel({ project }: { project: LeadProject }) {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-bold text-white break-words">{row.empresa ?? 'Sem nome'}</p>
-                  <p className="font-mono text-[10px] text-slate-500">{[row.uf, row.nicho_id].filter(Boolean).join(' · ')}</p>
+                  <p className="font-mono text-[10px] text-slate-500">{[row.municipio, row.uf, row.nicho_id].filter(Boolean).join(' · ')}</p>
                 </div>
                 <span className={`border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${STATUS_TONE[row.status]}`}>
                   {SELECTION_STATUS_LABEL[row.status]}

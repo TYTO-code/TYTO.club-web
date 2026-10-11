@@ -136,6 +136,7 @@ function LeadCard({ lead, select }: { lead: LeadRow; select?: SelectProps }) {
         <div className="min-w-0">
           <p className="font-bold text-white break-words">{lead.empresa || 'Sem nome'}</p>
           {lead.cnpj && <p className="font-mono text-[10px] text-slate-500">{formatCnpj(lead.cnpj)}</p>}
+          {lead.municipio && <p className="text-[11px] text-slate-400">{lead.municipio}</p>}
           {lead.tipo_entidade !== 'empresa' && (
             <p className="text-[10px] uppercase tracking-wider text-sky-300/80">{ENTIDADE_LABEL[lead.tipo_entidade] ?? lead.tipo_entidade}</p>
           )}
@@ -195,6 +196,7 @@ function DesktopTable({ items, select }: { items: LeadRow[]; select?: SelectProp
                 <td className="px-4 py-3">
                   <p className="font-bold text-white">{lead.empresa || 'Sem nome'}</p>
                   {lead.cnpj && <p className="font-mono text-[10px] text-slate-500">{formatCnpj(lead.cnpj)}</p>}
+                  {lead.municipio && <p className="text-[11px] text-slate-400">{lead.municipio}{lead.uf ? ` · ${lead.uf}` : ''}</p>}
                   {lead.tipo_entidade !== 'empresa' && (
                     <p className="text-[10px] uppercase tracking-wider text-sky-300/80">{ENTIDADE_LABEL[lead.tipo_entidade] ?? lead.tipo_entidade}</p>
                   )}

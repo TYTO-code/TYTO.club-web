@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Loader2 } from 'lucide-react';
 import { useLeadList } from '../../hooks/useLeads';
 import type { LeadProject } from '../../types/leads';
@@ -26,11 +26,18 @@ export default function LeadsPanel({ project }: { project: LeadProject }) {
   const [porte, setPorte] = useState('');
   const [entidade, setEntidade] = useState('');
   const [status, setStatus] = useState('');
+  const [cidadeTexto, setCidadeTexto] = useState('');
+  const [cidade, setCidade] = useState('');
+  // Filtro por cidade: espera o usuário parar de digitar para não consultar a cada tecla.
+  useEffect(() => {
+    const timer = setTimeout(() => setCidade(cidadeTexto.trim()), 400);
+    return () => clearTimeout(timer);
+  }, [cidadeTexto]);
   const [dormentes, setDormentes] = useState(false);
 
   const query = useMemo(
-    () => ({ projeto: project.id, perfil: perfil || undefined, uf: uf || undefined, porte: porte || undefined, entidade: entidade || undefined, status: status || undefined, dormentes }),
-    [project.id, perfil, uf, porte, entidade, status, dormentes],
+    () => ({ projeto: project.id, perfil: perfil || undefined, uf: uf || undefined, porte: porte || undefined, entidade: entidade || undefined, cidade: cidade || undefined, status: status || undefined, dormentes }),
+    [project.id, perfil, uf, porte, entidade, cidade, status, dormentes],
   );
   const { items: fetched, loading, loadingMore, hasMore, error, loadMore } = useLeadList(query);
 
@@ -99,6 +106,15 @@ export default function LeadsPanel({ project }: { project: LeadProject }) {
           <option value="">Todos os estados</option>
           {UFS.map((u) => <option key={u} value={u}>{u}</option>)}
         </select>
+        <input
+          type="search"
+          aria-label="Cidade"
+          placeholder="Cidade"
+          value={cidadeTexto}
+          onChange={(e) => setCidadeTexto(e.target.value)}
+          maxLength={60}
+          className={`${selectClass} w-36 placeholder:text-slate-500`}
+        />
         <select aria-label="Porte" value={porte} onChange={(e) => setPorte(e.target.value)} className={selectClass}>
           <option value="">Todos os portes</option>
           {['MEI', 'ME', 'EPP', 'DEMAIS'].map((p) => <option key={p} value={p}>{p}</option>)}
