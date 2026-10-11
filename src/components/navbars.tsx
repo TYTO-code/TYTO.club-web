@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   User,
   Users,
@@ -81,17 +81,6 @@ const Navbars = () => {
   // bypass de dev, mesmo princípio de `isTribuno`/`isConselheiro` acima, por
   // pedido explícito: o link não deve aparecer pra quem não tem nada pra fazer.
   const showEleicoesLink = hasActionableEleicoes;
-
-  useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, [isMobileMenuOpen]);
 
   if (loading) {
     return (
@@ -356,7 +345,7 @@ const Navbars = () => {
       </div>
 
       {isMobileMenuOpen && (
-        <div className="absolute top-full left-0 w-full h-[calc(100vh-57px)] bg-[#0a0a0c] p-5 flex flex-col gap-4 xl:hidden z-50 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
+        <div data-scroll-lock className="mobile-menu-panel absolute top-full left-0 w-full bg-[#0a0a0c] p-5 flex flex-col gap-4 xl:hidden z-50 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="hazard-stripes absolute top-0 left-0 right-0 h-[2px] opacity-60" />
 
           <div

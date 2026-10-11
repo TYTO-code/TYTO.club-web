@@ -9,12 +9,14 @@ import type { ReactNode } from 'react';
 export function isModalOverlay(el: Element): boolean {
   if (el.tagName === 'CANVAS') return false;
   const style = getComputedStyle(el);
-  return style.position === 'fixed' && style.pointerEvents !== 'none' && style.display !== 'none' && style.visibility !== 'hidden';
+  // `data-scroll-lock`: painel que não é `fixed inset-0` mas também deve travar a página (ex.: menu mobile).
+  const locks = el.hasAttribute('data-scroll-lock') || style.position === 'fixed';
+  return locks && style.pointerEvents !== 'none' && style.display !== 'none' && style.visibility !== 'hidden';
 }
 
 export function countOpenModals(root: ParentNode = document): number {
   let count = 0;
-  root.querySelectorAll('.fixed.inset-0').forEach((el) => {
+  root.querySelectorAll('.fixed.inset-0, [data-scroll-lock]').forEach((el) => {
     if (isModalOverlay(el)) count += 1;
   });
   return count;
