@@ -34,7 +34,20 @@ describe('summarizeCollector', () => {
     expect(ok).toMatchObject({ tone: 'ok', active: false });
     expect(ok.headline).toMatch(/publicada: 40 candidatos/);
   });
-  it('perfil ainda sem coleta explica que a primeira vem sozinha', () => {
-    expect(summarizeCollector(state()).headline).toMatch(/primeira coleta começa sozinha/);
+  it('perfil ainda sem coleta diz que o Conselheiro precisa pedir', () => {
+    expect(summarizeCollector(state()).headline).toMatch(/Executar agora/);
+  });
+  it('coletor sob demanda: fora do ar fala em 30 minutos e a fila diz que roda a cada poucos minutos', () => {
+    const off = summarizeCollector(state({ modo: 'sob_demanda', online: false }));
+    expect(off.tone).toBe('error');
+    expect(off.headline).toMatch(/30 minutos/);
+    expect(off.hint).toMatch(/RAILWAY/);
+    const queue = summarizeCollector(state({ modo: 'sob_demanda', pedidos: [request('pendente')] }));
+    expect(queue.headline).toMatch(/a cada poucos minutos/);
+    expect(summarizeCollector(state({ modo: 'sob_demanda' })).headline).toMatch(/sob demanda pronto/);
+  });
+  it('Receita em fluxo não é "sem arquivos"', () => {
+    const s = summarizeCollector(state({ receita: 'fluxo', arquivos_cnpj: { estabelecimentos: 0, empresas: 0 } }));
+    expect(s.tone).toBe('ok');
   });
 });

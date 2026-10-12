@@ -17,16 +17,22 @@ export interface CollectorSummary {
  */
 export function summarizeCollector(state: CollectorState): CollectorSummary {
   const active = state.pedidos.some((p) => p.status === 'pendente' || p.status === 'rodando');
+  const onDemand = state.modo === 'sob_demanda';
   if (!state.online) {
     return {
       tone: 'error',
       active,
-      headline: 'Coletor desligado — ninguém está buscando leads agora.',
-      hint: 'Peça a quem cuida do servidor para ligar o coletor (docs/COLETA.md, no repositório do Mercúrio).',
+      headline: onDemand
+        ? 'O coletor não deu sinal nos últimos 30 minutos — os pedidos ficam na fila até ele rodar.'
+        : 'Coletor desligado — ninguém está buscando leads agora.',
+      hint: onDemand
+        ? 'Peça a quem cuida do servidor para conferir a tarefa agendada do coletor (docs/RAILWAY.md, no repositório do Mercúrio).'
+        : 'Peça a quem cuida do servidor para ligar o coletor (docs/COLETA.md, no repositório do Mercúrio).',
     };
   }
   const files = state.arquivos_cnpj;
-  if (!files || files.estabelecimentos === 0 || files.empresas === 0) {
+  // Com a Receita em fluxo não há pasta de arquivos: o coletor baixa na hora, então "sem arquivos" não se aplica.
+  if (state.receita !== 'fluxo' && (!files || files.estabelecimentos === 0 || files.empresas === 0)) {
     return {
       tone: 'warn',
       active,
@@ -37,7 +43,7 @@ export function summarizeCollector(state: CollectorState): CollectorSummary {
   const running = state.pedidos.find((p) => p.status === 'rodando');
   if (running) return { tone: 'busy', active, headline: `Coletando agora: ${running.perfil}. Os leads aparecem aqui quando terminar.` };
   const pending = state.pedidos.find((p) => p.status === 'pendente');
-  if (pending) return { tone: 'busy', active, headline: `Coleta na fila: ${pending.perfil}. O coletor pega em instantes.` };
+  if (pending) return { tone: 'busy', active, headline: `Coleta na fila: ${pending.perfil}. ${onDemand ? 'O coletor roda a cada poucos minutos e pega este pedido.' : 'O coletor pega em instantes.'}` };
 
   const last = state.pedidos[0];
   if (last?.status === 'falhou') {
@@ -46,5 +52,8 @@ export function summarizeCollector(state: CollectorState): CollectorSummary {
   if (last?.status === 'concluida') {
     return { tone: 'ok', active, headline: `Coletor ativo. Última coleta — ${last.resultado ?? 'concluída'}` };
   }
-  return { tone: 'ok', active, headline: 'Coletor ativo. A primeira coleta começa sozinha quando houver um perfil de busca ativo.' };
+  return { tone: 'ok', active, headline: onDemand
+      ? 'Coletor sob demanda pronto. Um Conselheiro pede a coleta em "Executar agora", na aba Perfis de busca.'
+      : 'Coletor ativo. Um Conselheiro pede a coleta em "Executar agora", na aba Perfis de busca.',
+  };
 }

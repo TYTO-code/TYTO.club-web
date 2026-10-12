@@ -200,12 +200,18 @@ export interface CollectorRequest {
   status: 'pendente' | 'rodando' | 'concluida' | 'falhou';
   concluido_em: string | null;
   resultado: string | null;
+  /** O Conselheiro marcou "ler sites" neste pedido. */
+  ler_sites?: boolean;
 }
 
 /** Estado do coletor (`GET /api/leads/coletor`): está vivo? tem os arquivos da Receita? o que rodou? */
 export interface CollectorState {
   online: boolean;
   batimento_em: string | null;
+  /** `sob_demanda`: o coletor liga por agenda do servidor, atende os pedidos e sai. */
+  modo?: 'continuo' | 'sob_demanda';
+  /** `fluxo`: a Receita é baixada na hora (sem pasta de arquivos). */
+  receita?: 'pasta' | 'fluxo';
   arquivos_cnpj: { estabelecimentos: number; empresas: number } | null;
   pedidos: CollectorRequest[];
 }
