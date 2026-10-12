@@ -49,6 +49,8 @@ export interface LeadProject {
   /** Papel do usuário no projeto e se ele pode gerir perfis (vem da API, já resolvido). */
   meu_papel?: string;
   pode_gerir_perfis?: boolean;
+  /** Só Conselheiro/admin disparam a coleta (sob demanda). */
+  pode_executar?: boolean;
 }
 
 export interface RevealedContact {
