@@ -28,7 +28,7 @@ function RunBox({ version }: { version: ProfileVersion }) {
         ok: true,
         text:
           result.status === 'enfileirada'
-            ? 'Coleta na fila. O coletor começa em instantes — acompanhe pela faixa no topo; os leads aparecem na aba Leads.'
+            ? 'Coleta na fila. O coletor começa no próximo ciclo — acompanhe pela faixa no topo; os leads aparecem na aba Leads.'
             : 'Execução pedida. Os leads novos aparecem aqui quando a rodada terminar.',
       });
     } catch (e) {
@@ -137,7 +137,7 @@ export default function ProfilesPanel({ project }: { project: LeadProject }) {
     <section aria-label="Perfis de busca" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-slate-400 max-w-xl">
-          Um perfil descreve o tipo de empresa que você procura. Depois de aprovado, o sistema passa a buscar essas empresas na frequência escolhida.
+          Um perfil descreve o tipo de empresa que você procura. Depois de aprovado, um Conselheiro pede a coleta quando for preciso — nada roda sozinho.
         </p>
         <button type="button" onClick={() => setCreating(true)} className="inline-flex items-center gap-2 bg-[#8C04EC] hover:bg-[#9F1FF2] px-4 py-2 text-xs font-black uppercase tracking-widest text-white">
           <Plus className="w-4 h-4" /> Novo perfil
@@ -174,7 +174,12 @@ export default function ProfilesPanel({ project }: { project: LeadProject }) {
                   Sensível ({v.motivos_sensivel.join('; ')}) — exige Conselheiro ou admin.
                 </p>
               )}
-              {v.status === 'ativa' && <RunBox version={v} />}
+              {v.status === 'ativa' &&
+                (project.pode_executar ? (
+                  <RunBox version={v} />
+                ) : (
+                  <p className="mt-2 text-[11px] text-slate-500">A coleta é sob demanda: peça a um Conselheiro para executar este perfil.</p>
+                ))}
               {v.status === 'rascunho' &&
                 (mine ? (
                   <p className="mt-2 text-[11px] text-slate-500">Você propôs este perfil: peça a outra pessoa para aprová-lo.</p>
