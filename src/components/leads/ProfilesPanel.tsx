@@ -17,18 +17,19 @@ const TONE: Record<ProfileStatus, string> = {
 /** Pede uma rodada agora; o resultado aparece na página de leads quando o pipeline publicar. */
 function RunBox({ version }: { version: ProfileVersion }) {
   const [busy, setBusy] = useState(false);
+  const [lerSites, setLerSites] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   const run = async () => {
     setBusy(true);
     setMessage(null);
     try {
-      const result = await leadsService.run(version.nicho_id);
+      const result = await leadsService.run(version.nicho_id, lerSites);
       setMessage({
         ok: true,
         text:
           result.status === 'enfileirada'
-            ? 'Coleta na fila. O coletor começa no próximo ciclo — acompanhe pela faixa no topo; os leads aparecem na aba Leads.'
+            ? `Coleta na fila${lerSites ? ' (com leitura dos sites)' : ''}. O coletor começa no próximo ciclo — acompanhe pela faixa no topo; os leads aparecem na aba Leads.`
             : 'Execução pedida. Os leads novos aparecem aqui quando a rodada terminar.',
       });
     } catch (e) {
@@ -48,6 +49,10 @@ function RunBox({ version }: { version: ProfileVersion }) {
       >
         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" /> : <Play className="w-3.5 h-3.5" />} Executar agora
       </button>
+      <label className="inline-flex items-center gap-2 text-[11px] text-slate-400 cursor-pointer" title="O sistema abre o site oficial de cada empresa e junta e-mails e telefones publicados lá. Demora mais e só vale para esta coleta.">
+        <input type="checkbox" checked={lerSites} onChange={(e) => setLerSites(e.target.checked)} disabled={busy} className="accent-violet-500" />
+        Ler também os sites das empresas (mais contatos, mais lento)
+      </label>
       {message && (
         <p role={message.ok ? 'status' : 'alert'} className={`text-[11px] ${message.ok ? 'text-emerald-300' : 'text-rose-300'}`}>
           {message.text}

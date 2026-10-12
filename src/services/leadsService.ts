@@ -98,9 +98,11 @@ export const leadsService = {
   preview: (body: unknown) => request<ProfilePreview>('POST', '/perfis/preview', body),
   propose: (body: unknown) =>
     request<{ nicho_id: string; versao: number; sensivel: boolean }>('POST', '/perfis', body),
-  /** Pede ao Mercúrio uma rodada agora (o perfil precisa estar ativo). */
-  run: (nicho: string) =>
-    request<{ status: 'pedida' | 'enfileirada'; rodada: string }>('POST', `/perfis/${encodeURIComponent(nicho)}/executar`),
+  /** Pede ao Mercúrio uma rodada agora (o perfil precisa estar ativo). `lerSites`: o rastreador lê os sites das empresas. */
+  run: (nicho: string, lerSites = false) =>
+    request<{ status: 'pedida' | 'enfileirada'; rodada: string }>('POST', `/perfis/${encodeURIComponent(nicho)}/executar`, {
+      ler_sites: lerSites,
+    }),
   decide: (nicho: string, versao: number, acao: 'aprovar' | 'rejeitar', motivo: string) =>
     request<{ status: string }>('POST', `/perfis/${encodeURIComponent(nicho)}/versoes/${versao}/${acao}`, { motivo }),
 
