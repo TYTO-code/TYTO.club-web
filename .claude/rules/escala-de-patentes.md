@@ -54,6 +54,13 @@ grave uma patente menor que a registrada, nem que desconte XP.
 
 **Nesta cópia (site):** `src/constants/tiers.ts` é a fonte única no front — `TIER_BASE_XP`, `TIER_MULTIPLIER`, `tierMinXp`; o resto (`CLAN_TIERS`, `getUserTier`, página de hierarquia) deriva dela. O teste `tiers.docs.test.ts` compara a tabela de `docs/XP.md` com `CLAN_TIERS`: se ele falha, os dois lados divergiram. Os textos de cada patente ficam em `locales.ts` (`hierarchyData.ranks.<id>`).
 
+**Conferência automática:** `node scripts/checar-patentes.mjs` (com os repositórios lado a lado) compara
+`docs/XP.md` com a API, o bot Atena, o Elections-Services e as listas de elegibilidade do `firestore.rules`
+(Veterano+, Tribuno, Conselho). Rode antes de publicar qualquer cópia. `src/constants/tiers.coerencia.test.ts`
+barra uma "segunda escala" escondida no site (já houve: `registry.ts` e `roles.ts`). Telas que listam patentes
+usam `CLAN_TIERS` — nunca uma lista própria. Nas regras do Firestore, uma lista "N ou acima" tem de incluir
+**todos** os patamares acima de N (já faltavam Mestre de Armas, Desafiante Legionário e de Senhor da Guerra para cima).
+
 **Para mudar a escala** (nova base, novo título, nova ordem): altere as cópias acima **na mesma
 mudança**, atualize `docs/XP.md` e os testes que fixam os valores, e planeje a migração dos dados já
 gravados (`TYTO.club-API`: `npm run migrar-patentes`, que simula por padrão). A nova escala também
