@@ -9,6 +9,7 @@ import {
   suggestedSignals,
   fieldsFor,
   filterCnae,
+  parseKeywords,
   pruneToEntities,
   rolesFor,
   signalsFor,
@@ -319,7 +320,38 @@ export default function ProfileForm({
         {fieldsFor(catalogs.campos, form.entidades).length === 0 && <p className="text-xs text-slate-500">Escolha primeiro quem você procura.</p>}
       </Section>
 
-      <Section n={4} title="Sinais de que o lead pode comprar" hint="Já marcamos os sinais que dá para medir hoje, com um peso inicial — desmarque ou mude o peso (1 a 5) conforme o seu projeto. Quanto mais sinais variados, mais a nota separa os leads. Os marcados “precisa de fonte nova” ainda não podem ser medidos.">
+      <Section n={4} title="Palavras-chave do nicho (opcional)" hint="Refina o setor, que costuma ser amplo. Ex.: para engenharia diagnóstica, “diagnóstic, patologia, inspeção predial, laudo”. A busca ignora acento e maiúscula e casa por trecho (“diagnóstic” pega “diagnóstica”). Procura no nome da empresa e nos setores dela — e no site, se a coleta for pedida com leitura de sites.">
+        <textarea
+          value={form.palavras}
+          onChange={(e) => set('palavras', e.target.value)}
+          rows={2}
+          aria-label="Palavras-chave"
+          className={inputClass}
+          placeholder="diagnóstic, patologia, inspeção predial, laudo"
+        />
+        {parseKeywords(form.palavras).length > 0 && (
+          <div role="radiogroup" aria-label="Como usar as palavras-chave" className="grid gap-2 sm:grid-cols-2">
+            {([
+              ['preferencial', 'Preferencial (recomendado)', 'Quem tem a palavra sobe na nota; quem não tem continua na lista. Empresas boas de nome genérico não se perdem.'],
+              ['obrigatoria', 'Obrigatória', 'Só entra quem tem a palavra no nome ou no setor. Lista mais curta e precisa, mas perde empresas de nome genérico.'],
+            ] as const).map(([id, titulo, texto]) => (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={form.palavrasModo === id}
+                onClick={() => set('palavrasModo', id)}
+                className={`text-left p-3 border transition-colors ${form.palavrasModo === id ? 'border-violet-400/60 bg-violet-500/15' : 'border-white/10 bg-white/[0.03] hover:border-white/25'}`}
+              >
+                <span className="block text-sm font-bold text-slate-200">{titulo}</span>
+                <span className="block text-[11px] text-slate-500 mt-1">{texto}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </Section>
+
+      <Section n={5} title="Sinais de que o lead pode comprar" hint="Já marcamos os sinais que dá para medir hoje, com um peso inicial — desmarque ou mude o peso (1 a 5) conforme o seu projeto. Quanto mais sinais variados, mais a nota separa os leads. Os marcados “precisa de fonte nova” ainda não podem ser medidos.">
         <ul className="space-y-2">
           {signalsFor(catalogs.sinais, form.entidades).map((s) => {
             const chosen = form.sinais.find((x) => x.id === s.id);
@@ -354,7 +386,7 @@ export default function ProfileForm({
         </ul>
       </Section>
 
-      <Section n={5} title="Quem contatar">
+      <Section n={6} title="Quem contatar">
         <p className="text-[10px] uppercase tracking-wider text-slate-500">Cargo</p>
         <div className="flex flex-wrap gap-2">
           {rolesFor(catalogs.entidades, form.entidades).map((p) => <Chip key={p} on={form.papeis.includes(p)} onClick={() => set('papeis', toggle(form.papeis, p))}>{PAPEL_LABEL[p] ?? humanize(p)}</Chip>)}
@@ -365,13 +397,13 @@ export default function ProfileForm({
         </div>
       </Section>
 
-      <Section n={6} title="Exclusões" hint="Clientes que você já tem e concorrentes. Um por linha. Remover exclusões depois exige aprovação de Conselheiro.">
+      <Section n={7} title="Exclusões" hint="Clientes que você já tem e concorrentes. Um por linha. Remover exclusões depois exige aprovação de Conselheiro.">
         {hasCnpj && <textarea value={form.exclCnpjs} onChange={(e) => set('exclCnpjs', e.target.value)} rows={3} aria-label="CNPJs a excluir" placeholder="CNPJs (um por linha)" className={inputClass} />}
         <textarea value={form.exclDominios} onChange={(e) => set('exclDominios', e.target.value)} rows={2} aria-label="Sites a excluir" placeholder="Sites/domínios (um por linha)" className={inputClass} />
         {hasCnpj && <textarea value={form.exclCnaes} onChange={(e) => set('exclCnaes', e.target.value)} rows={2} aria-label="CNAEs de concorrentes" placeholder="CNAEs de concorrentes (um por linha, ex.: 71.12-0)" className={inputClass} />}
       </Section>
 
-      <Section n={7} title="Frequência da busca">
+      <Section n={8} title="Frequência da busca">
         <select value={form.cadenciaDias} onChange={(e) => set('cadenciaDias', Number(e.target.value))} aria-label="Frequência" className={`${inputClass} w-56`}>
           {CADENCIAS.filter((d) => d >= catalogs.cadencia_minima_dias).map((d) => <option key={d} value={d}>A cada {d} dias</option>)}
         </select>

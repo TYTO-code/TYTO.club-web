@@ -6,6 +6,7 @@ import {
   fieldsFor,
   filterCnae,
   formatCnpj,
+  parseKeywords,
   profileId,
   profileSummary,
   pruneToEntities,
@@ -214,5 +215,32 @@ describe('suggestedSignals', () => {
   });
   it('sem sugestões, o formulário começa sem sinais', () => {
     expect(suggestedSignals([], ['empresa'])).toEqual([]);
+  });
+});
+
+describe('palavras-chave de nicho', () => {
+  it('lê vírgula, ponto e vírgula e linhas; tira repetição ignorando acento e caixa', () => {
+    expect(parseKeywords('diagnóstic, Laudo;\n inspeção   predial\nDIAGNOSTIC,, diagnóstic')).toEqual([
+      'diagnóstic', 'Laudo', 'inspeção predial',
+    ]);
+    expect(parseKeywords('  ')).toEqual([]);
+  });
+  it('vai para o spec só quando preenchida, com o modo (padrão preferencial)', () => {
+    const sem = buildSpec(completo()).spec as { palavras_chave?: unknown };
+    expect(sem.palavras_chave).toBeUndefined();
+    const com = buildSpec({ ...completo(), palavras: 'diagnóstic, laudo' }).spec as { palavras_chave?: unknown };
+    expect(com.palavras_chave).toEqual({ termos: ['diagnóstic', 'laudo'], modo: 'preferencial' });
+    const obrig = buildSpec({ ...completo(), palavras: 'laudo', palavrasModo: 'obrigatoria' }).spec as { palavras_chave?: { modo: string } };
+    expect(obrig.palavras_chave?.modo).toBe('obrigatoria');
+  });
+  it('valida tamanho e quantidade', () => {
+    expect(validateForm({ ...completo(), palavras: 'ab' }).join(' ')).toMatch(/3 a 60/);
+    const muitas = Array.from({ length: 21 }, (_, i) => `termo${i}`).join(',');
+    expect(validateForm({ ...completo(), palavras: muitas }).join(' ')).toMatch(/no máximo 20/);
+    expect(validateForm({ ...completo(), palavras: 'diagnóstic, laudo' })).toEqual([]);
+  });
+  it('aparece no resumo da lista de perfis', () => {
+    const spec = { alvo: { entidades: ['empresa'] }, filtros: [], palavras_chave: { termos: ['laudo'], modo: 'obrigatoria' as const } };
+    expect(profileSummary(spec as never)).toMatch(/palavras \(obrigatória\): laudo/);
   });
 });
