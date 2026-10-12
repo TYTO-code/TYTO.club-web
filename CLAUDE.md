@@ -24,6 +24,10 @@ Required env vars live in `.env` (see `.env.example`): `VITE_FIREBASE_API_KEY`, 
 
 `npm run build` also emits `dist/.htaccess` (HTTPS redirect, HSTS, CSP and other security headers, SPA fallback) from `security/headers.ts`. The CSP's `connect-src` is derived from the `VITE_*_URL` vars at build time, so a new external origin the frontend calls must come through one of those vars or be added in `security/headers.ts` — otherwise the browser blocks it in production. See `docs/SEGURANCA_E_PRIVACIDADE.md`.
 
+## Deploy
+
+Passo a passo completo (ordem, variáveis, conferências, reversão): `docs/DEPLOY.md`.
+
 ## Architecture
 
 ### Two separate data-access paths — don't confuse them
