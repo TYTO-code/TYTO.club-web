@@ -152,6 +152,7 @@ export interface ProfileVersion {
   spec: {
     alvo?: { entidades?: EntityId[]; descricao?: string };
     filtros?: Array<{ campo: string; operador: string; valor: unknown }>;
+    palavras_chave?: { termos?: string[]; modo?: 'preferencial' | 'obrigatoria' };
     // Versões antigas (antes dos perfis agnósticos) ainda podem vir neste formato.
     nicho?: { descricao?: string; setor_cnae?: string[] };
     geografia?: { ufs?: string[] };
