@@ -16,8 +16,8 @@ import {
   Gem,
   Infinity as InfinityIcon,
   Flame,
-  Sparkles,
 } from 'lucide-react';
+import { LaurelLandmark } from '../components/icons/LaurelLandmark';
 
 /** Chave de cada patamar — usada para indexar `locales.ts` (`hierarchyData.ranks.<id>`). */
 export type PatenteId =
@@ -105,7 +105,7 @@ const TIER_DEFINITIONS: TierDefinition[] = [
   { id: 'monarca', level: 14, label: 'Monarca', icon: Crown, color: 'text-yellow-400', group: 'highCommand' },
   { id: 'kyrios', level: 15, label: 'Kyrios', icon: Crown, color: 'text-amber-400', group: 'divine' },
   { id: 'invictus', level: 16, label: 'Invictus', icon: Flame, color: 'text-rose-300', group: 'divine' },
-  { id: 'dominus', level: 17, label: 'Dominus', icon: Sparkles, color: 'text-fuchsia-300', group: 'divine' },
+  { id: 'dominus', level: 17, label: 'Dominus', icon: LaurelLandmark, color: 'text-fuchsia-300', group: 'divine' },
   { id: 'renovek', level: 18, label: 'Renovek', icon: Gem, color: 'text-violet-300', group: 'divine' },
   { id: 'omni', level: 19, label: 'Omni', icon: InfinityIcon, color: 'text-cyan-300', group: 'divine' },
 ];
