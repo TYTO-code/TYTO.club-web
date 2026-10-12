@@ -263,7 +263,7 @@ do bônus de desempenho de caixa por Projeto (Art. 7º §14º-b), agora na escal
 inteiro — o dever de fomento do Conselho (`CARTA_INSTITUCIONAL.md` Art. III, Art. 7º acima) passa a
 ter uma recompensa direta e pessoal, não só reputacional. O componente de XP é o que dá peso real a
 essa recompensa: XP é irrevogável (`docs/XP.md` Art. 1º) e, acumulado, aproxima o Conselheiro da
-patente Dominador — condição de sócio permanente da Holding sobre **todos** os Projetos da TYTO
+patente Kyrios (antes chamada Dominador) — condição de sócio permanente da Holding sobre **todos** os Projetos da TYTO
 (`docs/EMPRESAS.md` Art. 2º §2º), não só os do próprio reino. Fazer a TYTO ganhar mais dinheiro, no
 exercício do próprio cargo, é o que aproxima o Conselheiro de ganhar dinheiro real com ela.
 

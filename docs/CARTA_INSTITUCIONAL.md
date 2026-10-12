@@ -272,7 +272,7 @@ Comandante ✓ · Dom ✓ · Lorde ✓ · Senhor da Guerra ✓ · Suserano ✓ �
 
 O foco principal do Conselho Régio é fazer com que os projetos, empresas, startups e SaaS da
 TYTO no reino prosperem e gerem receita. A TYTO é sócia de todo projeto que abriga, por meio de uma
-Holding única cujos sócios são os membros fundadores e todo membro que atinge a patente Dominador
+Holding única cujos sócios são os membros fundadores e todo membro que atinge a patente Kyrios (antes chamada Dominador)
 (`docs/EMPRESAS.md` Art. 2º) — quanto mais esses negócios ganham, mais a TYTO ganha — então o
 critério central de sucesso da administração do Conselho não é só governança em si, é o desempenho
 econômico real dos negócios sob sua

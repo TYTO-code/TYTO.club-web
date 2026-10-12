@@ -38,7 +38,7 @@ service cloud.firestore {
     function hasNoSensitiveFieldsOnCreate() {
       let data = request.resource.data;
       return !data.keys().hasAny(['clickupUserId']) && (!(data.keys().hasAny(['admin', 'tier', 'role', 'saldo', 'dracmas', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium'])) ||
-             (data.get('admin', false) == false && data.get('tier', 'Iniciante') == 'Iniciante'));
+             (data.get('admin', false) == false && data.get('tier', 'Neófito') in ['Neófito', 'Iniciante']));
     }
 
     // Campos da integração com o ClickUp e do pote dividido: só a TYTO.club-API
@@ -157,7 +157,7 @@ service cloud.firestore {
       allow read: if isAuthenticated();
       allow create: if isAuthenticated() &&
         (
-          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.tier in ['Veterano', 'Elite', 'Comandante', 'Oficial', 'Centurião', 'Dom', 'Lorde'] ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.tier in veteranoOuAcimaTiers() ||
           isAdmin()
         );
       allow update: if isAdmin() ||
@@ -340,6 +340,12 @@ service cloud.firestore {
     }
 
     /** Elegibilidade mínima por patente (Carta Institucional, Art. III/V; escala oficial em docs/XP.md Art. 2º / `src/constants/tiers.ts`) — regras não importam `tierValidation.ts`, então a escada é repetida aqui (mesmo padrão já usado por `marketplace_services` abaixo). */
+    /** Veterano (patamar 4) ou acima — publicar serviço no Marketplace. Antes a lista esquecia Mestre de Armas, Desafiante Legionário e tudo de Senhor da Guerra para cima. */
+    function veteranoOuAcimaTiers() {
+      // Nomes legados (Desafiante, Comandante de Linha, Elite, Barão, Dominador) saem daqui junto com os de baixo.
+      return ['Veterano', 'Mestre de Armas', 'Desafiante Legionário', 'Desafiante', 'Oficial', 'Centurião', 'Comandante', 'Comandante de Linha', 'Dom', 'Elite', 'Lorde', 'Barão', 'Senhor da Guerra', 'Suserano', 'Monarca', 'Kyrios', 'Dominador', 'Invictus', 'Dominus', 'Renovek', 'Omni'];
+    }
+
     function tribunoEligibleTiers() {
       // 'Comandante de Linha', 'Elite', 'Barão' e 'Dominador' são nomes legados (= Comandante, Dom,
       // Lorde, Kyrios); saem daqui quando a migração de patentes tiver rodado.

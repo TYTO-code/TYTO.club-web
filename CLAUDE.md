@@ -24,6 +24,10 @@ Required env vars live in `.env` (see `.env.example`): `VITE_FIREBASE_API_KEY`, 
 
 `npm run build` also emits `dist/.htaccess` (HTTPS redirect, HSTS, CSP and other security headers, SPA fallback) from `security/headers.ts`. The CSP's `connect-src` is derived from the `VITE_*_URL` vars at build time, so a new external origin the frontend calls must come through one of those vars or be added in `security/headers.ts` — otherwise the browser blocks it in production. See `docs/SEGURANCA_E_PRIVACIDADE.md`.
 
+## Deploy
+
+Passo a passo completo (ordem, variáveis, conferências, reversão): `docs/DEPLOY.md`.
+
 ## Architecture
 
 ### Two separate data-access paths — don't confuse them
@@ -44,7 +48,7 @@ Required env vars live in `.env` (see `.env.example`): `VITE_FIREBASE_API_KEY`, 
 
 ### Tiers & economy
 
-`src/constants/tiers.ts` é a **fonte única** da escala de patentes: `TIER_BASE_XP = 400` e `TIER_MULTIPLIER = 4`; Neófito começa em 0, Escudeiro em 400 e cada patamar vale 4× o anterior (`tierMinXp(n) = 400 × 4^(n−2)`), 19 patamares até Omni (Kyrios, Invictus, Dominus e Renovek no topo). `CLAN_TIERS`, `getUserTier`/`getNextTier`, `getEffectiveTier` (a patente é irrevogável: vale a maior entre a do XP e a registrada) e a página de hierarquia derivam dessas constantes. A regra tem quatro cópias que mudam juntas (site, `TYTO.club-API`, bot Atena, `Elections-Services`) — ver `.claude/rules/escala-de-patentes.md`; `docs/XP.md` é a fonte institucional e `src/constants/tiers.docs.test.ts` falha se a tabela dele divergir de `CLAN_TIERS`. Benefícios por patente ficam em `src/constants/registry.ts`. Economy types/config are in `src/constants/economy.ts` and `src/types/economy.ts`; transactions are recorded server-side and read via `economyService.getTransactions()`.
+`src/constants/tiers.ts` é a **fonte única** da escala de patentes: `TIER_BASE_XP = 400` e `TIER_MULTIPLIER = 4`; Neófito começa em 0, Escudeiro em 400 e cada patamar vale 4× o anterior (`tierMinXp(n) = 400 × 4^(n−2)`), 19 patamares até Omni (Kyrios, Invictus, Dominus e Renovek no topo). `CLAN_TIERS`, `getUserTier`/`getNextTier`, `getEffectiveTier` (a patente é irrevogável: vale a maior entre a do XP e a registrada) e a página de hierarquia derivam dessas constantes. A regra tem quatro cópias que mudam juntas (site, `TYTO.club-API`, bot Atena, `Elections-Services`) — ver `.claude/rules/escala-de-patentes.md`; `docs/XP.md` é a fonte institucional e `src/constants/tiers.docs.test.ts` falha se a tabela dele divergir de `CLAN_TIERS`; `node scripts/checar-patentes.mjs` confere as outras cópias (API, Atena, Elections, regras do Firestore). Textos e benefícios por patente: `hierarchyData` em `src/config/locales.ts` e `src/utils/tierBenefits.ts` (o `registry.ts` guarda só categorias de missão). Economy types/config are in `src/constants/economy.ts` and `src/types/economy.ts`; transactions are recorded server-side and read via `economyService.getTransactions()`.
 
 ### Projects & access control
 

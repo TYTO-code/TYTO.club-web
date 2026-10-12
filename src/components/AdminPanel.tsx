@@ -13,6 +13,7 @@ import CMTPanel from './CMTPanel';
 import CMTVisibilityDashboard from './cmt-dashboard/CMTVisibilityDashboard';
 import EmailBroadcastPanel from './EmailBroadcastPanel';
 import { MISSION_CATEGORIES_LIST } from '../constants/registry';
+import { CLAN_TIERS } from '../constants/tiers';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 import { useAlertModal } from './AlertModalProvider';
 import { db } from '../services/firebase';
@@ -405,14 +406,11 @@ export default function AdminPanel() {
               className="bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-slate-300 h-11 px-3 outline-none transition-all cursor-pointer w-full"
               onChange={(e) => setNewMission({...newMission, minTier: e.target.value})}
             >
-              <option value="Neófito">Neófito (50 XP)</option>
-              <option value="Escudeiro">Escudeiro (200 XP)</option>
-              <option value="Armeiro">Armeiro (800 XP)</option>
-              <option value="Veterano">Veterano (3.200 XP)</option>
-              <option value="Mestre de Armas">Mestre de Armas (12.800 XP)</option>
-              <option value="Desafiante Legionário">Desafiante Legionário (51.200 XP)</option>
-              <option value="Oficial">Oficial (204.800 XP)</option>
-              <option value="Centurião">Centurião (819.200 XP)</option>
+              {CLAN_TIERS.map((tier) => (
+                <option key={tier.label} value={tier.label}>
+                  {tier.label} ({tier.minXp.toLocaleString('pt-BR')} XP)
+                </option>
+              ))}
             </select>
           </div>
 
