@@ -24,6 +24,8 @@ Required env vars live in `.env` (see `.env.example`): `VITE_FIREBASE_API_KEY`, 
 
 `npm run build` also emits `dist/.htaccess` (HTTPS redirect, HSTS, CSP and other security headers, SPA fallback) from `security/headers.ts`. The CSP's `connect-src` is derived from the `VITE_*_URL` vars at build time, so a new external origin the frontend calls must come through one of those vars or be added in `security/headers.ts` — otherwise the browser blocks it in production. See `docs/SEGURANCA_E_PRIVACIDADE.md`.
 
+`firestore.rules`'s `users`/`public_users` write rules are an **allowlist**, not a blocklist: `selfEditableUserFields()`/`allowedUserCreateFields()`/`selfEditablePublicUserFields()` list exactly the fields the owner may write (self-create/self-update); any other field — existing or new — is denied by default, so a field added to `EditProfileModal.tsx`/`CustomSidebar.tsx`/`Configuracoes.tsx` needs to be added to the matching list in the same change. `scripts/security/verificar-controle-acesso.mjs` (run via `firebase emulators:exec --only auth,firestore --project demo-tyto "node scripts/security/verificar-controle-acesso.mjs"`) is the regression test for this — reproduces the Guarda Pretoriana pentest PoC plus the broader scan done to verify it, and asserts legitimate self-edits still work. See `docs/SEGURANCA_E_PRIVACIDADE.md` §6 for what's fixed and what's still pending (notably: `users/{uid}` read access and `project_stats` self-declared project leadership).
+
 ## Deploy
 
 Passo a passo completo (ordem, variáveis, conferências, reversão): `docs/DEPLOY.md`.

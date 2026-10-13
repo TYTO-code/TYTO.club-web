@@ -198,12 +198,38 @@ emitidos pelo backend. É possível, mas é uma mudança grande de login e da AP
   `img-src https:`. Quem abre o perfil de outro membro faz o navegador buscar essa URL, e o dono do servidor vê o
   IP de quem viu o perfil (é assim que funciona um pixel de rastreamento). Aceitar só upload (já suportado, vira
   `data:`) permitiria fechar o `img-src` em `'self' data: blob:` mais o domínio de avatar do Google.
-- **Regras do Firestore** (revisão, sem alterações neste commit):
-  - `users/{userId}` pode ser lido por **qualquer usuário logado**, incluindo o e-mail e os dados de suspensão dos
-    outros membros. Existe `public_users` para a visão pública; restringir `users` ao próprio dono e aos admins
-    exige antes revisar as telas que leem `users` de terceiros (membros, conselho, eleições).
-  - `marketplaceListings`: `allow update: if isAdmin() || isAuthenticated()` deixa qualquer membro logado alterar
-    qualquer anúncio. Isso é integridade, não privacidade, mas é o achado mais grave.
-  - `public_users`: o dono pode gravar qualquer campo no próprio documento, inclusive `dracmas` e `tier`, que
-    outras telas exibem como públicos.
-  - `missionWatchers`: leitura e escrita livres para qualquer usuário logado.
+- **Regras do Firestore**:
+  - **[RESOLVIDO 13/10/2026]** `marketplaceListings` (update restrito às transições que a tela realmente faz) e
+    `missionWatchers` (só `arrayUnion` do próprio uid) — já corrigidos em commits anteriores a este.
+  - **[RESOLVIDO 13/10/2026 — ver abaixo]** `users/{uid}` e `public_users/{uid}`: o dono podia gravar `tier`,
+    `dracmas`, `admin`, `conselheiro`, `dominatium`, `tribuno`, `duxVecturium`, `role`, `saldo`,
+    `clickupUserId`, `xp`, `level`, `countryCode`, `polisId`, `accountType` e `suspended` no próprio documento, e
+    criar a própria conta já com qualquer um desses campos. Este era o achado do laudo da Guarda Pretoriana
+    (03/07/2026, "Relatório de Vulnerabilidades", A01:2025 Broken Access Control — PoC: alterar `name`+`tier` de
+    qualquer `users/{id}` via update parcial no canal de escrita do Firebase); a varredura feita para confirmá-lo
+    achou os demais campos (a lista antiga era uma *blocklist* dos óbvios, não uma *allowlist*). Corrigido
+    trocando as duas listas por *allowlist* (`selfEditableUserFields`/`allowedUserCreateFields` em
+    `firestore.rules`) — só os campos que as telas de fato gravam continuam graváveis pelo dono; qualquer campo
+    novo, existente ou não previsto fica negado por padrão até entrar na lista. Teste de regressão (ataques
+    barrados + edições legítimas continuam passando): `scripts/security/verificar-controle-acesso.mjs`. De
+    quebra, achamos e corrigimos um bug separado (não era de segurança): `suspendedTransitionOk()` lançava erro de
+    avaliação para qualquer membro sem o campo `suspended` (a maioria), derrubando até a edição do próprio nome.
+  - **PENDENTE** `users/{userId}` ainda pode ser **lido** por qualquer usuário logado, incluindo e-mail,
+    `discordId`, `whatsapp` e dados de suspensão de outros membros, e a coleção inteira pode ser listada. Existe
+    `public_users` para a visão pública; restringir a leitura de `users` ao próprio dono e aos admins exige antes
+    revisar as telas/serviços que hoje leem `users` de terceiros direto do cliente (rosters de Conselheiro/Rex em
+    `conselhoImpeachmentService.ts`, `nationalLoanService.ts`, `electionService.ts`, `dominatiumCaseService.ts`,
+    `fomentoRegioService.ts`), para não quebrá-los.
+  - **PENDENTE (achado novo, fora do laudo)** `project_stats/{id}`: `allow create` aceita que qualquer usuário
+    autenticado se autodeclare `members: {próprioUid: 'leader'}` no mesmo write que cria o documento — não há
+    nenhuma fonte no Firestore que confirme a liderança antes da criação (o app de fato usa isso para a
+    criação tardia de `project_stats` de projetos conhecidos, ver `ProjectDashboard.tsx`). Na prática, qualquer
+    membro pode "virar líder" de um `statsId` inventado e, a partir daí, criar missões públicas com `rewardXp`/
+    `rewardDracmas` arbitrários nesse projeto (a regra de `missions` só confere `getProjectRole` do projeto que o
+    próprio atacante acabou de forjar). Corrigir exige decidir como a liderança de projeto passa a ter uma fonte
+    de verdade no Firestore (hoje só existe em `src/config/projectCodex.ts`, um arquivo do bundle do cliente, sem
+    valor de segurança) — não deu para resolver dentro desta mudança sem arriscar quebrar a criação tardia de
+    `project_stats` dos projetos legítimos.
+  - **Menores, ainda pendentes**: `ledger_meta/counter` aceita escrita de qualquer usuário autenticado (só um
+    contador monotônico, comentário já assume o risco); `user_missions` e `marketplacePurchases` aceitam `create`
+    com `status` já `'completed'`/`'COMPLETED'` declarado pelo próprio cliente, sem checagem server-side.
