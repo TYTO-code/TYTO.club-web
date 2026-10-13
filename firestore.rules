@@ -30,15 +30,36 @@ service cloud.firestore {
     }
 
 
-    function isNotModifyingSensitiveFields() {
-      let sensitiveFields = ['admin', 'tier', 'role', 'saldo', 'dracmas', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium', 'clickupUserId'];
-      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(sensitiveFields);
+    // ALLOWLIST (não blocklist) dos campos de `users/{uid}` que o PRÓPRIO dono pode gravar sem ser
+    // admin — qualquer outro campo (existente ou futuro: `xp`, `level`, `countryCode`, `polisId`,
+    // `accountType`, `suspended`, campos que ninguém pensou em bloquear ainda…) é NEGADO por padrão.
+    // Antes a lista era uma blocklist só dos campos óbvios (admin/tier/dracmas/papéis) e deixava
+    // passar `xp`/`level`/`countryCode`/`polisId`/`accountType`/`suspended` livremente — achado do
+    // laudo de segurança da Guarda Pretoriana (03/07/2026, A01:2025 Broken Access Control) ao expor
+    // que o dono conseguia gravar `tier` direto; a varredura que motivou esta troca achou os demais.
+    // Mantenha esta lista igual ao que `EditProfileModal.tsx`/`CustomSidebar.tsx`/`Configuracoes.tsx`
+    // de fato gravam — campo novo nessas telas entra aqui na mesma mudança.
+    function selfEditableUserFields() {
+      return ['name', 'photoUrl', 'githubUrl', 'linkedinUrl', 'status', 'websiteUrl', 'clickupEmail',
+              'discordId', 'whatsapp', 'techStack', 'sidebarLinks', 'locale', 'email'];
     }
 
-    function hasNoSensitiveFieldsOnCreate() {
+    function isOnlySelfEditableUserFields() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(selfEditableUserFields());
+    }
+
+    // Mesma troca de blocklist para allowlist, na criação da própria conta (`Login.tsx`, primeiro
+    // login): só os campos que esse fluxo escreve, com os valores iniciais que ele já envia.
+    function allowedUserCreateFields() {
+      return ['uid', 'name', 'email', 'xp', 'tier', 'dracmas', 'locale', 'createdAt'];
+    }
+
+    function hasOnlyAllowedFieldsOnCreate() {
       let data = request.resource.data;
-      return !data.keys().hasAny(['clickupUserId']) && (!(data.keys().hasAny(['admin', 'tier', 'role', 'saldo', 'dracmas', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium'])) ||
-             (data.get('admin', false) == false && data.get('tier', 'Neófito') in ['Neófito', 'Iniciante']));
+      return data.keys().hasOnly(allowedUserCreateFields()) &&
+             data.get('xp', 0) == 0 &&
+             data.get('tier', 'Neófito') in ['Neófito', 'Iniciante'] &&
+             data.get('dracmas', 0) <= 50;
     }
 
     // Campos da integração com o ClickUp e do pote dividido: só a TYTO.club-API
@@ -48,8 +69,13 @@ service cloud.firestore {
         .hasAny(['clickupTasks', 'clickupProgress', 'clickupFrozen', 'clickupPayouts', 'clickupSettledAt', 'editCount', 'lastEditedAt']);
     }
 
+    // BUG real encontrado ao testar o fechamento acima no emulador: `resource.data.suspended` sem
+    // `.get(..., default)` lança erro de avaliação (CEL) quando o documento não tem o campo
+    // `suspended` — e a maioria dos membros nunca foi suspensa. Isso derrubava QUALQUER
+    // atualização do próprio perfil (até editar o nome) para esses membros, porque o erro do `&&`
+    // se propaga para o `allow` inteiro. `.get()` com padrão não lança.
     function suspendedTransitionOk() {
-      return !(resource.data.suspended == true && request.resource.data.suspended != true);
+      return !(resource.data.get('suspended', false) == true && request.resource.data.get('suspended', false) != true);
     }
 
     match /missions/{missionId} {
@@ -127,11 +153,17 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read: if isAuthenticated();
-      allow create: if isAdmin() || (isAuthenticated() && request.auth.uid == userId && hasNoSensitiveFieldsOnCreate());
+      allow create: if isAdmin() || (isAuthenticated() && request.auth.uid == userId && hasOnlyAllowedFieldsOnCreate());
       allow update: if isAdmin() ||
-        (isAuthenticated() && request.auth.uid == userId && isNotModifyingSensitiveFields() && suspendedTransitionOk()) ||
+        (isAuthenticated() && request.auth.uid == userId && isOnlySelfEditableUserFields() && suspendedTransitionOk()) ||
         isTribunoCreditingOwnPolisLeader(userId);
       allow delete: if isAdmin();
+    }
+
+    // Mesma allowlist do perfil privado, para o espelho público (`EditProfileModal.tsx` grava um
+    // subconjunto menor: nome, foto, status, site e tech stack).
+    function selfEditablePublicUserFields() {
+      return ['name', 'photoUrl', 'status', 'websiteUrl', 'techStack'];
     }
 
     // Espelho público do perfil. O dono edita só os campos de apresentação: patente, XP, saldo e
@@ -139,13 +171,12 @@ service cloud.firestore {
     match /public_users/{userId} {
       allow read: if isAuthenticated();
       allow create: if isAuthenticated() && request.auth.uid == userId &&
+        request.resource.data.keys().hasOnly(['uid', 'name', 'tier', 'dracmas', 'locale', 'xp']) &&
         request.resource.data.get('tier', 'Neófito') in ['Neófito', 'Iniciante'] &&
         request.resource.data.get('dracmas', 0) <= 50 &&
-        request.resource.data.get('xp', 0) == 0 &&
-        !request.resource.data.keys().hasAny(['admin', 'role', 'saldo', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium']);
+        request.resource.data.get('xp', 0) == 0;
       allow update: if isAdmin() || (isAuthenticated() && request.auth.uid == userId &&
-        !request.resource.data.diff(resource.data).affectedKeys()
-          .hasAny(['tier', 'dracmas', 'xp', 'admin', 'role', 'saldo', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium']));
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(selfEditablePublicUserFields()));
     }
 
     match /transactions/{transactionId} {
