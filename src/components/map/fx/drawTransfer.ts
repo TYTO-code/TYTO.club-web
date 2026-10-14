@@ -2,16 +2,15 @@ import type { TransferEffect } from '../../../utils/mapFx';
 import { rgbTriplet } from '../../../utils/mapFx';
 import type { FxDrawer } from './types';
 
-const DEFAULT_COLOR = '52, 211, 153'; // esmeralda do tema — distingue de "desafio" (violeta)
-
 /**
  * Lampejo único atravessando o arco entre duas Pólis (Dracmas enviados). Ao contrário de `drawConnection`,
  * não há linha persistente nem pontas marcadas: só o rastro de luz, uma vez, que some ao chegar.
- * Com `prefers-reduced-motion`, vira um traço estático e fraco (sem luz em movimento).
+ * Com `prefers-reduced-motion`, vira um traço estático e fraco (sem luz em movimento). Cor: o âmbar
+ * padrão do tema (`rgbTriplet` sem override) — o violeta fica reservado para o desafio entre Pólis.
  */
 export const drawTransfer: FxDrawer<TransferEffect> = (ctx, effect, style, view) => {
   if (style.alpha <= 0.01) return;
-  const color = rgbTriplet(effect.color, DEFAULT_COLOR);
+  const color = rgbTriplet(effect.color);
   const points = view.arc(effect.from, effect.to);
   if (points.length < 2) return;
 
