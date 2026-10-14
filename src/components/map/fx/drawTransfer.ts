@@ -1,0 +1,45 @@
+import type { TransferEffect } from '../../../utils/mapFx';
+import { rgbTriplet } from '../../../utils/mapFx';
+import type { FxDrawer } from './types';
+
+const DEFAULT_COLOR = '52, 211, 153'; // esmeralda do tema — distingue de "desafio" (violeta)
+
+/**
+ * Lampejo único atravessando o arco entre duas Pólis (Dracmas enviados). Ao contrário de `drawConnection`,
+ * não há linha persistente nem pontas marcadas: só o rastro de luz, uma vez, que some ao chegar.
+ * Com `prefers-reduced-motion`, vira um traço estático e fraco (sem luz em movimento).
+ */
+export const drawTransfer: FxDrawer<TransferEffect> = (ctx, effect, style, view) => {
+  if (style.alpha <= 0.01) return;
+  const color = rgbTriplet(effect.color, DEFAULT_COLOR);
+  const points = view.arc(effect.from, effect.to);
+  if (points.length < 2) return;
+
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = `rgba(${color}, ${style.alpha * 0.35})`;
+  ctx.beginPath();
+  let pen = false;
+  for (const point of points) {
+    if (point.z <= 0) {
+      pen = false;
+      continue;
+    }
+    if (!pen) ctx.moveTo(point.x, point.y);
+    else ctx.lineTo(point.x, point.y);
+    pen = true;
+  }
+  ctx.stroke();
+
+  if (view.reducedMotion || style.lightT === null) return;
+
+  for (let trail = 0; trail < 8; trail++) {
+    const t = style.lightT - trail * 0.015;
+    if (t < 0 || t > 1) continue;
+    const point = points[Math.min(points.length - 1, Math.round(t * (points.length - 1)))];
+    if (!point || point.z <= 0) continue;
+    ctx.fillStyle = `rgba(${color}, ${style.alpha * (1 - trail / 8)})`;
+    ctx.beginPath();
+    ctx.arc(point.x, point.y, 3 - trail * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+};

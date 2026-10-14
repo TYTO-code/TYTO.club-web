@@ -14,10 +14,13 @@ import {
   PULSE_MS,
   pulseFromDoc,
   rgbTriplet,
+  TRANSFER_MS,
+  transferFromDoc,
   type ConnectionEffect,
   type IgniteEffect,
   type MapEffect,
   type PulseEffect,
+  type TransferEffect,
 } from './mapFx';
 
 const P = { lat: 38.7, lng: -9.1 };
@@ -25,6 +28,7 @@ const Q = { lat: -23.5, lng: -46.6 };
 const pulse = (startedAt: number, id = 'p'): PulseEffect => ({ kind: 'pulse', id, at: P, startedAt });
 const conn = (over: Partial<ConnectionEffect> = {}): ConnectionEffect => ({ kind: 'connection', id: 'c', from: P, to: Q, startedAt: 0, state: 'active', ...over });
 const ignite = (startedAt: number): IgniteEffect => ({ kind: 'ignite', id: 'i', at: P, startedAt, color: '#0af' });
+const transfer = (startedAt: number, over: Partial<TransferEffect> = {}): TransferEffect => ({ kind: 'transfer', id: 't', from: P, to: Q, startedAt, ...over });
 
 describe('ciclo de vida', () => {
   it('pulso e acendimento expiram sozinhos', () => {
@@ -44,6 +48,10 @@ describe('ciclo de vida', () => {
   });
   it('conexão sem fim registrado some depois do prazo de segurança', () => {
     expect(isExpired(conn(), CONNECTION_MAX_AGE_MS)).toBe(true);
+  });
+  it('transferência é sempre um lampejo único, nunca fica "aberta"', () => {
+    expect(isExpired(transfer(0), TRANSFER_MS - 1)).toBe(false);
+    expect(isExpired(transfer(0), TRANSFER_MS)).toBe(true);
   });
 });
 
@@ -84,6 +92,15 @@ describe('estilo (função pura)', () => {
     expect(mid.lightT).toBeNull();
     expect(mid.alpha).toBeGreaterThan(0);
     expect(effectStyle(conn({ endedAt: end }), end + CONNECTION_CLOSE_MS).alpha).toBe(0);
+  });
+  it('transferência: entra, atravessa o arco uma vez e some — nunca fica tracejada nem "fechando"', () => {
+    expect(effectStyle(transfer(0), 0).alpha).toBeCloseTo(0, 5);
+    const mid = effectStyle(transfer(0), TRANSFER_MS / 2);
+    expect(mid.lightT).toBeCloseTo(0.5, 5);
+    expect(mid.alpha).toBeGreaterThan(0.5);
+    expect(mid.dashed).toBe(false);
+    expect(mid.closing).toBe(false);
+    expect(effectStyle(transfer(0), TRANSFER_MS).alpha).toBeCloseTo(0, 5);
   });
 });
 
@@ -127,6 +144,19 @@ describe('leitura dos documentos', () => {
   it('rótulos viram texto curto e vazio some', () => {
     expect(connectionFromDoc('x', { from: P, to: Q, startedAt: 1, fromCity: '  ', toCity: 'São Paulo' })).toMatchObject({ fromLabel: undefined, toLabel: 'São Paulo' });
   });
+  it('transferência: resolve Pólis pelo id (sem lat/lng no documento); Pólis desconhecida ou mesma origem/destino some', () => {
+    const resolve = (id: string) => (id === 'sp' ? { point: Q, cityName: 'São Paulo' } : id === 'lx' ? { point: P, cityName: 'Lisboa' } : null);
+    expect(transferFromDoc('t1', { fromPolisId: 'lx', toPolisId: 'sp', startedAt: 1000 }, resolve)).toMatchObject({
+      kind: 'transfer',
+      from: P,
+      to: Q,
+      fromLabel: 'Lisboa',
+      toLabel: 'São Paulo',
+    });
+    expect(transferFromDoc('t2', { fromPolisId: 'lx', toPolisId: 'sumida', startedAt: 1000 }, resolve)).toBeNull();
+    expect(transferFromDoc('t3', { fromPolisId: 'lx', toPolisId: 'lx', startedAt: 1000 }, resolve)).toBeNull();
+    expect(transferFromDoc('t4', { fromPolisId: 'lx', startedAt: 1000 }, resolve)).toBeNull();
+  });
 });
 
 describe('describeEffect (lista de atividade, sem nomes de pessoas)', () => {
@@ -135,6 +165,10 @@ describe('describeEffect (lista de atividade, sem nomes de pessoas)', () => {
     expect(describeEffect(conn({ fromLabel: 'Lisbon', toLabel: 'São Paulo' }))).toBe('Desafio em andamento entre Lisbon e São Paulo');
     expect(describeEffect(conn({ state: 'pending' }))).toBe('Desafio enviado entre duas Pólis');
     expect(describeEffect(conn({ endedAt: 5 }))).toBeNull();
+  });
+  it('descreve transferência sem valor nem nome', () => {
+    expect(describeEffect(transfer(0, { fromLabel: 'Lisbon', toLabel: 'São Paulo' }))).toBe('Dracmas enviados entre Lisbon e São Paulo');
+    expect(describeEffect(transfer(0))).toBe('Dracmas enviados entre duas Pólis');
   });
 });
 

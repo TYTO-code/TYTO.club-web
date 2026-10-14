@@ -617,6 +617,10 @@ service cloud.firestore {
       allow read: if isAuthenticated();
       allow write: if false;
     }
+    match /map_transfers/{id} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
 
     // Clientes por cidade no Mapa das Pólis (`docs/MAPA_DAS_POLIS.md` §5/P2): só existe a entrada que o líder
     // do projeto escolheu divulgar (opt-in por cliente). Sem nome de cliente nem de pessoa — só equipe

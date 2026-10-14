@@ -49,7 +49,20 @@ export interface IgniteEffect extends EffectBase {
   color: string;
 }
 
-export type MapEffect = PulseEffect | ConnectionEffect | IgniteEffect;
+/**
+ * Dracmas atravessaram de uma Pólis para outra: um lampejo único que percorre o arco uma vez e some
+ * (ao contrário de `connection`, não fica aberto — não há "convite" nem "fim", é um evento instantâneo).
+ */
+export interface TransferEffect extends EffectBase {
+  kind: 'transfer';
+  from: GeoPoint;
+  to: GeoPoint;
+  fromLabel?: string;
+  toLabel?: string;
+  color?: string;
+}
+
+export type MapEffect = PulseEffect | ConnectionEffect | IgniteEffect | TransferEffect;
 export type MapEffectKind = MapEffect['kind'];
 
 export const PULSE_MS = 4500;
@@ -57,6 +70,7 @@ export const IGNITE_MS = 3500;
 export const CONNECTION_FADE_IN_MS = 600;
 export const CONNECTION_CLOSE_MS = 900;
 export const CONNECTION_SWEEP_MS = 2600;
+export const TRANSFER_MS = 2200;
 /** Teto de efeitos desenhados ao mesmo tempo: o mapa nunca pesa por excesso de eventos. */
 export const MAX_ACTIVE_EFFECTS = 24;
 /** Segurança: uma conexão sem fim registrado some depois disso (evento perdido não fica para sempre). */
@@ -88,6 +102,8 @@ export function isExpired(effect: MapEffect, now: number): boolean {
     case 'connection':
       if (effect.endedAt !== undefined) return now - effect.endedAt >= CONNECTION_CLOSE_MS;
       return now - effect.startedAt >= CONNECTION_MAX_AGE_MS;
+    case 'transfer':
+      return now - effect.startedAt >= TRANSFER_MS;
   }
 }
 
@@ -123,6 +139,13 @@ export function effectStyle(effect: MapEffect, now: number): EffectStyle {
         dashed: pending,
         closing: false,
       };
+    }
+    case 'transfer': {
+      const progress = clamp01(age / TRANSFER_MS);
+      // Entra rápido, atravessa o arco uma vez só, some no fim — nunca fica "aberto" como a conexão.
+      const fadeIn = clamp01(age / (TRANSFER_MS * 0.15));
+      const fadeOut = 1 - clamp01((progress - 0.7) / 0.3);
+      return { progress, alpha: Math.min(fadeIn, fadeOut), scale: 1, lightT: progress, dashed: false, closing: false };
     }
   }
 }
@@ -193,6 +216,37 @@ export function connectionFromDoc(id: string, data: Record<string, unknown>): Co
   };
 }
 
+/**
+ * `map_transfers/{id}` → efeito. Ao contrário de `connectionFromDoc`, o documento não traz lat/lng: só
+ * `fromPolisId`/`toPolisId`. Quem resolve a coordenada é `resolvePolis` — no site, a lista de Pólis que a
+ * tela já tem assinada (`usePolisList`), sem nenhuma leitura nova ao servidor. Pólis desconhecida/sem
+ * posição (ou origem == destino) e o documento é ignorado, como os demais leitores desta família.
+ */
+export function transferFromDoc(
+  id: string,
+  data: Record<string, unknown>,
+  resolvePolis: (polisId: string) => { point: GeoPoint; cityName?: string } | null
+): TransferEffect | null {
+  const startedAt = toMillis(data.startedAt);
+  const fromPolisId = typeof data.fromPolisId === 'string' ? data.fromPolisId : null;
+  const toPolisId = typeof data.toPolisId === 'string' ? data.toPolisId : null;
+  if (startedAt === null || !fromPolisId || !toPolisId || fromPolisId === toPolisId) return null;
+
+  const from = resolvePolis(fromPolisId);
+  const to = resolvePolis(toPolisId);
+  if (!from || !to) return null;
+
+  return {
+    kind: 'transfer',
+    id,
+    from: from.point,
+    to: to.point,
+    startedAt,
+    fromLabel: text(from.cityName),
+    toLabel: text(to.cityName),
+  };
+}
+
 /** Frase para a lista de atividade (o globo não é o único jeito de saber o que está acontecendo). */
 export function describeEffect(effect: MapEffect): string | null {
   switch (effect.kind) {
@@ -202,6 +256,10 @@ export function describeEffect(effect: MapEffect): string | null {
       if (effect.endedAt !== undefined) return null;
       const route = effect.fromLabel && effect.toLabel ? `${effect.fromLabel} e ${effect.toLabel}` : 'duas Pólis';
       return effect.state === 'pending' ? `Desafio enviado entre ${route}` : `Desafio em andamento entre ${route}`;
+    }
+    case 'transfer': {
+      const route = effect.fromLabel && effect.toLabel ? `${effect.fromLabel} e ${effect.toLabel}` : 'duas Pólis';
+      return `Dracmas enviados entre ${route}`;
     }
     case 'ignite':
       return null;

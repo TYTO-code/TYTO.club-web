@@ -2,6 +2,7 @@ import { effectStyle, type MapEffect, type MapEffectKind } from '../../../utils/
 import { drawConnection } from './drawConnection';
 import { drawIgnite } from './drawIgnite';
 import { drawPulse } from './drawPulse';
+import { drawTransfer } from './drawTransfer';
 import type { FxDrawer, FxView } from './types';
 
 /**
@@ -12,6 +13,7 @@ const DRAWERS: { [K in MapEffectKind]: FxDrawer<Extract<MapEffect, { kind: K }>>
   pulse: drawPulse,
   connection: drawConnection,
   ignite: drawIgnite,
+  transfer: drawTransfer,
 };
 
 export function drawEffect(ctx: CanvasRenderingContext2D, effect: MapEffect, now: number, view: FxView): void {

@@ -25,7 +25,8 @@ function countryName(code?: string): string {
 export default function MapaPolisPage() {
   const { presence, loading, error } = usePolisPresence();
   const { userData } = useUserData();
-  const effects = useMapEffects();
+  const polisList = useMemo(() => presence.map((row) => row.polis), [presence]);
+  const effects = useMapEffects(polisList);
   const { clients: mapClients } = useMapClients();
   const [layer, setLayer] = useState<'polis' | 'teams'>('polis');
   const [hiddenTeams, setHiddenTeams] = useState<ReadonlySet<string>>(new Set());
