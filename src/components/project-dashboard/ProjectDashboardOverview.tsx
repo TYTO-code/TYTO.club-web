@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { DollarSign, Users, Kanban, Pencil, Save, X, Loader2, ShieldAlert } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
-import { formatPercent, leaderDisplayName } from '../../utils/projectDashboardFormat';
+import { formatPercent, hasNumber, leaderDisplayName, NO_DATA } from '../../utils/projectDashboardFormat';
 import type { Mission } from '../../types/mission';
 import {
   ResponsiveContainer,
@@ -89,6 +89,20 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
   const en = locale === 'en';
   const growth = activeProject?.financials?.growth;
   const retention = activeProject?.productMetrics?.retentionRate;
+  // `healthScore` não tem rota de escrita (ver comentário em ProjectDashboard.tsx): sem dado real,
+  // não inventa "0/100" nem enche a barra.
+  const healthScore = activeProject?.healthScore;
+  const hasHealthScore = hasNumber(healthScore);
+  const cardsByGroup = useMemo(() => {
+    const groups = { financial: [] as DashboardCard[], delivery: [] as DashboardCard[], team: [] as DashboardCard[] };
+    for (const card of dashboardCards) groups[card.group].push(card);
+    return groups;
+  }, [dashboardCards]);
+  const cardGroupLabel: Record<DashboardCard['group'], string> = {
+    financial: en ? 'Financial' : 'Financeiro',
+    delivery: en ? 'Delivery & Product' : 'Entrega & Produto',
+    team: t.projectDashboard.team,
+  };
 
   return (
     <>
@@ -98,12 +112,16 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
             <div className="flex justify-between items-center mb-4">
               <span className="hud-label text-cyan-400">{t.projectDashboard.health} Operacional</span>
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="neon-text text-5xl font-black tracking-tight">{activeProject?.healthScore ?? 0}</span>
-              <span className="text-slate-500 font-mono text-xs">/100</span>
-            </div>
+            {hasHealthScore ? (
+              <div className="flex items-baseline gap-2">
+                <span className="neon-text text-5xl font-black tracking-tight">{healthScore}</span>
+                <span className="text-slate-500 font-mono text-xs">/100</span>
+              </div>
+            ) : (
+              <p className="text-sm font-mono text-slate-500 h-[3.75rem] flex items-center">{NO_DATA} {en ? 'no data yet' : 'sem dado ainda'}</p>
+            )}
             <div className="cmd-bar w-full h-1.5 mt-4">
-              <div className="cmd-bar-fill" style={{ width: `${activeProject?.healthScore ?? 0}%` }}></div>
+              <div className="cmd-bar-fill" style={{ width: `${hasHealthScore ? healthScore : 0}%` }}></div>
             </div>
           </div>
           <div className="holo-divider my-4 opacity-60" />
@@ -114,16 +132,25 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           </div>
         </div>
 
-        <div className="xl:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {dashboardCards.map((card, idx) => (
-            <div key={idx} className="hud-corners-cyan p-4 bg-white/[0.03] border border-cyan-500/15 hover:border-cyan-500/35 transition-colors flex flex-col justify-between">
-              <p className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">{card.title}</p>
-              <div className="mt-2 flex items-baseline justify-between">
-                <p className="text-lg font-bold tracking-tight text-white">{card.val}</p>
-                <span className={`text-[9px] font-mono ${card.up ? 'text-cyan-400' : 'text-amber-400'}`}>{card.change}</span>
+        <div className="xl:col-span-2 flex flex-col gap-4">
+          {(['financial', 'delivery', 'team'] as const)
+            .filter((group) => cardsByGroup[group].length > 0)
+            .map((group) => (
+              <div key={group}>
+                <p className="text-[9px] font-mono text-slate-500 uppercase tracking-widest mb-2">{cardGroupLabel[group]}</p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  {cardsByGroup[group].map((card, idx) => (
+                    <div key={idx} className="hud-corners-cyan p-4 bg-white/[0.03] border border-cyan-500/15 hover:border-cyan-500/35 transition-colors flex flex-col justify-between">
+                      <p className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">{card.title}</p>
+                      <div className="mt-2 flex items-baseline justify-between">
+                        <p className="text-lg font-bold tracking-tight text-white">{card.val}</p>
+                        <span className={`text-[9px] font-mono ${card.up ? 'text-cyan-400' : 'text-amber-400'}`}>{card.change}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
         </div>
       </div>
 

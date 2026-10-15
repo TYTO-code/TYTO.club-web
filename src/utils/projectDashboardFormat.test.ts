@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatBRL, formatPercent, leaderDisplayName, looksLikeUid, NO_DATA } from './projectDashboardFormat';
+import { formatBRL, formatCount, formatPercent, formatScore, hasNumber, leaderDisplayName, looksLikeUid, NO_DATA } from './projectDashboardFormat';
 
 describe('formatPercent', () => {
   it('sem dado não inventa número', () => {
@@ -11,6 +11,41 @@ describe('formatPercent', () => {
   it('zero é valor real', () => {
     expect(formatPercent(0)).toBe('0%');
     expect(formatPercent(12.5)).toBe('12.5%');
+  });
+});
+
+describe('formatScore', () => {
+  it('sem dado não inventa número (campo nunca gravado)', () => {
+    expect(formatScore(undefined)).toBe(NO_DATA);
+    expect(formatScore(null)).toBe(NO_DATA);
+    expect(formatScore('')).toBe(NO_DATA);
+    expect(formatScore('abc')).toBe(NO_DATA);
+  });
+  it('zero é valor real', () => {
+    expect(formatScore(0)).toBe('0/100');
+    expect(formatScore(72)).toBe('72/100');
+  });
+});
+
+describe('formatCount', () => {
+  it('sem dado não inventa número', () => {
+    expect(formatCount(undefined)).toBe(NO_DATA);
+    expect(formatCount(null)).toBe(NO_DATA);
+  });
+  it('zero é valor real', () => {
+    expect(formatCount(0)).toBe('0');
+    expect(formatCount(3)).toBe('3');
+  });
+});
+
+describe('hasNumber', () => {
+  it('só número finito conta como dado', () => {
+    expect(hasNumber(0)).toBe(true);
+    expect(hasNumber(42)).toBe(true);
+    expect(hasNumber(undefined)).toBe(false);
+    expect(hasNumber(null)).toBe(false);
+    expect(hasNumber(NaN)).toBe(false);
+    expect(hasNumber('5')).toBe(false);
   });
 });
 

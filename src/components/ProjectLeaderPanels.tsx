@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Target, Award, Users, ShieldAlert, Zap, Cpu } from 'lucide-react';
+import { formatCount, formatScore, leaderDisplayName } from '../utils/projectDashboardFormat';
 
 interface ProjectLeaderPanelsProps {
   activeProject: any;
@@ -31,7 +32,7 @@ export default function ProjectLeaderPanels({ activeProject, teamMembers, users 
           {/* Card 1: Líder da Operação */}
           <div className="p-4 relative overflow-hidden cmd-card">
             <p className="text-[9px] font-mono text-slate-500 uppercase tracking-wider">Líder do Projeto</p>
-            <p className="text-base font-black text-white mt-1 truncate">{activeProject?.leader || 'Não Atribuído'}</p>
+            <p className="text-base font-black text-white mt-1 truncate">{leaderDisplayName(teamMembers, activeProject?.leader, 'Não Atribuído')}</p>
             <div className="mt-3 text-[10px] text-slate-400 font-mono flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
               Operação Ativa
@@ -63,9 +64,9 @@ export default function ProjectLeaderPanels({ activeProject, teamMembers, users 
           {/* Card 4: Índice de Qualidade */}
           <div className="p-4 cmd-card">
             <p className="text-[9px] font-mono text-slate-500 uppercase tracking-wider">Status das Entregas</p>
-            <p className="text-base font-black text-indigo-400 mt-1">{activeProject?.deliveryHealth ?? 0}/100</p>
+            <p className="text-base font-black text-indigo-400 mt-1">{formatScore(activeProject?.deliveryHealth)}</p>
             <div className="mt-3 text-[10px] text-slate-400 font-mono">
-              Inconformidades: {activeProject?.criticalBugsOpen ?? 0} bugs ativos
+              Inconformidades: {formatCount(activeProject?.criticalBugsOpen)} bugs ativos
             </div>
           </div>
         </div>
