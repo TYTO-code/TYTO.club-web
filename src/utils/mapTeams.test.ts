@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { IGNITE_MS } from './mapFx';
-import { TEAM_PALETTE, cityKey, cityTeamBreakdown, igniteEffects, mapClientFromDoc, pieSegments, teamColor, teamLegend, type MapClient } from './mapTeams';
+import {
+  TEAM_PALETTE,
+  cityKey,
+  cityTeamBreakdown,
+  igniteEffects,
+  mapClientFromDoc,
+  pieSegments,
+  teamColor,
+  teamLegend,
+  territoryBlobs,
+  type MapClient,
+} from './mapTeams';
 
 const client = (over: Partial<MapClient> = {}): MapClient => ({ id: 'c1', teamId: 'a', teamName: 'Alfa', cityName: 'Lisboa', lat: 38.72, lng: -9.13, ...over });
 
@@ -54,6 +65,54 @@ describe('igniteEffects', () => {
     const fx = igniteEffects([client({ createdAt: now - 1000 }), client({ id: 'old', createdAt: now - IGNITE_MS - 1 }), client({ id: 'none' })], now);
     expect(fx.map((e) => e.id)).toEqual(['ignite_c1']);
     expect(fx[0].color).toBe(teamColor('a'));
+  });
+});
+
+describe('territoryBlobs', () => {
+  const LISBOA = { lat: 38.72, lng: -9.13 };
+  const PORTO = { lat: 41.15, lng: -8.61 }; // ~2.8° de Lisboa: dentro do raio de influência
+  const SAO_PAULO = { lat: -23.55, lng: -46.63 }; // bem longe: fora do raio
+
+  it('cidades próximas da mesma equipe se reforçam: a mancha fica mais forte que isolada', () => {
+    const isolada = territoryBlobs([client({ id: 'c1', ...LISBOA })]);
+    const comVizinha = territoryBlobs([client({ id: 'c1', ...LISBOA }), client({ id: 'c2', ...PORTO })]);
+
+    const lisboaIsolada = isolada.find((b) => b.lat === LISBOA.lat && b.lng === LISBOA.lng)!;
+    const lisboaComVizinha = comVizinha.find((b) => b.lat === LISBOA.lat && b.lng === LISBOA.lng)!;
+
+    expect(lisboaComVizinha.intensity).toBeGreaterThan(lisboaIsolada.intensity);
+  });
+
+  it('cidade bem distante não reforça (fora do raio de influência)', () => {
+    const isolada = territoryBlobs([client({ id: 'c1', ...LISBOA })]);
+    const comDistante = territoryBlobs([client({ id: 'c1', ...LISBOA }), client({ id: 'c2', ...SAO_PAULO })]);
+
+    const lisboaIsolada = isolada.find((b) => b.lat === LISBOA.lat)!;
+    const lisboaComDistante = comDistante.find((b) => b.lat === LISBOA.lat)!;
+
+    expect(lisboaComDistante.intensity).toBeCloseTo(lisboaIsolada.intensity, 5);
+  });
+
+  it('intensidade é sempre entre 0 e 1, mesmo com muitos clientes', () => {
+    const manchas = territoryBlobs(Array.from({ length: 50 }, (_, i) => client({ id: `c${i}`, ...LISBOA })));
+    for (const mancha of manchas) {
+      expect(mancha.intensity).toBeGreaterThanOrEqual(0);
+      expect(mancha.intensity).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('equipes diferentes não se misturam: clientes da equipe B não reforçam a mancha da equipe A', () => {
+    const soA = territoryBlobs([client({ id: 'c1', ...LISBOA, teamId: 'a' })]);
+    const comB = territoryBlobs([client({ id: 'c1', ...LISBOA, teamId: 'a' }), client({ id: 'c2', ...LISBOA, teamId: 'b', teamName: 'Beta' })]);
+
+    const a1 = soA.find((b) => b.teamId === 'a')!;
+    const a2 = comB.find((b) => b.teamId === 'a')!;
+
+    expect(a2.intensity).toBeCloseTo(a1.intensity, 5);
+  });
+
+  it('equipe escondida não aparece', () => {
+    expect(territoryBlobs([client({ ...LISBOA })], new Set(['a']))).toEqual([]);
   });
 });
 

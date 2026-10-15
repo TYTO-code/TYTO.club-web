@@ -8,7 +8,7 @@ import { usePolisPresence } from '../hooks/usePolisPresence';
 import { useMapEffects } from '../hooks/useMapEffects';
 import { describeEffect } from '../utils/mapFx';
 import { useMapClients } from '../hooks/useMapClients';
-import { cityTeamBreakdown, teamLegend } from '../utils/mapTeams';
+import { cityTeamBreakdown, teamLegend, territoryBlobs } from '../utils/mapTeams';
 import { COUNTRY_OPTIONS } from '../constants/countries';
 import { polisCoordinates } from '../utils/globe';
 
@@ -32,6 +32,7 @@ export default function MapaPolisPage() {
   const [hiddenTeams, setHiddenTeams] = useState<ReadonlySet<string>>(new Set());
   const legend = useMemo(() => teamLegend(mapClients), [mapClients]);
   const teamCities = useMemo(() => cityTeamBreakdown(mapClients, hiddenTeams), [mapClients, hiddenTeams]);
+  const territory = useMemo(() => territoryBlobs(mapClients, hiddenTeams), [mapClients, hiddenTeams]);
   const toggleTeam = (teamId: string) =>
     setHiddenTeams((current) => {
       const next = new Set(current);
@@ -126,6 +127,7 @@ export default function MapaPolisPage() {
                 onSelect={setSelectedId}
                 effects={effects}
                 teamCities={layer === 'teams' ? teamCities : undefined}
+                territory={layer === 'teams' ? territory : undefined}
                 clients={mapClients}
                 ariaLabel={`Globo com ${located.length} Pólis com membros, em ${countries} países. Use a lista ao lado para navegar.`}
               />

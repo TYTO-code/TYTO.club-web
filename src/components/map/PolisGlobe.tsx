@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { drawEffect, type FxView } from './fx';
-import { igniteEffects, pieSegments, type MapClient, type TeamCity } from '../../utils/mapTeams';
+import { igniteEffects, pieSegments, type MapClient, type TeamCity, type TerritoryBlob } from '../../utils/mapTeams';
 import { activeEffects, type GeoPoint, type MapEffect } from '../../utils/mapFx';
 import { arcPoints, hitTest, landDots, nearestEdges, project, rotate, shortestLngDelta, toVec, type ScreenPoint } from '../../utils/globe';
 
@@ -24,6 +24,9 @@ interface PolisGlobeProps {
   effects?: MapEffect[];
   /** Camada de equipes: cidades com clientes, cada uma com as equipes presentes (ponto repartido por cor). */
   teamCities?: TeamCity[];
+  /** Mancha de território por equipe, por baixo do ponto repartido — mais forte quanto mais cidades
+   * próximas a mesma equipe tiver clientes (ver `territoryBlobs`). */
+  territory?: TerritoryBlob[];
   /** Clientes divulgados: os recém-registrados acendem o ponto na cor da equipe (efeito `ignite`). */
   clients?: MapClient[];
 }
@@ -36,7 +39,7 @@ const CYAN = '120, 220, 255';
  * rede de arcos entre as mais próximas. Arrastar gira; solto, gira devagar sozinho (menos com
  * `prefers-reduced-motion`); clicar numa Pólis centraliza nela.
  */
-export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, onSelect, ariaLabel, effects = [], teamCities, clients }: PolisGlobeProps) {
+export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, onSelect, ariaLabel, effects = [], teamCities, territory, clients }: PolisGlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dots = useMemo(() => landDots(1.5), []);
   const vectors = useMemo(() => markers.map((m) => toVec(m.lat, m.lng)), [markers]);
@@ -55,11 +58,11 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
     screen: [] as ScreenPoint[],
     zoom: 1,
   });
-  const live = useRef({ markers, selectedId, hoveredId, vectors, edges, effects, teamCities, clients });
+  const live = useRef({ markers, selectedId, hoveredId, vectors, edges, effects, teamCities, territory, clients });
 
   useEffect(() => {
-    live.current = { markers, selectedId, hoveredId, vectors, edges, effects, teamCities, clients };
-  }, [markers, selectedId, hoveredId, vectors, edges, effects, teamCities, clients]);
+    live.current = { markers, selectedId, hoveredId, vectors, edges, effects, teamCities, territory, clients };
+  }, [markers, selectedId, hoveredId, vectors, edges, effects, teamCities, territory, clients]);
 
   // Centraliza na Pólis selecionada.
   useEffect(() => {
@@ -93,7 +96,7 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
 
     const draw = (now: number) => {
       const s = state.current;
-      const { markers: ms, selectedId: sel, hoveredId: hov, vectors: vs, edges: es, effects: fx, teamCities: teams, clients: teamClients } = live.current;
+      const { markers: ms, selectedId: sel, hoveredId: hov, vectors: vs, edges: es, effects: fx, teamCities: teams, territory: manchas, clients: teamClients } = live.current;
 
       // Movimento: voo até a Pólis > arrasto > giro lento.
       if (s.fly) {
@@ -206,6 +209,29 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
           ctx.stroke();
         }
       });
+
+      // Território: mancha de cor por baixo do disco, mais forte quanto mais clientes da mesma equipe
+      // houver por perto. `lighter` mistura as cores onde equipes diferentes se sobrepõem, em vez de
+      // uma cobrir a outra — é o "disputam a região" que o ponto repartido sozinho não mostra.
+      if (manchas && manchas.length > 0) {
+        const compositeOriginal = ctx.globalCompositeOperation;
+        ctx.globalCompositeOperation = 'lighter';
+        for (const mancha of manchas) {
+          const p = project(rotate(toVec(mancha.lat, mancha.lng), s.lat, s.lng), cx, cy, radius);
+          if (p.z <= 0 || mancha.intensity <= 0.02) continue;
+          const fade = Math.min(1, 0.4 + p.z);
+          const raio = radius * (0.055 + mancha.intensity * 0.09);
+          const gradiente = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, raio);
+          const alpha = mancha.intensity * 0.55 * fade;
+          gradiente.addColorStop(0, `${mancha.color}${Math.round(alpha * 255).toString(16).padStart(2, '0')}`);
+          gradiente.addColorStop(1, `${mancha.color}00`);
+          ctx.fillStyle = gradiente;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, raio, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalCompositeOperation = compositeOriginal;
+      }
 
       // Camada de equipes: cada cidade com clientes é um disco repartido entre as cores das equipes.
       if (teams) {

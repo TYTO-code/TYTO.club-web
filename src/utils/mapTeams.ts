@@ -5,6 +5,7 @@
  */
 import type { GeoPoint, IgniteEffect } from './mapFx';
 import { IGNITE_MS } from './mapFx';
+import { toVec } from './globe';
 
 /** Um cliente que o líder do projeto **escolheu** divulgar (opt-in por cliente; ver `map_clients`). */
 export interface MapClient {
@@ -106,6 +107,75 @@ export function igniteEffects(clients: MapClient[], now: number): IgniteEffect[]
   return clients
     .filter((client) => client.createdAt !== undefined && now - client.createdAt >= 0 && now - client.createdAt < IGNITE_MS)
     .map((client) => ({ kind: 'ignite', id: `ignite_${client.id}`, at: { lat: client.lat, lng: client.lng }, startedAt: client.createdAt!, color: teamColor(client.teamId) }));
+}
+
+/**
+ * "Território" de uma equipe: uma mancha de cor por cidade, mais forte quanto mais clientes da MESMA
+ * equipe houver ali perto (não só naquela cidade — cidades próximas se reforçam). Camada visual à
+ * parte da pizza por cidade (`pieSegments`): as duas convivem, a mancha por baixo, a pizza por cima.
+ */
+export interface TerritoryBlob extends GeoPoint {
+  teamId: string;
+  color: string;
+  /** 0–1, sem unidade: só serve para comparar manchas entre si (mais forte = mais clientes por perto). */
+  intensity: number;
+}
+
+/** Além disso (em graus, distância angular na esfera), uma cidade não reforça mais a mancha da outra. */
+export const TERRITORY_RAIO_GRAUS = 12;
+/** Quão rápido a influência cai com a distância dentro do raio (maior = cai mais rápido). */
+const TERRITORY_QUEDA = 2;
+/** Suaviza a conversão peso→intensidade (0–1): sem teto artificial, mas com retorno decrescente. */
+const TERRITORY_SATURACAO = 3;
+
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+
+/** Distância angular entre dois pontos da esfera, em graus (0 = mesmo ponto; 180 = antípodas). */
+function distanciaAngularGraus(a: GeoPoint, b: GeoPoint): number {
+  const va = toVec(a.lat, a.lng);
+  const vb = toVec(b.lat, b.lng);
+  const produto = Math.max(-1, Math.min(1, va.x * vb.x + va.y * vb.y + va.z * vb.z));
+  return (Math.acos(produto) * 180) / Math.PI;
+}
+
+/**
+ * Uma mancha por (cidade, equipe presente nela). A força de cada uma soma a contribuição de **todas**
+ * as cidades da mesma equipe dentro de `TERRITORY_RAIO_GRAUS`, decaindo com a distância — por isso um
+ * cluster de cidades próximas da mesma equipe fica mais forte que uma cidade isolada com o mesmo total
+ * de clientes.
+ */
+export function territoryBlobs(clients: MapClient[], hiddenTeams: ReadonlySet<string> = new Set()): TerritoryBlob[] {
+  const cidades = cityTeamBreakdown(clients, hiddenTeams);
+
+  const pontosPorEquipe = new Map<string, Array<GeoPoint & { clients: number }>>();
+  for (const cidade of cidades) {
+    for (const equipe of cidade.teams) {
+      const lista = pontosPorEquipe.get(equipe.teamId) ?? [];
+      lista.push({ lat: cidade.lat, lng: cidade.lng, clients: equipe.clients });
+      pontosPorEquipe.set(equipe.teamId, lista);
+    }
+  }
+
+  const manchas: TerritoryBlob[] = [];
+  for (const cidade of cidades) {
+    for (const equipe of cidade.teams) {
+      const pontos = pontosPorEquipe.get(equipe.teamId) ?? [];
+      let peso = 0;
+      for (const ponto of pontos) {
+        const distancia = distanciaAngularGraus(cidade, ponto);
+        if (distancia > TERRITORY_RAIO_GRAUS) continue;
+        peso += ponto.clients * Math.exp(-TERRITORY_QUEDA * (distancia / TERRITORY_RAIO_GRAUS));
+      }
+      manchas.push({
+        lat: cidade.lat,
+        lng: cidade.lng,
+        teamId: equipe.teamId,
+        color: equipe.color,
+        intensity: clamp01(peso / (peso + TERRITORY_SATURACAO)),
+      });
+    }
+  }
+  return manchas;
 }
 
 /** `map_clients/{id}` → cliente do mapa. Documento malformado vira `null`. */
