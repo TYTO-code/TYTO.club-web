@@ -78,7 +78,6 @@ export default function MapaPolisPage() {
       <main className="container mx-auto px-4 py-8 max-w-7xl">
         <header className="mb-4 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-amber-300">TYTO · Presença global</p>
             <h1 className="flex items-center gap-3 text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
               <Globe2 className="w-7 h-7 text-amber-400" aria-hidden="true" /> Mapa das Pólis
             </h1>
