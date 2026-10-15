@@ -234,12 +234,14 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
       }
 
       // Camada de equipes: cada cidade com clientes é um disco repartido entre as cores das equipes.
+      // Menor que o ponto padrão das Pólis (2.6–6 de raio) — o cliente é um dado "por baixo" do
+      // membro, nunca deve competir visualmente com a marcação principal do globo.
       if (teams) {
         for (const city of teams) {
           const p = project(rotate(toVec(city.lat, city.lng), s.lat, s.lng), cx, cy, radius);
           if (p.z <= 0) continue;
           const fade = Math.min(1, 0.4 + p.z);
-          const r = 8;
+          const r = 4;
           ctx.globalAlpha = fade;
           const segments = pieSegments(city.teams);
           for (const seg of segments) {
