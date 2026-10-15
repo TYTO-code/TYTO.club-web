@@ -29,6 +29,8 @@ export default function MapaPolisPage() {
   const effects = useMapEffects(polisList);
   const { clients: mapClients } = useMapClients();
   const [layer, setLayer] = useState<'polis' | 'teams'>('polis');
+  /** Como mostrar a camada de equipes: só a pizza por cidade, só a mancha de território, ou as duas. */
+  const [clientView, setClientView] = useState<'pie' | 'territory' | 'both'>('both');
   const [hiddenTeams, setHiddenTeams] = useState<ReadonlySet<string>>(new Set());
   const legend = useMemo(() => teamLegend(mapClients), [mapClients]);
   const teamCities = useMemo(() => cityTeamBreakdown(mapClients, hiddenTeams), [mapClients, hiddenTeams]);
@@ -111,6 +113,30 @@ export default function MapaPolisPage() {
           </div>
         )}
 
+        {legend.length > 0 && layer === 'teams' && (
+          <div role="group" aria-label="Como mostrar os clientes" className="mb-3 flex flex-wrap items-center gap-2">
+            {(
+              [
+                ['pie', 'Pizza por cidade'],
+                ['territory', 'Mancha por território'],
+                ['both', 'Os dois'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={clientView === id}
+                onClick={() => setClientView(id)}
+                className={`rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-widest transition-colors ${
+                  clientView === id ? 'border-violet-500/60 bg-violet-500/10 text-violet-300' : 'border-white/10 text-slate-400 hover:bg-white/5'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
           <section aria-label="Globo" className="relative h-[56vh] min-h-[340px] lg:h-[calc(100vh-14rem)] rounded-xl border border-cyan-500/15 bg-black/60 overflow-hidden">
             <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(120,220,255,0.06),transparent_65%)]" />
@@ -126,8 +152,8 @@ export default function MapaPolisPage() {
                 onHover={setHoveredId}
                 onSelect={setSelectedId}
                 effects={effects}
-                teamCities={layer === 'teams' ? teamCities : undefined}
-                territory={layer === 'teams' ? territory : undefined}
+                teamCities={layer === 'teams' && clientView !== 'territory' ? teamCities : undefined}
+                territory={layer === 'teams' && clientView !== 'pie' ? territory : undefined}
                 clients={mapClients}
                 ariaLabel={`Globo com ${located.length} Pólis com membros, em ${countries} países. Use a lista ao lado para navegar.`}
               />
