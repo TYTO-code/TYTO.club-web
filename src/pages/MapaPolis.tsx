@@ -28,7 +28,9 @@ export default function MapaPolisPage() {
   const polisList = useMemo(() => presence.map((row) => row.polis), [presence]);
   const effects = useMapEffects(polisList);
   const { clients: mapClients } = useMapClients();
-  const [layer, setLayer] = useState<'polis' | 'teams'>('polis');
+  /** As duas camadas ligam/desligam independentes uma da outra (nunca exclusivas entre si). */
+  const [showPolis, setShowPolis] = useState(true);
+  const [showTeams, setShowTeams] = useState(false);
   /** Como mostrar a camada de equipes: só a pizza por cidade, só a mancha de território, ou as duas. */
   const [clientView, setClientView] = useState<'pie' | 'territory' | 'both'>('both');
   const [hiddenTeams, setHiddenTeams] = useState<ReadonlySet<string>>(new Set());
@@ -96,15 +98,20 @@ export default function MapaPolisPage() {
         </header>
 
         {legend.length > 0 && (
-          <div role="group" aria-label="Camada do mapa" className="mb-3 flex flex-wrap items-center gap-2">
-            {([['polis', 'Pólis'], ['teams', 'Clientes por equipe']] as const).map(([id, label]) => (
+          <div role="group" aria-label="Camadas do mapa (ligam e desligam independentes)" className="mb-3 flex flex-wrap items-center gap-2">
+            {(
+              [
+                ['polis', 'Pólis', showPolis, setShowPolis],
+                ['teams', 'Clientes por equipe', showTeams, setShowTeams],
+              ] as const
+            ).map(([id, label, ativo, setAtivo]) => (
               <button
                 key={id}
                 type="button"
-                aria-pressed={layer === id}
-                onClick={() => setLayer(id)}
+                aria-pressed={ativo}
+                onClick={() => setAtivo(!ativo)}
                 className={`rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-widest transition-colors ${
-                  layer === id ? 'border-amber-500/60 bg-amber-500/10 text-amber-300' : 'border-white/10 text-slate-400 hover:bg-white/5'
+                  ativo ? 'border-amber-500/60 bg-amber-500/10 text-amber-300' : 'border-white/10 text-slate-400 hover:bg-white/5'
                 }`}
               >
                 {label}
@@ -113,7 +120,7 @@ export default function MapaPolisPage() {
           </div>
         )}
 
-        {legend.length > 0 && layer === 'teams' && (
+        {legend.length > 0 && showTeams && (
           <div role="group" aria-label="Como mostrar os clientes" className="mb-3 flex flex-wrap items-center gap-2">
             {(
               [
@@ -146,14 +153,14 @@ export default function MapaPolisPage() {
               </div>
             ) : (
               <PolisGlobe
-                markers={layer === 'polis' ? markers : []}
+                markers={showPolis ? markers : []}
                 selectedId={selectedId}
                 hoveredId={hoveredId}
                 onHover={setHoveredId}
                 onSelect={setSelectedId}
                 effects={effects}
-                teamCities={layer === 'teams' && clientView !== 'territory' ? teamCities : undefined}
-                territory={layer === 'teams' && clientView !== 'pie' ? territory : undefined}
+                teamCities={showTeams && clientView !== 'territory' ? teamCities : undefined}
+                territory={showTeams && clientView !== 'pie' ? territory : undefined}
                 clients={mapClients}
                 ariaLabel={`Globo com ${located.length} Pólis com membros, em ${countries} países. Use a lista ao lado para navegar.`}
               />
@@ -193,7 +200,7 @@ export default function MapaPolisPage() {
                 </ul>
               </section>
             )}
-            {layer === 'teams' && (
+            {showTeams && (
               <section aria-label="Equipes" className="px-4 pt-4">
                 <h2 className="pb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">Equipes com clientes</h2>
                 <ul className="space-y-1">
