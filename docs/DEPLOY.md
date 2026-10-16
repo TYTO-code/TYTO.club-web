@@ -13,23 +13,22 @@ fazer, como conferir e o que fazer se falhar**.
 
 | Peça | Repositório | Tecnologia | Onde roda (hoje) | Fala com |
 |---|---|---|---|---|
-| **Site** | `TYTO.club` | React + Vite (estático) | Hostinger (LiteSpeed/Apache, `.htaccess`) | Firebase, API, Eleições, Ponte |
+| **Site** | `TYTO.club` | React + Vite (estático) | Hostinger (LiteSpeed/Apache, `.htaccess`) | Firebase, API, Ponte |
 | **API** | `TYTO.club-API` | Node 20 + Express | Railway (ou outro host Node) | Firestore, Resend, Mercúrio, ClickUp |
-| **Eleições** | `Elections-Services` | Java 17 + Spring Boot | Railway | Firestore (leitura), SMTP |
 | **Atena** (bot) | `Athena-Oracle-Bot` | Python 3.12 + discord.py | Railway/Render (Docker) | Discord, Firestore (leitura), Postgres |
 | **Ponte Discord** | `tyto-discord-bridge` | Node ≥ 22.12 | Railway | Discord, Firebase Auth |
 | **Mercúrio** (leads) | `Mercurio` | Python 3.11 + FastAPI + Postgres | Railway | Postgres, Receita Federal |
 | **Dados/Auth** | — | Firebase (Auth + Firestore) | Google | — |
 
-> `TYTO-duel` (Duelos) e `TYTO-email` (e-mail) continuam existindo como repositórios mas foram incorporados ao
-> `TYTO.club-API` (`/api/duels`, `/api/email` — ver CLAUDE.md da API) e **não rodam mais separados** (decisão
-> "mono-serviço por ora", 2026-10) — por isso não aparecem como peças implantadas na tabela acima.
+> `TYTO-duel` (Duelos), `TYTO-email` (e-mail) e `Elections-Services` (Eleições) continuam existindo como
+> repositórios mas foram incorporados ao `TYTO.club-API` (`/api/duels`, `/api/email`, `/api/eleicoes` — ver
+> CLAUDE.md da API) e **não rodam mais separados** (decisão "mono-serviço por ora", 2026-10) — por isso não
+> aparecem como peças implantadas na tabela acima.
 
 ```
  navegador ─► Site (Hostinger) ─► Firebase Auth / Firestore (regras!)
      │            ├─► TYTO.club-API ─► Firestore ─► (Mercúrio API ─► Postgres ◄─ coletor)
      │            │                 └─► Resend (e-mail)
-     │            ├─► Elections-Services ─► Firestore (leitura)
      │            └─► Ponte Discord ─► Discord
  Atena (bot) ─► Discord ; lê Firestore (somente leitura) ; Postgres próprio
 ```
@@ -38,8 +37,8 @@ fazer, como conferir e o que fazer se falhar**.
 
 1. **Firebase** (projeto, Auth, regras e índices) — tudo depende dele.
 2. **Mercúrio** — a API precisa de URL e chave dele (sem elas, só as rotas de leads respondem 503).
-3. **TYTO.club-API** (já inclui Duelos e e-mail).
-4. **Elections-Services**, **Ponte Discord** — o site precisa das URLs para compilar.
+3. **TYTO.club-API** (já inclui Duelos, e-mail e Eleições).
+4. **Ponte Discord** — o site precisa da URL para compilar.
 5. **Site** (por último dos serviços: o `build` embute as URLs e a política de segurança).
 6. **Atena** — independente; pode ir em paralelo a partir do passo 2.
 7. **Migração de patentes** dos dados (com tudo já no ar) e **testes de fumaça**.
@@ -55,15 +54,13 @@ Regra de ouro: **mudança de schema ou de regras vai antes de quem as usa** (ban
 | Senhas dos logins do Mercúrio (3) | `openssl rand -base64 24` | `SENHA_USUARIO_API/HARNESS/LEITURA` |
 | Chave AES do ClickUp | `openssl rand -base64 32` | `CLICKUP_ENCRYPTION_KEY` (API) |
 | Chave interna da Atena | `openssl rand -hex 32` | `ATHENA_SERVICE_KEY` (API; protege `/api/internal/*`) |
-| Chave das Eleições | `openssl rand -hex 32` | `ELEICOES_API_KEY` (Eleições) e `VITE_ELEICOES_API_KEY` (site) |
 | Segredo do webhook ClickUp (Atena) | `openssl rand -hex 32` | `ORACULO_CLICKUP_WEBHOOK_SECRET` |
 | Chave da API do Resend | painel do Resend | `RESEND_API_KEY` (API) |
 | Pepper do rate limit de e-mail | `openssl rand -hex 32` | `RATE_LIMIT_PEPPER` (API) |
-| Conta de serviço **de escrita** do Firebase | Console → Contas de serviço | API — inclui Duelos e e-mail (`FIREBASE_*`) |
-| Conta de serviço **somente leitura** | IAM → papel `roles/datastore.viewer` | Atena e Eleições |
+| Conta de serviço **de escrita** do Firebase | Console → Contas de serviço | API — inclui Duelos, e-mail e Eleições (`FIREBASE_*`) |
+| Conta de serviço **somente leitura** | IAM → papel `roles/datastore.viewer` | Atena |
 
-> `VITE_*` vai para o navegador de todo mundo. Nunca ponha segredo de verdade em variável `VITE_*`. A chave das
-> Eleições no site é uma barreira de tráfego, não um segredo (ver `.env.example`).
+> `VITE_*` vai para o navegador de todo mundo. Nunca ponha segredo de verdade em variável `VITE_*`.
 
 ## 4. Passo 1 — Firebase
 
@@ -78,8 +75,8 @@ Regra de ouro: **mudança de schema ou de regras vai antes de quem as usa** (ban
    Estas regras aceitam os nomes novos **e** os antigos de patente, então são seguras antes ou depois da migração.
    **Publique-as antes do site novo**: sem elas, o cadastro de conta nova com patente `Neófito` é negado e
    Mestre de Armas, Desafiante Legionário e Senhor da Guerra→Omni não publicam serviço no Marketplace.
-5. **Contas de serviço**: gere a chave **de escrita** (API, incluindo Duelos e e-mail) e a **somente leitura**
-   (Atena e Eleições).
+5. **Contas de serviço**: gere a chave **de escrita** (API, incluindo Duelos, e-mail e Eleições) e a **somente
+   leitura** (Atena).
 6. **Conferir**: no Console, *Firestore → Regras* mostra a data do deploy; *Índices* sem "criando".
 7. **TTL do rate limit de e-mail** — Console do Google Cloud → Firestore → *Time-to-live*, coleção `mail_rate`,
    campo `expiresAt` (sem ela, cada chave de rate limit fica para sempre em vez de expirar depois de 1h).
@@ -128,25 +125,13 @@ Repositório `TYTO.club-API`. Em um serviço Railway ligado ao repositório:
 - Verifique o domínio `tyto.club` no **Resend** (registros DNS) antes de gerar a API key — sem isso, o envio falha
   e o e-mail fica em `retry`/`error` na fila (`mail` no Firestore).
 
-## 7. Passo 4 — Eleições e Ponte
+## 7. Passo 4 — Ponte Discord
 
-### 7.1 Elections-Services (Java)
-Java 17 + Maven (`mvn -DskipTests package`; start: `java -jar target/*.jar`; a Railway detecta o `pom.xml`).
-Variáveis:
+> Duelos, e-mail e Eleições de Tribuno/Conselho Régio não têm passo próprio aqui — são todos módulos da
+> `TYTO.club-API` (passo 3), lendo o mesmo Firestore que ela já usa. Os repositórios `TYTO-duel`, `TYTO-email`
+> e `Elections-Services` continuam existindo, mas foram desligados do deploy.
 
-| Variável | Valor |
-|---|---|
-| `ELEICOES_API_KEY` | chave gerada acima (**obrigatória em produção**: o padrão é um placeholder) |
-| `CORS_ALLOWED_ORIGINS` | domínio do site (sem isso o navegador bloqueia) |
-| `ELEICOES_MEMBROS_FONTE` | `firestore` (sem isso usa membros de mentira em memória!) |
-| `FIREBASE_PROJECT_ID`, `FIREBASE_SERVICE_ACCOUNT` | conta de serviço **somente leitura** |
-| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Postgres (o padrão é H2 em arquivo — **não use em produção na Railway**: o disco some a cada deploy) |
-| `SMTP_HOST/PORT/USERNAME/PASSWORD/AUTH/STARTTLS` | servidor de e-mail real |
-
-URL → `VITE_ELEICOES_API_URL`; a chave → `VITE_ELEICOES_API_KEY`. Conferir: `GET /actuator/health` e
-`mvn test` (50 testes) antes.
-
-### 7.2 Ponte Discord
+### 7.1 Ponte Discord
 Build `npm run build`, start `npm start` (Node ≥ 22.12). **Uma instância só.** Variáveis: `DISCORD_TOKEN` (bot
 **dedicado**, não o da Atena), `DISCORD_GUILD_ID`, `FIREBASE_PROJECT_ID`, `BRIDGE_ALLOWED_UIDS`, `ALLOWED_CHANNEL_IDS`,
 `ALLOWED_ORIGINS` (domínio do site + a URL pública da ponte). URL → `VITE_BRIDGE_URL` (a política de segurança do
@@ -156,8 +141,7 @@ site já libera `https://` e `wss://` dela). Conferir no primeiro uso que a call
 ## 8. Passo 5 — Site (Hostinger)
 
 1. Crie o `.env` de produção a partir de `.env.example` com **todas** as URLs dos passos anteriores:
-   `VITE_FIREBASE_*`, `VITE_API_URL`, `VITE_ELEICOES_API_URL`, `VITE_ELEICOES_API_KEY`, `VITE_BRIDGE_URL`
-   (opcional), `VITE_FIREBASE_APPCHECK_SITE_KEY` (opcional).
+   `VITE_FIREBASE_*`, `VITE_API_URL`, `VITE_BRIDGE_URL` (opcional), `VITE_FIREBASE_APPCHECK_SITE_KEY` (opcional).
 2. Antes de compilar:
    ```bash
    npm ci
@@ -216,7 +200,7 @@ simulação de novo (deve listar 0 mudanças) e rodar `node scripts/checar-paten
 | 4 | `/leads` como Conselheiro | projetos listados; "Executar agora" visível; faixa do coletor coerente |
 | 5 | `/duelos` | lista carrega, criar um desafio funciona (Duelos incorporado à API) |
 | 6 | Pedir redefinição de senha | e-mail chega (API + Resend) |
-| 7 | `/eleicoes` | regras carregam (Eleições + chave + CORS) |
+| 7 | `/eleicoes` | lista carrega (chama `/api/eleicoes` na TYTO.club-API, autenticado) |
 | 8 | Botão Discord (quem estiver na lista) | conecta à ponte |
 | 9 | `/ranking` no Discord e o papel de patente de um membro de teste | a mesma patente que o site mostra |
 | 10 | Membro com patente alta publica serviço no Marketplace | permitido (Veterano ou acima) |

@@ -1,21 +1,18 @@
-import type { ElectionApiErrorBody } from '../types/eleicaoApi';
-
-const configuredBaseUrl = import.meta.env.VITE_ELEICOES_API_URL;
-const configuredApiKey = import.meta.env.VITE_ELEICOES_API_KEY;
-
-export const ELEICOES_API_URL =
-  typeof configuredBaseUrl === 'string' && configuredBaseUrl.trim().length > 0
-    ? configuredBaseUrl.replace(/\/+$/, '')
-    : '';
-
-const ELEICOES_API_KEY =
-  typeof configuredApiKey === 'string' ? configuredApiKey.trim() : '';
+import { API_URL } from "./api";
+import { auth } from "./firebase";
+import type { ElectionApiErrorBody } from "../types/eleicaoApi";
 
 /**
- * Erro tipado com a mensagem já pronta pra toast/alert (campo `erro` do backend, sempre em
- * português) — `status` fica disponível pra quem precisar de um tratamento especial além da
- * mensagem (ex.: 401 pra sinalizar problema de configuração, não de regra de negócio).
+ * Cliente das eleições de Tribuno/Conselho Régio — módulo `/api/eleicoes` do TYTO.club-API (antes
+ * um serviço separado, `Elections-Services`; ver CLAUDE.md "Decisão de infraestrutura" na API: o
+ * repositório continua existindo, mas foi desligado do deploy e seu código incorporado ao
+ * monólito). Mesma régua de autenticação do resto do site (Bearer de ID token do Firebase) —
+ * não mais `VITE_ELEICOES_API_URL`/`VITE_ELEICOES_API_KEY` (chave de API compartilhada sem
+ * identidade por usuário).
  */
+
+/** Erro tipado com a mensagem já pronta pra toast/alert (campo `message` do backend, sempre em
+ * português) — `status` fica disponível pra quem precisar de um tratamento especial. */
 export class EleicoesApiError extends Error {
   status: number;
 
@@ -26,11 +23,31 @@ export class EleicoesApiError extends Error {
   }
 }
 
+async function getAuthHeaders(): Promise<HeadersInit> {
+  if (typeof auth.authStateReady === "function") {
+    await auth.authStateReady();
+  }
+
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new EleicoesApiError('Você precisa estar autenticado para usar Eleições.', 401);
+  }
+
+  const token = await currentUser.getIdToken();
+  return {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`,
+  };
+}
+
 async function parseErrorBody(response: Response): Promise<string> {
   try {
-    const body = (await response.json()) as Partial<ElectionApiErrorBody>;
+    const body = (await response.json()) as Partial<ElectionApiErrorBody> & { message?: string };
     if (typeof body?.erro === 'string' && body.erro.trim()) {
       return body.erro;
+    }
+    if (typeof body?.message === 'string' && body.message.trim()) {
+      return body.message;
     }
   } catch {
     // Corpo pode não ser JSON (ex.: erro de infraestrutura antes de chegar no controller).
@@ -38,7 +55,7 @@ async function parseErrorBody(response: Response): Promise<string> {
 
   switch (response.status) {
     case 401:
-      return 'Chave de acesso à API de eleições ausente ou inválida — verifique a configuração do frontend.';
+      return 'Sessão expirada — faça login novamente.';
     case 404:
       return 'Eleição não encontrada.';
     default:
@@ -55,26 +72,18 @@ export async function eleicoesApiFetch<T>(
   path: string,
   options: RequestOptions = {}
 ): Promise<T> {
-  if (!ELEICOES_API_URL) {
-    throw new EleicoesApiError(
-      'URL da API de eleições não configurada (VITE_ELEICOES_API_URL). Fale com o time de backend para obter o endereço do ambiente.',
-      0
-    );
-  }
+  const headers = await getAuthHeaders();
 
   let response: Response;
   try {
-    response = await fetch(`${ELEICOES_API_URL}${path}`, {
+    response = await fetch(`${API_URL}/api/eleicoes${path}`, {
       method: options.method ?? 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Internal-Api-Key': ELEICOES_API_KEY,
-      },
+      headers,
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     });
   } catch {
     throw new EleicoesApiError(
-      'Não foi possível conectar à API de eleições. Verifique sua conexão ou se o backend está no ar.',
+      'Não foi possível conectar à API. Verifique sua conexão ou se o backend está no ar.',
       0
     );
   }
@@ -88,5 +97,9 @@ export async function eleicoesApiFetch<T>(
     return undefined as T;
   }
 
-  return (await response.json()) as T;
+  const envelope = (await response.json()) as { success?: boolean; data?: T } | T;
+  if (envelope && typeof envelope === 'object' && 'data' in envelope) {
+    return (envelope as { data: T }).data;
+  }
+  return envelope as T;
 }
