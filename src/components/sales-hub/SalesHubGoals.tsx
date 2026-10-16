@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Target } from 'lucide-react';
-import { useSalesHub, upsertGoal } from '../../hooks/useSalesHub';
+import { useSalesHub, useSalesHubSellers, upsertGoal } from '../../hooks/useSalesHub';
 import { useSalesHubSession } from '../../hooks/useSalesHubSession';
-import { DEMO_SELLERS } from '../../data/salesHubSeed';
 import { computeMonthRevenue, monthKey } from '../../utils/salesHubMetrics';
 import { formatCurrencyBRL } from '../../utils/salesHubCalc';
 import SalesHubTopbar from './SalesHubTopbar';
@@ -13,13 +12,14 @@ const CURRENT_MONTH = monthKey(new Date().toISOString());
 export default function SalesHubGoals() {
   const data = useSalesHub();
   const session = useSalesHubSession();
+  const realSellers = useSalesHubSellers();
   const [month, setMonth] = useState(CURRENT_MONTH);
 
   const sellers = useMemo(() => {
-    const list = [...DEMO_SELLERS];
+    const list = [...realSellers];
     if (!list.some((s) => s.uid === session.uid)) list.push({ uid: session.uid, name: session.name });
     return list;
-  }, [session.uid, session.name]);
+  }, [realSellers, session.uid, session.name]);
 
   const rows = useMemo(
     () =>

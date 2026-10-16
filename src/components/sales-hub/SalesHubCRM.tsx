@@ -13,9 +13,8 @@ import {
   Pencil,
   BadgeCheck,
 } from 'lucide-react';
-import { useSalesHub, addLead, updateLead, deleteLead, addInteraction, toggleInteractionDone, convertLeadToClient } from '../../hooks/useSalesHub';
+import { useSalesHub, useSalesHubSellers, addLead, updateLead, deleteLead, addInteraction, toggleInteractionDone, convertLeadToClient } from '../../hooks/useSalesHub';
 import { useSalesHubSession } from '../../hooks/useSalesHubSession';
-import { DEMO_SELLERS } from '../../data/salesHubSeed';
 import { formatCurrencyBRL } from '../../utils/salesHubCalc';
 import { PIPELINE_STAGES } from '../../types/salesHub';
 import type { SalesLead, LeadStatus, PipelineStage, InteractionType } from '../../types/salesHub';
@@ -118,6 +117,7 @@ function parseLeadsCsv(text: string): Array<Record<string, string>> {
 export default function SalesHubCRM() {
   const data = useSalesHub();
   const session = useSalesHubSession();
+  const realSellers = useSalesHubSellers();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [search, setSearch] = useState('');
@@ -130,10 +130,10 @@ export default function SalesHubCRM() {
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
 
   const sellerOptions = useMemo(() => {
-    const list = [...DEMO_SELLERS];
+    const list = [...realSellers];
     if (!list.some((s) => s.uid === session.uid)) list.push({ uid: session.uid, name: session.name });
     return list;
-  }, [session.uid, session.name]);
+  }, [realSellers, session.uid, session.name]);
 
   const visibleLeads = useMemo(() => {
     let leads = data.leads;
@@ -394,7 +394,6 @@ export default function SalesHubCRM() {
 
 function LeadDetailModal({ lead, onClose, onEdit }: { lead: SalesLead; onClose: () => void; onEdit: () => void }) {
   const data = useSalesHub();
-  const session = useSalesHubSession();
   const interactions = data.interactions.filter((i) => i.leadId === lead.id).sort((a, b) => b.date.localeCompare(a.date));
 
   const [interactionType, setInteractionType] = useState<InteractionType>('nota');
@@ -404,7 +403,7 @@ function LeadDetailModal({ lead, onClose, onEdit }: { lead: SalesLead; onClose: 
   const handleAddInteraction = (e: React.FormEvent) => {
     e.preventDefault();
     if (!interactionSummary.trim()) return;
-    addInteraction({ leadId: lead.id, type: interactionType, summary: interactionSummary.trim(), date: interactionDate, createdBy: session.name });
+    addInteraction({ leadId: lead.id, type: interactionType, summary: interactionSummary.trim(), date: interactionDate });
     setInteractionSummary('');
   };
 

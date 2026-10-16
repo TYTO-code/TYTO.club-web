@@ -1,6 +1,7 @@
-import { Menu, Search } from 'lucide-react';
+import { Menu, Search, AlertTriangle, Loader2 } from 'lucide-react';
 import { useSalesHubSession } from '../../hooks/useSalesHubSession';
 import { useSalesHubLayout } from '../../hooks/useSalesHubLayout';
+import { useSalesHubStatus, reloadSalesHub } from '../../hooks/useSalesHub';
 import type { SalesRole } from '../../types/salesHub';
 
 const ROLE_LABELS: Record<SalesRole, string> = {
@@ -24,9 +25,11 @@ export default function SalesHubTopbar({
 }: SalesHubTopbarProps) {
   const session = useSalesHubSession();
   const layout = useSalesHubLayout();
+  const status = useSalesHubStatus();
 
   return (
-    <header className="h-16 sm:h-20 border-b border-white/10 bg-[#0a0a0c]/80 backdrop-blur-md flex items-center gap-3 px-4 sm:px-6 shrink-0">
+    <header className="flex flex-col border-b border-white/10 bg-[#0a0a0c]/80 backdrop-blur-md shrink-0">
+      <div className="h-16 sm:h-20 flex items-center gap-3 px-4 sm:px-6">
       <button
         type="button"
         onClick={layout.openMobileMenu}
@@ -37,6 +40,10 @@ export default function SalesHubTopbar({
       </button>
 
       <h1 className="text-sm sm:text-base font-black uppercase tracking-wider text-white truncate">{title}</h1>
+
+      {status.loading && (
+        <Loader2 className="w-4 h-4 text-violet-400 animate-spin shrink-0" aria-label="Carregando dados do Sales Hub" />
+      )}
 
       {onSearchChange && (
         <div className="hidden md:flex items-center gap-2 flex-1 max-w-sm ml-4 px-3 py-2 cmd-card">
@@ -73,6 +80,23 @@ export default function SalesHubTopbar({
           {session.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase() || 'TY'}
         </div>
       </div>
+      </div>
+
+      {status.error && (
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-2 bg-rose-500/10 border-t border-rose-500/20 text-rose-300">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+            <span className="text-xs truncate">{status.error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={reloadSalesHub}
+            className="text-[10px] font-bold uppercase tracking-wider text-rose-200 hover:text-white shrink-0"
+          >
+            Tentar de novo
+          </button>
+        </div>
+      )}
     </header>
   );
 }
