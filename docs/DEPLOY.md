@@ -13,11 +13,10 @@ fazer, como conferir e o que fazer se falhar**.
 
 | Peça | Repositório | Tecnologia | Onde roda (hoje) | Fala com |
 |---|---|---|---|---|
-| **Site** | `TYTO.club` | React + Vite (estático) | Hostinger (LiteSpeed/Apache, `.htaccess`) | Firebase, API, Duelos, E-mail, Eleições, Ponte |
+| **Site** | `TYTO.club` | React + Vite (estático) | Hostinger (LiteSpeed/Apache, `.htaccess`) | Firebase, API, Duelos, E-mail, Ponte |
 | **API** | `TYTO.club-API` | Node 20 + Express | Railway (ou outro host Node) | Firestore, Mercúrio, ClickUp |
 | **Duelos** | `TYTO-duel` | Node ≥ 20 | Railway | Firestore |
 | **E-mail** | `TYTO-email` | Firebase Cloud Function (Node 22) | Firebase | Firestore, Resend |
-| **Eleições** | `Elections-Services` | Java 17 + Spring Boot | Railway | Firestore (leitura), SMTP |
 | **Atena** (bot) | `Athena-Oracle-Bot` | Python 3.12 + discord.py | Railway/Render (Docker) | Discord, Firestore (leitura), Postgres |
 | **Ponte Discord** | `tyto-discord-bridge` | Node ≥ 22.12 | Railway | Discord, Firebase Auth |
 | **Mercúrio** (leads) | `Mercurio` | Python 3.11 + FastAPI + Postgres | Railway | Postgres, Receita Federal |
@@ -26,9 +25,10 @@ fazer, como conferir e o que fazer se falhar**.
 ```
  navegador ─► Site (Hostinger) ─► Firebase Auth / Firestore (regras!)
      │            ├─► TYTO.club-API ─► Firestore ─► (Mercúrio API ─► Postgres ◄─ coletor)
+     │            │                 (API também cobre /api/eleicoes — Elections-Services
+     │            │                  continua existindo como repositório, mas foi desligado)
      │            ├─► TYTO-duel ────► Firestore
      │            ├─► TYTO-email (Function) ─► Resend
-     │            ├─► Elections-Services ─► Firestore (leitura)
      │            └─► Ponte Discord ─► Discord
  Atena (bot) ─► Discord ; lê Firestore (somente leitura) ; Postgres próprio
 ```
@@ -39,7 +39,7 @@ fazer, como conferir e o que fazer se falhar**.
 2. **TYTO-email** — o site precisa da URL da Function para compilar.
 3. **Mercúrio** — a API precisa de URL e chave dele (sem elas, só as rotas de leads respondem 503).
 4. **TYTO.club-API.**
-5. **TYTO-duel**, **Elections-Services**, **Ponte Discord** — o site precisa das URLs para compilar.
+5. **TYTO-duel**, **Ponte Discord** — o site precisa das URLs para compilar.
 6. **Site** (por último dos serviços: o `build` embute as URLs e a política de segurança).
 7. **Atena** — independente; pode ir em paralelo a partir do passo 3.
 8. **Migração de patentes** dos dados (com tudo já no ar) e **testes de fumaça**.
@@ -55,15 +55,13 @@ Regra de ouro: **mudança de schema ou de regras vai antes de quem as usa** (ban
 | Senhas dos logins do Mercúrio (3) | `openssl rand -base64 24` | `SENHA_USUARIO_API/HARNESS/LEITURA` |
 | Chave AES do ClickUp | `openssl rand -base64 32` | `CLICKUP_ENCRYPTION_KEY` (API) |
 | Chave interna da Atena | `openssl rand -hex 32` | `ATHENA_SERVICE_KEY` (API; protege `/api/internal/*`) |
-| Chave das Eleições | `openssl rand -hex 32` | `ELEICOES_API_KEY` (Eleições) e `VITE_ELEICOES_API_KEY` (site) |
 | Segredo do webhook ClickUp (Atena) | `openssl rand -hex 32` | `ORACULO_CLICKUP_WEBHOOK_SECRET` |
 | Chave da API do Resend | painel do Resend | secret `RESEND_API_KEY` (Function) |
 | Pepper do rate limit | `openssl rand -hex 32` | secret `RATE_LIMIT_PEPPER` (Function) |
 | Conta de serviço **de escrita** do Firebase | Console → Contas de serviço | API e Duelos (`FIREBASE_*` / `FIREBASE_SERVICE_ACCOUNT`) |
-| Conta de serviço **somente leitura** | IAM → papel `roles/datastore.viewer` | Atena e Eleições |
+| Conta de serviço **somente leitura** | IAM → papel `roles/datastore.viewer` | Atena |
 
-> `VITE_*` vai para o navegador de todo mundo. Nunca ponha segredo de verdade em variável `VITE_*`. A chave das
-> Eleições no site é uma barreira de tráfego, não um segredo (ver `.env.example`).
+> `VITE_*` vai para o navegador de todo mundo. Nunca ponha segredo de verdade em variável `VITE_*`.
 
 ## 4. Passo 1 — Firebase
 
@@ -78,7 +76,7 @@ Regra de ouro: **mudança de schema ou de regras vai antes de quem as usa** (ban
    Estas regras aceitam os nomes novos **e** os antigos de patente, então são seguras antes ou depois da migração.
    **Publique-as antes do site novo**: sem elas, o cadastro de conta nova com patente `Neófito` é negado e
    Mestre de Armas, Desafiante Legionário e Senhor da Guerra→Omni não publicam serviço no Marketplace.
-5. **Contas de serviço**: gere a chave **de escrita** (API e Duelos) e a **somente leitura** (Atena e Eleições).
+5. **Contas de serviço**: gere a chave **de escrita** (API e Duelos) e a **somente leitura** (Atena).
 6. **Conferir**: no Console, *Firestore → Regras* mostra a data do deploy; *Índices* sem "criando".
 
 ## 5. Passo 2 — TYTO-email (Firebase Function)
@@ -132,29 +130,17 @@ Repositório `TYTO.club-API`. Em um serviço Railway ligado ao repositório:
   `POST /api/internal/leads/expirar-selecoes` com o cabeçalho `x-service-key: $ATHENA_SERVICE_KEY` (receita no
   `docs/RAILWAY.md` do Mercúrio, §5).
 
-## 8. Passo 5 — Duelos, Eleições e Ponte
+## 8. Passo 5 — Duelos e Ponte
+
+> Eleições de Tribuno/Conselho Régio não têm mais passo próprio aqui — `/api/eleicoes` é um módulo
+> da `TYTO.club-API` (passo 4), lendo o mesmo Firestore que ela já usa. O repositório
+> `Elections-Services` (Java/Spring Boot) continua existindo, mas foi desligado do deploy.
 
 ### 8.1 TYTO-duel
 `npm run build` e `npm start` (Node ≥ 20). Variáveis: `PORT`, `FIREBASE_SERVICE_ACCOUNT` (JSON inteiro da conta de
 **escrita**), `CORS_ORIGIN` (domínio do site). URL → `VITE_DUEL_API_URL`.
 
-### 8.2 Elections-Services (Java)
-Java 17 + Maven (`mvn -DskipTests package`; start: `java -jar target/*.jar`; a Railway detecta o `pom.xml`).
-Variáveis:
-
-| Variável | Valor |
-|---|---|
-| `ELEICOES_API_KEY` | chave gerada acima (**obrigatória em produção**: o padrão é um placeholder) |
-| `CORS_ALLOWED_ORIGINS` | domínio do site (sem isso o navegador bloqueia) |
-| `ELEICOES_MEMBROS_FONTE` | `firestore` (sem isso usa membros de mentira em memória!) |
-| `FIREBASE_PROJECT_ID`, `FIREBASE_SERVICE_ACCOUNT` | conta de serviço **somente leitura** |
-| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Postgres (o padrão é H2 em arquivo — **não use em produção na Railway**: o disco some a cada deploy) |
-| `SMTP_HOST/PORT/USERNAME/PASSWORD/AUTH/STARTTLS` | servidor de e-mail real |
-
-URL → `VITE_ELEICOES_API_URL`; a chave → `VITE_ELEICOES_API_KEY`. Conferir: `GET /actuator/health` e
-`mvn test` (50 testes) antes.
-
-### 8.3 Ponte Discord
+### 8.2 Ponte Discord
 Build `npm run build`, start `npm start` (Node ≥ 22.12). **Uma instância só.** Variáveis: `DISCORD_TOKEN` (bot
 **dedicado**, não o da Atena), `DISCORD_GUILD_ID`, `FIREBASE_PROJECT_ID`, `BRIDGE_ALLOWED_UIDS`, `ALLOWED_CHANNEL_IDS`,
 `ALLOWED_ORIGINS` (domínio do site + a URL pública da ponte). URL → `VITE_BRIDGE_URL` (a política de segurança do
@@ -164,8 +150,8 @@ site já libera `https://` e `wss://` dela). Conferir no primeiro uso que a call
 ## 9. Passo 6 — Site (Hostinger)
 
 1. Crie o `.env` de produção a partir de `.env.example` com **todas** as URLs dos passos anteriores:
-   `VITE_FIREBASE_*`, `VITE_API_URL`, `VITE_EMAIL_API_URL`, `VITE_DUEL_API_URL`, `VITE_ELEICOES_API_URL`,
-   `VITE_ELEICOES_API_KEY`, `VITE_BRIDGE_URL` (opcional), `VITE_FIREBASE_APPCHECK_SITE_KEY` (opcional).
+   `VITE_FIREBASE_*`, `VITE_API_URL`, `VITE_EMAIL_API_URL`, `VITE_DUEL_API_URL`,
+   `VITE_BRIDGE_URL` (opcional), `VITE_FIREBASE_APPCHECK_SITE_KEY` (opcional).
 2. Antes de compilar:
    ```bash
    npm ci
@@ -224,7 +210,7 @@ simulação de novo (deve listar 0 mudanças) e rodar `node scripts/checar-paten
 | 4 | `/leads` como Conselheiro | projetos listados; "Executar agora" visível; faixa do coletor coerente |
 | 5 | `/duelos` | lista carrega (Duelos no ar) |
 | 6 | Pedir redefinição de senha | e-mail chega (Function + Resend) |
-| 7 | `/eleicoes` | regras carregam (Eleições + chave + CORS) |
+| 7 | `/eleicoes` | lista carrega (chama `/api/eleicoes` na TYTO.club-API, autenticado) |
 | 8 | Botão Discord (quem estiver na lista) | conecta à ponte |
 | 9 | `/ranking` no Discord e o papel de patente de um membro de teste | a mesma patente que o site mostra |
 | 10 | Membro com patente alta publica serviço no Marketplace | permitido (Veterano ou acima) |
