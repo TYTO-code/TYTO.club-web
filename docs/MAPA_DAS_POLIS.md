@@ -21,7 +21,7 @@ Depois, a mesma base serve a **recrutamento** e à **credibilidade pública** (v
 |---|---|---|---|
 | 0 | membros | Globo de pontos; cada ponto é uma Pólis com ao menos um membro; lista acessível | **feito** (`claude/mapa-polis`) |
 | 1 | membros | **Localização exata da Pólis** (cidade, no ponto exato, definida pelo Conselheiro ao criá-la) + **cartão da Pólis** | **feito**, com número de projetos no cartão; Pólis antigas são localizadas pelo Conselheiro (botão "localizar", com sugestão pelo nome da Pólis) |
-| 2 | membros | **Motor de efeitos** modular (§4) + efeito de **missão concluída** + **conexão de desafio** (linha ativa até o desafio acabar) | **feito** (emissores: API `MapEventService` ao concluir missão; `TYTO-duel` `mapConnection.ts`) |
+| 2 | membros | **Motor de efeitos** modular (§4) + efeito de **missão concluída** + **conexão de desafio** (linha ativa até o desafio acabar) | **feito** (emissor único: `MapEventService` da API — o de duelo, `duelSync`, foi portado de `TYTO-duel`/`mapConnection.ts` em 2026-10) |
 | 3 | membros | **Camada de equipes**: cidades onde cada equipe tem clientes, por cor; ponto repartido quando há várias equipes; efeito de **cliente novo** (ponto acende na cor da equipe) | **feito** (`map_clients`, `mapTeams.ts`, `ProjectMapClients`) |
 | 4 | público | Versão aberta: **só pontos aproximados** onde há membros, sem detalhe (endpoint agregado na API) | **feito** (`GET /api/public/mapa` + `/mapa`) |
 
@@ -96,7 +96,7 @@ cidade, o ponto **acende com a cor dela**.
 |---|---|
 | P1 | **Versão pública = só pontos, sem localização exata.** Mostra onde a TYTO tem membros, nada mais: sem cartão, nome, contagem, conexão nem cidade exata. O servidor devolve pontos **arredondados** (grade de ~1°, ≈ 100 km) e **sem repetição**, de modo que um ponto nunca identifica uma cidade pequena nem uma pessoa. A localização exata da cidade é só do mapa de **membros**. |
 | P2 | **Cidade de cliente:** divulgar exige **opt-in do líder do projeto, por cliente**; o padrão é **não divulgar**. |
-| P4 | **Desafio entre membros:** o **serviço de Duelos** (`TYTO-duel`) emite o evento (aberto → aceito → encerrado); o mapa só lê `map_connections`. |
+| P4 | **Desafio entre membros:** o módulo de **Duelos** da `TYTO.club-API` emite o evento (aberto → aceito → encerrado); o mapa só lê `map_connections`. |
 | P5 | **Conexões e pulsos mostram todas as Pólis** (não só as do país do membro), sempre sem nomes. |
 | P7 | **A conexão não aparece na versão pública** (consequência de P1: público = só pontos). |
 

@@ -52,7 +52,8 @@ export interface EconomyTransaction {
     | "maintenance_fee"
     | "mission_reward"
     | "mission_reward_reversal"
-    | "mission_pool";
+    | "mission_pool"
+    | "duel_payout";
   fromId?: string;
   fromName?: string;
   toId?: string;

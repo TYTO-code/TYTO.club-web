@@ -1,19 +1,12 @@
 import { waitForAuthUser } from "../utils/waitForUser";
+import { API_URL } from "./api";
 
 /**
- * Cliente do serviço de Duelos (repo TYTO-duel, deploy separado). Toda a
- * regra (quem pode aceitar, pagamento da aposta, arbitragem do Conselho)
- * vive lá — aqui só chamamos a API. As mensagens de erro já vêm no idioma
- * do membro.
- *
- * VITE_DUEL_API_URL é a URL base do serviço, ex.: https://duelos.tytocode.com.br
+ * Cliente de Duelos — módulo `/api/duels` do TYTO.club-API (antes um serviço separado, `TYTO-duel`;
+ * ver CLAUDE.md "Decisão de infraestrutura" na API: o repositório continua existindo, mas foi desligado
+ * do Railway e seu código incorporado ao monólito). Toda a regra (quem pode aceitar, pagamento da
+ * aposta, arbitragem do Conselho) vive lá — aqui só chamamos a API.
  */
-const configuredDuelApiUrl = import.meta.env.VITE_DUEL_API_URL;
-
-const DUEL_API_URL =
-  typeof configuredDuelApiUrl === "string" && configuredDuelApiUrl.trim().length > 0
-    ? configuredDuelApiUrl.replace(/\/+$/, "")
-    : "http://localhost:3002";
 
 export type DuelType = "codigo" | "hacking" | "outro";
 
@@ -77,7 +70,7 @@ async function request<T>(path: string, options: { method?: string; body?: unkno
     headers["Content-Type"] = "application/json";
   }
 
-  const response = await fetch(`${DUEL_API_URL}/api/duels${path}`, {
+  const response = await fetch(`${API_URL}/api/duels${path}`, {
     method: options.method ?? "GET",
     headers,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,

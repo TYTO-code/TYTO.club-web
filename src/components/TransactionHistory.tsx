@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, Gift, Receipt, RotateCcw, ShoppingBag, Target } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Gift, Receipt, RotateCcw, ShoppingBag, Swords, Target } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { EconomyTransaction } from '../services/economyService';
 import { usePagination } from '../hooks/usePagination';
@@ -20,6 +20,7 @@ const ICONS: Record<TransactionIconKind, LucideIcon> = {
   reward: Gift,
   reversal: RotateCcw,
   pool: Target,
+  duel: Swords,
 };
 
 function timeLabel(transaction: EconomyTransaction): string {

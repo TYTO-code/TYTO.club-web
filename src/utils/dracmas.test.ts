@@ -98,6 +98,10 @@ describe('describeTransaction', () => {
   it('a linha de apoio vem da descrição', () => {
     expect(describeTransaction(tx({ type: 'mission_reward', description: ' Missão X ' }), 'me').detail).toBe('Missão X');
   });
+  it('aposta de duelo: sai de quem perdeu, entra em quem venceu', () => {
+    expect(describeTransaction(tx({ type: 'duel_payout', fromId: 'me' }), 'me')).toMatchObject({ label: 'Aposta de duelo', direction: 'out', icon: 'duel' });
+    expect(describeTransaction(tx({ type: 'duel_payout', fromId: 'x', toId: 'me' }), 'me')).toMatchObject({ label: 'Aposta de duelo', direction: 'in', icon: 'duel' });
+  });
 });
 
 describe('transactionAmountLabel', () => {

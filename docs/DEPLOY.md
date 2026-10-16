@@ -13,9 +13,8 @@ fazer, como conferir e o que fazer se falhar**.
 
 | Peça | Repositório | Tecnologia | Onde roda (hoje) | Fala com |
 |---|---|---|---|---|
-| **Site** | `TYTO.club` | React + Vite (estático) | Hostinger (LiteSpeed/Apache, `.htaccess`) | Firebase, API, Duelos, E-mail, Eleições, Ponte |
+| **Site** | `TYTO.club` | React + Vite (estático) | Hostinger (LiteSpeed/Apache, `.htaccess`) | Firebase, API, E-mail, Eleições, Ponte |
 | **API** | `TYTO.club-API` | Node 20 + Express | Railway (ou outro host Node) | Firestore, Mercúrio, ClickUp |
-| **Duelos** | `TYTO-duel` | Node ≥ 20 | Railway | Firestore |
 | **E-mail** | `TYTO-email` | Firebase Cloud Function (Node 22) | Firebase | Firestore, Resend |
 | **Eleições** | `Elections-Services` | Java 17 + Spring Boot | Railway | Firestore (leitura), SMTP |
 | **Atena** (bot) | `Athena-Oracle-Bot` | Python 3.12 + discord.py | Railway/Render (Docker) | Discord, Firestore (leitura), Postgres |
@@ -23,10 +22,13 @@ fazer, como conferir e o que fazer se falhar**.
 | **Mercúrio** (leads) | `Mercurio` | Python 3.11 + FastAPI + Postgres | Railway | Postgres, Receita Federal |
 | **Dados/Auth** | — | Firebase (Auth + Firestore) | Google | — |
 
+> `TYTO-duel` (Duelos) continua existindo como repositório mas foi incorporado ao `TYTO.club-API`
+> (`/api/duels`, ver CLAUDE.md da API) e **não roda mais separado na Railway** (decisão "mono-serviço
+> por ora", 2026-10) — tirado da tabela acima por não ser mais uma peça implantada.
+
 ```
  navegador ─► Site (Hostinger) ─► Firebase Auth / Firestore (regras!)
      │            ├─► TYTO.club-API ─► Firestore ─► (Mercúrio API ─► Postgres ◄─ coletor)
-     │            ├─► TYTO-duel ────► Firestore
      │            ├─► TYTO-email (Function) ─► Resend
      │            ├─► Elections-Services ─► Firestore (leitura)
      │            └─► Ponte Discord ─► Discord
@@ -39,7 +41,7 @@ fazer, como conferir e o que fazer se falhar**.
 2. **TYTO-email** — o site precisa da URL da Function para compilar.
 3. **Mercúrio** — a API precisa de URL e chave dele (sem elas, só as rotas de leads respondem 503).
 4. **TYTO.club-API.**
-5. **TYTO-duel**, **Elections-Services**, **Ponte Discord** — o site precisa das URLs para compilar.
+5. **Elections-Services**, **Ponte Discord** — o site precisa das URLs para compilar.
 6. **Site** (por último dos serviços: o `build` embute as URLs e a política de segurança).
 7. **Atena** — independente; pode ir em paralelo a partir do passo 3.
 8. **Migração de patentes** dos dados (com tudo já no ar) e **testes de fumaça**.
@@ -59,7 +61,7 @@ Regra de ouro: **mudança de schema ou de regras vai antes de quem as usa** (ban
 | Segredo do webhook ClickUp (Atena) | `openssl rand -hex 32` | `ORACULO_CLICKUP_WEBHOOK_SECRET` |
 | Chave da API do Resend | painel do Resend | secret `RESEND_API_KEY` (Function) |
 | Pepper do rate limit | `openssl rand -hex 32` | secret `RATE_LIMIT_PEPPER` (Function) |
-| Conta de serviço **de escrita** do Firebase | Console → Contas de serviço | API e Duelos (`FIREBASE_*` / `FIREBASE_SERVICE_ACCOUNT`) |
+| Conta de serviço **de escrita** do Firebase | Console → Contas de serviço | API, incluindo Duelos (`FIREBASE_*`) |
 | Conta de serviço **somente leitura** | IAM → papel `roles/datastore.viewer` | Atena e Eleições |
 
 > `VITE_*` vai para o navegador de todo mundo. Nunca ponha segredo de verdade em variável `VITE_*`. A chave das
@@ -78,7 +80,7 @@ Regra de ouro: **mudança de schema ou de regras vai antes de quem as usa** (ban
    Estas regras aceitam os nomes novos **e** os antigos de patente, então são seguras antes ou depois da migração.
    **Publique-as antes do site novo**: sem elas, o cadastro de conta nova com patente `Neófito` é negado e
    Mestre de Armas, Desafiante Legionário e Senhor da Guerra→Omni não publicam serviço no Marketplace.
-5. **Contas de serviço**: gere a chave **de escrita** (API e Duelos) e a **somente leitura** (Atena e Eleições).
+5. **Contas de serviço**: gere a chave **de escrita** (API, incluindo Duelos) e a **somente leitura** (Atena e Eleições).
 6. **Conferir**: no Console, *Firestore → Regras* mostra a data do deploy; *Índices* sem "criando".
 
 ## 5. Passo 2 — TYTO-email (Firebase Function)
@@ -132,13 +134,9 @@ Repositório `TYTO.club-API`. Em um serviço Railway ligado ao repositório:
   `POST /api/internal/leads/expirar-selecoes` com o cabeçalho `x-service-key: $ATHENA_SERVICE_KEY` (receita no
   `docs/RAILWAY.md` do Mercúrio, §5).
 
-## 8. Passo 5 — Duelos, Eleições e Ponte
+## 8. Passo 5 — Eleições e Ponte
 
-### 8.1 TYTO-duel
-`npm run build` e `npm start` (Node ≥ 20). Variáveis: `PORT`, `FIREBASE_SERVICE_ACCOUNT` (JSON inteiro da conta de
-**escrita**), `CORS_ORIGIN` (domínio do site). URL → `VITE_DUEL_API_URL`.
-
-### 8.2 Elections-Services (Java)
+### 8.1 Elections-Services (Java)
 Java 17 + Maven (`mvn -DskipTests package`; start: `java -jar target/*.jar`; a Railway detecta o `pom.xml`).
 Variáveis:
 
@@ -154,7 +152,7 @@ Variáveis:
 URL → `VITE_ELEICOES_API_URL`; a chave → `VITE_ELEICOES_API_KEY`. Conferir: `GET /actuator/health` e
 `mvn test` (50 testes) antes.
 
-### 8.3 Ponte Discord
+### 8.2 Ponte Discord
 Build `npm run build`, start `npm start` (Node ≥ 22.12). **Uma instância só.** Variáveis: `DISCORD_TOKEN` (bot
 **dedicado**, não o da Atena), `DISCORD_GUILD_ID`, `FIREBASE_PROJECT_ID`, `BRIDGE_ALLOWED_UIDS`, `ALLOWED_CHANNEL_IDS`,
 `ALLOWED_ORIGINS` (domínio do site + a URL pública da ponte). URL → `VITE_BRIDGE_URL` (a política de segurança do
@@ -164,7 +162,7 @@ site já libera `https://` e `wss://` dela). Conferir no primeiro uso que a call
 ## 9. Passo 6 — Site (Hostinger)
 
 1. Crie o `.env` de produção a partir de `.env.example` com **todas** as URLs dos passos anteriores:
-   `VITE_FIREBASE_*`, `VITE_API_URL`, `VITE_EMAIL_API_URL`, `VITE_DUEL_API_URL`, `VITE_ELEICOES_API_URL`,
+   `VITE_FIREBASE_*`, `VITE_API_URL`, `VITE_EMAIL_API_URL`, `VITE_ELEICOES_API_URL`,
    `VITE_ELEICOES_API_KEY`, `VITE_BRIDGE_URL` (opcional), `VITE_FIREBASE_APPCHECK_SITE_KEY` (opcional).
 2. Antes de compilar:
    ```bash

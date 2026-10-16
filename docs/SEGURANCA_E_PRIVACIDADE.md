@@ -20,8 +20,7 @@ configura nada.
 | `identitytoolkit.googleapis.com`, `securetoken.googleapis.com`, `www.googleapis.com` | Firebase Auth | necessário |
 | `apis.google.com` + `https://<authDomain>` | login com Google (popup + iframe do Firebase) | necessário |
 | `firestore.googleapis.com` | Firestore | necessário |
-| `VITE_API_URL` | TYTO.club-API | necessário |
-| `VITE_DUEL_API_URL` | TYTO-duel | necessário |
+| `VITE_API_URL` | TYTO.club-API (inclui Duelos, incorporado em 2026-10 — `TYTO-duel` não roda mais separado) | necessário |
 | `VITE_EMAIL_API_URL` | Cloud Function do TYTO-email | necessário |
 | `github.com/shadcn.png` | avatar padrão do perfil | **removido**: vazava o IP de quem abria o perfil para o GitHub |
 | URLs de foto de perfil digitadas pelo membro | foto | ver "Decisões pendentes" |
@@ -38,8 +37,8 @@ token cifrado (ver `docs/CLICKUP_MISSOES.md` na TYTO.club-API).
 - **TYTO-email** (`POST /api/email/password-reset`): guardava um SHA-256 truncado do IP e do e-mail em
   `mail_rate/{hash}`, sem sal e sem expiração. Um IPv4 sem sal se reverte por força bruta (são só 2³² valores),
   então na prática o IP ficava guardado para sempre. **Corrigido** (ver seção 2).
-- **TYTO.club-API e TYTO-duel**: nenhum código lê `req.ip` nem `X-Forwarded-For`, e não há logger de requisições
-  (morgan etc.).
+- **TYTO.club-API** (inclui o módulo de Duelos): nenhum código lê `req.ip` nem `X-Forwarded-For`, e não há logger
+  de requisições (morgan etc.).
 - **Fora do código**: logs de acesso da Hostinger, logs de requisição do Cloud Run/Cloud Functions (campo
   `httpRequest.remoteIp`) e logs da Railway. Ver o checklist.
 
@@ -79,8 +78,8 @@ token cifrado (ver `docs/CLICKUP_MISSOES.md` na TYTO.club-API).
 ## 3. Checklist manual
 
 ### 3.1 Deploy do TYTO.club (Hostinger)
-1. No ambiente de build, defina as variáveis de produção (`VITE_API_URL`, `VITE_DUEL_API_URL`,
-   `VITE_EMAIL_API_URL`, `VITE_FIREBASE_*`) **antes** do `npm run build`. A CSP é calculada a partir delas: se
+1. No ambiente de build, defina as variáveis de produção (`VITE_API_URL`, `VITE_EMAIL_API_URL`,
+   `VITE_FIREBASE_*`) **antes** do `npm run build`. A CSP é calculada a partir delas: se
    uma URL faltar, o navegador bloqueia as chamadas para aquele serviço.
 2. Envie o conteúdo de `dist/` **incluindo o `.htaccess`**. Arquivos que começam com ponto costumam ficar ocultos
    no gerenciador de arquivos e em alguns clientes FTP. Se o servidor já tinha um `.htaccess` feito à mão, compare
@@ -143,8 +142,8 @@ obrigatório a **todos** os subdomínios de `tytocode.com.br` em todos os navega
    4. Firebase Console → App Check → APIs: acompanhe as métricas por alguns dias. Quando quase todo o tráfego
       aparecer como verificado, clique em **Enforce** para o Cloud Firestore (e para o Authentication, se a opção
       estiver disponível no projeto).
-   5. O Admin SDK (TYTO.club-API, TYTO-email, TYTO-duel) não passa pelo App Check, então os backends continuam
-      funcionando.
+   5. O Admin SDK (TYTO.club-API — incluindo Duelos — e TYTO-email) não passa pelo App Check, então os backends
+      continuam funcionando.
 5. **Analytics** — Firebase Console → Project settings → Integrations → Google Analytics: se aparecer vinculado,
    desvincule. O código não usa.
 6. **TTL do rate limit de e-mail** — Google Cloud Console → Firestore → Time-to-live: crie a política para a

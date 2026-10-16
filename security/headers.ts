@@ -60,7 +60,6 @@ export function contentSecurityPolicy(env: Env): string {
     "connect-src": lista([
       "'self'",
       origem(env.VITE_API_URL),
-      origem(env.VITE_DUEL_API_URL),
       origem(env.VITE_EMAIL_API_URL),
       ...origemComWebSocket(env.VITE_BRIDGE_URL),
       "https://identitytoolkit.googleapis.com",
