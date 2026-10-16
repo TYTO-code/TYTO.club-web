@@ -1,19 +1,13 @@
 import { waitForAuthUser } from "../utils/waitForUser";
+import { API_URL } from "./api";
 
 /**
- * Cliente do sistema de e-mails (repo TYTO-email, Cloud Function `emailApi`).
- * Toda a regra de negócio de e-mail (quem recebe, limites, textos) vive lá —
- * aqui só chamamos a API e devolvemos o que ela responde para renderizar.
- *
- * VITE_EMAIL_API_URL é a URL da function, ex.:
- * https://us-central1-<projeto>.cloudfunctions.net/emailApi
+ * Cliente de e-mails — módulo `/api/email` do TYTO.club-API (antes um serviço separado, `TYTO-email`;
+ * ver CLAUDE.md "Decisão de infraestrutura" na API: o repositório continua existindo, mas foi desligado
+ * do Firebase/Railway e seu código incorporado ao monólito). Toda a regra de negócio de e-mail (quem
+ * recebe, limites, textos) vive lá — aqui só chamamos a API e devolvemos o que ela responde para
+ * renderizar.
  */
-const configuredEmailApiUrl = import.meta.env.VITE_EMAIL_API_URL;
-
-const EMAIL_API_URL =
-  typeof configuredEmailApiUrl === "string" && configuredEmailApiUrl.trim().length > 0
-    ? configuredEmailApiUrl.replace(/\/+$/, "")
-    : "http://127.0.0.1:5001/demo-tyto/us-central1/emailApi";
 
 interface ApiResponse<T> {
   success: boolean;
@@ -36,7 +30,7 @@ async function request<T>(
     headers.Authorization = `Bearer ${await user.getIdToken()}`;
   }
 
-  const response = await fetch(`${EMAIL_API_URL}/api/email${path}`, {
+  const response = await fetch(`${API_URL}/api/email${path}`, {
     method: options.method ?? "GET",
     headers,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
