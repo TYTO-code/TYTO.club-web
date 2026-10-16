@@ -20,9 +20,8 @@ configura nada.
 | `identitytoolkit.googleapis.com`, `securetoken.googleapis.com`, `www.googleapis.com` | Firebase Auth | necessário |
 | `apis.google.com` + `https://<authDomain>` | login com Google (popup + iframe do Firebase) | necessário |
 | `firestore.googleapis.com` | Firestore | necessário |
-| `VITE_API_URL` | TYTO.club-API | necessário |
-| `VITE_DUEL_API_URL` | TYTO-duel | necessário |
-| `VITE_EMAIL_API_URL` | Cloud Function do TYTO-email | necessário |
+| `VITE_API_URL` | TYTO.club-API (inclui Duelos e e-mail desde 2026-10 — `TYTO-duel`/`TYTO-email` não rodam mais separados) | necessário |
+| `VITE_DUEL_API_URL` | TYTO-duel (pendente de desligar, ver nota acima) | necessário |
 | `github.com/shadcn.png` | avatar padrão do perfil | **removido**: vazava o IP de quem abria o perfil para o GitHub |
 | URLs de foto de perfil digitadas pelo membro | foto | ver "Decisões pendentes" |
 
@@ -35,11 +34,13 @@ navegador, expondo o token) foi removido. A integração com o ClickUp agora pas
 token cifrado (ver `docs/CLICKUP_MISSOES.md` na TYTO.club-API).
 
 ### Onde o IP do membro é capturado
-- **TYTO-email** (`POST /api/email/password-reset`): guardava um SHA-256 truncado do IP e do e-mail em
+- **`POST /api/email/password-reset`** (módulo de e-mail, hoje dentro da `TYTO.club-API` — era o `TYTO-email`
+  separado quando este levantamento foi feito): guardava um SHA-256 truncado do IP e do e-mail em
   `mail_rate/{hash}`, sem sal e sem expiração. Um IPv4 sem sal se reverte por força bruta (são só 2³² valores),
-  então na prática o IP ficava guardado para sempre. **Corrigido** (ver seção 2).
-- **TYTO.club-API e TYTO-duel**: nenhum código lê `req.ip` nem `X-Forwarded-For`, e não há logger de requisições
-  (morgan etc.).
+  então na prática o IP ficava guardado para sempre. **Corrigido** (ver seção 2) — a correção veio junto na
+  migração para o monólito.
+- **Resto da `TYTO.club-API`** (incluindo Duelos): nenhum código lê `req.ip` nem `X-Forwarded-For` fora da rota
+  acima, e não há logger de requisições (morgan etc.).
 - **Fora do código**: logs de acesso da Hostinger, logs de requisição do Cloud Run/Cloud Functions (campo
   `httpRequest.remoteIp`) e logs da Railway. Ver o checklist.
 
@@ -69,7 +70,7 @@ token cifrado (ver `docs/CLICKUP_MISSOES.md` na TYTO.club-API).
   Chromium. **Não testado aqui**: o login com Google e as leituras do Firestore, porque exigem um projeto Firebase
   real. Teste os dois no primeiro deploy (seção 4).
 
-### TYTO-email
+### TYTO-email (módulo de e-mail, hoje dentro da TYTO.club-API)
 - A chave de rate limit do reset de senha agora é um **HMAC-SHA256 com o segredo `RATE_LIMIT_PEPPER`**, então
   `mail_rate` não guarda nada que permita recuperar o IP ou o e-mail.
 - Cada documento de `mail_rate` ganha `expiresAt`, usado pela política de TTL do Firestore para apagar a chave
@@ -80,7 +81,7 @@ token cifrado (ver `docs/CLICKUP_MISSOES.md` na TYTO.club-API).
 
 ### 3.1 Deploy do TYTO.club (Hostinger)
 1. No ambiente de build, defina as variáveis de produção (`VITE_API_URL`, `VITE_DUEL_API_URL`,
-   `VITE_EMAIL_API_URL`, `VITE_FIREBASE_*`) **antes** do `npm run build`. A CSP é calculada a partir delas: se
+   `VITE_FIREBASE_*`) **antes** do `npm run build`. A CSP é calculada a partir delas: se
    uma URL faltar, o navegador bloqueia as chamadas para aquele serviço.
 2. Envie o conteúdo de `dist/` **incluindo o `.htaccess`**. Arquivos que começam com ponto costumam ficar ocultos
    no gerenciador de arquivos e em alguns clientes FTP. Se o servidor já tinha um `.htaccess` feito à mão, compare
@@ -143,17 +144,18 @@ obrigatório a **todos** os subdomínios de `tytocode.com.br` em todos os navega
    4. Firebase Console → App Check → APIs: acompanhe as métricas por alguns dias. Quando quase todo o tráfego
       aparecer como verificado, clique em **Enforce** para o Cloud Firestore (e para o Authentication, se a opção
       estiver disponível no projeto).
-   5. O Admin SDK (TYTO.club-API, TYTO-email, TYTO-duel) não passa pelo App Check, então os backends continuam
+   5. O Admin SDK (TYTO.club-API, que inclui Duelos e e-mail) não passa pelo App Check, então o backend continua
       funcionando.
 5. **Analytics** — Firebase Console → Project settings → Integrations → Google Analytics: se aparecer vinculado,
    desvincule. O código não usa.
 6. **TTL do rate limit de e-mail** — Google Cloud Console → Firestore → Time-to-live: crie a política para a
    coleção `mail_rate`, campo `expiresAt`.
-7. **Segredo novo do TYTO-email**: `firebase functions:secrets:set RATE_LIMIT_PEPPER` (valor aleatório longo, ex.
-   `openssl rand -hex 32`) antes do próximo deploy.
-8. **Logs com IP** — Google Cloud Console → Logging → Log Router: os logs de requisição da função `emailApi` (Cloud
-   Run) registram `httpRequest.remoteIp`. Crie um filtro de exclusão no sink `_Default` para esses logs de
-   requisição, ou reduza a retenção do bucket `_Default`. Os logs da aplicação (`logger.*`) continuam.
+7. **Segredo do rate limit de e-mail**: `RATE_LIMIT_PEPPER` (valor aleatório longo, ex. `openssl rand -hex 32`),
+   hoje como variável de ambiente na `TYTO.club-API` na Railway — não é mais `firebase functions:secrets:set`
+   (esse passo valia quando o e-mail era `TYTO-email`, uma Cloud Function à parte; ver `docs/DEPLOY.md`).
+8. **Logs com IP** — o passo de "Cloud Run/`emailApi`" valia só enquanto o e-mail era uma Cloud Function; hoje a
+   rota `/api/email/password-reset` é só mais uma rota da `TYTO.club-API` na Railway, e os logs de acesso dela
+   caem no mesmo lugar do resto da API (ver item 9).
 9. **Outros logs de acesso** — Hostinger e Railway guardam logs de acesso com IP. Verifique no painel de cada uma a
    retenção e se é possível reduzi-la ou desligar o log de acesso.
 
