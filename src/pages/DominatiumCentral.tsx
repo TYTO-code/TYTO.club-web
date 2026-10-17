@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bell, ClipboardCheck, Landmark, Megaphone, Scale, ShieldOff } from 'lucide-react';
+import { Bell, ClipboardCheck, Landmark, Megaphone, MessageCircle, Scale, ShieldOff } from 'lucide-react';
 import PanelSections from '../components/PanelSections';
 import Navbars from '../components/navbars.tsx';
 import CommunityEventPanel from '../components/CommunityEventPanel';
@@ -9,6 +9,7 @@ import LoanApprovalQueue from '../components/dominatium/LoanApprovalQueue';
 import GlobalMintFeed from '../components/dominatium/GlobalMintFeed';
 import InstitutionalAlerts from '../components/dominatium/InstitutionalAlerts';
 import DominatiumCasesPanel from '../components/dominatium/DominatiumCasesPanel';
+import DiscordInvitePanel from '../components/dominatium/DiscordInvitePanel';
 import LedgerEntryDetailModal from '../components/modals/LedgerEntryDetailModal';
 import EconomicDisputeModal from '../components/modals/EconomicDisputeModal';
 import { useMyDominatiumWeight } from '../hooks/useCountryDominatiumWeights';
@@ -125,6 +126,12 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
                 label: 'Eventos',
                 icon: Megaphone,
                 content: uid ? <CommunityEventPanel scope="global" currentUid={uid} currentName={userData?.name ?? 'Rex'} /> : null,
+              },
+              {
+                id: 'comunidade',
+                label: 'Comunidade',
+                icon: MessageCircle,
+                content: <DiscordInvitePanel currentUid={uid} />,
               },
             ]}
           />

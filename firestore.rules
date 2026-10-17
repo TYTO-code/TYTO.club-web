@@ -1055,6 +1055,21 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Link de convite da comunidade no Discord, mostrado em /login para QUEM AINDA NÃO TEM CONTA —
+    // por isso `allow read: if true` aqui (a única exceção à régua acima: o resto de
+    // `platform_config` exige login). Não é segredo: o próprio propósito é ser compartilhado. Só o
+    // Rex em exercício define/troca (qualquer país — é um link só, da comunidade inteira). Regras
+    // múltiplas que combinam no mesmo caminho se somam (OR): isto não afrouxa o bloco genérico
+    // acima, só abre esta exceção para este documento.
+    match /platform_config/discord_invite {
+      allow read: if true;
+      allow write: if isAuthenticated() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.dominatium == true &&
+        request.resource.data.keys().hasOnly(['url', 'updatedAt', 'updatedByUid']) &&
+        request.resource.data.url is string &&
+        request.resource.data.url.matches('^https://(discord\\.gg|discord\\.com/invite)/.+');
+    }
+
     // Mandato de Voto — o Conselho instrui o Rex antes de uma votação do Dominatium
     // (`CARTA_INSTITUCIONAL.md` Art. II). A deliberação acontece fora do app; isto só registra o
     // resultado. Leitura restrita ao autor e ao Rex do próprio país — nunca isAdmin() aqui, porque
