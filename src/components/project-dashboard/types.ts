@@ -15,9 +15,12 @@ export interface ProjectClient {
   createdAt?: unknown;
 }
 
+export type DashboardCardGroup = 'financial' | 'delivery' | 'team';
+
 export interface DashboardCard {
   title: string;
   val: string;
   change: string;
   up: boolean;
+  group: DashboardCardGroup;
 }
