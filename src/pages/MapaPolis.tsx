@@ -190,11 +190,14 @@ export default function MapaPolisPage() {
               />
             )}
             {activity.length > 0 && (
-              <section aria-label="Atividade" className="px-4 pt-4">
-                <h2 className="pb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">Atividade</h2>
-                <ul className="space-y-1 text-xs text-slate-300">
+              // Só para teclado/leitor de tela: o canvas é uma imagem, então é o único jeito de quem
+              // não enxerga o globo saber que um efeito (desafio, missão concluída...) aconteceu.
+              // Quem vê o mapa já percebe isso pelo efeito visual — por isso some da tela.
+              <section aria-label="Atividade" className="sr-only">
+                <h2>Atividade</h2>
+                <ul>
                   {activity.map((a) => (
-                    <li key={a.id} className="truncate">{a.text}</li>
+                    <li key={a.id}>{a.text}</li>
                   ))}
                 </ul>
               </section>
