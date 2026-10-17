@@ -153,26 +153,6 @@ export function arcPoints(a: Vec3, b: Vec3, steps = 24, lift = 0.12): Vec3[] {
   return points;
 }
 
-/** Liga cada ponto aos `k` mais próximos (sem repetir arestas): a "rede" desenhada entre as Pólis. */
-export function nearestEdges(vectors: Vec3[], k = 2): Array<[number, number]> {
-  const seen = new Set<string>();
-  const edges: Array<[number, number]> = [];
-  vectors.forEach((from, i) => {
-    vectors
-      .map((to, j) => ({ j, d: j === i ? Infinity : from.x * to.x + from.y * to.y + from.z * to.z }))
-      .filter((item) => item.j !== i)
-      .sort((p, q) => q.d - p.d)
-      .slice(0, k)
-      .forEach(({ j }) => {
-        const key = i < j ? `${i}-${j}` : `${j}-${i}`;
-        if (seen.has(key)) return;
-        seen.add(key);
-        edges.push([Math.min(i, j), Math.max(i, j)]);
-      });
-  });
-  return edges;
-}
-
 /** Índice do ponto visível mais próximo do cursor, dentro de `maxDistance` px (ou -1). */
 export function hitTest(points: ScreenPoint[], px: number, py: number, maxDistance: number): number {
   let best = -1;

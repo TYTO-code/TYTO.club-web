@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { drawEffect, type FxView } from './fx';
 import { igniteEffects, pieSegments, type MapClient, type TeamCity, type TerritoryBlob } from '../../utils/mapTeams';
 import { activeEffects, type GeoPoint, type MapEffect } from '../../utils/mapFx';
-import { arcPoints, hitTest, landDots, nearestEdges, project, rotate, shortestLngDelta, toVec, type ScreenPoint } from '../../utils/globe';
+import { arcPoints, hitTest, landDots, project, rotate, shortestLngDelta, toVec, type ScreenPoint } from '../../utils/globe';
 
 export interface GlobeMarker {
   id: string;
@@ -35,15 +35,14 @@ const AMBER = '255, 190, 40';
 const CYAN = '120, 220, 255';
 
 /**
- * Globo de pontos (canvas 2D, sem biblioteca): continentes pontilhados, Pólis como pontos que pulsam,
- * rede de arcos entre as mais próximas. Arrastar gira; solto, gira devagar sozinho (menos com
- * `prefers-reduced-motion`); clicar numa Pólis centraliza nela.
+ * Globo de pontos (canvas 2D, sem biblioteca): continentes pontilhados, Pólis como pontos que pulsam.
+ * Arrastar gira; solto, gira devagar sozinho (menos com `prefers-reduced-motion`); clicar numa Pólis
+ * centraliza nela.
  */
 export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, onSelect, ariaLabel, effects = [], teamCities, territory, clients }: PolisGlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dots = useMemo(() => landDots(1.5), []);
   const vectors = useMemo(() => markers.map((m) => toVec(m.lat, m.lng)), [markers]);
-  const edges = useMemo(() => nearestEdges(vectors, 2), [vectors]);
 
   // Estado de animação fora do React: o laço de desenho lê daqui sem re-renderizar.
   const state = useRef({
@@ -58,11 +57,11 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
     screen: [] as ScreenPoint[],
     zoom: 1,
   });
-  const live = useRef({ markers, selectedId, hoveredId, vectors, edges, effects, teamCities, territory, clients });
+  const live = useRef({ markers, selectedId, hoveredId, vectors, effects, teamCities, territory, clients });
 
   useEffect(() => {
-    live.current = { markers, selectedId, hoveredId, vectors, edges, effects, teamCities, territory, clients };
-  }, [markers, selectedId, hoveredId, vectors, edges, effects, teamCities, territory, clients]);
+    live.current = { markers, selectedId, hoveredId, vectors, effects, teamCities, territory, clients };
+  }, [markers, selectedId, hoveredId, vectors, effects, teamCities, territory, clients]);
 
   // Centraliza na Pólis selecionada.
   useEffect(() => {
@@ -96,7 +95,7 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
 
     const draw = (now: number) => {
       const s = state.current;
-      const { markers: ms, selectedId: sel, hoveredId: hov, vectors: vs, edges: es, effects: fx, teamCities: teams, territory: manchas, clients: teamClients } = live.current;
+      const { markers: ms, selectedId: sel, hoveredId: hov, vectors: vs, effects: fx, teamCities: teams, territory: manchas, clients: teamClients } = live.current;
 
       // Movimento: voo até a Pólis > arrasto > giro lento.
       if (s.fly) {
@@ -152,29 +151,6 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
           ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
           ctx.fillRect(x - 0.5, y - 0.5, 1, 1);
         }
-      }
-
-      // Rede entre as Pólis.
-      ctx.lineWidth = 1;
-      for (const [a, b] of es) {
-        const va = vs[a];
-        const vb = vs[b];
-        if (!va || !vb) continue;
-        const points = arcPoints(va, vb, 20, 0.14).map((p) => rotate(p, s.lat, s.lng));
-        ctx.beginPath();
-        let pen = false;
-        for (const p of points) {
-          if (p.z <= 0) {
-            pen = false;
-            continue;
-          }
-          const sp = project(p, cx, cy, radius);
-          if (!pen) ctx.moveTo(sp.x, sp.y);
-          else ctx.lineTo(sp.x, sp.y);
-          pen = true;
-        }
-        ctx.strokeStyle = `rgba(${AMBER}, 0.35)`;
-        ctx.stroke();
       }
 
       // Pólis.

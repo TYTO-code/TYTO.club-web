@@ -7,7 +7,6 @@ import {
   hitTest,
   isLand,
   landDots,
-  nearestEdges,
   polisCoordinates,
   project,
   rotate,
@@ -87,7 +86,7 @@ describe('polisCoordinates', () => {
   });
 });
 
-describe('arcos e rede', () => {
+describe('arcos', () => {
   it('o arco começa e termina nos pontos e sobe no meio', () => {
     const a = toVec(0, 0);
     const b = toVec(0, 90);
@@ -99,11 +98,6 @@ describe('arcos e rede', () => {
   it('dois pontos iguais não geram NaN', () => {
     const arc = arcPoints(toVec(10, 10), toVec(10, 10), 4);
     expect(arc.every((p) => Number.isFinite(p.x + p.y + p.z))).toBe(true);
-  });
-  it('liga cada ponto aos mais próximos, sem arestas repetidas', () => {
-    const edges = nearestEdges([toVec(0, 0), toVec(0, 5), toVec(0, 10), toVec(0, 120)], 1);
-    expect(new Set(edges.map((e) => e.join('-'))).size).toBe(edges.length);
-    expect(edges).toContainEqual([0, 1]);
   });
 });
 
