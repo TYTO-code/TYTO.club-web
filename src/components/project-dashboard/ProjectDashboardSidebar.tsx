@@ -1,10 +1,12 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import {
   LayoutDashboard,
   Briefcase,
   Users,
   Award,
   Kanban,
+  Search,
   ShoppingCart,
 } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -52,6 +54,16 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange, userNa
               </button>
             );
           })}
+
+          {/* Cadastro do perfil de busca de leads (Mercúrio) mora na página /leads, não aqui dentro —
+              link, não aba interna, pra não duplicar aquela tela. */}
+          <Link
+            to="/leads"
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-xs font-mono tracking-wide uppercase transition-all text-slate-400 hover:text-slate-100 hover:bg-white/5 border border-transparent"
+          >
+            <Search className="w-4 h-4 text-slate-400" />
+            Leads (Mercúrio)
+          </Link>
         </nav>
       </div>
 

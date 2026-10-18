@@ -1,6 +1,7 @@
 import ProjectMapClients from './ProjectMapClients';
 import React from 'react';
-import { Plus, Clock, UserMinus, Trash2, Loader2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Plus, Clock, Search, UserMinus, Trash2, Loader2 } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
 import ProjectSellersPanel from './ProjectSellersPanel';
 
@@ -290,6 +291,17 @@ export default function ProjectDashboardTabs({
             {t.projectDashboard.businessAccessDenied}
           </div>
         ) : (
+          <>
+            <Link
+              to="/leads"
+              className="flex items-center gap-3 p-4 rounded-xl border border-violet-500/20 bg-violet-500/5 hover:border-violet-500/40 hover:bg-violet-500/10 transition-colors"
+            >
+              <Search className="w-4 h-4 text-violet-300 shrink-0" />
+              <span className="text-xs text-slate-300">
+                <span className="font-bold text-white">Procurando leads pra esse projeto?</span> Cadastre um perfil de busca (setor, porte,
+                região) pro Mercúrio prospectar — em <span className="text-violet-300 underline">Leads → Perfis de busca</span>.
+              </span>
+            </Link>
           <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_0.9fr] gap-6">
             <form onSubmit={handleCreateClient} className="p-6 space-y-4 cmd-card">
               <div className="flex items-center gap-2 text-sm font-bold text-white uppercase tracking-wider">
@@ -425,6 +437,7 @@ export default function ProjectDashboardTabs({
             </div>
             {isProjectLeader && <ProjectMapClients projectId={activeProjectId} projectTitle={activeProjectTitle} uid={currentUserUid} />}
           </div>
+          </>
         )}
       </div>
     );
