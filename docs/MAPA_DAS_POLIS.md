@@ -71,6 +71,13 @@ type MapEffect =
   **nunca nome de pessoa ou de cliente**. O navegador só lê (membros).
 - **Conexão de desafio:** liga a cidade da Pólis de um membro à cidade da Pólis do outro (só quando são Pólis
   diferentes); a luz percorre o arco em laço até o desafio ser finalizado.
+- **Linha de reino (dourada):** cada Pólis liga **só às duas Pólis mais próximas** do mesmo reino (Colônia conta
+  junto da Metrópole) — não é um clique completo, fica mais limpo com reinos grandes (`reinoEdges`, `globe.ts`).
+  Sem reino, ou reino com uma única Pólis, fica sem linha. Cor âmbar/dourada, fixa (sem animação).
+- **Transferência de Dracmas (lampejo):** espessura do traço e do rastro de luz crescem com `sizeTier` (1–4),
+  uma **faixa** do valor transferido, não o valor exato — o valor de uma transferência específica é dado
+  individual demais pro mapa (ver §7). A faixa é calculada no servidor (`transferSizeTier`,
+  `TYTO.club-API/src/domain/mapEvents.ts`) e viaja no próprio documento `map_transfers`.
 
 ## 5. Camada de equipes (clientes por cidade)
 

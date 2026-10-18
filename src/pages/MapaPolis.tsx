@@ -80,9 +80,10 @@ export default function MapaPolisPage() {
       computeReinoEdges(
         locatedWithCoords.map((row) => {
           const code = row.polis.countryCode;
-          if (!code) return { id: row.polis.id, reino: null };
+          const base = { id: row.polis.id, lat: row.coords!.lat, lng: row.coords!.lng };
+          if (!code) return { ...base, reino: null };
           const status = reinoStatuses[code];
-          return { id: row.polis.id, reino: status?.isColonia ? status.metropoleCountryCode : code };
+          return { ...base, reino: status?.isColonia ? status.metropoleCountryCode : code };
         })
       ),
     [locatedWithCoords, reinoStatuses]

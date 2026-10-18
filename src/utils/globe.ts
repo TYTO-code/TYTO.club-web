@@ -133,15 +133,26 @@ export function polisCoordinates(polis: LocatablePolis): { lat: number; lng: num
 
 export interface ReinoPoint {
   id: string;
+  lat: number;
+  lng: number;
   /** Reino efetivo da Pólis — o próprio país se pleno, ou o da Metrópole se for Colônia
    * (`useReinoStatus`); `null`/ausente se a Pólis não tem país definido. */
   reino: string | null | undefined;
 }
 
+/** Distância angular (radianos) entre dois pontos na esfera — quanto menor, mais perto. */
+function angularDistance(a: ReinoPoint, b: ReinoPoint): number {
+  const va = toVec(a.lat, a.lng);
+  const vb = toVec(b.lat, b.lng);
+  const dot = Math.max(-1, Math.min(1, va.x * vb.x + va.y * vb.y + va.z * vb.z));
+  return Math.acos(dot);
+}
+
 /**
- * Pares de índices (posição no array de entrada) de Pólis do mesmo reino — liga todas entre si
- * dentro do grupo (clique), não só as mais próximas. Colônia conta junto da Metrópole (mesmo
- * reino). Sem reino, ou reino com uma única Pólis, fica de fora (sem par).
+ * Pares de índices (posição no array de entrada) de Pólis do mesmo reino — cada Pólis liga só às
+ * duas mais próximas do grupo (não é um clique: fica mais limpo visualmente com reinos grandes).
+ * Colônia conta junto da Metrópole (mesmo reino). Sem reino, ou reino com uma única Pólis, fica de
+ * fora (sem par); com exatamente duas, a única aresta possível aparece uma vez só.
  */
 export function reinoEdges(points: ReinoPoint[]): Array<[number, number]> {
   const byReino = new Map<string, number[]>();
@@ -152,11 +163,22 @@ export function reinoEdges(points: ReinoPoint[]): Array<[number, number]> {
     byReino.set(point.reino, indices);
   });
 
+  const edgeKeys = new Set<string>();
   const edges: Array<[number, number]> = [];
   for (const indices of byReino.values()) {
     if (indices.length < 2) continue;
-    for (let a = 0; a < indices.length; a++) {
-      for (let b = a + 1; b < indices.length; b++) edges.push([indices[a], indices[b]]);
+    for (const index of indices) {
+      const nearest = indices
+        .filter((other) => other !== index)
+        .sort((x, y) => angularDistance(points[index], points[x]) - angularDistance(points[index], points[y]))
+        .slice(0, 2);
+
+      for (const other of nearest) {
+        const key = index < other ? `${index}:${other}` : `${other}:${index}`;
+        if (edgeKeys.has(key)) continue;
+        edgeKeys.add(key);
+        edges.push(index < other ? [index, other] : [other, index]);
+      }
     }
   }
   return edges;

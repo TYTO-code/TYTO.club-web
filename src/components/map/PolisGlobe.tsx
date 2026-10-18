@@ -38,7 +38,7 @@ interface PolisGlobeProps {
 
 const AMBER = '255, 190, 40';
 const CYAN = '120, 220, 255';
-const REINO_LINE = '150, 190, 255';
+const REINO_LINE = '245, 196, 92';
 const ZOOM_MIN = 0.7;
 const ZOOM_MAX = 4;
 
@@ -167,10 +167,10 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
       const screen: ScreenPoint[] = vs.map((v) => project(rotate(v, s.lat, s.lng), cx, cy, radius));
       s.screen = screen;
 
-      // Reino: linha estática ligando Pólis do mesmo reino (Colônia junto da Metrópole) — mostra a
-      // estrutura real do território, não proximidade geográfica (ver `reinoEdges`, globe.ts).
+      // Reino: linha dourada estática ligando cada Pólis às duas mais próximas do mesmo reino
+      // (Colônia junto da Metrópole) — ver `reinoEdges`, globe.ts.
       if (ligacoes && ligacoes.length > 0) {
-        ctx.strokeStyle = `rgba(${REINO_LINE}, 0.22)`;
+        ctx.strokeStyle = `rgba(${REINO_LINE}, 0.3)`;
         ctx.lineWidth = 1;
         for (const [ia, ib] of ligacoes) {
           const va = vs[ia];
