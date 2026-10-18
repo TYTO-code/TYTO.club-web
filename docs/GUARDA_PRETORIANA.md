@@ -22,14 +22,13 @@ já foi decidido ou de protocolos de segurança já ratificados.
 competência comprovada em segurança de aplicação, de infraestrutura ou resposta a incidente, ou
 colaboradores externos contratados especificamente para o papel.
 
-**§2º.** A indicação para integrar a Guarda cabe ao Conselho Régio do reino do indicado; a
-nomeação só se completa com a ratificação do Dominatium no registro central. Esta ratificação é um
-ato administrativo de registro — não uma votação, não uma decisão de "avocação e julgamento de
-caso" (`CARTA_INSTITUCIONAL.md` Art. II) — de modo que nenhum reino mantenha força de segurança não
-registrada.
+**§2º.** A nomeação para integrar a Guarda cabe só ao Rex (Dominatium) do reino do nomeado,
+diretamente, pelo seu painel na Central do Rex — sem indicação do Conselho Régio nem etapa de
+ratificação em separado. De modo que nenhum reino mantenha força de segurança não registrada, a
+nomeação já nasce no registro central.
 
-**§3º.** A destituição de um membro da Guarda cabe ao Conselho que o nomeou, a qualquer momento,
-ou ao Dominatium, por avocação, em caso de abuso ou incompetência técnica comprovada.
+**§3º.** A destituição de um membro da Guarda cabe só ao Rex que o nomeou, a qualquer momento —
+inclusive por abuso ou incompetência técnica comprovada.
 
 ## Artigo 3 — Responsabilidades
 

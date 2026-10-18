@@ -57,7 +57,6 @@ export default function MembersPage() {
   const [nationalityInput, setNationalityInput] = useState('');
   const [countryCodeInput, setCountryCodeInput] = useState('');
   const [polisIdInput, setPolisIdInput] = useState('');
-  const [duxVecturiumInput, setDuxVecturiumInput] = useState(false);
   const [conselheiroInput, setConselheiroInput] = useState(false);
   const [rexInput, setRexInput] = useState(false);
   const [researchFieldInput, setResearchFieldInput] = useState('');
@@ -168,7 +167,6 @@ export default function MembersPage() {
         nationality: nationalityInput.trim(),
         countryCode: normalizedCountryCode,
         polisId: polisIdInput || null,
-        duxVecturium: duxVecturiumInput,
         researchField: researchFieldInput || null,
       });
 
@@ -207,7 +205,6 @@ export default function MembersPage() {
     setNationalityInput(member.nationality || '');
     setCountryCodeInput(member.countryCode || '');
     setPolisIdInput(member.polisId || '');
-    setDuxVecturiumInput(member.duxVecturium || false);
     setConselheiroInput(member.conselheiro || false);
     setRexInput(member.dominatium || false);
     setResearchFieldInput(member.researchField || '');
@@ -749,16 +746,9 @@ export default function MembersPage() {
                 </select>
               </div>
 
-              <label className="flex items-center gap-2.5 text-xs text-slate-300 font-mono cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={duxVecturiumInput}
-                  onChange={(e) => setDuxVecturiumInput(e.target.checked)}
-                  disabled={isSaving}
-                  className="w-4 h-4 rounded border-white/20 bg-slate-900/80 accent-cyan-500"
-                />
-                Dux Vecturium (pode registrar mentorias, Art. VI)
-              </label>
+              <p className="text-[11px] text-slate-500 font-mono">
+                Dux Vecturium agora é nomeado só pelo Rex, na Central do Rex (Art. VI) — não mais por aqui.
+              </p>
 
               <label className="flex items-center gap-2.5 text-xs text-slate-300 font-mono cursor-pointer select-none">
                 <input

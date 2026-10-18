@@ -57,8 +57,8 @@ encerramento — impeachment, exclusão por encolhimento, ou renúncia —, nos 
 direto dos membros do reino e sujeito à aprovação do Dominatium. Candidato reprovado pelo Dominatium
 fica impedido de se candidatar a qualquer eleição por 3 meses.
 
-**§8º.** O Conselho indica membros para a Guarda Pretoriana do reino, sujeitos a ratificação do
-Dominatium no registro central (`docs/GUARDA_PRETORIANA.md`).
+**§8º.** Só o Rex (Dominatium) do reino nomeia e destitui membros da Guarda Pretoriana, direto, no
+registro central — sem indicação do Conselho nem ratificação em separado (`docs/GUARDA_PRETORIANA.md`).
 
 **§9º.** Nenhum Conselheiro vota sobre a própria exclusão ou impeachment, nem em eleição de Tribuno
 na qual seja candidato.

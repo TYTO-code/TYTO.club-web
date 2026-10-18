@@ -151,10 +151,19 @@ service cloud.firestore {
         get(/databases/$(database)/documents/polis/$(resource.data.polisId)).data.tribunoUid == request.auth.uid;
     }
 
+    // Dux Vecturium (Carta Institucional, Art. VI) — mudança institucional: antes qualquer admin
+    // (Conselho Régio) concedia pelos cards de membros; agora só o Rex (Dominatium) do reino do
+    // membro, pelo seu painel na Central do Rex, e numa escrita que toca só este campo.
+    function touchesDuxField() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasAny(['duxVecturium']);
+    }
+
     match /users/{userId} {
       allow read: if isAuthenticated();
       allow create: if isAdmin() || (isAuthenticated() && request.auth.uid == userId && hasOnlyAllowedFieldsOnCreate());
-      allow update: if isAdmin() ||
+      allow update: if (isAdmin() && !touchesDuxField()) ||
+        (touchesDuxField() && isDominatiumFor(resource.data.countryCode) &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['duxVecturium'])) ||
         (isAuthenticated() && request.auth.uid == userId && isOnlySelfEditableUserFields() && suspendedTransitionOk()) ||
         isTribunoCreditingOwnPolisLeader(userId);
       allow delete: if isAdmin();
@@ -874,11 +883,14 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Guarda Pretoriana (`docs/GUARDA_PRETORIANA.md`) — composição e acionamento.
+    // Guarda Pretoriana (`docs/GUARDA_PRETORIANA.md`) — composição e acionamento. Mudança
+    // institucional (Art. VII): só o Rex (Dominatium) do reino nomeia e destitui, direto — sem
+    // indicação do Conselho nem ratificação em separado.
     match /guarda_pretoriana_members/{memberId} {
       allow read: if isAuthenticated();
-      allow create: if isAdmin() && request.resource.data.nominatedByUid == request.auth.uid && request.resource.data.status == 'pending_ratification';
-      allow update: if isAdmin();
+      allow create: if isDominatiumFor(request.resource.data.countryCode) &&
+        request.resource.data.nominatedByUid == request.auth.uid && request.resource.data.status == 'active';
+      allow update: if isDominatiumFor(resource.data.countryCode);
       allow delete: if false;
     }
 

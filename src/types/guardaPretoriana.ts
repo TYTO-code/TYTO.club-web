@@ -1,18 +1,17 @@
 /** Guarda Pretoriana — corpo técnico de cibersegurança (`docs/GUARDA_PRETORIANA.md`). */
 
-export type GuardaMemberStatus = 'pending_ratification' | 'active' | 'removed';
+export type GuardaMemberStatus = 'active' | 'removed';
 
 export interface GuardaMember {
   id: string;
   uid: string;
   name: string;
   countryCode: string;
+  /** Quem nomeou — desde a mudança institucional (Art. VII), sempre o Rex (Dominatium) do reino. */
   nominatedByUid: string;
   nominatedByName: string;
   status: GuardaMemberStatus;
   createdAt?: unknown;
-  ratifiedByUid?: string;
-  ratifiedAt?: unknown;
   removedByUid?: string;
   removedAt?: unknown;
   removedReason?: string;

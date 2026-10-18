@@ -647,7 +647,7 @@ de missões — atua onde quer que haja um membro disposto a aceitar orientaçã
 ### Elegibilidade
 
 O Dominatium fixa, como política global (Art. II), a patente mínima exigida para a concessão da
-condição de Dux Vecturium. Cada Conselho Régio pode exigir critério adicional — de patente ou de
+condição de Dux Vecturium. O Rex de cada reino pode exigir critério adicional — de patente ou de
 reconhecimento — acima desse piso, mas nunca abaixo dele.
 
 ### Fluxo de mentoria
@@ -682,8 +682,8 @@ Dux Vecturium:  +40% XP + 40% Dracmas da missão (adicional, não descontado do 
 - Uma mentoria fraudulenta pode ser **contestada** pelo mesmo mecanismo de disputa de conclusão de
   missão já existente na plataforma — julgada pelo Conselho Régio com jurisdição sobre a missão
   mentorada, independentemente de qual reino concedeu a condição ao Dux. Se procedente, o Dux perde
-  a recompensa de 40% obtida indevidamente, e o Conselho julgador comunica o resultado ao Conselho
-  que concedeu a condição, para que este delibere sobre eventual revogação.
+  a recompensa de 40% obtida indevidamente, e o Conselho julgador comunica o resultado ao Rex do
+  reino que concedeu a condição, para que este delibere sobre eventual revogação.
 
 ### Acúmulo com outros cargos
 
@@ -710,10 +710,10 @@ Rex.
 | Significado | "Condutor da jornada" — mentor funcional, sem território próprio. |
 | Âmbito de atuação | Qualquer missão de qualquer membro que aceite mentoria; sem limite territorial. |
 | Objetivo | Incentivar instrução ativa entre membros, recompensando quem efetivamente contribui. |
-| Quem pode ocupar | Membro que atenda à patente mínima global fixada pelo Dominatium (Art. II) e ao critério adicional, se houver, do Conselho de seu reino. |
-| Como é nomeado | Concessão do cargo pelo Conselho Régio (não é autodeclarável). |
-| Como pode ser removido | Pelo Conselho que o concedeu, a qualquer momento, ou por abuso comprovado via contestação de mentoria julgada pelo Conselho com jurisdição sobre a missão mentorada. |
-| Quem pode supervisioná-lo | O Conselho que concedeu a condição, quanto à sua manutenção; qualquer Conselho com jurisdição sobre uma missão mentorada, quanto à contestação daquela mentoria específica. |
+| Quem pode ocupar | Membro que atenda à patente mínima global fixada pelo Dominatium (Art. II) e ao critério adicional, se houver, do Rex de seu reino. |
+| Como é nomeado | Nomeação direta do Rex (Dominatium) do reino, pelo seu painel na Central do Rex — não é autodeclarável, e não passa mais pelo Conselho Régio. |
+| Como pode ser removido | Pelo Rex que o nomeou, a qualquer momento, ou por abuso comprovado via contestação de mentoria julgada pelo Conselho com jurisdição sobre a missão mentorada. |
+| Quem pode supervisioná-lo | O Rex que concedeu a condição, quanto à sua manutenção; qualquer Conselho com jurisdição sobre uma missão mentorada, quanto à contestação daquela mentoria específica. |
 | Quem ele pode nomear/remover | Ninguém — cargo sem subordinados. |
 | Poderes | Registrar-se como instrutor (com aceite do mentorado). |
 | Acúmulo com outros cargos | Livre — ver "Acúmulo com outros cargos" acima. |
@@ -752,9 +752,9 @@ Régio; é o Conselho, uma vez aprovado o pedido, quem aciona a Guarda em nome d
 | Significado | Do latim *praetoriani*: guarda de elite — aqui, elite técnica de segurança, não força política. |
 | Composição | Profissionais de cibersegurança (aplicação, infraestrutura, resposta a incidente) — membros internos com essa competência comprovada, ou colaboradores externos contratados para o papel. |
 | Objetivo | Segurança dos projetos, empresas e da comunidade da TYTO: prevenir, detectar e responder a incidentes; auditar antes que virem incidente. |
-| Quem pode integrar | Membros/colaboradores indicados pelo Conselho Régio do seu reino, sujeitos a registro central. |
-| Quem pode nomear | O Conselho Régio propõe; o Dominatium ratifica no registro central — ato administrativo de registro, não uma votação (não é "avocação e julgamento de caso", Art. II) — nenhum reino mantém uma força de segurança não-registrada. |
-| Quem pode destituir | Quem nomeou (o Conselho) a qualquer momento; ou o Dominatium, por avocação, em caso de abuso ou incompetência comprovados. |
+| Quem pode integrar | Membros/colaboradores nomeados pelo Rex (Dominatium) do seu reino, sujeitos a registro central. |
+| Quem pode nomear | Só o Rex de cada reino, diretamente, pelo seu painel na Central do Rex — sem indicação do Conselho nem etapa de ratificação separada; nenhum reino mantém uma força de segurança não-registrada. |
+| Quem pode destituir | O Rex que nomeou, a qualquer momento — inclusive por abuso ou incompetência comprovados. |
 | Quem pode solicitar atuação | Dominatium (qualquer matéria global); Conselho Régio (dentro do seu reino, inclusive em nome de uma Polis, mediante solicitação do Tribuno); qualquer projeto, empresa ou comunidade de uma Polis da TYTO pode reportar um incidente ativo diretamente à Guarda para triagem, sem depender de aprovação prévia. |
 | Quem paga pela atuação | O Conselho Régio, com Dracmas do Pote Régio — nunca do orçamento pessoal do solicitante ou da Polis. |
 | Situações que permitem intervenção | Responder a um incidente de segurança já sinalizado (vazamento, invasão, comprometimento de credencial); auditoria de segurança de um projeto/empresa antes ou depois do lançamento; proteger a integridade técnica de um processo eleitoral ou financeiro (Art. II, IV, V) contra ataque, não contra resultado indesejado; remediar vulnerabilidade já identificada; proteger a comunidade de uma Polis (canais de comunicação, dados de membros, eventos locais) — ver `docs/GUARDA_PRETORIANA.md` para o escopo detalhado. |
