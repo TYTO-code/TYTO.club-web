@@ -5,6 +5,7 @@ import Navbars from '../components/navbars.tsx';
 import CouncilCompositionPanel from '../components/council/CouncilCompositionPanel';
 import ExclusionVotingPanel from '../components/council/ExclusionVotingPanel';
 import ImpeachmentPanel from '../components/council/ImpeachmentPanel';
+import MemberRemovalVotingPanel from '../components/council/MemberRemovalVotingPanel';
 import VoteMandatePanel from '../components/council/VoteMandatePanel';
 import RexMandateDurationBanner from '../components/council/RexMandateDurationBanner';
 import MandateHistoryPanel from '../components/council/MandateHistoryPanel';
@@ -293,6 +294,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                     currentName={userData?.name}
                     isRex={isRex}
                   />
+                  <MemberRemovalVotingPanel currentUid={uid} />
                   {userData?.countryCode && uid && (
                     <VoteMandatePanel countryCode={userData.countryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} isRex={isRex} />
                   )}

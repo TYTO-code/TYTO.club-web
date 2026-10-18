@@ -10,6 +10,8 @@ const REASON_TEXT: Record<string, string> = {
     'Sua conta foi suspensa automaticamente por saldo de Dracmas negativo. Entre em contato com um administrador do Conselho para regularizar a situação e reativar o acesso.',
   loan_default:
     'Sua conta foi suspensa porque um empréstimo do Pote Nacional venceu sem saldo para a quitação. Assim que houver saldo na sua conta, o empréstimo é cobrado automaticamente e o acesso volta sozinho. Fale com um Conselheiro do seu país se precisar de ajuda.',
+  remocao_conselho:
+    'Sua conta foi removida por decisão do Conselho Régio, a pedido do Rex. Esta não é uma suspensão automática — se você acredita que houve um engano, entre em contato com um Conselheiro do seu país.',
 };
 
 export default function SuspendedScreen({ onLogout, reason }: SuspendedScreenProps) {

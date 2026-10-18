@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Bell, ClipboardCheck, Landmark, Megaphone, MessageCircle, Scale, ShieldOff, UserCog } from 'lucide-react';
+import { Ban, Bell, ClipboardCheck, Landmark, Megaphone, MessageCircle, Scale, ShieldOff, UserCog } from 'lucide-react';
 import PanelSections from '../components/PanelSections';
 import Navbars from '../components/navbars.tsx';
 import CommunityEventPanel from '../components/CommunityEventPanel';
 import MandateHeader from '../components/dominatium/MandateHeader';
 import AppointmentsPanel from '../components/dominatium/AppointmentsPanel';
+import MemberRemovalRequestPanel from '../components/dominatium/MemberRemovalRequestPanel';
 import MintApprovalQueue from '../components/dominatium/MintApprovalQueue';
 import LoanApprovalQueue from '../components/dominatium/LoanApprovalQueue';
 import GlobalMintFeed from '../components/dominatium/GlobalMintFeed';
@@ -121,6 +122,15 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
                 label: 'Nomeações',
                 icon: UserCog,
                 content: countryCode && uid ? <AppointmentsPanel countryCode={countryCode} currentUid={uid} currentName={userData?.name ?? 'Rex'} /> : null,
+              },
+              {
+                id: 'remocao',
+                label: 'Remoção de Conta',
+                icon: Ban,
+                content:
+                  countryCode && uid ? (
+                    <MemberRemovalRequestPanel countryCode={countryCode} currentUid={uid} currentName={userData?.name ?? 'Rex'} />
+                  ) : null,
               },
               {
                 id: 'contestacoes',
