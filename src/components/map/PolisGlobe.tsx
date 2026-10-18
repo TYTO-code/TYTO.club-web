@@ -33,6 +33,8 @@ interface PolisGlobeProps {
 
 const AMBER = '255, 190, 40';
 const CYAN = '120, 220, 255';
+const ZOOM_MIN = 0.7;
+const ZOOM_MAX = 4;
 
 /**
  * Globo de pontos (canvas 2D, sem biblioteca): continentes pontilhados, Pólis como pontos que pulsam.
@@ -56,6 +58,8 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
     fly: null as null | { fromLat: number; fromLng: number; toLat: number; toLng: number; start: number },
     screen: [] as ScreenPoint[],
     zoom: 1,
+    pointers: new Map<number, { x: number; y: number }>(),
+    pinch: null as null | { distance: number; zoom: number },
   });
   const live = useRef({ markers, selectedId, hoveredId, vectors, effects, teamCities, territory, clients });
 
@@ -276,17 +280,33 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
       onPointerDown={(event) => {
         const s = state.current;
         const p = local(event);
+        s.pointers.set(event.pointerId, p);
+        event.currentTarget.setPointerCapture(event.pointerId);
+        if (s.pointers.size >= 2) {
+          s.dragging = false;
+          const [a, b] = [...s.pointers.values()];
+          s.pinch = { distance: Math.hypot(a.x - b.x, a.y - b.y), zoom: s.zoom };
+          return;
+        }
         s.dragging = true;
         s.moved = 0;
         s.lastX = p.x;
         s.lastY = p.y;
         s.velocity = 0;
         s.fly = null;
-        event.currentTarget.setPointerCapture(event.pointerId);
       }}
       onPointerMove={(event) => {
         const s = state.current;
         const p = local(event);
+        if (s.pointers.has(event.pointerId)) s.pointers.set(event.pointerId, p);
+        if (s.pointers.size >= 2 && s.pinch) {
+          const [a, b] = [...s.pointers.values()];
+          const distance = Math.hypot(a.x - b.x, a.y - b.y);
+          if (s.pinch.distance > 0) {
+            s.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, (s.pinch.zoom * distance) / s.pinch.distance));
+          }
+          return;
+        }
         if (s.dragging) {
           const dx = p.x - s.lastX;
           const dy = p.y - s.lastY;
@@ -304,17 +324,28 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
       }}
       onPointerUp={(event) => {
         const s = state.current;
-        s.dragging = false;
-        if (s.moved < 5) {
-          const p = local(event);
-          const index = hitTest(s.screen, p.x, p.y, 16);
-          const marker = index >= 0 ? live.current.markers[index] : undefined;
-          if (marker) onSelect(marker.id);
+        const wasPinching = s.pointers.size >= 2;
+        s.pointers.delete(event.pointerId);
+        if (s.pointers.size < 2) s.pinch = null;
+        if (s.pointers.size === 0) {
+          s.dragging = false;
+          if (!wasPinching && s.moved < 5) {
+            const p = local(event);
+            const index = hitTest(s.screen, p.x, p.y, 16);
+            const marker = index >= 0 ? live.current.markers[index] : undefined;
+            if (marker) onSelect(marker.id);
+          }
         }
+      }}
+      onPointerCancel={(event) => {
+        const s = state.current;
+        s.pointers.delete(event.pointerId);
+        if (s.pointers.size < 2) s.pinch = null;
+        if (s.pointers.size === 0) s.dragging = false;
       }}
       onPointerLeave={() => onHover(null)}
       onWheel={(event) => {
-        state.current.zoom = Math.max(0.7, Math.min(1.6, state.current.zoom - event.deltaY * 0.001));
+        state.current.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, state.current.zoom - event.deltaY * 0.001));
       }}
     />
   );

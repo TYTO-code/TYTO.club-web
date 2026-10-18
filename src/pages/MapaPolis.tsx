@@ -173,9 +173,6 @@ export default function MapaPolisPage() {
                 </p>
               </div>
             )}
-            <p className="absolute right-3 bottom-3 hidden sm:block text-[10px] font-mono uppercase tracking-widest text-slate-600 pointer-events-none">
-              Arraste para girar · role para aproximar
-            </p>
           </section>
 
           <aside aria-label="Pólis com membros" className="rounded-xl border border-white/10 bg-white/[0.03] flex flex-col lg:h-[calc(100vh-14rem)]">
