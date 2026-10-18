@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Globe2, Loader2, MapPin, Users } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Globe2, Loader2, Maximize2, MapPin, Minimize2, Users } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import PolisGlobe, { type GlobeMarker } from '../components/map/PolisGlobe';
 import PolisCard from '../components/map/PolisCard';
@@ -8,9 +8,11 @@ import { usePolisPresence } from '../hooks/usePolisPresence';
 import { useMapEffects } from '../hooks/useMapEffects';
 import { describeEffect } from '../utils/mapFx';
 import { useMapClients } from '../hooks/useMapClients';
+import { useProjectMapColors } from '../hooks/useProjectMapColors';
 import { cityTeamBreakdown, teamLegend, territoryBlobs } from '../utils/mapTeams';
 import { COUNTRY_OPTIONS } from '../constants/countries';
-import { polisCoordinates } from '../utils/globe';
+import { polisCoordinates, reinoEdges as computeReinoEdges } from '../utils/globe';
+import { useReinoStatus } from '../hooks/useReinoStatus';
 
 function countryName(code?: string): string {
   const option = COUNTRY_OPTIONS.find((item) => item.code === code);
@@ -28,15 +30,16 @@ export default function MapaPolisPage() {
   const polisList = useMemo(() => presence.map((row) => row.polis), [presence]);
   const effects = useMapEffects(polisList);
   const { clients: mapClients } = useMapClients();
+  const teamColors = useProjectMapColors();
   /** As duas camadas ligam/desligam independentes uma da outra (nunca exclusivas entre si). */
   const [showPolis, setShowPolis] = useState(true);
   const [showTeams, setShowTeams] = useState(false);
   /** Como mostrar a camada de equipes: só a pizza por cidade, só a mancha de território, ou as duas. */
   const [clientView, setClientView] = useState<'pie' | 'territory' | 'both'>('both');
   const [hiddenTeams, setHiddenTeams] = useState<ReadonlySet<string>>(new Set());
-  const legend = useMemo(() => teamLegend(mapClients), [mapClients]);
-  const teamCities = useMemo(() => cityTeamBreakdown(mapClients, hiddenTeams), [mapClients, hiddenTeams]);
-  const territory = useMemo(() => territoryBlobs(mapClients, hiddenTeams), [mapClients, hiddenTeams]);
+  const legend = useMemo(() => teamLegend(mapClients, teamColors), [mapClients, teamColors]);
+  const teamCities = useMemo(() => cityTeamBreakdown(mapClients, hiddenTeams, teamColors), [mapClients, hiddenTeams, teamColors]);
+  const territory = useMemo(() => territoryBlobs(mapClients, hiddenTeams, teamColors), [mapClients, hiddenTeams, teamColors]);
   const toggleTeam = (teamId: string) =>
     setHiddenTeams((current) => {
       const next = new Set(current);
@@ -46,6 +49,16 @@ export default function MapaPolisPage() {
   const activity = useMemo(() => effects.map((e) => ({ id: e.id, text: describeEffect(e) })).filter((a): a is { id: string; text: string } => !!a.text).slice(0, 5), [effects]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setFullscreen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [fullscreen]);
 
   const located = useMemo(
     () =>
@@ -56,12 +69,23 @@ export default function MapaPolisPage() {
   );
 
   const maxMembers = Math.max(1, ...located.map((row) => row.members));
+  const locatedWithCoords = useMemo(() => located.filter((row) => row.coords), [located]);
   const markers: GlobeMarker[] = useMemo(
+    () => locatedWithCoords.map((row) => ({ id: row.polis.id, lat: row.coords!.lat, lng: row.coords!.lng, weight: row.members / maxMembers })),
+    [locatedWithCoords, maxMembers]
+  );
+  const { statuses: reinoStatuses } = useReinoStatus();
+  const reinoEdges = useMemo(
     () =>
-      located
-        .filter((row) => row.coords)
-        .map((row) => ({ id: row.polis.id, lat: row.coords!.lat, lng: row.coords!.lng, weight: row.members / maxMembers })),
-    [located, maxMembers]
+      computeReinoEdges(
+        locatedWithCoords.map((row) => {
+          const code = row.polis.countryCode;
+          if (!code) return { id: row.polis.id, reino: null };
+          const status = reinoStatuses[code];
+          return { id: row.polis.id, reino: status?.isColonia ? status.metropoleCountryCode : code };
+        })
+      ),
+    [locatedWithCoords, reinoStatuses]
   );
 
   const totalMembers = located.reduce((sum, row) => sum + row.members, 0);
@@ -144,8 +168,23 @@ export default function MapaPolisPage() {
         )}
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <section aria-label="Globo" className="relative h-[56vh] min-h-[340px] lg:h-[calc(100vh-14rem)] rounded-xl border border-cyan-500/15 bg-black/60 overflow-hidden">
+          <section
+            aria-label="Globo"
+            className={
+              fullscreen
+                ? 'fixed inset-0 z-50 rounded-none border-0 bg-black'
+                : 'relative h-[56vh] min-h-[340px] lg:h-[calc(100vh-14rem)] rounded-xl border border-cyan-500/15 bg-black/60 overflow-hidden'
+            }
+          >
             <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(120,220,255,0.06),transparent_65%)]" />
+            <button
+              type="button"
+              onClick={() => setFullscreen((current) => !current)}
+              aria-label={fullscreen ? 'Sair da tela cheia' : 'Ver o mapa em tela cheia'}
+              className="absolute right-3 top-3 z-10 rounded-lg border border-white/10 bg-black/70 p-2 text-slate-300 backdrop-blur hover:border-amber-500/40 hover:text-amber-300"
+            >
+              {fullscreen ? <Minimize2 className="w-4 h-4" aria-hidden="true" /> : <Maximize2 className="w-4 h-4" aria-hidden="true" />}
+            </button>
             {loading ? (
               <div role="status" className="absolute inset-0 flex items-center justify-center gap-2 text-xs font-mono text-slate-400">
                 <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> Localizando as Pólis…
@@ -161,6 +200,8 @@ export default function MapaPolisPage() {
                 teamCities={showTeams && clientView !== 'territory' ? teamCities : undefined}
                 territory={showTeams && clientView !== 'pie' ? territory : undefined}
                 clients={mapClients}
+                teamColors={teamColors}
+                reinoEdges={showPolis ? reinoEdges : undefined}
                 ariaLabel={`Globo com ${located.length} Pólis com membros, em ${countries} países. Use a lista ao lado para navegar.`}
               />
             )}

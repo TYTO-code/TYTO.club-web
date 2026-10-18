@@ -9,6 +9,7 @@ import {
   landDots,
   polisCoordinates,
   project,
+  reinoEdges,
   rotate,
   shortestLngDelta,
   toVec,
@@ -83,6 +84,33 @@ describe('polisCoordinates', () => {
   it('país sem centro conhecido não é plotado', () => {
     expect(polisCoordinates({ id: 'g', countryCode: 'GLOBAL' })).toBeNull();
     expect(polisCoordinates({ id: 'h' })).toBeNull();
+  });
+});
+
+describe('reinoEdges', () => {
+  it('liga todas as Pólis do mesmo reino entre si (clique), não só as mais próximas', () => {
+    const edges = reinoEdges([
+      { id: 'a', reino: 'BR' },
+      { id: 'b', reino: 'BR' },
+      { id: 'c', reino: 'BR' },
+    ]);
+    expect(edges.sort()).toEqual([[0, 1], [0, 2], [1, 2]].sort());
+  });
+  it('reino com uma única Pólis não gera aresta', () => {
+    expect(reinoEdges([{ id: 'a', reino: 'PT' }, { id: 'b', reino: 'BR' }])).toEqual([]);
+  });
+  it('sem reino fica de fora, mesmo com outra Pólis igual sem reino', () => {
+    expect(reinoEdges([{ id: 'a', reino: null }, { id: 'b', reino: null }])).toEqual([]);
+  });
+  it('Colônia conta junto do reino da Metrópole (mesmo grupo)', () => {
+    const edges = reinoEdges([
+      { id: 'metropole', reino: 'PT' },
+      { id: 'colonia', reino: 'PT' }, // já resolvido pelo chamador: Colônia usa o país da Metrópole
+    ]);
+    expect(edges).toEqual([[0, 1]]);
+  });
+  it('reinos diferentes não se conectam entre si', () => {
+    expect(reinoEdges([{ id: 'a', reino: 'BR' }, { id: 'b', reino: 'PT' }, { id: 'c', reino: 'BR' }])).toEqual([[0, 2]]);
   });
 });
 

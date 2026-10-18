@@ -131,6 +131,37 @@ export function polisCoordinates(polis: LocatablePolis): { lat: number; lng: num
   };
 }
 
+export interface ReinoPoint {
+  id: string;
+  /** Reino efetivo da Pólis — o próprio país se pleno, ou o da Metrópole se for Colônia
+   * (`useReinoStatus`); `null`/ausente se a Pólis não tem país definido. */
+  reino: string | null | undefined;
+}
+
+/**
+ * Pares de índices (posição no array de entrada) de Pólis do mesmo reino — liga todas entre si
+ * dentro do grupo (clique), não só as mais próximas. Colônia conta junto da Metrópole (mesmo
+ * reino). Sem reino, ou reino com uma única Pólis, fica de fora (sem par).
+ */
+export function reinoEdges(points: ReinoPoint[]): Array<[number, number]> {
+  const byReino = new Map<string, number[]>();
+  points.forEach((point, index) => {
+    if (!point.reino) return;
+    const indices = byReino.get(point.reino) ?? [];
+    indices.push(index);
+    byReino.set(point.reino, indices);
+  });
+
+  const edges: Array<[number, number]> = [];
+  for (const indices of byReino.values()) {
+    if (indices.length < 2) continue;
+    for (let a = 0; a < indices.length; a++) {
+      for (let b = a + 1; b < indices.length; b++) edges.push([indices[a], indices[b]]);
+    }
+  }
+  return edges;
+}
+
 // -- Arcos e acerto ----------------------------------------------------------------------------
 
 /** Pontos de um arco entre dois pontos da esfera, levantado no meio (`lift` = fração do raio). */

@@ -40,14 +40,21 @@ export interface PieSegment {
   end: number;
 }
 
-/** Cores distintas sobre o fundo escuro; âmbar fica das Pólis, então não está aqui. */
+/** Cores distintas sobre o fundo escuro; âmbar fica das Pólis, então não está aqui. Mesma lista
+ * oferecida ao líder do projeto pra escolher a cor do próprio time (`ProjectMapClients.tsx`). */
 export const TEAM_PALETTE = ['#22d3ee', '#a78bfa', '#34d399', '#fb7185', '#60a5fa', '#f472b6', '#a3e635', '#fb923c'] as const;
 
-/** Mesma equipe, mesma cor, sempre: função do id (hash simples), num lugar só. */
+/** Mesma equipe, mesma cor, sempre: função do id (hash simples), num lugar só — usada só quando o
+ * líder ainda não escolheu uma cor própria (`project_stats.mapColor`, ver `colors` abaixo). */
 export function teamColor(teamId: string): string {
   let hash = 0;
   for (let i = 0; i < teamId.length; i++) hash = (hash * 31 + teamId.charCodeAt(i)) >>> 0;
   return TEAM_PALETTE[hash % TEAM_PALETTE.length];
+}
+
+/** Cor efetiva de uma equipe: a escolhida pelo líder (`colors[teamId]`), senão a derivada do id. */
+export function resolveTeamColor(teamId: string, colors?: Readonly<Record<string, string>>): string {
+  return colors?.[teamId] ?? teamColor(teamId);
 }
 
 /** Duas coordenadas a ~1 km uma da outra são a mesma cidade. */
@@ -55,8 +62,13 @@ export function cityKey(lat: number, lng: number): string {
   return `${lat.toFixed(2)},${lng.toFixed(2)}`;
 }
 
-/** Clientes → cidades, cada uma com as equipes presentes (ordem estável: mais clientes, depois nome). */
-export function cityTeamBreakdown(clients: MapClient[], hiddenTeams: ReadonlySet<string> = new Set()): TeamCity[] {
+/** Clientes → cidades, cada uma com as equipes presentes (ordem estável: mais clientes, depois nome).
+ * `colors` sobrepõe a cor derivada do id com a escolhida pelo líder do projeto, por teamId. */
+export function cityTeamBreakdown(
+  clients: MapClient[],
+  hiddenTeams: ReadonlySet<string> = new Set(),
+  colors?: Readonly<Record<string, string>>
+): TeamCity[] {
   const cities = new Map<string, { city: TeamCity; byTeam: Map<string, TeamShare> }>();
   for (const client of clients) {
     if (hiddenTeams.has(client.teamId)) continue;
@@ -70,7 +82,7 @@ export function cityTeamBreakdown(clients: MapClient[], hiddenTeams: ReadonlySet
     const share = entry.byTeam.get(client.teamId);
     if (share) share.clients += 1;
     else {
-      const created: TeamShare = { teamId: client.teamId, teamName: client.teamName, color: teamColor(client.teamId), clients: 1 };
+      const created: TeamShare = { teamId: client.teamId, teamName: client.teamName, color: resolveTeamColor(client.teamId, colors), clients: 1 };
       entry.byTeam.set(client.teamId, created);
       entry.city.teams.push(created);
     }
@@ -90,7 +102,10 @@ export function pieSegments(teams: Pick<TeamShare, 'teamId' | 'color'>[]): PieSe
 }
 
 /** Equipes que aparecem no mapa, para a legenda (com nº de cidades), em ordem estável. */
-export function teamLegend(clients: MapClient[]): Array<{ teamId: string; teamName: string; color: string; cities: number }> {
+export function teamLegend(
+  clients: MapClient[],
+  colors?: Readonly<Record<string, string>>
+): Array<{ teamId: string; teamName: string; color: string; cities: number }> {
   const byTeam = new Map<string, { teamName: string; cities: Set<string> }>();
   for (const client of clients) {
     const entry = byTeam.get(client.teamId) ?? { teamName: client.teamName, cities: new Set<string>() };
@@ -98,15 +113,15 @@ export function teamLegend(clients: MapClient[]): Array<{ teamId: string; teamNa
     byTeam.set(client.teamId, entry);
   }
   return [...byTeam.entries()]
-    .map(([teamId, { teamName, cities }]) => ({ teamId, teamName, color: teamColor(teamId), cities: cities.size }))
+    .map(([teamId, { teamName, cities }]) => ({ teamId, teamName, color: resolveTeamColor(teamId, colors), cities: cities.size }))
     .sort((a, b) => b.cities - a.cities || a.teamName.localeCompare(b.teamName));
 }
 
 /** Clientes registrados há pouco acendem o ponto na cor da equipe (só quem está com o mapa aberto vê). */
-export function igniteEffects(clients: MapClient[], now: number): IgniteEffect[] {
+export function igniteEffects(clients: MapClient[], now: number, colors?: Readonly<Record<string, string>>): IgniteEffect[] {
   return clients
     .filter((client) => client.createdAt !== undefined && now - client.createdAt >= 0 && now - client.createdAt < IGNITE_MS)
-    .map((client) => ({ kind: 'ignite', id: `ignite_${client.id}`, at: { lat: client.lat, lng: client.lng }, startedAt: client.createdAt!, color: teamColor(client.teamId) }));
+    .map((client) => ({ kind: 'ignite', id: `ignite_${client.id}`, at: { lat: client.lat, lng: client.lng }, startedAt: client.createdAt!, color: resolveTeamColor(client.teamId, colors) }));
 }
 
 /**
@@ -144,8 +159,12 @@ function distanciaAngularGraus(a: GeoPoint, b: GeoPoint): number {
  * cluster de cidades próximas da mesma equipe fica mais forte que uma cidade isolada com o mesmo total
  * de clientes.
  */
-export function territoryBlobs(clients: MapClient[], hiddenTeams: ReadonlySet<string> = new Set()): TerritoryBlob[] {
-  const cidades = cityTeamBreakdown(clients, hiddenTeams);
+export function territoryBlobs(
+  clients: MapClient[],
+  hiddenTeams: ReadonlySet<string> = new Set(),
+  colors?: Readonly<Record<string, string>>
+): TerritoryBlob[] {
+  const cidades = cityTeamBreakdown(clients, hiddenTeams, colors);
 
   const pontosPorEquipe = new Map<string, Array<GeoPoint & { clients: number }>>();
   for (const cidade of cidades) {
