@@ -15,10 +15,11 @@ export type SoundName =
   | 'scan'
   | 'powerup'
   | 'coin'
-  | 'boot';
+  | 'boot'
+  | 'type';
 
 export const SOUND_NAMES: SoundName[] = [
-  'hover', 'click', 'open', 'close', 'success', 'error', 'warning', 'notify', 'scan', 'powerup', 'coin', 'boot',
+  'hover', 'click', 'open', 'close', 'success', 'error', 'warning', 'notify', 'scan', 'powerup', 'coin', 'boot', 'type',
 ];
 
 /** Receita sintetizada: monta o grafo de áudio em `out` a partir do instante `t0`. Devolve a duração (s). */
@@ -53,4 +54,5 @@ export const SOUND_LABELS: Record<SoundName, { label: string; description: strin
   powerup: { label: 'Power-up', description: 'Conquista e subida de patente' },
   coin: { label: 'Dracmas', description: 'Recebeu ou gastou Dracmas' },
   boot: { label: 'Sistema online', description: 'Login concluído' },
+  type: { label: 'Digitação', description: 'Ao digitar em campos de texto' },
 };

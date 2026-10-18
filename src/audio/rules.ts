@@ -1,7 +1,7 @@
 import { SOUND_NAMES, type SoundName } from './types';
 
 /** Sons "de interface": os que disparam o tempo todo e o usuário pode querer silenciar à parte. */
-export const INTERFACE_SOUNDS: SoundName[] = ['hover', 'click', 'open', 'close'];
+export const INTERFACE_SOUNDS: SoundName[] = ['hover', 'click', 'open', 'close', 'type'];
 
 export interface PlayPreferences {
   enabled: boolean;

@@ -51,7 +51,7 @@ class SoundManager {
   private lastPlayed = new Map<SoundName, number>();
   private buffers = new Map<string, Promise<AudioBuffer | null>>();
   /** Intervalo mínimo entre dois sons iguais (ms) — evita rajadas ao varrer o mouse pela tela. */
-  private static MIN_GAP: Partial<Record<SoundName, number>> = { hover: 70, click: 40, open: 120, close: 120, notify: 400 };
+  private static MIN_GAP: Partial<Record<SoundName, number>> = { hover: 70, click: 40, open: 120, close: 120, notify: 400, type: 28 };
 
   getSettings(): SoundSettings {
     return this.settings;

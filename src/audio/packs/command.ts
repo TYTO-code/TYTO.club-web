@@ -91,6 +91,15 @@ export const COMMAND_PACK: SoundPack = {
       return 0.3;
     },
 
+    type: (ctx, out, t) => {
+      // Tecla futurista: bipe curto e seco, com leve variação de tom a cada toque (nunca o mesmo
+      // som duas vezes seguidas) pra não cansar numa digitação longa.
+      const freq = 2600 + Math.random() * 900;
+      tone(ctx, out, t, { type: 'square', from: freq, to: freq * 0.82, dur: 0.028, gain: 0.045, lowpass: 6000 });
+      sweepNoise(ctx, out, t, { dur: 0.015, from: 7000, to: 4000, gain: 0.02, q: 2 });
+      return 0.03;
+    },
+
     boot: (ctx, out, t) => {
       const bus = ctx.createGain();
       bus.connect(out);
