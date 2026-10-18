@@ -3,7 +3,7 @@ export type StatementVisualType = 'REWARD' | 'TRANSFER' | 'TAX' | 'BURN' | 'MINT
 export type StatementCategory = 'receita' | 'despesa' | 'investimento';
 
 export interface StatementAuditLink {
-  kind: 'mission' | 'dispute' | 'marketplace' | 'loan' | 'project_sale' | 'guarda_pretoriana';
+  kind: 'mission' | 'dispute' | 'marketplace' | 'loan' | 'project_sale' | 'guarda_pretoriana' | 'member_removal';
   id: string;
   /** Usado quando o documento original (ex.: `missions/{id}`) não puder ser
    * relido ao vivo — o card já carrega o suficiente pra "auditar" sozinho. */

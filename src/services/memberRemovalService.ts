@@ -1,8 +1,11 @@
-import { addDoc, collection, doc, getDoc, getDocs, query, runTransaction, serverTimestamp, Timestamp, where } from 'firebase/firestore';
+import { addDoc, collection, doc, getDoc, getDocs, increment, query, runTransaction, serverTimestamp, Timestamp, where } from 'firebase/firestore';
 import { db } from './firebase';
 import { createNotificationsForUsers } from './notificationService';
 import { closeMandate } from './mandateService';
+import { readLedgerMeta, writeLedgerEntry } from './ledgerService';
+import { potAccountId } from '../types/ledger';
 import { addDays } from '../utils/loanEngine';
+import { formatDracmas } from '../utils/dracmas';
 import type { MemberRemovalRequest, MemberRemovalResolution, MemberRemovalVote } from '../types/memberRemovalRequest';
 
 const VOTE_WINDOW_DAYS = 7;
@@ -70,7 +73,7 @@ interface SettleOutcome {
   resolution?: MemberRemovalResolution;
 }
 
-async function settleMemberRemoval(requestId: string): Promise<SettleOutcome> {
+async function settleMemberRemoval(requestId: string, triggeredByUid?: string): Promise<SettleOutcome> {
   const ref = doc(db, 'member_removal_requests', requestId);
 
   const outcome = await runTransaction(db, async (transaction) => {
@@ -99,18 +102,46 @@ async function settleMemberRemoval(requestId: string): Promise<SettleOutcome> {
 
     if (!resolution) return { resolved: false };
 
-    transaction.update(ref, { status: 'resolved', resolution, resolvedAt: serverTimestamp() });
-
+    // Dracmas da conta removida não somem nem ficam retidos — vão pro Pote Régio do mesmo reino
+    // que decidiu a remoção, mesmo destino que o principal de um empréstimo quitado
+    // (`nationalLoanService.ts`).
+    let transferredDracmas = 0;
     if (resolution === 'removido') {
-      transaction.update(doc(db, 'users', request.targetUid), {
+      const targetRef = doc(db, 'users', request.targetUid);
+      const targetSnap = await transaction.get(targetRef);
+      const targetBalance = (targetSnap.data()?.dracmas as number | undefined) ?? 0;
+
+      if (targetBalance > 0) {
+        transferredDracmas = targetBalance;
+        const ledgerMeta = await readLedgerMeta(transaction);
+        writeLedgerEntry(transaction, ledgerMeta, {
+          type: 'TRANSFER',
+          origin: request.targetUid,
+          destination: potAccountId(request.countryCode),
+          amount: targetBalance,
+          reason: `Remoção de conta decidida pelo Conselho: ${request.reason}`,
+          authorizedBy: triggeredByUid ?? request.requestedByUid,
+          sourceRef: { type: 'member_removal', id: requestId },
+        });
+        transaction.set(
+          doc(db, 'national_pots', request.countryCode),
+          { countryCode: request.countryCode, balance: increment(targetBalance), updatedAt: serverTimestamp() },
+          { merge: true }
+        );
+      }
+
+      transaction.update(targetRef, {
         suspended: true,
         suspendedAt: serverTimestamp(),
         suspendedReason: 'remocao_conselho',
         conselheiro: false,
         admin: false,
         dominatium: false,
+        ...(transferredDracmas > 0 ? { dracmas: increment(-transferredDracmas) } : {}),
       });
     }
+
+    transaction.update(ref, { status: 'resolved', resolution, resolvedAt: serverTimestamp() });
 
     return {
       resolved: true,
@@ -118,11 +149,17 @@ async function settleMemberRemoval(requestId: string): Promise<SettleOutcome> {
       targetUid: request.targetUid,
       targetName: request.targetName,
       eligibleVoterUids: request.eligibleVoterUids,
+      transferredDracmas,
     };
   });
 
   if (!outcome.resolved) return outcome;
-  const full = outcome as SettleOutcome & { targetUid: string; targetName: string; eligibleVoterUids: string[] };
+  const full = outcome as SettleOutcome & {
+    targetUid: string;
+    targetName: string;
+    eligibleVoterUids: string[];
+    transferredDracmas: number;
+  };
 
   if (full.resolution === 'removido') {
     await closeMandate(full.targetUid, 'conselheiro', 'exclusao');
@@ -133,7 +170,9 @@ async function settleMemberRemoval(requestId: string): Promise<SettleOutcome> {
     title: 'Solicitação de remoção resolvida',
     message:
       full.resolution === 'removido'
-        ? `${full.targetName} teve a conta removida (suspensa) por decisão do Conselho.`
+        ? `${full.targetName} teve a conta removida (suspensa) por decisão do Conselho.${
+            full.transferredDracmas > 0 ? ` ${formatDracmas(full.transferredDracmas)} foram repassados ao Pote Régio.` : ''
+          }`
         : `A remoção de ${full.targetName} foi rejeitada pelo Conselho — a conta continua ativa.`,
     type: full.resolution === 'removido' ? 'critical' : 'info',
   });
@@ -158,7 +197,7 @@ export async function castMemberRemovalVote(requestId: string, voterUid: string,
     shouldSettle = true;
   });
 
-  return shouldSettle ? settleMemberRemoval(requestId) : { resolved: false };
+  return shouldSettle ? settleMemberRemoval(requestId, voterUid) : { resolved: false };
 }
 
 export async function resolveMemberRemovalIfDue(requestId: string): Promise<SettleOutcome> {
