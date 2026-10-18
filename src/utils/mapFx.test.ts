@@ -16,6 +16,7 @@ import {
   rgbTriplet,
   TRANSFER_MS,
   transferFromDoc,
+  transferLineWidth,
   type ConnectionEffect,
   type IgniteEffect,
   type MapEffect,
@@ -152,10 +153,26 @@ describe('leitura dos documentos', () => {
       to: Q,
       fromLabel: 'Lisboa',
       toLabel: 'São Paulo',
+      sizeTier: 1,
     });
     expect(transferFromDoc('t2', { fromPolisId: 'lx', toPolisId: 'sumida', startedAt: 1000 }, resolve)).toBeNull();
     expect(transferFromDoc('t3', { fromPolisId: 'lx', toPolisId: 'lx', startedAt: 1000 }, resolve)).toBeNull();
     expect(transferFromDoc('t4', { fromPolisId: 'lx', startedAt: 1000 }, resolve)).toBeNull();
+  });
+  it('transferência: faixa de tamanho vem do documento (1–4); fora do intervalo ou ausente vira a menor', () => {
+    const resolve = () => ({ point: P, cityName: 'Lisboa' });
+    expect(transferFromDoc('s1', { fromPolisId: 'a', toPolisId: 'b', startedAt: 1, sizeTier: 4 }, resolve)?.sizeTier).toBe(4);
+    expect(transferFromDoc('s2', { fromPolisId: 'a', toPolisId: 'b', startedAt: 1, sizeTier: 9 }, resolve)?.sizeTier).toBe(1);
+    expect(transferFromDoc('s3', { fromPolisId: 'a', toPolisId: 'b', startedAt: 1 }, resolve)?.sizeTier).toBe(1);
+  });
+});
+
+describe('transferLineWidth', () => {
+  it('cresce com a faixa de tamanho; faixa ausente usa a menor', () => {
+    expect(transferLineWidth(1)).toBeLessThan(transferLineWidth(2));
+    expect(transferLineWidth(2)).toBeLessThan(transferLineWidth(3));
+    expect(transferLineWidth(3)).toBeLessThan(transferLineWidth(4));
+    expect(transferLineWidth(undefined)).toBe(transferLineWidth(1));
   });
 });
 

@@ -60,6 +60,10 @@ export interface TransferEffect extends EffectBase {
   fromLabel?: string;
   toLabel?: string;
   color?: string;
+  /** Faixa de tamanho (1–4), não o valor exato — ver `transferSizeTier` em `TYTO.club-API`
+   * (`domain/mapEvents.ts`): o valor exato de uma transferência é dado individual demais pro
+   * mapa. Sem a faixa (evento antigo), trata como a menor. */
+  sizeTier?: 1 | 2 | 3 | 4;
 }
 
 export type MapEffect = PulseEffect | ConnectionEffect | IgniteEffect | TransferEffect;
@@ -236,6 +240,9 @@ export function transferFromDoc(
   const to = resolvePolis(toPolisId);
   if (!from || !to) return null;
 
+  const rawTier = data.sizeTier;
+  const sizeTier = rawTier === 1 || rawTier === 2 || rawTier === 3 || rawTier === 4 ? rawTier : 1;
+
   return {
     kind: 'transfer',
     id,
@@ -244,7 +251,22 @@ export function transferFromDoc(
     startedAt,
     fromLabel: text(from.cityName),
     toLabel: text(to.cityName),
+    sizeTier,
   };
+}
+
+/** Espessura do traço (px) conforme a faixa de tamanho — quanto maior a transferência, mais grosso o sinal. */
+export function transferLineWidth(sizeTier: 1 | 2 | 3 | 4 | undefined): number {
+  switch (sizeTier) {
+    case 4:
+      return 3.5;
+    case 3:
+      return 2.6;
+    case 2:
+      return 1.8;
+    default:
+      return 1;
+  }
 }
 
 /** Frase para a lista de atividade (o globo não é o único jeito de saber o que está acontecendo). */

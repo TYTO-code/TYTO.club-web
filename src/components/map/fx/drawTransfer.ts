@@ -1,5 +1,5 @@
 import type { TransferEffect } from '../../../utils/mapFx';
-import { rgbTriplet } from '../../../utils/mapFx';
+import { rgbTriplet, transferLineWidth } from '../../../utils/mapFx';
 import type { FxDrawer } from './types';
 
 /**
@@ -7,6 +7,7 @@ import type { FxDrawer } from './types';
  * não há linha persistente nem pontas marcadas: só o rastro de luz, uma vez, que some ao chegar.
  * Com `prefers-reduced-motion`, vira um traço estático e fraco (sem luz em movimento). Cor: o âmbar
  * padrão do tema (`rgbTriplet` sem override) — o violeta fica reservado para o desafio entre Pólis.
+ * Espessura do traço e tamanho do rastro de luz crescem com `effect.sizeTier` (faixa, não valor exato).
  */
 export const drawTransfer: FxDrawer<TransferEffect> = (ctx, effect, style, view) => {
   if (style.alpha <= 0.01) return;
@@ -14,7 +15,9 @@ export const drawTransfer: FxDrawer<TransferEffect> = (ctx, effect, style, view)
   const points = view.arc(effect.from, effect.to);
   if (points.length < 2) return;
 
-  ctx.lineWidth = 1;
+  const lineWidth = transferLineWidth(effect.sizeTier);
+
+  ctx.lineWidth = lineWidth;
   ctx.strokeStyle = `rgba(${color}, ${style.alpha * 0.35})`;
   ctx.beginPath();
   let pen = false;
@@ -31,6 +34,7 @@ export const drawTransfer: FxDrawer<TransferEffect> = (ctx, effect, style, view)
 
   if (view.reducedMotion || style.lightT === null) return;
 
+  const dotRadius = 2 + lineWidth * 0.7;
   for (let trail = 0; trail < 8; trail++) {
     const t = style.lightT - trail * 0.015;
     if (t < 0 || t > 1) continue;
@@ -38,7 +42,7 @@ export const drawTransfer: FxDrawer<TransferEffect> = (ctx, effect, style, view)
     if (!point || point.z <= 0) continue;
     ctx.fillStyle = `rgba(${color}, ${style.alpha * (1 - trail / 8)})`;
     ctx.beginPath();
-    ctx.arc(point.x, point.y, 3 - trail * 0.3, 0, Math.PI * 2);
+    ctx.arc(point.x, point.y, Math.max(0.4, dotRadius - trail * 0.3), 0, Math.PI * 2);
     ctx.fill();
   }
 };
