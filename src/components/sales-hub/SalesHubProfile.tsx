@@ -36,15 +36,6 @@ export default function SalesHubProfile() {
             <StatTile label="XP obtido" value={`${metrics.demoXp} XP`} tone="violet" />
           </div>
         </SectionCard>
-
-        {session.canSwitchRole && (
-          <SectionCard title="Visão de Papel (demonstração)" description="Só quem é admin de verdade consegue alternar: na barra superior, ao lado do avatar.">
-            <p className="text-xs text-slate-400">
-              Papel atual: <strong className="text-violet-300">{ROLE_LABELS[session.role]}</strong>. Use o seletor no topo da tela para
-              simular a visão de Vendedor, Gestor Comercial ou Administrador.
-            </p>
-          </SectionCard>
-        )}
       </div>
     </div>
   );

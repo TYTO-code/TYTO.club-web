@@ -1,14 +1,11 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useContext, useMemo } from 'react';
 import type { SalesRole } from '../types/salesHub';
 
 export interface SalesHubSession {
   uid: string;
   name: string;
-  /** Papel efetivo sendo visualizado agora. */
+  /** Papel de uso real da conta — sem visão de pré-visualização/demo, só o que a conta realmente é. */
   role: SalesRole;
-  /** Só quem é admin de verdade (`userData.admin`) pode trocar de visão: vendedor comum fica travado em 'vendedor'. */
-  canSwitchRole: boolean;
-  setRole: (role: SalesRole) => void;
   isVendedor: boolean;
   isGestor: boolean;
   isAdmin: boolean;
@@ -23,36 +20,28 @@ const SalesHubSessionContext = createContext<SalesHubSession | null>(null);
 interface SalesHubSessionProviderProps {
   uid: string;
   name: string;
-  /** Vem de `userData.admin`: só uma conta admin real pode alternar entre as visões de papel. */
+  /** Vem de `userData.admin`: a única fonte real de papel nesta versão (sem troca de visão). */
   isRealAdmin: boolean;
   children: React.ReactNode;
 }
 
 export function SalesHubSessionProvider({ uid, name, isRealAdmin, children }: SalesHubSessionProviderProps) {
-  const [role, setRoleState] = useState<SalesRole>(isRealAdmin ? 'admin' : 'vendedor');
-
-  const setRole = useCallback(
-    (next: SalesRole) => {
-      if (!isRealAdmin) return;
-      setRoleState(next);
-    },
-    [isRealAdmin]
-  );
+  // 'gestor' não tem sinal real na conta ainda (só existia na visão de pré-visualização removida) —
+  // por ora todo mundo é 'vendedor' ou, se admin de verdade, 'admin'.
+  const role: SalesRole = isRealAdmin ? 'admin' : 'vendedor';
 
   const value = useMemo<SalesHubSession>(
     () => ({
       uid,
       name,
       role,
-      canSwitchRole: isRealAdmin,
-      setRole,
-      isVendedor: role === 'vendedor',
-      isGestor: role === 'gestor',
-      isAdmin: role === 'admin',
-      canSeeAllSellers: role === 'gestor' || role === 'admin',
-      canManageCatalog: role === 'admin',
+      isVendedor: !isRealAdmin,
+      isGestor: false,
+      isAdmin: isRealAdmin,
+      canSeeAllSellers: isRealAdmin,
+      canManageCatalog: isRealAdmin,
     }),
-    [uid, name, role, isRealAdmin, setRole]
+    [uid, name, role, isRealAdmin]
   );
 
   return <SalesHubSessionContext.Provider value={value}>{children}</SalesHubSessionContext.Provider>;
