@@ -107,10 +107,10 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
   return (
     <>
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="hud-panel-cyan xl:col-span-1 p-6 flex flex-col justify-between relative overflow-hidden">
+        <div className="hud-panel-amber xl:col-span-1 p-6 flex flex-col justify-between relative overflow-hidden">
           <div>
             <div className="flex justify-between items-center mb-4">
-              <span className="hud-label text-cyan-400">{t.projectDashboard.health} Operacional</span>
+              <span className="hud-label text-amber-400">{t.projectDashboard.health} Operacional</span>
             </div>
             {hasHealthScore ? (
               <div className="flex items-baseline gap-2">
@@ -126,9 +126,9 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           </div>
           <div className="holo-divider my-4 opacity-60" />
           <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-mono text-slate-400">
-            <div><p className="text-cyan-400 font-bold">{formatPercent(growth)}</p><p>{en ? 'Growth' : 'Crescimento'}</p></div>
-            <div><p className="text-cyan-400 font-bold">{formatPercent(activeProject?.deliveryHealth)}</p><p>{en ? 'Delivery' : 'Entrega'}</p></div>
-            <div><p className="text-cyan-400 font-bold">{formatPercent(retention)}</p><p>{t.projectDashboard.retention}</p></div>
+            <div><p className="text-amber-400 font-bold">{formatPercent(growth)}</p><p>{en ? 'Growth' : 'Crescimento'}</p></div>
+            <div><p className="text-amber-400 font-bold">{formatPercent(activeProject?.deliveryHealth)}</p><p>{en ? 'Delivery' : 'Entrega'}</p></div>
+            <div><p className="text-amber-400 font-bold">{formatPercent(retention)}</p><p>{t.projectDashboard.retention}</p></div>
           </div>
         </div>
 
@@ -140,11 +140,11 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
                 <p className="text-[9px] font-mono text-slate-500 uppercase tracking-widest mb-2">{cardGroupLabel[group]}</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   {cardsByGroup[group].map((card, idx) => (
-                    <div key={idx} className="hud-corners-cyan p-4 bg-white/[0.03] border border-cyan-500/15 hover:border-cyan-500/35 transition-colors flex flex-col justify-between">
+                    <div key={idx} className="hud-corners-amber p-4 bg-white/[0.03] border border-amber-500/15 hover:border-amber-500/35 transition-colors flex flex-col justify-between">
                       <p className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">{card.title}</p>
                       <div className="mt-2 flex items-baseline justify-between">
                         <p className="text-lg font-bold tracking-tight text-white">{card.val}</p>
-                        <span className={`text-[9px] font-mono ${card.up ? 'text-cyan-400' : 'text-amber-400'}`}>{card.change}</span>
+                        <span className={`text-[9px] font-mono ${card.up ? 'text-amber-400' : 'text-amber-400'}`}>{card.change}</span>
                       </div>
                     </div>
                   ))}
@@ -155,15 +155,15 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
       </div>
 
       {isProjectLeader && (
-        <div className="hud-panel-cyan p-6">
+        <div className="hud-panel-amber p-6">
           <div className="flex items-center justify-between mb-1">
-            <h3 className="hud-label text-cyan-400">
+            <h3 className="hud-label text-amber-400">
               <Pencil className="w-3.5 h-3.5" /> Métricas de Negócio
             </h3>
             <button
               type="button"
               onClick={onToggleEditMetrics}
-              className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-cyan-400 hover:text-cyan-300 transition-colors"
+              className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors"
             >
               {isEditingMetrics ? <><X className="w-3.5 h-3.5" /> Fechar</> : <><Pencil className="w-3.5 h-3.5" /> Editar</>}
             </button>
@@ -183,7 +183,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
                       value={metricsForm[field.key]}
                       onChange={(e) => onMetricsFormChange(field.key, e.target.value)}
                       disabled={isSavingMetrics}
-                      className="w-full border border-cyan-500/15 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 outline-none focus:border-cyan-500 disabled:opacity-50"
+                      className="w-full border border-amber-500/15 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500 disabled:opacity-50"
                     />
                   </div>
                 ))}
@@ -195,7 +195,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
                 type="button"
                 onClick={onSaveMetrics}
                 disabled={isSavingMetrics}
-                className="mech-button mt-4 inline-flex items-center gap-2 px-4 py-2.5 text-xs font-black uppercase tracking-wider text-cyan-300 disabled:opacity-40"
+                className="mech-button mt-4 inline-flex items-center gap-2 px-4 py-2.5 text-xs font-black uppercase tracking-wider text-amber-300 disabled:opacity-40"
               >
                 {isSavingMetrics ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
                 {isSavingMetrics ? 'Salvando...' : 'Salvar métricas'}
@@ -215,7 +215,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
         />
       )}
 
-      <div className="hud-panel-cyan p-6">
+      <div className="hud-panel-amber p-6">
         <ProjectLeaderPanels
           activeProject={activeProject}
           teamMembers={teamMembers}
@@ -224,17 +224,17 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <div className="hud-panel-cyan p-6">
+        <div className="hud-panel-amber p-6">
           <div className="flex justify-between items-center mb-6">
             <div className="flex items-center gap-2">
-              <DollarSign className="w-4 h-4 text-cyan-400" />
+              <DollarSign className="w-4 h-4 text-amber-400" />
               <h3 className="hud-label text-white">{t.projectDashboard.mrr} & Escala</h3>
             </div>
             <span className="text-[10px] font-mono text-slate-500">{t.projectDashboard.mrr} consolidado</span>
           </div>
           <div className="h-64">
             {financialHistory.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs font-mono text-slate-600 border border-dashed border-cyan-500/10">{t.projectDashboard.noDocument}</div>
+              <div className="h-full flex items-center justify-center text-xs font-mono text-slate-600 border border-dashed border-amber-500/10">{t.projectDashboard.noDocument}</div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={financialHistory} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -255,17 +255,17 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           </div>
         </div>
 
-        <div className="hud-panel-cyan p-6">
+        <div className="hud-panel-amber p-6">
           <div className="flex justify-between items-center mb-6">
             <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-cyan-400" />
+              <Users className="w-4 h-4 text-amber-400" />
               <h3 className="hud-label text-white">{t.projectDashboard.retention} & {t.projectDashboard.team}</h3>
             </div>
             <span className="text-[10px] font-mono text-slate-500">{en ? 'Weekly active users' : 'Usuários ativos por semana'}</span>
           </div>
           <div className="h-64">
             {productMetricsHistory.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs font-mono text-slate-600 border border-dashed border-cyan-500/10">{en ? 'No engagement metrics yet' : 'Nenhuma métrica de engajamento ainda'}</div>
+              <div className="h-full flex items-center justify-center text-xs font-mono text-slate-600 border border-dashed border-amber-500/10">{en ? 'No engagement metrics yet' : 'Nenhuma métrica de engajamento ainda'}</div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={productMetricsHistory} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -292,28 +292,28 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           />
         </div>
 
-        <div className="hud-panel-cyan p-6 flex flex-col gap-4">
+        <div className="hud-panel-amber p-6 flex flex-col gap-4">
           <div>
-            <h3 className="hud-label text-cyan-400 mb-3">
+            <h3 className="hud-label text-amber-400 mb-3">
               <Kanban className="w-3.5 h-3.5" /> {en ? 'Project data' : 'Dados do projeto'}
             </h3>
             <div className="space-y-3">
-              <div className="p-3 bg-slate-950/60 border border-cyan-500/10">
+              <div className="p-3 bg-slate-950/60 border border-amber-500/10">
                 <p className="text-[9px] font-mono text-slate-500 uppercase">{t.projectDashboard.status}</p>
                 <p className={`text-sm font-bold mt-1 ${
-                  activeProject.status === 'Active' ? 'text-cyan-400' :
-                  activeProject.status === 'Development' ? 'text-cyan-400' :
-                  activeProject.status === 'Research' ? 'text-cyan-400' :
+                  activeProject.status === 'Active' ? 'text-amber-400' :
+                  activeProject.status === 'Development' ? 'text-amber-400' :
+                  activeProject.status === 'Research' ? 'text-amber-400' :
                   'text-slate-400'
                 }`}>{activeProject.status || (en ? 'None' : 'Nenhum')}</p>
               </div>
-              <div className="p-3 bg-slate-950/60 border border-cyan-500/10">
+              <div className="p-3 bg-slate-950/60 border border-amber-500/10">
                 <p className="text-[9px] font-mono text-slate-500 uppercase">{t.projectDashboard.projectLead}</p>
                 <p className="text-sm font-bold text-white mt-1">{leaderDisplayName(teamMembers, activeProject.leader, en ? 'Not set' : 'Não informado')}</p>
               </div>
-              <div className="p-3 bg-slate-950/60 border border-cyan-500/10">
+              <div className="p-3 bg-slate-950/60 border border-amber-500/10">
                 <p className="text-[9px] font-mono text-slate-500 uppercase">{en ? 'ClickUp integration' : 'Integração com o ClickUp'}</p>
-                <p className={`text-sm font-bold mt-1 ${activeProject.clickupConnected ? 'text-cyan-400' : 'text-slate-500'}`}>
+                <p className={`text-sm font-bold mt-1 ${activeProject.clickupConnected ? 'text-amber-400' : 'text-slate-500'}`}>
                   {activeProject.clickupConnected ? (en ? '✓ Connected' : '✓ Conectado') : (en ? '✗ Not configured' : '✗ Não configurado')}
                 </p>
               </div>
@@ -337,10 +337,10 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
               <div key={alert.id || id} className={`p-3.5 border flex items-center justify-between text-xs font-mono transition-all ${
                 alert.type === 'critical' ? 'bg-amber-500/10 border-amber-500/30 text-amber-200' :
                 alert.type === 'attention' ? 'bg-amber-500/5 border-amber-500/20 text-amber-300' :
-                'bg-cyan-500/5 border-cyan-500/20 text-cyan-300'
+                'bg-amber-500/5 border-amber-500/20 text-amber-300'
               }`}>
                 <div className="flex items-center gap-3">
-                  <span className={`w-1.5 h-1.5 rounded-full ${alert.type === 'critical' || alert.type === 'attention' ? 'bg-amber-500' : 'bg-cyan-500'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${alert.type === 'critical' || alert.type === 'attention' ? 'bg-amber-500' : 'bg-amber-500'}`} />
                   <span>{alert.msg || alert.message}</span>
                 </div>
                 <span className="text-[10px] text-slate-500 whitespace-nowrap ml-4">{alert.time}</span>

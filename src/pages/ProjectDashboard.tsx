@@ -556,7 +556,7 @@ export default function ProjectDashboard() {
         <Navbars />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
-            <p className="text-cyan-400 font-black uppercase tracking-[0.35em]">{t.projectDashboard.syncing}</p>
+            <p className="text-amber-400 font-black uppercase tracking-[0.35em]">{t.projectDashboard.syncing}</p>
             <p className="mt-4 text-slate-400">{t.projectDashboard.searchingMicrosservices}</p>
           </div>
         </div>
@@ -579,7 +579,7 @@ export default function ProjectDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-amber-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-10"></div>
 
       <div className="flex flex-col h-screen relative z-10">

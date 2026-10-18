@@ -20,22 +20,16 @@ interface ProjectDashboardSidebarProps {
 export default function ProjectDashboardSidebar({ activeTab, onTabChange, userName, userTier }: ProjectDashboardSidebarProps) {
   const { t } = useTranslation();
   const sidebarItemsLocalized = [
-    { id: 'dashboard', label: t.common.dashboard, icon: LayoutDashboard, accent: 'cyan' },
-    { id: 'projects', label: t.common.projects, icon: Kanban, accent: 'cyan' },
-    { id: 'team', label: t.common.team, icon: Users, accent: 'cyan' },
-    { id: 'business', label: t.projectDashboard.businessAndClients, icon: Briefcase, accent: 'amber' },
-    { id: 'sellers', label: 'Vendedores', icon: ShoppingCart, accent: 'cyan' },
-    { id: 'missions', label: t.common.missions, icon: Award, accent: 'amber' },
+    { id: 'dashboard', label: t.common.dashboard, icon: LayoutDashboard },
+    { id: 'projects', label: t.common.projects, icon: Kanban },
+    { id: 'team', label: t.common.team, icon: Users },
+    { id: 'business', label: t.projectDashboard.businessAndClients, icon: Briefcase },
+    { id: 'sellers', label: 'Vendedores', icon: ShoppingCart },
+    { id: 'missions', label: t.common.missions, icon: Award },
   ] as const;
 
-  const ACTIVE_CLASSES: Record<string, string> = {
-    cyan: 'hud-corners-cyan bg-cyan-950/30 border border-cyan-500/30 text-cyan-300',
-    amber: 'hud-corners-amber bg-amber-950/20 border border-amber-500/30 text-amber-300',
-  };
-  const ACTIVE_ICON_CLASSES: Record<string, string> = {
-    cyan: 'text-cyan-400',
-    amber: 'text-amber-400',
-  };
+  const ACTIVE_CLASSES = 'hud-corners-amber bg-amber-950/20 border border-amber-500/30 text-amber-300';
+  const ACTIVE_ICON_CLASSES = 'text-amber-400';
 
   return (
     <aside className="w-64 bg-[#111113] flex flex-col justify-between hidden lg:flex relative">
@@ -50,10 +44,10 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange, userNa
                 key={item.id}
                 onClick={() => onTabChange(item.id)}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 text-xs font-mono tracking-wide uppercase transition-all ${
-                  isActive ? ACTIVE_CLASSES[item.accent] : 'text-slate-400 hover:text-slate-100 hover:bg-white/5 border border-transparent'
+                  isActive ? ACTIVE_CLASSES : 'text-slate-400 hover:text-slate-100 hover:bg-white/5 border border-transparent'
                 }`}
               >
-                <IconComponent className={`w-4 h-4 ${isActive ? ACTIVE_ICON_CLASSES[item.accent] : 'text-slate-400'}`} />
+                <IconComponent className={`w-4 h-4 ${isActive ? ACTIVE_ICON_CLASSES : 'text-slate-400'}`} />
                 {item.label}
               </button>
             );
@@ -64,7 +58,7 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange, userNa
       <div className="p-4 bg-slate-950/40 relative">
         <div className="hud-divider absolute top-0 left-0 right-0" />
         <div className="flex items-center gap-3">
-          <div className="hud-corners-cyan w-9 h-9 bg-slate-900 border border-cyan-500/30 overflow-hidden flex items-center justify-center text-xs font-bold font-mono text-cyan-400">
+          <div className="hud-corners-amber w-9 h-9 bg-slate-900 border border-amber-500/30 overflow-hidden flex items-center justify-center text-xs font-bold font-mono text-amber-400">
             {(userName ?? '?').trim().slice(0, 2).toUpperCase()}
           </div>
           <div className="flex-1 min-w-0">
