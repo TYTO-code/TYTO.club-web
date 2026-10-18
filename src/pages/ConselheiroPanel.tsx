@@ -12,6 +12,7 @@ import ReinoSemesterReportPanel from '../components/council/ReinoSemesterReportP
 import FomentoRegioPanel from '../components/council/FomentoRegioPanel';
 import CompanyAnalysisPanel from '../components/CompanyAnalysisPanel';
 import GuardaPretorianaPanel from '../components/council/GuardaPretorianaPanel';
+import ProjectClosurePanel from '../components/council/ProjectClosurePanel';
 import PolisConflictPanel from '../components/council/PolisConflictPanel';
 import ReservaDinheiroRealPanel from '../components/council/ReservaDinheiroRealPanel';
 import PolisManagementPanel from '../components/council/PolisManagementPanel';
@@ -312,6 +313,9 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                   )}
                   {activeCountryCode && uid && (
                     <PolisConflictPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
+                  )}
+                  {activeCountryCode && uid && (
+                    <ProjectClosurePanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
                   )}
                 </>
               ),

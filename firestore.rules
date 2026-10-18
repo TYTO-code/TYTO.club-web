@@ -781,6 +781,23 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Encerramento de Projeto por decisão do Conselho (`docs/EMPRESAS.md` Art. 11º §1º-b) — exige
+    // unanimidade (não maioria); roster já vem sem quem tem participação pessoal no Projeto, filtrado
+    // no momento da abertura (não há Cloud Functions neste repo, mesmo padrão de `conselho_exclusion_votes`).
+    match /project_closure_votes/{voteId} {
+      allow read: if isAuthenticated() && (isAdmin() || request.auth.uid in resource.data.eligibleVoterUids);
+      allow create: if isAdmin() &&
+        request.resource.data.projectId is string &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.reason is string &&
+        request.resource.data.reason.size() > 0 &&
+        request.resource.data.eligibleVoterUids is list &&
+        request.resource.data.eligibleVoterUids.size() >= 1 &&
+        request.resource.data.status == 'voting';
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
     // Prestação de contas semestral do Tribuno (`docs/ADMINISTRACAO_POLIS.md` Art. 7º) — só guarda
     // agregados (nunca identificação de partes de mediação), então é seguro deixar público pra
     // qualquer autenticado, cumprindo Art. 7º §4º sem precisar de uma segunda view anonimizada.

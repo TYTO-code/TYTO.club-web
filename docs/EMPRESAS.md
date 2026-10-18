@@ -247,6 +247,12 @@ Contas já aplicado aos demais registros desta Carta (`docs/REGISTRO_TRIBUNOS.md
 Régio; ou (b) decisão do Conselho Régio, por desempenho insustentável ou violação das regras
 desta Carta — sujeita a contestação perante o Dominatium pelo mesmo mecanismo do Art. 4º §5º.
 
+**§1º-A.** Diferente das demais decisões do Conselho (maioria simples), o encerramento por decisão
+do Conselho (§1º-b) exige **unanimidade** dos Conselheiros votantes — um único voto contrário já
+rejeita o encerramento. Mesmo impedimento do Art. 7º §4º de `docs/ADMINISTRACAO_REINO.md`:
+Conselheiro com participação pessoal no Projeto (líder técnico, sócio ou contribuidor da equipe,
+Art. 5º) não integra o roster votante desta decisão específica.
+
 **§2º.** O encerramento não afeta o XP já concedido a nenhum membro por trabalho no Projeto
 (`docs/XP.md` Art. 1º) — irrevogável, como todo XP — nem a condição de sócio da Holding já
 alcançada por patente (Art. 2º §2º).
