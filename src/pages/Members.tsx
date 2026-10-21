@@ -271,10 +271,10 @@ export default function MembersPage() {
 
   return (
     <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-cyan-500/30 relative overflow-x-hidden">
-      <div 
+      <div
         className="fixed inset-0 bg-cover bg-center scale-110 pointer-events-none blur-sm brightness-[0.4] z-0"
         style={{
-          backgroundImage: "url('/engnierRoom.webp')",
+          backgroundImage: "url('/arenaCombate.webp')",
         }}
       />
       
