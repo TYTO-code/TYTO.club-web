@@ -44,7 +44,12 @@ export default function ProjectDashboard() {
   const { showAlert, showConfirm } = useAlertModal();
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedProjectId, setSelectedProjectId] = useState<string>('');
+  // Semeia da URL quando ela já vem com `?projectId=` (ex.: redirect de volta do OAuth do ClickUp,
+  // ver ClickUpConnectPanel.tsx) — o efeito abaixo ainda confere se o id é mesmo um dos projetos
+  // disponíveis assim que eles carregam, e cai no primeiro se não for.
+  const [selectedProjectId, setSelectedProjectId] = useState<string>(
+    () => new URLSearchParams(window.location.search).get('projectId') ?? ''
+  );
   const [isProjectDropdownOpen, setIsProjectDropdownOpen] = useState(false);
   const [clientForm, setClientForm] = useState({
     name: '',

@@ -92,6 +92,19 @@ export function connectClickUp(
   return request(`/projects/${encodeURIComponent(projectId)}/clickup`, { method: "PUT", body: input });
 }
 
+/**
+ * Primeiro passo do fluxo OAuth (ver `docs/CLICKUP_MISSOES.md` na API, "Conectar via OAuth"): devolve
+ * a URL de autorização do ClickUp — quem precisa navegar até lá é o navegador de verdade
+ * (`window.location.href = authorizeUrl`), nunca um fetch, senão o ClickUp não consegue mostrar a
+ * tela de login/consentimento dele.
+ */
+export function startClickUpOAuth(
+  projectId: string,
+  input: { listId: string; workspaceId?: string }
+): Promise<{ authorizeUrl: string }> {
+  return request(`/projects/${encodeURIComponent(projectId)}/clickup/oauth/start`, { method: "POST", body: input });
+}
+
 export function disconnectClickUp(projectId: string): Promise<{ disconnected: boolean }> {
   return request(`/projects/${encodeURIComponent(projectId)}/clickup`, { method: "DELETE" });
 }
