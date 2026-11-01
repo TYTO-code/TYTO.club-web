@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['mobile/**', '.github/workflows/mobile.yml']
+  pull_request:
+    paths-ignore: ['mobile/**', '.github/workflows/mobile.yml']
+
+# Token somente leitura: um PR de fork nunca recebe permissão de escrita nem segredos.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testes (Vitest)
+        run: npm test
+
+      # `npm run build` = `tsc -b` (typecheck) + `vite build` (gera também dist/.htaccess).
+      # Sem as VITE_* o build sai com os padrões (API em localhost) — basta para checar que compila.
+      - name: Typecheck + build
+        run: npm run build
+
+  # Informativo por enquanto: o `eslint .` já falha na main (~148 erros antigos, quase todos
+  # no-explicit-any / no-unused-vars). Quando zerar, tire o continue-on-error.
+  lint:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
