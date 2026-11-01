@@ -8,7 +8,8 @@ import type {
   TriggerDrawInput,
 } from '../types/eleicaoApi';
 
-const BASE_PATH = '/eleicoes';
+// eleicoesApiFetch já aponta para `${API_URL}/api/eleicoes` — o path aqui é só o que vem depois.
+const BASE_PATH = '';
 
 /** Abre uma eleição de Tribuno (com `polisId`) ou Conselho (`polisId` omitido). */
 export async function openElection(input: OpenElectionInput): Promise<ElectionResponse> {

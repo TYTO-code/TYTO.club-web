@@ -1,11 +1,14 @@
+import ProjectMapClients from './ProjectMapClients';
 import React from 'react';
-import { Plus, Clock, UserMinus, Trash2, Loader2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Plus, Clock, Search, UserMinus, Trash2, Loader2 } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
 import ProjectSellersPanel from './ProjectSellersPanel';
 
 interface ProjectDashboardTabsProps {
   activeTab: string;
   activeProjectId: string;
+  activeProjectTitle: string;
   currentUserUid: string;
   isAdmin: boolean;
   kanbanTasks: any[];
@@ -48,6 +51,7 @@ interface ProjectDashboardTabsProps {
 export default function ProjectDashboardTabs({
   activeTab,
   activeProjectId,
+  activeProjectTitle,
   currentUserUid,
   isAdmin,
   kanbanTasks,
@@ -84,7 +88,7 @@ export default function ProjectDashboardTabs({
             <h2 className="text-lg font-black text-white uppercase tracking-wider">{t.projectDashboard.operationalFlow}</h2>
             <p className="text-xs font-mono text-slate-400">{t.projectDashboard.operationalPipelines}</p>
           </div>
-          <button className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-mono text-xs flex items-center gap-2 transition-all">
+          <button className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-mono text-xs flex items-center gap-2 transition-all">
             <Plus className="w-4 h-4" /> {t.projectDashboard.newTask}
           </button>
         </div>
@@ -104,7 +108,7 @@ export default function ProjectDashboardTabs({
                     <div className="h-16 flex items-center justify-center border border-dashed border-white/10 rounded-lg text-[9px] font-mono text-slate-700 uppercase">{t.projectDashboard.empty}</div>
                   ) : (
                     tasksInCol.map((task: any, id: number) => (
-                      <div key={task.id || id} className="p-3 hover:border-cyan-500/30 transition-all group cursor-grab cmd-card">
+                      <div key={task.id || id} className="p-3 hover:border-amber-500/30 transition-all group cursor-grab cmd-card">
                         <div className="flex justify-between items-center mb-2">
                           <span className={`text-[8px] font-mono uppercase px-1.5 py-0.5 rounded ${
                             task.priority === 'critical' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' :
@@ -117,7 +121,7 @@ export default function ProjectDashboardTabs({
                             <Clock className="w-2.5 h-2.5" /> {task.deadline || 'S/D'}
                           </span>
                         </div>
-                        <h4 className="text-xs font-bold text-slate-200 group-hover:text-cyan-400 transition-colors">{task.title}</h4>
+                        <h4 className="text-xs font-bold text-slate-200 group-hover:text-amber-400 transition-colors">{task.title}</h4>
                         <p className="text-[10px] font-mono text-slate-500 mt-2 pt-2 border-t border-white/10 flex items-center justify-between">
                           <span>{t.projectDashboard.owner}</span> <span className="text-slate-300 font-sans">{task.assignee || t.projectDashboard.unassigned}</span>
                         </p>
@@ -154,7 +158,7 @@ export default function ProjectDashboardTabs({
                 value={newMemberId}
                 onChange={(e) => setNewMemberId(e.target.value)}
                 disabled={isAddingMember || assignableUsers.length === 0}
-                className="flex-1 rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40 disabled:opacity-50"
+                className="flex-1 rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40 disabled:opacity-50"
               >
                 <option value="">
                   {assignableUsers.length === 0 ? 'Nenhum usuário disponível' : 'Selecione um usuário'}
@@ -168,7 +172,7 @@ export default function ProjectDashboardTabs({
                 value={newMemberRole}
                 onChange={(e) => setNewMemberRole(e.target.value as 'partner' | 'contributor')}
                 disabled={isAddingMember}
-                className="rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40 disabled:opacity-50"
+                className="rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40 disabled:opacity-50"
               >
                 <option value="contributor">Contributor</option>
                 <option value="partner">Partner</option>
@@ -177,7 +181,7 @@ export default function ProjectDashboardTabs({
               <button
                 type="submit"
                 disabled={isAddingMember || !newMemberId}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cyan-500 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-amber-500 disabled:opacity-60"
               >
                 {isAddingMember ? <span className="animate-spin">↻</span> : <Plus className="w-4 h-4" />}
                 Adicionar
@@ -209,7 +213,7 @@ export default function ProjectDashboardTabs({
                     <div className="grid grid-cols-3 gap-4 text-left font-mono text-xs">
                       <div>
                         <p className="text-slate-500 text-[10px] uppercase">{t.projectDashboard.levelXp}</p>
-                        <p className="text-cyan-400 font-bold">Lvl {member.level} <span className="text-slate-400 font-normal text-[10px]">({member.xp} XP)</span></p>
+                        <p className="text-amber-400 font-bold">Lvl {member.level} <span className="text-slate-400 font-normal text-[10px]">({member.xp} XP)</span></p>
                       </div>
                       <div>
                         <p className="text-slate-500 text-[10px] uppercase">{t.projectDashboard.currentAllocation}</p>
@@ -261,7 +265,7 @@ export default function ProjectDashboardTabs({
                       <span className="text-slate-200 font-bold">{lead.name || 'Agente Anonimizado'}</span>
                     </div>
                     <div className="text-right">
-                      <p className="text-cyan-400 font-bold">{lead.dracmas || 0} DRAC</p>
+                      <p className="text-amber-400 font-bold">{lead.dracmas || 0} DRAC</p>
                       <span className="text-[9px] text-slate-500 uppercase">{lead.tier || 'Operador'}</span>
                     </div>
                   </div>
@@ -287,10 +291,21 @@ export default function ProjectDashboardTabs({
             {t.projectDashboard.businessAccessDenied}
           </div>
         ) : (
+          <>
+            <Link
+              to="/leads"
+              className="flex items-center gap-3 p-4 rounded-xl border border-violet-500/20 bg-violet-500/5 hover:border-violet-500/40 hover:bg-violet-500/10 transition-colors"
+            >
+              <Search className="w-4 h-4 text-violet-300 shrink-0" />
+              <span className="text-xs text-slate-300">
+                <span className="font-bold text-white">Procurando leads pra esse projeto?</span> Cadastre um perfil de busca (setor, porte,
+                região) pro Mercúrio prospectar — em <span className="text-violet-300 underline">Leads → Perfis de busca</span>.
+              </span>
+            </Link>
           <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_0.9fr] gap-6">
             <form onSubmit={handleCreateClient} className="p-6 space-y-4 cmd-card">
               <div className="flex items-center gap-2 text-sm font-bold text-white uppercase tracking-wider">
-                <Plus className="w-4 h-4 text-cyan-400" /> {t.projectDashboard.newClient}
+                <Plus className="w-4 h-4 text-amber-400" /> {t.projectDashboard.newClient}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -301,7 +316,7 @@ export default function ProjectDashboardTabs({
                     value={clientForm.name}
                     onChange={handleClientFormChange}
                     placeholder="Ex.: Nova Saúde"
-                    className="w-full rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
+                    className="w-full rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
                     required
                   />
                 </div>
@@ -312,7 +327,7 @@ export default function ProjectDashboardTabs({
                     name="size"
                     value={clientForm.size}
                     onChange={handleClientFormChange}
-                    className="w-full rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
+                    className="w-full rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
                   >
                     <option value="SMB">SMB</option>
                     <option value="Médio">Médio</option>
@@ -330,7 +345,7 @@ export default function ProjectDashboardTabs({
                   onChange={handleClientFormChange}
                   placeholder={t.projectDashboard.projectDescriptionPlaceholder}
                   rows={4}
-                  className="w-full rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
+                  className="w-full rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
                   required
                 />
               </div>
@@ -343,7 +358,7 @@ export default function ProjectDashboardTabs({
                     value={clientForm.segment}
                     onChange={handleClientFormChange}
                     placeholder="Ex.: Saúde"
-                    className="w-full rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
+                    className="w-full rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
                   />
                 </div>
 
@@ -356,7 +371,7 @@ export default function ProjectDashboardTabs({
                     value={clientForm.budget}
                     onChange={handleClientFormChange}
                     placeholder="Ex.: 15000"
-                    className="w-full rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/40"
+                    className="w-full rounded-lg bg-slate-950 border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
                     required
                   />
                 </div>
@@ -365,7 +380,7 @@ export default function ProjectDashboardTabs({
               <button
                 type="submit"
                 disabled={isSavingClient}
-                className="inline-flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cyan-500 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-amber-500 disabled:opacity-60"
               >
                 {isSavingClient ? <span className="animate-spin">↻</span> : <Plus className="w-4 h-4" />}
                 {t.projectDashboard.saveClient}
@@ -387,14 +402,14 @@ export default function ProjectDashboardTabs({
               ) : (
                 <div className="space-y-3">
                   {clients.map((client, index) => (
-                    <div key={`${client.name}-${index}`} className="hud-corners-cyan p-4 cmd-card">
+                    <div key={`${client.name}-${index}`} className="hud-corners-amber p-4 cmd-card">
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <h3 className="text-sm font-semibold text-slate-100">{client.name}</h3>
                           <p className="text-xs text-slate-400 mt-1">{client.description}</p>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className="rounded-full bg-cyan-500/10 px-2 py-1 text-[10px] font-mono text-cyan-400">
+                          <span className="rounded-full bg-amber-500/10 px-2 py-1 text-[10px] font-mono text-amber-400">
                             {client.status || 'Prospect'}
                           </span>
                           {isProjectLeader && (
@@ -420,7 +435,9 @@ export default function ProjectDashboardTabs({
                 </div>
               )}
             </div>
+            {isProjectLeader && <ProjectMapClients projectId={activeProjectId} projectTitle={activeProjectTitle} uid={currentUserUid} />}
           </div>
+          </>
         )}
       </div>
     );
@@ -461,11 +478,11 @@ export default function ProjectDashboardTabs({
                           type="checkbox"
                           checked={task.done}
                           readOnly
-                          className="mt-0.5 rounded border-white/10 bg-slate-900 text-cyan-500 focus:ring-0 focus:ring-offset-0 cursor-not-allowed"
+                          className="mt-0.5 rounded border-white/10 bg-slate-900 text-amber-500 focus:ring-0 focus:ring-offset-0 cursor-not-allowed"
                         />
                         <div className="flex-1 min-w-0">
                           <p className={`text-xs ${task.done ? 'line-through text-slate-500' : 'text-slate-200'}`}>{task.text}</p>
-                          <span className="text-[9px] font-mono text-cyan-400 mt-1 block">+{task.xp} XP {t.common.reward ?? 'Reward'}</span>
+                          <span className="text-[9px] font-mono text-amber-400 mt-1 block">+{task.xp} XP {t.common.reward ?? 'Reward'}</span>
                         </div>
                       </div>
                     ))}

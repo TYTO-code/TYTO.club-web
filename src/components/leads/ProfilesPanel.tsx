@@ -17,14 +17,21 @@ const TONE: Record<ProfileStatus, string> = {
 /** Pede uma rodada agora; o resultado aparece na página de leads quando o pipeline publicar. */
 function RunBox({ version }: { version: ProfileVersion }) {
   const [busy, setBusy] = useState(false);
+  const [lerSites, setLerSites] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   const run = async () => {
     setBusy(true);
     setMessage(null);
     try {
-      await leadsService.run(version.nicho_id);
-      setMessage({ ok: true, text: 'Execução pedida. Os leads novos aparecem aqui quando a rodada terminar.' });
+      const result = await leadsService.run(version.nicho_id, lerSites);
+      setMessage({
+        ok: true,
+        text:
+          result.status === 'enfileirada'
+            ? `Coleta na fila${lerSites ? ' (com leitura dos sites)' : ''}. O coletor começa no próximo ciclo — acompanhe pela faixa no topo; os leads aparecem na aba Leads.`
+            : 'Execução pedida. Os leads novos aparecem aqui quando a rodada terminar.',
+      });
     } catch (e) {
       setMessage({ ok: false, text: e instanceof LeadsApiError ? e.message : 'Não foi possível pedir a execução.' });
     } finally {
@@ -42,6 +49,10 @@ function RunBox({ version }: { version: ProfileVersion }) {
       >
         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" /> : <Play className="w-3.5 h-3.5" />} Executar agora
       </button>
+      <label className="inline-flex items-center gap-2 text-[11px] text-slate-400 cursor-pointer" title="O sistema abre o site oficial de cada empresa e junta e-mails e telefones publicados lá. Demora mais e só vale para esta coleta.">
+        <input type="checkbox" checked={lerSites} onChange={(e) => setLerSites(e.target.checked)} disabled={busy} className="accent-violet-500" />
+        Ler também os sites das empresas (mais contatos, mais lento)
+      </label>
       {message && (
         <p role={message.ok ? 'status' : 'alert'} className={`text-[11px] ${message.ok ? 'text-emerald-300' : 'text-rose-300'}`}>
           {message.text}
@@ -131,7 +142,7 @@ export default function ProfilesPanel({ project }: { project: LeadProject }) {
     <section aria-label="Perfis de busca" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-slate-400 max-w-xl">
-          Um perfil descreve o tipo de empresa que você procura. Depois de aprovado, o sistema passa a buscar essas empresas na frequência escolhida.
+          Um perfil descreve o tipo de empresa que você procura. Depois de aprovado, um Conselheiro pede a coleta quando for preciso — nada roda sozinho.
         </p>
         <button type="button" onClick={() => setCreating(true)} className="inline-flex items-center gap-2 bg-[#8C04EC] hover:bg-[#9F1FF2] px-4 py-2 text-xs font-black uppercase tracking-widest text-white">
           <Plus className="w-4 h-4" /> Novo perfil
@@ -168,7 +179,12 @@ export default function ProfilesPanel({ project }: { project: LeadProject }) {
                   Sensível ({v.motivos_sensivel.join('; ')}) — exige Conselheiro ou admin.
                 </p>
               )}
-              {v.status === 'ativa' && <RunBox version={v} />}
+              {v.status === 'ativa' &&
+                (project.pode_executar ? (
+                  <RunBox version={v} />
+                ) : (
+                  <p className="mt-2 text-[11px] text-slate-500">A coleta é sob demanda: peça a um Conselheiro para executar este perfil.</p>
+                ))}
               {v.status === 'rascunho' &&
                 (mine ? (
                   <p className="mt-2 text-[11px] text-slate-500">Você propôs este perfil: peça a outra pessoa para aprová-lo.</p>

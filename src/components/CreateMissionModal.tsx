@@ -15,6 +15,7 @@ import {
   type CreateMissionInput,
 } from '../services/missionService';
 import { MISSION_CATEGORIES_LIST } from '../constants/registry';
+import { CLAN_TIERS } from '../constants/tiers';
 import { useAlertModal } from './AlertModalProvider';
 
 interface LeaderProject {
@@ -427,18 +428,11 @@ export default function CreateMissionModal({
                 disabled={submitting}
                 className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50"
               >
-                <option value="Neófito">
-                  Neófito
-                </option>
-                <option value="Iniciado">
-                  Iniciado
-                </option>
-                <option value="Escriba">
-                  Escriba
-                </option>
-                <option value="Lorde">
-                  Lorde
-                </option>
+                {CLAN_TIERS.map((tier) => (
+                  <option key={tier.label} value={tier.label}>
+                    {tier.label}
+                  </option>
+                ))}
               </select>
             </div>
           </div>

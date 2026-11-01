@@ -6,6 +6,7 @@ import {
   fieldsFor,
   filterCnae,
   formatCnpj,
+  parseKeywords,
   profileId,
   profileSummary,
   pruneToEntities,
@@ -14,6 +15,7 @@ import {
   signalsFor,
   slugify,
   splitLines,
+  suggestedSignals,
   toggle,
   validateForm,
   type ProfileFormState,
@@ -193,5 +195,52 @@ describe('exibição segura', () => {
     expect(displaySite('lixo com espaço')).toBeNull();
     expect(formatCnpj('11222333000181')).toBe('11.222.333/0001-81');
     expect(formatCnpj(null)).toBeNull();
+  });
+});
+
+describe('suggestedSignals', () => {
+  const sinal = (id: string, extra: Partial<ProfileCatalogs['sinais'][number]>) => ({ id, descricao: id, fontes: ['cnpj_receita'], entidades: [], avaliavel_hoje: true, ...extra });
+  it('pré-seleciona só o que dá para medir hoje e tem peso sugerido, limitado a 1–5', () => {
+    const sinais = [
+      sinal('empresa_estabelecida', { peso_sugerido: 2 }),
+      sinal('capital_social_alto', { peso_sugerido: 9 }),
+      sinal('edificacao_antiga', { peso_sugerido: 3, avaliavel_hoje: false }),
+      sinal('sem_sugestao', {}),
+      sinal('so_pessoa', { peso_sugerido: 1, entidades: ['pessoa'] }),
+    ];
+    expect(suggestedSignals(sinais, ['empresa'])).toEqual([
+      { id: 'empresa_estabelecida', peso: 2 },
+      { id: 'capital_social_alto', peso: 5 },
+    ]);
+  });
+  it('sem sugestões, o formulário começa sem sinais', () => {
+    expect(suggestedSignals([], ['empresa'])).toEqual([]);
+  });
+});
+
+describe('palavras-chave de nicho', () => {
+  it('lê vírgula, ponto e vírgula e linhas; tira repetição ignorando acento e caixa', () => {
+    expect(parseKeywords('diagnóstic, Laudo;\n inspeção   predial\nDIAGNOSTIC,, diagnóstic')).toEqual([
+      'diagnóstic', 'Laudo', 'inspeção predial',
+    ]);
+    expect(parseKeywords('  ')).toEqual([]);
+  });
+  it('vai para o spec só quando preenchida, com o modo (padrão preferencial)', () => {
+    const sem = buildSpec(completo()).spec as { palavras_chave?: unknown };
+    expect(sem.palavras_chave).toBeUndefined();
+    const com = buildSpec({ ...completo(), palavras: 'diagnóstic, laudo' }).spec as { palavras_chave?: unknown };
+    expect(com.palavras_chave).toEqual({ termos: ['diagnóstic', 'laudo'], modo: 'preferencial' });
+    const obrig = buildSpec({ ...completo(), palavras: 'laudo', palavrasModo: 'obrigatoria' }).spec as { palavras_chave?: { modo: string } };
+    expect(obrig.palavras_chave?.modo).toBe('obrigatoria');
+  });
+  it('valida tamanho e quantidade', () => {
+    expect(validateForm({ ...completo(), palavras: 'ab' }).join(' ')).toMatch(/3 a 60/);
+    const muitas = Array.from({ length: 21 }, (_, i) => `termo${i}`).join(',');
+    expect(validateForm({ ...completo(), palavras: muitas }).join(' ')).toMatch(/no máximo 20/);
+    expect(validateForm({ ...completo(), palavras: 'diagnóstic, laudo' })).toEqual([]);
+  });
+  it('aparece no resumo da lista de perfis', () => {
+    const spec = { alvo: { entidades: ['empresa'] }, filtros: [], palavras_chave: { termos: ['laudo'], modo: 'obrigatoria' as const } };
+    expect(profileSummary(spec as never)).toMatch(/palavras \(obrigatória\): laudo/);
   });
 });

@@ -19,3 +19,7 @@ paths:
 - Dracmas: nunca `toLocaleString(...) + ' Ð'` solto. Texto usa `formatDracmas` (`utils/dracmas.ts`), valor em
   tela usa `DracmaAmount`, e todo campo de valor usa `AmountField` (Ð, milhar, "Máx", aviso de saldo/limite).
   Extrato e rótulos de transação vêm de `describeTransaction` — tipo novo de transação entra lá.
+- Painel que cobre a tela mas não é `fixed inset-0` (ex.: menu mobile do `Navbars`, que é `absolute` dentro da barra)
+  trava a página com o atributo `data-scroll-lock` — a mesma trava dos modais (`useModalScrollLock.tsx`). Não
+  escreva `document.body.style.overflow` à mão: duas travas se atropelam. Altura de painel de tela cheia usa `dvh`
+  (nunca só `vh`, que no celular passa da área visível) — ver `.mobile-menu-panel` em `base.scss`.

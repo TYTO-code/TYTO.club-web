@@ -1,5 +1,8 @@
 import { DEFAULT_PACK_ID, getPack } from './packs';
+import { INTERFACE_SOUNDS, isSoundAllowed, parseMutedSounds } from './rules';
 import type { FileSound, SoundName, SoundPack } from './types';
+
+export { INTERFACE_SOUNDS };
 
 const STORAGE_KEY = 'tyto:sound';
 
@@ -10,13 +13,12 @@ export interface SoundSettings {
   volume: number;
   /** Cliques e hover em botões/links, e abrir/fechar painéis. Os sons de evento (sucesso, erro…) seguem `enabled`. */
   interfaceSounds: boolean;
+  /** Sons silenciados um a um, além do interruptor geral e do grupo de interface. */
+  mutedSounds: SoundName[];
   packId: string;
 }
 
-export const DEFAULT_SETTINGS: SoundSettings = { enabled: false, volume: 0.6, interfaceSounds: true, packId: DEFAULT_PACK_ID };
-
-/** Sons "de interface": os que disparam o tempo todo e o usuário pode querer silenciar à parte. */
-export const INTERFACE_SOUNDS: SoundName[] = ['hover', 'click', 'open', 'close'];
+export const DEFAULT_SETTINGS: SoundSettings = { enabled: false, volume: 0.6, interfaceSounds: true, mutedSounds: [], packId: DEFAULT_PACK_ID };
 
 function load(): SoundSettings {
   try {
@@ -27,6 +29,7 @@ function load(): SoundSettings {
       enabled: parsed.enabled === true,
       volume: typeof parsed.volume === 'number' ? Math.min(1, Math.max(0, parsed.volume)) : DEFAULT_SETTINGS.volume,
       interfaceSounds: parsed.interfaceSounds !== false,
+      mutedSounds: parseMutedSounds(parsed.mutedSounds),
       packId: typeof parsed.packId === 'string' ? parsed.packId : DEFAULT_SETTINGS.packId,
     };
   } catch {
@@ -48,7 +51,7 @@ class SoundManager {
   private lastPlayed = new Map<SoundName, number>();
   private buffers = new Map<string, Promise<AudioBuffer | null>>();
   /** Intervalo mínimo entre dois sons iguais (ms) — evita rajadas ao varrer o mouse pela tela. */
-  private static MIN_GAP: Partial<Record<SoundName, number>> = { hover: 70, click: 40, open: 120, close: 120, notify: 400 };
+  private static MIN_GAP: Partial<Record<SoundName, number>> = { hover: 70, click: 40, open: 120, close: 120, notify: 400, type: 28 };
 
   getSettings(): SoundSettings {
     return this.settings;
@@ -90,11 +93,8 @@ class SoundManager {
    * Configurações, que são um clique explícito do usuário para ouvir.
    */
   play(name: SoundName, options: { force?: boolean } = {}): void {
-    const { enabled, interfaceSounds, packId } = this.settings;
-    if (!options.force) {
-      if (!enabled) return;
-      if (!interfaceSounds && INTERFACE_SOUNDS.includes(name)) return;
-    }
+    const { packId } = this.settings;
+    if (!options.force && !isSoundAllowed(this.settings, name)) return;
 
     const now = performance.now();
     const gap = SoundManager.MIN_GAP[name] ?? 0;

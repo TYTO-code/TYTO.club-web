@@ -49,6 +49,7 @@ export const translations = {
       eleicoes: 'Eleições',
       tribuno: 'Tribuno',
       duelos: 'Duelos',
+      mapa: 'Mapa das Pólis',
       conselho: 'Conselho'
     },
     login: {
@@ -76,6 +77,8 @@ export const translations = {
       hidePassword: 'Ocultar senha',
       showPassword: 'Mostrar senha',
       helpContact: 'Dúvidas sobre o acesso? Entre em contato com um administrador do Conselho.',
+      publicMap: 'Onde a TYTO está',
+      joinDiscord: 'Entre na comunidade no Discord',
       forgotPassword: 'Esqueci minha senha',
       forgotPasswordHint: 'Informe o e-mail da sua conta. Vamos enviar um link para você criar uma nova senha.',
       sendResetLink: 'Enviar link',
@@ -552,6 +555,7 @@ export const translations = {
       eleicoes: 'Elections',
       tribuno: 'Tribune',
       duelos: 'Duels',
+      mapa: 'Polis Map',
       conselho: 'Council'
     },
     login: {
@@ -579,6 +583,8 @@ export const translations = {
       hidePassword: 'Hide password',
       showPassword: 'Show password',
       helpContact: 'Questions about access? Contact a Council administrator.',
+      publicMap: 'Where TYTO is',
+      joinDiscord: 'Join the Discord community',
       forgotPassword: 'Forgot my password',
       forgotPasswordHint: 'Enter your account email. We will send you a link to create a new password.',
       sendResetLink: 'Send link',
@@ -1055,6 +1061,7 @@ export const translations = {
       eleicoes: 'Eleições',
       tribuno: 'Tribuno',
       duelos: 'Duelos',
+      mapa: 'Mapa de las Pólis',
       conselho: 'Conselho'
     },
     login: {
@@ -1082,6 +1089,8 @@ export const translations = {
       hidePassword: 'Ocultar contraseña',
       showPassword: 'Mostrar contraseña',
       helpContact: '¿Dudas sobre el acceso? Contacta a un administrador del Consejo.',
+      publicMap: 'Dónde está TYTO',
+      joinDiscord: 'Únete a la comunidad en Discord',
       forgotPassword: 'Olvidé mi contraseña',
       forgotPasswordHint: 'Ingresa el correo de tu cuenta. Te enviaremos un enlace para crear una nueva contraseña.',
       sendResetLink: 'Enviar enlace',

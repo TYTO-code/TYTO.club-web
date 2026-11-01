@@ -1,0 +1,8 @@
+.dart_tool/
+build/
+.flutter-plugins*
+*.iml
+.idea/
+# gerado por `flutterfire configure`; contém só chaves públicas de cliente, mas mantenha fora do git se preferir
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist

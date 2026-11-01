@@ -8,37 +8,30 @@ import type { GuardaMember, GuardaRequest, GuardaRequestKind } from '../types/gu
 
 // ---------- Composição (Art. 2º) ----------
 
-/** Indicação pelo Conselho Régio — completa-se só com ratificação do Dominatium (§2º). */
-export async function nominateGuardaMember(uid: string, name: string, countryCode: string, nominatedByUid: string, nominatedByName: string): Promise<string> {
+/**
+ * Nomeação direta pelo Rex (Dominatium) do reino (§2º). Mudança institucional: antes era indicação
+ * do Conselho Régio, completa só com ratificação separada do Dominatium; agora o Rex nomeia e
+ * remove sozinho, pelo seu painel na Central do Rex — sem indicação nem ratificação em duas etapas.
+ */
+export async function appointGuardaMember(uid: string, name: string, countryCode: string, appointedByUid: string, appointedByName: string): Promise<string> {
   const docRef = await addDoc(collection(db, 'guarda_pretoriana_members'), {
     uid,
     name,
     countryCode,
-    nominatedByUid,
-    nominatedByName,
-    status: 'pending_ratification',
+    nominatedByUid: appointedByUid,
+    nominatedByName: appointedByName,
+    status: 'active',
     createdAt: serverTimestamp(),
+  });
+  await createNotificationsForUsers([uid], {
+    title: 'Nomeado para a Guarda Pretoriana',
+    message: 'Você foi nomeado para a Guarda Pretoriana pelo Rex do seu reino.',
+    type: 'success',
   });
   return docRef.id;
 }
 
-/** Ratificação — ato administrativo de registro do Dominatium, não votação (§2º). */
-export async function ratifyGuardaMember(memberId: string, adminUid: string): Promise<void> {
-  const ref = doc(db, 'guarda_pretoriana_members', memberId);
-  const snap = await getDoc(ref);
-  if (!snap.exists()) throw new Error('Membro não encontrado.');
-  const member = snap.data() as GuardaMember;
-  if (member.status !== 'pending_ratification') throw new Error('Este membro já foi decidido.');
-
-  await updateDoc(ref, { status: 'active', ratifiedByUid: adminUid, ratifiedAt: serverTimestamp() });
-  await createNotificationsForUsers([member.uid], {
-    title: 'Ratificado na Guarda Pretoriana',
-    message: 'Sua nomeação pra Guarda Pretoriana foi ratificada pelo Dominatium.',
-    type: 'success',
-  });
-}
-
-/** Destituição — pelo Conselho que nomeou, ou pelo Dominatium por avocação (§3º). */
+/** Destituição — pelo Rex que nomeou, a qualquer momento (§3º). */
 export async function removeGuardaMember(memberId: string, adminUid: string, reason: string): Promise<void> {
   await updateDoc(doc(db, 'guarda_pretoriana_members', memberId), {
     status: 'removed',
@@ -50,7 +43,7 @@ export async function removeGuardaMember(memberId: string, adminUid: string, rea
 
 export async function listActiveGuardaMembers(countryCode: string): Promise<GuardaMember[]> {
   const snap = await getDocs(
-    query(collection(db, 'guarda_pretoriana_members'), where('countryCode', '==', countryCode), where('status', 'in', ['pending_ratification', 'active']))
+    query(collection(db, 'guarda_pretoriana_members'), where('countryCode', '==', countryCode), where('status', '==', 'active'))
   );
   return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<GuardaMember, 'id'>) }));
 }

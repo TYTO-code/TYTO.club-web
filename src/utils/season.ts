@@ -33,14 +33,12 @@ export const SEASON_LABEL: Record<Season, string> = {
 };
 
 /**
- * Imagem de fundo por estação, usada na tela de login (`Login.tsx`). Existe arte pronta pra
- * Verão, Inverno e Primavera (`public/summer.webp`, `winter.webp`, `spring.webp`) — o Outono usa a
- * imagem do Inverno (estação vizinha mais próxima) até existir arte própria, em vez de deixar
- * sem imagem nenhuma.
+ * Imagem de fundo por estação, usada na tela de login (`Login.tsx`). Arte própria pras quatro
+ * estações (`public/summer.webp`, `winter.webp`, `outono.webp`, `spring.webp`).
  */
 const SEASON_BACKGROUND: Record<Season, string> = {
   verao: '/summer.webp',
-  outono: '/winter.webp',
+  outono: '/outono.webp',
   inverno: '/winter.webp',
   primavera: '/spring.webp',
 };

@@ -7,9 +7,9 @@ import {
   hitTest,
   isLand,
   landDots,
-  nearestEdges,
   polisCoordinates,
   project,
+  reinoEdges,
   rotate,
   shortestLngDelta,
   toVec,
@@ -87,7 +87,57 @@ describe('polisCoordinates', () => {
   });
 });
 
-describe('arcos e rede', () => {
+describe('reinoEdges', () => {
+  it('com só 3 Pólis no reino, cada uma liga às outras duas (vira clique de qualquer jeito)', () => {
+    const edges = reinoEdges([
+      { id: 'a', reino: 'BR', lat: 0, lng: 0 },
+      { id: 'b', reino: 'BR', lat: 1, lng: 0 },
+      { id: 'c', reino: 'BR', lat: 2, lng: 0 },
+    ]);
+    expect(edges.sort()).toEqual([[0, 1], [0, 2], [1, 2]].sort());
+  });
+  it('reino com uma única Pólis não gera aresta', () => {
+    expect(reinoEdges([{ id: 'a', reino: 'PT', lat: 0, lng: 0 }, { id: 'b', reino: 'BR', lat: 0, lng: 0 }])).toEqual([]);
+  });
+  it('sem reino fica de fora, mesmo com outra Pólis igual sem reino', () => {
+    expect(reinoEdges([{ id: 'a', reino: null, lat: 0, lng: 0 }, { id: 'b', reino: null, lat: 1, lng: 0 }])).toEqual([]);
+  });
+  it('Colônia conta junto do reino da Metrópole (mesmo grupo)', () => {
+    const edges = reinoEdges([
+      { id: 'metropole', reino: 'PT', lat: 38, lng: -9 },
+      { id: 'colonia', reino: 'PT', lat: -8, lng: -35 }, // já resolvido pelo chamador: Colônia usa o país da Metrópole
+    ]);
+    expect(edges).toEqual([[0, 1]]);
+  });
+  it('reinos diferentes não se conectam entre si', () => {
+    expect(
+      reinoEdges([
+        { id: 'a', reino: 'BR', lat: 0, lng: 0 },
+        { id: 'b', reino: 'PT', lat: 0, lng: 0 },
+        { id: 'c', reino: 'BR', lat: 1, lng: 0 },
+      ])
+    ).toEqual([[0, 2]]);
+  });
+  it('com um reino grande, cada Pólis liga só às duas mais próximas — não é um clique', () => {
+    // 5 pontos em fila (0,1,2,3,4 graus de latitude): cada um deveria ligar aos vizinhos mais
+    // próximos, nunca aos dois extremos opostos.
+    const edges = reinoEdges([
+      { id: 'p0', reino: 'BR', lat: 0, lng: 0 },
+      { id: 'p1', reino: 'BR', lat: 1, lng: 0 },
+      { id: 'p2', reino: 'BR', lat: 2, lng: 0 },
+      { id: 'p3', reino: 'BR', lat: 3, lng: 0 },
+      { id: 'p4', reino: 'BR', lat: 10, lng: 0 },
+    ]);
+    // p4 está isolada (longe das outras) — só se conecta à mais próxima dela (p3), nunca a p0.
+    expect(edges).not.toContainEqual([0, 4]);
+    expect(edges.some(([a, b]) => (a === 3 && b === 4) || (a === 4 && b === 3))).toBe(true);
+    // Toda Pólis aparece em ao menos uma aresta (ninguém isolado num reino com >= 2 Pólis).
+    const connected = new Set(edges.flat());
+    expect(connected.size).toBe(5);
+  });
+});
+
+describe('arcos', () => {
   it('o arco começa e termina nos pontos e sobe no meio', () => {
     const a = toVec(0, 0);
     const b = toVec(0, 90);
@@ -99,11 +149,6 @@ describe('arcos e rede', () => {
   it('dois pontos iguais não geram NaN', () => {
     const arc = arcPoints(toVec(10, 10), toVec(10, 10), 4);
     expect(arc.every((p) => Number.isFinite(p.x + p.y + p.z))).toBe(true);
-  });
-  it('liga cada ponto aos mais próximos, sem arestas repetidas', () => {
-    const edges = nearestEdges([toVec(0, 0), toVec(0, 5), toVec(0, 10), toVec(0, 120)], 1);
-    expect(new Set(edges.map((e) => e.join('-'))).size).toBe(edges.length);
-    expect(edges).toContainEqual([0, 1]);
   });
 });
 

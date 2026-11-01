@@ -86,7 +86,6 @@ export default function MembersPage() {
   const [nationalityInput, setNationalityInput] = useState('');
   const [countryCodeInput, setCountryCodeInput] = useState('');
   const [polisIdInput, setPolisIdInput] = useState('');
-  const [duxVecturiumInput, setDuxVecturiumInput] = useState(false);
   const [conselheiroInput, setConselheiroInput] = useState(false);
   const [rexInput, setRexInput] = useState(false);
   const [researchFieldInput, setResearchFieldInput] = useState('');
@@ -169,7 +168,6 @@ export default function MembersPage() {
         nationality: nationalityInput.trim(),
         countryCode: normalizedCountryCode,
         polisId: polisIdInput || null,
-        duxVecturium: duxVecturiumInput,
         researchField: researchFieldInput || null,
       });
 
@@ -210,7 +208,6 @@ export default function MembersPage() {
     setNationalityInput(member.nationality || '');
     setCountryCodeInput(member.countryCode || '');
     setPolisIdInput(member.polisId || '');
-    setDuxVecturiumInput(member.duxVecturium || false);
     setConselheiroInput(member.conselheiro || false);
     setRexInput(member.dominatium || false);
     setResearchFieldInput(member.researchField || '');
@@ -277,10 +274,10 @@ export default function MembersPage() {
 
   return (
     <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-cyan-500/30 relative overflow-x-hidden">
-      <div 
+      <div
         className="fixed inset-0 bg-cover bg-center scale-110 pointer-events-none blur-sm brightness-[0.4] z-0"
         style={{
-          backgroundImage: "url('/engnierRoom.webp')",
+          backgroundImage: "url('/arenaCombate.webp')",
         }}
       />
       
@@ -302,7 +299,7 @@ export default function MembersPage() {
         <div className="w-full max-w-6xl space-y-8">
           
           <section className="p-6 cmd-card">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-6 2xl:flex-row 2xl:items-center 2xl:justify-between">
               <div className="flex items-center gap-4">
                 <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl shadow-[0_0_15px_rgba(168,85,247,0.1)]">
                   <Users className="w-8 h-8 text-cyan-400" />
@@ -317,31 +314,38 @@ export default function MembersPage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-3 justify-start lg:justify-end">
+              <div className="flex flex-wrap gap-3 justify-start lg:flex-nowrap 2xl:justify-end">
                 <a
                   href="/specialroles"
-                  className="mech-button inline-flex items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
+                  className="mech-button inline-flex shrink-0 whitespace-nowrap items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
                 >
                   <Shield className="w-4 h-4 text-cyan-300" />
                   {t.members.specialRoles}
                 </a>
                 <a
                   href="/projects"
-                  className="mech-button inline-flex items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
+                  className="mech-button inline-flex shrink-0 whitespace-nowrap items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
                 >
                   <Briefcase className="w-4 h-4 text-cyan-300" />
                   {t.members.projects}
                 </a>
                 <a
                   href="/duelos"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
                 >
                   <Swords className="w-4 h-4 text-violet-300" />
                   {t.nav.duelos}
                 </a>
                 <a
+                  href="/mapa-polis"
+                  className="mech-button inline-flex shrink-0 whitespace-nowrap items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
+                >
+                  <Globe className="w-4 h-4 text-cyan-300" />
+                  {t.nav.mapa}
+                </a>
+                <a
                   href="/vagas"
-                  className="mech-button inline-flex items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
+                  className="mech-button inline-flex shrink-0 whitespace-nowrap items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all"
                 >
                   <BriefcaseBusiness className="w-4 h-4 text-cyan-300" />
                   {t.nav.vagas}
@@ -745,16 +749,9 @@ export default function MembersPage() {
                 </select>
               </div>
 
-              <label className="flex items-center gap-2.5 text-xs text-slate-300 font-mono cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={duxVecturiumInput}
-                  onChange={(e) => setDuxVecturiumInput(e.target.checked)}
-                  disabled={isSaving}
-                  className="w-4 h-4 rounded border-white/20 bg-slate-900/80 accent-cyan-500"
-                />
-                Dux Vecturium (pode registrar mentorias, Art. VI)
-              </label>
+              <p className="text-[11px] text-slate-500 font-mono">
+                Dux Vecturium agora é nomeado só pelo Rex, na Central do Rex (Art. VI) — não mais por aqui.
+              </p>
 
               <label className="flex items-center gap-2.5 text-xs text-slate-300 font-mono cursor-pointer select-none">
                 <input

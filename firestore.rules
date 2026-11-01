@@ -30,15 +30,36 @@ service cloud.firestore {
     }
 
 
-    function isNotModifyingSensitiveFields() {
-      let sensitiveFields = ['admin', 'tier', 'role', 'saldo', 'dracmas', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium', 'clickupUserId'];
-      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(sensitiveFields);
+    // ALLOWLIST (não blocklist) dos campos de `users/{uid}` que o PRÓPRIO dono pode gravar sem ser
+    // admin — qualquer outro campo (existente ou futuro: `xp`, `level`, `countryCode`, `polisId`,
+    // `accountType`, `suspended`, campos que ninguém pensou em bloquear ainda…) é NEGADO por padrão.
+    // Antes a lista era uma blocklist só dos campos óbvios (admin/tier/dracmas/papéis) e deixava
+    // passar `xp`/`level`/`countryCode`/`polisId`/`accountType`/`suspended` livremente — achado do
+    // laudo de segurança da Guarda Pretoriana (03/07/2026, A01:2025 Broken Access Control) ao expor
+    // que o dono conseguia gravar `tier` direto; a varredura que motivou esta troca achou os demais.
+    // Mantenha esta lista igual ao que `EditProfileModal.tsx`/`CustomSidebar.tsx`/`Configuracoes.tsx`
+    // de fato gravam — campo novo nessas telas entra aqui na mesma mudança.
+    function selfEditableUserFields() {
+      return ['name', 'photoUrl', 'githubUrl', 'linkedinUrl', 'status', 'websiteUrl', 'clickupEmail',
+              'discordId', 'whatsapp', 'techStack', 'sidebarLinks', 'locale', 'email'];
     }
 
-    function hasNoSensitiveFieldsOnCreate() {
+    function isOnlySelfEditableUserFields() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(selfEditableUserFields());
+    }
+
+    // Mesma troca de blocklist para allowlist, na criação da própria conta (`Login.tsx`, primeiro
+    // login): só os campos que esse fluxo escreve, com os valores iniciais que ele já envia.
+    function allowedUserCreateFields() {
+      return ['uid', 'name', 'email', 'xp', 'tier', 'dracmas', 'locale', 'createdAt'];
+    }
+
+    function hasOnlyAllowedFieldsOnCreate() {
       let data = request.resource.data;
-      return !data.keys().hasAny(['clickupUserId']) && (!(data.keys().hasAny(['admin', 'tier', 'role', 'saldo', 'dracmas', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium'])) ||
-             (data.get('admin', false) == false && data.get('tier', 'Iniciante') == 'Iniciante'));
+      return data.keys().hasOnly(allowedUserCreateFields()) &&
+             data.get('xp', 0) == 0 &&
+             data.get('tier', 'Neófito') in ['Neófito', 'Iniciante'] &&
+             data.get('dracmas', 0) <= 50;
     }
 
     // Campos da integração com o ClickUp e do pote dividido: só a TYTO.club-API
@@ -48,8 +69,13 @@ service cloud.firestore {
         .hasAny(['clickupTasks', 'clickupProgress', 'clickupFrozen', 'clickupPayouts', 'clickupSettledAt', 'editCount', 'lastEditedAt']);
     }
 
+    // BUG real encontrado ao testar o fechamento acima no emulador: `resource.data.suspended` sem
+    // `.get(..., default)` lança erro de avaliação (CEL) quando o documento não tem o campo
+    // `suspended` — e a maioria dos membros nunca foi suspensa. Isso derrubava QUALQUER
+    // atualização do próprio perfil (até editar o nome) para esses membros, porque o erro do `&&`
+    // se propaga para o `allow` inteiro. `.get()` com padrão não lança.
     function suspendedTransitionOk() {
-      return !(resource.data.suspended == true && request.resource.data.suspended != true);
+      return !(resource.data.get('suspended', false) == true && request.resource.data.get('suspended', false) != true);
     }
 
     match /missions/{missionId} {
@@ -125,13 +151,28 @@ service cloud.firestore {
         get(/databases/$(database)/documents/polis/$(resource.data.polisId)).data.tribunoUid == request.auth.uid;
     }
 
+    // Dux Vecturium (Carta Institucional, Art. VI) — mudança institucional: antes qualquer admin
+    // (Conselho Régio) concedia pelos cards de membros; agora só o Rex (Dominatium) do reino do
+    // membro, pelo seu painel na Central do Rex, e numa escrita que toca só este campo.
+    function touchesDuxField() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasAny(['duxVecturium']);
+    }
+
     match /users/{userId} {
       allow read: if isAuthenticated();
-      allow create: if isAdmin() || (isAuthenticated() && request.auth.uid == userId && hasNoSensitiveFieldsOnCreate());
-      allow update: if isAdmin() ||
-        (isAuthenticated() && request.auth.uid == userId && isNotModifyingSensitiveFields() && suspendedTransitionOk()) ||
+      allow create: if isAdmin() || (isAuthenticated() && request.auth.uid == userId && hasOnlyAllowedFieldsOnCreate());
+      allow update: if (isAdmin() && !touchesDuxField()) ||
+        (touchesDuxField() && isDominatiumFor(resource.data.countryCode) &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['duxVecturium'])) ||
+        (isAuthenticated() && request.auth.uid == userId && isOnlySelfEditableUserFields() && suspendedTransitionOk()) ||
         isTribunoCreditingOwnPolisLeader(userId);
       allow delete: if isAdmin();
+    }
+
+    // Mesma allowlist do perfil privado, para o espelho público (`EditProfileModal.tsx` grava um
+    // subconjunto menor: nome, foto, status, site e tech stack).
+    function selfEditablePublicUserFields() {
+      return ['name', 'photoUrl', 'status', 'websiteUrl', 'techStack'];
     }
 
     // Espelho público do perfil. O dono edita só os campos de apresentação: patente, XP, saldo e
@@ -139,13 +180,12 @@ service cloud.firestore {
     match /public_users/{userId} {
       allow read: if isAuthenticated();
       allow create: if isAuthenticated() && request.auth.uid == userId &&
+        request.resource.data.keys().hasOnly(['uid', 'name', 'tier', 'dracmas', 'locale', 'xp']) &&
         request.resource.data.get('tier', 'Neófito') in ['Neófito', 'Iniciante'] &&
         request.resource.data.get('dracmas', 0) <= 50 &&
-        request.resource.data.get('xp', 0) == 0 &&
-        !request.resource.data.keys().hasAny(['admin', 'role', 'saldo', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium']);
+        request.resource.data.get('xp', 0) == 0;
       allow update: if isAdmin() || (isAuthenticated() && request.auth.uid == userId &&
-        !request.resource.data.diff(resource.data).affectedKeys()
-          .hasAny(['tier', 'dracmas', 'xp', 'admin', 'role', 'saldo', 'conselheiro', 'duxVecturium', 'tribuno', 'dominatium']));
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(selfEditablePublicUserFields()));
     }
 
     match /transactions/{transactionId} {
@@ -157,7 +197,7 @@ service cloud.firestore {
       allow read: if isAuthenticated();
       allow create: if isAuthenticated() &&
         (
-          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.tier in ['Veterano', 'Elite', 'Comandante', 'Oficial', 'Centurião', 'Dom', 'Lorde'] ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.tier in veteranoOuAcimaTiers() ||
           isAdmin()
         );
       allow update: if isAdmin() ||
@@ -219,6 +259,15 @@ service cloud.firestore {
       allow update: if !request.resource.data.diff(resource.data).affectedKeys().hasAny(['clickupConnected']) &&
         (isAdmin() || (getProjectRole(resource.data) == 'leader' && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['tier'])));
       allow delete: if isAdmin();
+    }
+
+    // Substituição do líder técnico pelo Conselho (docs/ADMINISTRACAO_REINO.md Art. 7º §6º–§8º).
+    // Proposta, votos e troca são gravados só pela TYTO.club-API (Admin SDK), que valida quem
+    // propõe/vota e se o indicado é membro da TYTO. Leitura aberta a autenticados: é o histórico
+    // de líderes do registro de Projetos (docs/EMPRESAS.md Art. 10º §1º–§2º).
+    match /project_leader_changes/{changeId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
     }
 
     // project_integrations, clickup_webhooks e clickup_events guardam token e
@@ -340,6 +389,12 @@ service cloud.firestore {
     }
 
     /** Elegibilidade mínima por patente (Carta Institucional, Art. III/V; escala oficial em docs/XP.md Art. 2º / `src/constants/tiers.ts`) — regras não importam `tierValidation.ts`, então a escada é repetida aqui (mesmo padrão já usado por `marketplace_services` abaixo). */
+    /** Veterano (patamar 4) ou acima — publicar serviço no Marketplace. Antes a lista esquecia Mestre de Armas, Desafiante Legionário e tudo de Senhor da Guerra para cima. */
+    function veteranoOuAcimaTiers() {
+      // Nomes legados (Desafiante, Comandante de Linha, Elite, Barão, Dominador) saem daqui junto com os de baixo.
+      return ['Veterano', 'Mestre de Armas', 'Desafiante Legionário', 'Desafiante', 'Oficial', 'Centurião', 'Comandante', 'Comandante de Linha', 'Dom', 'Elite', 'Lorde', 'Barão', 'Senhor da Guerra', 'Suserano', 'Monarca', 'Kyrios', 'Dominador', 'Invictus', 'Dominus', 'Renovek', 'Omni'];
+    }
+
     function tribunoEligibleTiers() {
       // 'Comandante de Linha', 'Elite', 'Barão' e 'Dominador' são nomes legados (= Comandante, Dom,
       // Lorde, Kyrios); saem daqui quando a migração de patentes tiver rodado.
@@ -570,6 +625,43 @@ service cloud.firestore {
     }
 
 
+    // Mapa das Pólis (`docs/MAPA_DAS_POLIS.md`): efeitos do globo (missão concluída, desafio entre Pólis).
+    // Escritos só pelo servidor (Admin SDK); sem nome de pessoa. Leitura para qualquer autenticado.
+    match /map_pulses/{id} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+    match /map_connections/{id} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+    match /map_transfers/{id} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    // Clientes por cidade no Mapa das Pólis (`docs/MAPA_DAS_POLIS.md` §5/P2): só existe a entrada que o líder
+    // do projeto escolheu divulgar (opt-in por cliente). Sem nome de cliente nem de pessoa — só equipe
+    // (projeto), cidade e ponto. Sem update: para mudar, apaga e cria de novo.
+    match /map_clients/{id} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        request.resource.data.keys().hasOnly(['projectId', 'teamId', 'teamName', 'cityName', 'lat', 'lng', 'createdAt', 'createdBy']) &&
+        request.resource.data.projectId is string &&
+        request.resource.data.teamId == request.resource.data.projectId &&
+        request.resource.data.teamName is string && request.resource.data.teamName.size() <= 80 &&
+        request.resource.data.cityName is string && request.resource.data.cityName.size() > 0 && request.resource.data.cityName.size() <= 80 &&
+        request.resource.data.lat is number && request.resource.data.lng is number &&
+        request.resource.data.lat >= -90 && request.resource.data.lat <= 90 &&
+        request.resource.data.lng >= -180 && request.resource.data.lng <= 180 &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.createdAt == request.time &&
+        (isAdmin() || getProjectRole(getProjectData(request.resource.data.projectId)) == 'leader');
+      allow update: if false;
+      allow delete: if isAuthenticated() &&
+        (isAdmin() || getProjectRole(getProjectData(resource.data.projectId)) == 'leader');
+    }
+
     // Orçamento da Polis (`docs/ADMINISTRACAO_POLIS.md` Art. 1º) — saldo/reservado em
     // Dracmas, alimentado por transferência do Pote Nacional do país na aprovação de
     // `polis_budget_requests` abaixo. Leitura aberta (transparência); escrita só via
@@ -698,6 +790,23 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Encerramento de Projeto por decisão do Conselho (`docs/EMPRESAS.md` Art. 11º §1º-b) — exige
+    // unanimidade (não maioria); roster já vem sem quem tem participação pessoal no Projeto, filtrado
+    // no momento da abertura (não há Cloud Functions neste repo, mesmo padrão de `conselho_exclusion_votes`).
+    match /project_closure_votes/{voteId} {
+      allow read: if isAuthenticated() && (isAdmin() || request.auth.uid in resource.data.eligibleVoterUids);
+      allow create: if isAdmin() &&
+        request.resource.data.projectId is string &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.reason is string &&
+        request.resource.data.reason.size() > 0 &&
+        request.resource.data.eligibleVoterUids is list &&
+        request.resource.data.eligibleVoterUids.size() >= 1 &&
+        request.resource.data.status == 'voting';
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
     // Prestação de contas semestral do Tribuno (`docs/ADMINISTRACAO_POLIS.md` Art. 7º) — só guarda
     // agregados (nunca identificação de partes de mediação), então é seguro deixar público pra
     // qualquer autenticado, cumprindo Art. 7º §4º sem precisar de uma segunda view anonimizada.
@@ -740,6 +849,21 @@ service cloud.firestore {
         request.resource.data.eligibleVoterUids is list &&
         request.resource.data.justification is string &&
         request.resource.data.justification.size() > 0 &&
+        request.resource.data.status == 'voting';
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Remoção de conta proposta pelo Rex, decidida por maioria do Conselho (mesmo padrão de
+    // `conselho_impeachments`) — "remoção" aqui é suspender o acesso (`users/{uid}.suspended`).
+    match /member_removal_requests/{requestId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() &&
+        request.resource.data.targetUid is string &&
+        request.resource.data.countryCode is string &&
+        request.resource.data.eligibleVoterUids is list &&
+        request.resource.data.reason is string &&
+        request.resource.data.reason.size() > 0 &&
         request.resource.data.status == 'voting';
       allow update: if isAdmin();
       allow delete: if false;
@@ -800,11 +924,14 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Guarda Pretoriana (`docs/GUARDA_PRETORIANA.md`) — composição e acionamento.
+    // Guarda Pretoriana (`docs/GUARDA_PRETORIANA.md`) — composição e acionamento. Mudança
+    // institucional (Art. VII): só o Rex (Dominatium) do reino nomeia e destitui, direto — sem
+    // indicação do Conselho nem ratificação em separado.
     match /guarda_pretoriana_members/{memberId} {
       allow read: if isAuthenticated();
-      allow create: if isAdmin() && request.resource.data.nominatedByUid == request.auth.uid && request.resource.data.status == 'pending_ratification';
-      allow update: if isAdmin();
+      allow create: if isDominatiumFor(request.resource.data.countryCode) &&
+        request.resource.data.nominatedByUid == request.auth.uid && request.resource.data.status == 'active';
+      allow update: if isDominatiumFor(resource.data.countryCode);
       allow delete: if false;
     }
 
@@ -979,6 +1106,21 @@ service cloud.firestore {
     match /platform_config/{configId} {
       allow read: if isAuthenticated();
       allow write: if isAdmin();
+    }
+
+    // Link de convite da comunidade no Discord, mostrado em /login para QUEM AINDA NÃO TEM CONTA —
+    // por isso `allow read: if true` aqui (a única exceção à régua acima: o resto de
+    // `platform_config` exige login). Não é segredo: o próprio propósito é ser compartilhado. Só o
+    // Rex em exercício define/troca (qualquer país — é um link só, da comunidade inteira). Regras
+    // múltiplas que combinam no mesmo caminho se somam (OR): isto não afrouxa o bloco genérico
+    // acima, só abre esta exceção para este documento.
+    match /platform_config/discord_invite {
+      allow read: if true;
+      allow write: if isAuthenticated() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.dominatium == true &&
+        request.resource.data.keys().hasOnly(['url', 'updatedAt', 'updatedByUid']) &&
+        request.resource.data.url is string &&
+        request.resource.data.url.matches('^https://(discord\\.gg|discord\\.com/invite)/.+');
     }
 
     // Mandato de Voto — o Conselho instrui o Rex antes de uma votação do Dominatium

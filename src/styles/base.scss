@@ -610,6 +610,16 @@ html, body { overflow-x: clip; }
   }
 }
 
+// Painel do menu mobile (navbars.tsx): ocupa exatamente o que sobra da tela abaixo da barra. `100%` é a altura da
+// própria barra (o painel é `absolute` dentro dela), então não depende de um número fixo; `dvh` acompanha a barra
+// de endereço do celular (com `vh` o rodapé do menu ficava escondido atrás dela). Rola sozinho e não repassa o
+// gesto à página (a trava da página vem de `data-scroll-lock` em useModalScrollLock.tsx).
+.mobile-menu-panel {
+  height: calc(100vh - 100%);
+  height: calc(100dvh - 100%);
+  overscroll-behavior: contain;
+}
+
 // ---------- Transição entre páginas (RouteTransition) ----------
 // Barra fina de progresso no topo + entrada suave da página. O `.page-enter` só anima opacidade e
 // um deslocamento curto, com fill-mode `backwards`: nada persiste depois da animação (um `transform` no wrapper criaria contexto

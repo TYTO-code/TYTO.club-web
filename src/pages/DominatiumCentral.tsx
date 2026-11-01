@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Bell, ClipboardCheck, Landmark, Megaphone, Scale, ShieldOff } from 'lucide-react';
+import { Ban, Bell, ClipboardCheck, Landmark, Megaphone, MessageCircle, Scale, ShieldOff, UserCog } from 'lucide-react';
 import PanelSections from '../components/PanelSections';
 import Navbars from '../components/navbars.tsx';
 import CommunityEventPanel from '../components/CommunityEventPanel';
 import MandateHeader from '../components/dominatium/MandateHeader';
+import AppointmentsPanel from '../components/dominatium/AppointmentsPanel';
+import MemberRemovalRequestPanel from '../components/dominatium/MemberRemovalRequestPanel';
 import MintApprovalQueue from '../components/dominatium/MintApprovalQueue';
 import LoanApprovalQueue from '../components/dominatium/LoanApprovalQueue';
 import GlobalMintFeed from '../components/dominatium/GlobalMintFeed';
 import InstitutionalAlerts from '../components/dominatium/InstitutionalAlerts';
 import DominatiumCasesPanel from '../components/dominatium/DominatiumCasesPanel';
+import DiscordInvitePanel from '../components/dominatium/DiscordInvitePanel';
 import LedgerEntryDetailModal from '../components/modals/LedgerEntryDetailModal';
 import EconomicDisputeModal from '../components/modals/EconomicDisputeModal';
 import { useMyDominatiumWeight } from '../hooks/useCountryDominatiumWeights';
@@ -115,6 +118,21 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
                 ),
               },
               {
+                id: 'nomeacoes',
+                label: 'Nomeações',
+                icon: UserCog,
+                content: countryCode && uid ? <AppointmentsPanel countryCode={countryCode} currentUid={uid} currentName={userData?.name ?? 'Rex'} /> : null,
+              },
+              {
+                id: 'remocao',
+                label: 'Remoção de Conta',
+                icon: Ban,
+                content:
+                  countryCode && uid ? (
+                    <MemberRemovalRequestPanel countryCode={countryCode} currentUid={uid} currentName={userData?.name ?? 'Rex'} />
+                  ) : null,
+              },
+              {
                 id: 'contestacoes',
                 label: 'Contestações',
                 icon: Scale,
@@ -125,6 +143,12 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
                 label: 'Eventos',
                 icon: Megaphone,
                 content: uid ? <CommunityEventPanel scope="global" currentUid={uid} currentName={userData?.name ?? 'Rex'} /> : null,
+              },
+              {
+                id: 'comunidade',
+                label: 'Comunidade',
+                icon: MessageCircle,
+                content: <DiscordInvitePanel currentUid={uid} />,
               },
             ]}
           />

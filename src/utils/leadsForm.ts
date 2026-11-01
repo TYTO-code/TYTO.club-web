@@ -36,6 +36,10 @@ export interface ProfileFormState {
   /** Critérios numéricos (campo → mínimo/máximo), p.ex. funcionários. */
   faixas: Record<string, RangeValue>;
   sinais: SignalChoice[];
+  /** Palavras-chave de nicho (uma por linha ou separadas por vírgula), p.ex. “diagnóstic, laudo”. */
+  palavras: string;
+  /** `preferencial`: quem casa sobe na nota. `obrigatoria`: só entra quem casa no cadastro. */
+  palavrasModo: 'preferencial' | 'obrigatoria';
   papeis: string[];
   canais: string[];
   exclCnpjs: string;
@@ -55,6 +59,8 @@ export function emptyForm(projectId: string): ProfileFormState {
     listas: {},
     faixas: {},
     sinais: [],
+    palavras: '',
+    palavrasModo: 'preferencial',
     papeis: [],
     canais: [],
     exclCnpjs: '',
@@ -116,7 +122,35 @@ export function pruneToEntities(f: ProfileFormState, cat: ProfileCatalogs): Prof
   };
 }
 
+/**
+ * Sinais que já dá para medir hoje, com o peso que o Mercúrio sugere: ponto de partida de um perfil novo, para
+ * a lista sair com notas que separam os leads em vez de começar do zero. O líder desmarca ou muda o peso.
+ */
+export function suggestedSignals(sinais: SignalCatalog[], entidades: EntityId[]): SignalChoice[] {
+  return signalsFor(sinais, entidades)
+    .filter((s) => s.avaliavel_hoje && typeof s.peso_sugerido === 'number')
+    .map((s) => ({ id: s.id, peso: Math.min(5, Math.max(1, Math.round(s.peso_sugerido as number))) }));
+}
+
 const NUMBER = /^\d+(\.\d+)?$/;
+
+export const MAX_KEYWORDS = 20;
+const normalizeText = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** “diagnóstic, Laudo” ou uma por linha → lista limpa, sem repetição (ignora acento e caixa). */
+export function parseKeywords(text: string): string[] {
+  const vistos = new Set<string>();
+  const termos: string[] = [];
+  for (const bruto of text.split(/[\n,;]+/)) {
+    const t = bruto.trim().replace(/\s+/g, ' ');
+    const chave = normalizeText(t);
+    if (t && !vistos.has(chave)) {
+      vistos.add(chave);
+      termos.push(t);
+    }
+  }
+  return termos;
+}
 
 export function validateForm(f: ProfileFormState): string[] {
   const erros: string[] = [];
@@ -134,6 +168,9 @@ export function validateForm(f: ProfileFormState): string[] {
       erros.push(`${campo}: o mínimo é maior que o máximo.`);
     }
   }
+  const termos = parseKeywords(f.palavras);
+  if (termos.length > MAX_KEYWORDS) erros.push(`Use no máximo ${MAX_KEYWORDS} palavras-chave.`);
+  if (termos.some((t) => t.length < 3 || t.length > 60)) erros.push('Cada palavra-chave precisa ter de 3 a 60 caracteres.');
   if (f.sinais.length === 0) erros.push('Escolha ao menos um sinal de interesse.');
   if (f.papeis.length === 0) erros.push('Escolha quem você quer contatar.');
   if (f.canais.length === 0) erros.push('Escolha ao menos um canal de contato.');
@@ -151,6 +188,7 @@ export function buildSpec(f: ProfileFormState): { spec: Record<string, unknown> 
     if (r.gte !== '') filtros.push({ campo, operador: 'gte', valor: Number(r.gte) });
     if (r.lte !== '') filtros.push({ campo, operador: 'lte', valor: Number(r.lte) });
   }
+  const termos = parseKeywords(f.palavras);
   return {
     spec: {
       id: profileId(f.projectId, f.nome),
@@ -165,6 +203,7 @@ export function buildSpec(f: ProfileFormState): { spec: Record<string, unknown> 
         concorrentes_cnae: splitLines(f.exclCnaes),
       },
       cadencia: { intervalo_dias: f.cadenciaDias },
+      ...(termos.length > 0 ? { palavras_chave: { termos, modo: f.palavrasModo } } : {}),
     },
   };
 }
@@ -180,6 +219,10 @@ export function profileSummary(spec: ProfileVersion['spec'], entidades: EntityCa
   } else {
     if (spec.nicho?.setor_cnae) partes.push(spec.nicho.setor_cnae.join(', '));
     if (spec.geografia?.ufs) partes.push(spec.geografia.ufs.join(', '));
+  }
+  if (spec.palavras_chave?.termos?.length) {
+    const modo = spec.palavras_chave.modo === 'obrigatoria' ? 'obrigatória' : 'preferencial';
+    partes.push(`palavras (${modo}): ${spec.palavras_chave.termos.join(', ')}`);
   }
   return partes.filter(Boolean).join(' · ');
 }

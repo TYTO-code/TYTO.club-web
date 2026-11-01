@@ -45,7 +45,7 @@ export default function ProjectDashboardHeader({
         <div className="relative">
           <button
             onClick={() => setIsProjectDropdownOpen(!isProjectDropdownOpen)}
-            className="hud-corners-cyan flex items-center gap-3 px-4 py-2 bg-slate-950 border border-cyan-500/15 hover:border-cyan-500/40 hover:bg-slate-900 transition-all group"
+            className="hud-corners-amber flex items-center gap-3 px-4 py-2 bg-slate-950 border border-amber-500/15 hover:border-amber-500/40 hover:bg-slate-900 transition-all group"
           >
             <div>
               <h1
@@ -56,11 +56,11 @@ export default function ProjectDashboardHeader({
               </h1>
               <p className="text-[10px] font-mono text-slate-400 text-left mt-1">{activeProject?.leader || t.projectDashboard.projectLeaderMissing}</p>
             </div>
-            <ChevronDown className={`w-4 h-4 text-cyan-500/70 transition-transform ${isProjectDropdownOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`w-4 h-4 text-amber-500/70 transition-transform ${isProjectDropdownOpen ? 'rotate-180' : ''}`} />
           </button>
 
           {isProjectDropdownOpen && (
-            <div className="hud-panel-cyan absolute top-full left-0 mt-2 w-80 shadow-2xl z-30 overflow-hidden">
+            <div className="hud-panel-amber absolute top-full left-0 mt-2 w-80 shadow-2xl z-30 overflow-hidden">
               <div className="p-3 space-y-1 max-h-[400px] overflow-y-auto">
                 {availableProjects.map((project) => (
                   <button
@@ -71,7 +71,7 @@ export default function ProjectDashboardHeader({
                     }}
                     className={`w-full text-left px-4 py-3 rounded-lg transition-all ${
                       selectedProjectId === project.id
-                        ? 'bg-cyan-500/10 border border-cyan-500/30 text-cyan-400'
+                        ? 'bg-amber-500/10 border border-amber-500/30 text-amber-400'
                         : 'hover:bg-slate-900 border border-transparent hover:border-white/10'
                     }`}
                   >
@@ -82,7 +82,7 @@ export default function ProjectDashboardHeader({
                       </div>
                       <span className={`text-[9px] font-mono px-2 py-0.5 rounded whitespace-nowrap ${
                         project.status === 'Active' ? 'bg-emerald-500/10 text-emerald-400' :
-                        project.status === 'Development' ? 'bg-cyan-500/10 text-cyan-400' :
+                        project.status === 'Development' ? 'bg-amber-500/10 text-amber-400' :
                         project.status === 'Research' ? 'bg-purple-500/10 text-purple-400' :
                         'bg-slate-500/10 text-slate-400'
                       }`}>
@@ -107,7 +107,7 @@ export default function ProjectDashboardHeader({
             placeholder={t.projectDashboard.globalCommandPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-64 bg-slate-950 border border-cyan-500/15 pl-9 pr-4 py-1.5 text-xs font-mono text-slate-300 outline-none focus:border-cyan-500/50 transition-all placeholder:text-slate-600"
+            className="w-64 bg-slate-950 border border-amber-500/15 pl-9 pr-4 py-1.5 text-xs font-mono text-slate-300 outline-none focus:border-amber-500/50 transition-all placeholder:text-slate-600"
           />
         </div>
 

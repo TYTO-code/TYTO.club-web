@@ -217,10 +217,13 @@ pronto pra espelhar** — ver checklist do Tribuno.
 ## Guarda Pretoriana (Carta Art. VII)
 
 - [x] Implementado em `guardaPretorianaService.ts` (`guarda_pretoriana_members` +
-  `guarda_requests`) + `GuardaPretorianaPanel.tsx` no Painel do Conselheiro: indicação pelo
-  Conselho → ratificação do Dominatium (registro administrativo, não votação — §2º); acionamento
-  por incidente ativo (contenção imediata, sem aprovação prévia, Art. 4º §1º/§4º) ou solicitação
-  padrão (exige aprovação); registro de ações tomadas e resultado (§6º).
+  `guarda_requests`). Mudança institucional (2026): composição deixou de ser "indicação pelo
+  Conselho → ratificação do Dominatium" em duas etapas — agora só o Rex (Dominatium) do reino
+  nomeia e destitui, direto, pelo seu painel na Central do Rex (`AppointmentsPanel.tsx`, seção
+  "Nomeações"); `GuardaPretorianaPanel.tsx` no Painel do Conselheiro mantém só o acionamento
+  (Composição virou lista somente leitura). Acionamento: por incidente ativo (contenção imediata,
+  sem aprovação prévia, Art. 4º §1º/§4º) ou solicitação padrão (exige aprovação); registro de ações
+  tomadas e resultado (§6º) — inalterado.
 - [x] **Ponto de entrada amplo pro acionamento** — botão "Reportar incidente" (`ReportIncidentModal.tsx`)
   na Navbar, visível a qualquer membro autenticado (não só dentro do Painel do Conselheiro), abrindo
   incidente ativo (contenção imediata) ou solicitação padrão — as regras do Firestore já permitiam

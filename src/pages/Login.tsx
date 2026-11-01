@@ -16,11 +16,14 @@ import {
   Mail,
   Lock,
   Users,
+  Globe2,
+  MessageCircle,
 } from 'lucide-react';
 
 import { auth, db } from '../services/firebase';
 import { bootstrapUser } from '../services/userService';
 import { useTranslation } from '../hooks/useTranslation';
+import { useDiscordInviteLink } from '../hooks/useDiscordInviteLink';
 import { getSeasonBackground } from '../utils/season';
 import SeasonEffect from '../components/SeasonEffect';
 import { playSound } from '../audio/soundManager';
@@ -29,6 +32,7 @@ import ForgotPasswordForm from '../components/ForgotPasswordForm';
 export default function Login() {
   const navigate = useNavigate();
   const { t, locale } = useTranslation();
+  const discordInviteLink = useDiscordInviteLink();
 
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -348,6 +352,21 @@ export default function Login() {
                 <p className="text-[11px] text-slate-500">
                   {t.login.helpContact}
                 </p>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+                  <a href="/mapa" className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-slate-400 hover:text-amber-300 transition-colors">
+                    <Globe2 className="h-3.5 w-3.5" aria-hidden="true" /> {t.login.publicMap}
+                  </a>
+                  {discordInviteLink && (
+                    <a
+                      href={discordInviteLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-slate-400 hover:text-[#9F1FF2] transition-colors"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" /> {t.login.joinDiscord}
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           </div>

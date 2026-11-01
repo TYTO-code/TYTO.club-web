@@ -210,9 +210,16 @@ export default function StudyDashboard() {
 
   const activeNote = notes.find(n => n.id === activeNoteId);
 
+  const currentDate = new Date().toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+
   return (
-    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-[#8C04EC]/30">
-      <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20" />
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-amber-500/30">
+      <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-10" />
 
       <Navbars />
 
@@ -220,22 +227,28 @@ export default function StudyDashboard() {
       <canvas ref={canvasRef} width={250} height={150} className="hidden" />
       <video ref={videoRef} className="hidden" muted playsInline />
 
-      <main className="w-full px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex items-center justify-between gap-4 flex-wrap mb-8">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <BookOpen className="w-7 h-7 text-[#8C04EC]" />
+      <header className="h-20 bg-[#040817]/90 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-20 relative">
+        <div className="holo-divider absolute bottom-0 left-0 right-0 opacity-70" />
+        <div className="flex items-center gap-4">
+          <div className="hud-corners-amber flex items-center gap-3 px-4 py-2 bg-slate-950 border border-amber-500/15">
+            <BookOpen className="w-5 h-5 text-amber-400 shrink-0" />
+            <div>
               <h1
-                className="glitch-text text-2xl sm:text-3xl font-black uppercase tracking-tight text-white"
+                className="glitch-text text-sm font-black text-white uppercase tracking-wider text-left"
                 data-text="Workspace de Estudos"
               >
                 Workspace de Estudos
               </h1>
+              <p className="text-[10px] font-mono text-slate-400 text-left mt-1">
+                Terminal de foco e documentação ativa - só neste dispositivo.
+              </p>
             </div>
-            <p className="text-sm text-slate-500">Terminal de foco e documentação ativa - só neste dispositivo.</p>
           </div>
+          <p className="text-[11px] font-mono text-slate-400 hidden sm:block">{currentDate}</p>
         </div>
+      </header>
 
+      <main className="p-6 space-y-6 max-w-[1600px] w-full mx-auto">
         {/* DASHBOARD GRID */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
@@ -316,8 +329,8 @@ export default function StudyDashboard() {
                   onClick={toggleTimer}
                   className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-lg font-bold uppercase tracking-widest text-xs transition-all ${
                     isActive
-                      ? 'bg-amber-600 hover:bg-amber-500 text-white'
-                      : 'bg-[#8C04EC] hover:bg-[#9F1FF2] text-white shadow-md shadow-[#8C04EC]/30'
+                      ? 'bg-orange-600 hover:bg-orange-500 text-white'
+                      : 'bg-amber-600 hover:bg-amber-500 text-white shadow-md shadow-amber-600/30'
                   }`}
                 >
                   {isActive ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -353,8 +366,8 @@ export default function StudyDashboard() {
           </section>
 
           {/* COLUNA CENTRAL (5 COLS): CENTRAL DE NOTAS */}
-          <section className="lg:col-span-5 hud-panel-violet p-6 flex flex-col h-[650px]">
-            <h2 className="hud-label text-violet-400 mb-4">
+          <section className="lg:col-span-5 hud-panel-amber p-6 flex flex-col h-[650px]">
+            <h2 className="hud-label text-amber-400 mb-4">
               <FileText className="w-3.5 h-3.5" /> Central de Notas
             </h2>
 
@@ -364,7 +377,7 @@ export default function StudyDashboard() {
                 placeholder="Título da anotação..."
                 value={newNoteTitle}
                 onChange={(e) => setNewNoteTitle(e.target.value)}
-                className="w-full bg-transparent text-sm font-bold border-b border-white/10 pb-1.5 focus:outline-none focus:border-violet-500/50 text-white"
+                className="w-full bg-transparent text-sm font-bold border-b border-white/10 pb-1.5 focus:outline-none focus:border-amber-500/50 text-white"
               />
               <textarea
                 placeholder="Conteúdo rápido de estudo..."
@@ -375,7 +388,7 @@ export default function StudyDashboard() {
               <div className="flex justify-end">
                 <button
                   type="submit"
-                  className="bg-violet-600/10 hover:bg-violet-600/20 border border-violet-500/30 text-violet-300 text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all"
+                  className="bg-amber-600/10 hover:bg-amber-600/20 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all"
                 >
                   <Plus className="w-3.5 h-3.5" /> Salvar Nota
                 </button>
@@ -393,7 +406,7 @@ export default function StudyDashboard() {
                       onClick={() => setActiveNoteId(note.id)}
                       className={`p-3 rounded-lg cursor-pointer transition-all border text-left group ${
                         activeNoteId === note.id
-                          ? 'bg-white/10 border-violet-500/50'
+                          ? 'bg-white/10 border-amber-500/50'
                           : 'bg-black/20 hover:bg-black/30 border-white/5'
                       }`}
                     >
@@ -438,15 +451,15 @@ export default function StudyDashboard() {
           </section>
 
           {/* COLUNA DIREITA (3 COLS): CODE SNIPPETS */}
-          <section className="lg:col-span-3 hud-panel-emerald p-6 flex flex-col h-[650px]">
+          <section className="lg:col-span-3 hud-panel-amber p-6 flex flex-col h-[650px]">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="hud-label text-emerald-400">
+              <h2 className="hud-label text-amber-400">
                 <Code className="w-3.5 h-3.5" /> Code Snippets
               </h2>
               {/* Botão para abrir o formulário de Snippet */}
               <button
                 onClick={() => setIsSnippetFormOpen(!isSnippetFormOpen)}
-                className="p-1 bg-black/30 hover:bg-white/10 border border-white/10 rounded text-slate-400 hover:text-emerald-400 transition-all flex items-center gap-1 text-[10px] font-mono uppercase tracking-widest"
+                className="p-1 bg-black/30 hover:bg-white/10 border border-white/10 rounded text-slate-400 hover:text-amber-400 transition-all flex items-center gap-1 text-[10px] font-mono uppercase tracking-widest"
               >
                 <Plus className="w-3.5 h-3.5" />
                 {isSnippetFormOpen ? 'Fechar' : 'Criar'}
@@ -461,7 +474,7 @@ export default function StudyDashboard() {
                   placeholder="Nome do Snippet..."
                   value={newSnippetTitle}
                   onChange={(e) => setNewSnippetTitle(e.target.value)}
-                  className="w-full bg-transparent text-xs font-bold border-b border-white/10 pb-1.5 focus:outline-none focus:border-emerald-500/50 text-white"
+                  className="w-full bg-transparent text-xs font-bold border-b border-white/10 pb-1.5 focus:outline-none focus:border-amber-500/50 text-white"
                   required
                 />
                 <div className="flex justify-between items-center">
@@ -483,12 +496,12 @@ export default function StudyDashboard() {
                   placeholder="Insira o seu código aqui..."
                   value={newSnippetCode}
                   onChange={(e) => setNewSnippetCode(e.target.value)}
-                  className="w-full bg-black/50 text-slate-300 font-mono text-[10px] h-20 p-2 rounded-lg border border-white/5 resize-none focus:outline-none focus:border-emerald-500/50"
+                  className="w-full bg-black/50 text-slate-300 font-mono text-[10px] h-20 p-2 rounded-lg border border-white/5 resize-none focus:outline-none focus:border-amber-500/50"
                   required
                 />
                 <button
                   type="submit"
-                  className="w-full bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold uppercase tracking-widest py-1.5 rounded-lg flex items-center justify-center gap-1.5 transition-all"
+                  className="w-full bg-amber-600/15 hover:bg-amber-600/25 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-widest py-1.5 rounded-lg flex items-center justify-center gap-1.5 transition-all"
                 >
                   <Plus className="w-3.5 h-3.5" /> Adicionar Bloco
                 </button>

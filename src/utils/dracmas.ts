@@ -51,7 +51,7 @@ export function quickAmounts(balance: number): number[] {
 // -- Extrato ----------------------------------------------------------------------------------
 
 export type TransactionDirection = 'in' | 'out';
-export type TransactionIconKind = 'transfer' | 'fee' | 'purchase' | 'reward' | 'reversal' | 'pool';
+export type TransactionIconKind = 'transfer' | 'fee' | 'purchase' | 'reward' | 'reversal' | 'pool' | 'duel';
 
 export interface TransactionView {
   label: string;
@@ -77,6 +77,8 @@ export function describeTransaction(tx: EconomyTransaction, uid: string): Transa
       return { label: 'Estorno de missão', detail, direction: 'out', icon: 'reversal' };
     case 'mission_pool':
       return { label: 'Pote de missão', detail, direction: 'out', icon: 'pool' };
+    case 'duel_payout':
+      return { label: 'Aposta de duelo', detail, direction: sent ? 'out' : 'in', icon: 'duel' };
     default:
       return sent
         ? { label: tx.toName ? `Enviado para ${tx.toName}` : 'Enviado', direction: 'out', icon: 'transfer' }

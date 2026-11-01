@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { Link2, Loader2, Unlink } from "lucide-react";
-import { connectClickUp, disconnectClickUp } from "../../services/clickupService";
+import { useEffect, useState } from "react";
+import { ExternalLink, Link2, Loader2, Unlink } from "lucide-react";
+import { connectClickUp, disconnectClickUp, startClickUpOAuth } from "../../services/clickupService";
 import { useAlertModal } from "../AlertModalProvider";
 
 interface Props {
@@ -13,19 +13,77 @@ interface Props {
 const inputClass =
   "w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:border-cyan-500/60 outline-none";
 
+interface OAuthRedirectResult {
+  ok: boolean;
+  message?: string;
+}
+
+/** Lê e limpa `?clickup=connected|error&...` deixado pelo redirect do callback OAuth (`docs/CLICKUP_MISSOES.md`). */
+function useOAuthRedirectResult(onResult: (result: OAuthRedirectResult) => void) {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get("clickup");
+    if (!status) return;
+
+    if (status === "connected") {
+      onResult({ ok: true });
+    } else if (status === "error") {
+      onResult({ ok: false, message: params.get("message") ?? undefined });
+    }
+
+    params.delete("clickup");
+    params.delete("projectId");
+    params.delete("message");
+    const query = params.toString();
+    window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : ""));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+}
+
 /**
- * Conexão do projeto com o ClickUp (só líder). O token vai direto para a API,
- * que o guarda cifrado e registra o webhook da lista; o navegador não o guarda.
+ * Conexão do projeto com o ClickUp (só líder). Dois jeitos de chegar ao token — os dois caem na
+ * mesma API por baixo, nunca expõem o token ao navegador:
+ * - **OAuth** (recomendado): o líder aprova numa tela do próprio ClickUp, sem ver nem colar nada.
+ * - **Manual** (alternativa, ex.: antes de configurar o app OAuth): cola um Token Pessoal (`pk_…`).
  */
 export default function ClickUpConnectPanel({ projectId, connected, listId, workspaceId }: Props) {
   const { showAlert, showConfirm } = useAlertModal();
   const [editing, setEditing] = useState(!connected);
+  const [manualMode, setManualMode] = useState(false);
   const [token, setToken] = useState("");
   const [list, setList] = useState(listId ?? "");
   const [workspace, setWorkspace] = useState(workspaceId ?? "");
   const [busy, setBusy] = useState(false);
 
-  async function connect(event: React.FormEvent) {
+  useOAuthRedirectResult((result: OAuthRedirectResult) => {
+    if (result.ok) {
+      showAlert("Projeto conectado ao ClickUp. O webhook da lista foi registrado.", { type: "success" });
+      setEditing(false);
+    } else {
+      showAlert(result.message || "Não foi possível concluir a conexão com o ClickUp.", { type: "error" });
+    }
+  });
+
+  async function connectWithOAuth() {
+    if (!list.trim()) {
+      showAlert("Informe o ID da lista do ClickUp antes de conectar.", { type: "warning" });
+      return;
+    }
+    setBusy(true);
+    try {
+      const { authorizeUrl } = await startClickUpOAuth(projectId, {
+        listId: list.trim(),
+        ...(workspace.trim() ? { workspaceId: workspace.trim() } : {}),
+      });
+      // Navegação de página de verdade — precisa ser o navegador indo até o ClickUp, não um fetch.
+      window.location.href = authorizeUrl;
+    } catch (error) {
+      showAlert(error instanceof Error ? error.message : "Erro ao iniciar a conexão com o ClickUp.", { type: "error" });
+      setBusy(false);
+    }
+  }
+
+  async function connectManually(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     try {
@@ -91,45 +149,91 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, work
           </button>
         </div>
       ) : (
-        <form onSubmit={(event) => void connect(event)} className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          <label className="block">
-            <span className="text-[10px] uppercase font-bold text-slate-400">Token pessoal do ClickUp</span>
-            <input
-              type="password"
-              autoComplete="off"
-              required
-              value={token}
-              onChange={(event) => setToken(event.target.value)}
-              placeholder="pk_..."
-              className={inputClass}
-            />
-          </label>
-          <label className="block">
-            <span className="text-[10px] uppercase font-bold text-slate-400">ID da lista</span>
-            <input required value={list} onChange={(event) => setList(event.target.value)} className={inputClass} />
-          </label>
-          <label className="block">
-            <span className="text-[10px] uppercase font-bold text-slate-400">ID do Workspace (opcional)</span>
-            <input value={workspace} onChange={(event) => setWorkspace(event.target.value)} className={inputClass} />
-          </label>
-          <p className="md:col-span-2 text-[10px] text-slate-500 self-center">
-            O token fica cifrado no servidor e nunca volta para o navegador. Gere em ClickUp → Settings → Apps.
-          </p>
-          <div className="flex justify-end gap-2">
-            {connected && (
-              <button type="button" onClick={() => setEditing(false)} className="px-3 py-2 text-xs text-slate-400">
-                Cancelar
-              </button>
-            )}
-            <button
-              type="submit"
-              disabled={busy}
-              className="px-4 py-2 text-xs font-bold rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white flex items-center gap-2 disabled:opacity-50"
-            >
-              {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />} Conectar
-            </button>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <label className="block">
+              <span className="text-[10px] uppercase font-bold text-slate-400">ID da lista</span>
+              <input
+                required
+                value={list}
+                onChange={(event) => setList(event.target.value)}
+                disabled={busy}
+                className={inputClass}
+              />
+            </label>
+            <label className="block">
+              <span className="text-[10px] uppercase font-bold text-slate-400">ID do Workspace (opcional)</span>
+              <input
+                value={workspace}
+                onChange={(event) => setWorkspace(event.target.value)}
+                disabled={busy}
+                className={inputClass}
+              />
+            </label>
           </div>
-        </form>
+
+          {!manualMode ? (
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void connectWithOAuth()}
+                  className="px-4 py-2 text-xs font-bold rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white flex items-center gap-2 disabled:opacity-50"
+                >
+                  {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />}
+                  Conectar com ClickUp
+                </button>
+                {connected && (
+                  <button type="button" onClick={() => setEditing(false)} className="px-3 py-2 text-xs text-slate-400">
+                    Cancelar
+                  </button>
+                )}
+              </div>
+              <p className="text-[10px] text-slate-500">
+                Você aprova a conexão numa tela do próprio ClickUp — nenhum token passa pelo navegador.{" "}
+                <button type="button" onClick={() => setManualMode(true)} className="underline hover:text-slate-300">
+                  Prefere colar um token pessoal manualmente?
+                </button>
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={(event) => void connectManually(event)} className="space-y-3">
+              <label className="block">
+                <span className="text-[10px] uppercase font-bold text-slate-400">Token pessoal do ClickUp</span>
+                <input
+                  type="password"
+                  autoComplete="off"
+                  required
+                  value={token}
+                  onChange={(event) => setToken(event.target.value)}
+                  placeholder="pk_..."
+                  className={inputClass}
+                />
+              </label>
+              <p className="text-[10px] text-slate-500">
+                O token fica cifrado no servidor e nunca volta para o navegador. Gere em ClickUp → Settings → Apps.
+              </p>
+              <div className="flex justify-end gap-2">
+                <button type="button" onClick={() => setManualMode(false)} className="px-3 py-2 text-xs text-slate-400">
+                  Usar OAuth em vez disso
+                </button>
+                {connected && (
+                  <button type="button" onClick={() => setEditing(false)} className="px-3 py-2 text-xs text-slate-400">
+                    Cancelar
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="px-4 py-2 text-xs font-bold rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white flex items-center gap-2 disabled:opacity-50"
+                >
+                  {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />} Conectar
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
       )}
     </div>
   );

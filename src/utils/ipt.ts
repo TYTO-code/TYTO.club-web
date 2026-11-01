@@ -1,4 +1,5 @@
 import type { ProjectStatsWithId } from '../services/projectService';
+import { hasNumber } from './projectDashboardFormat';
 
 export interface ProjectIPTBreakdown {
   arrScore: number;
@@ -36,10 +37,12 @@ function normalize(value: number, max: number): number {
   return Math.min(100, (value / max) * 100);
 }
 
-// Métricas onde "menor é melhor" (CAC, burn rate) — invertida em torno do maior valor.
-function normalizeInverse(value: number, max: number): number {
+// Métricas onde "menor é melhor" (CAC, burn rate) — invertida em torno do maior valor. `value`
+// não registrado (nunca `?? 0`, que confundiria "nunca gravado" com "gravado como zero") não pode
+// pontuar como o melhor caso possível — sem dado, pontua 0, igual às demais métricas do IPT.
+function normalizeInverse(value: unknown, max: number): number {
+  if (!hasNumber(value) || value < 0) return 0;
   if (!Number.isFinite(max) || max <= 0) return 0;
-  if (!Number.isFinite(value) || value < 0) return 0;
   return Math.max(0, 100 - (value / max) * 100);
 }
 
@@ -58,10 +61,10 @@ export function calculateIPTScores(projects: ProjectStatsWithId[]): ProjectIPTRe
     const growthScore = normalize(project.financials?.growth ?? 0, maxGrowth);
     const retentionScore = normalize(project.productMetrics?.retentionRate ?? 0, maxRetention);
     const roiScore = normalize(project.roi ?? 0, maxRoi);
-    const cacScore = normalizeInverse(project.cac ?? 0, maxCac);
+    const cacScore = normalizeInverse(project.cac, maxCac);
     const ltvScore = normalize(project.ltv ?? 0, maxLtv);
     const cacLtvScore = (cacScore + ltvScore) / 2;
-    const burnScore = normalizeInverse(project.financials?.burnRate ?? 0, maxBurn);
+    const burnScore = normalizeInverse(project.financials?.burnRate, maxBurn);
     const runwayScore = normalize(project.financials?.runwayMonths ?? 0, maxRunway);
     const efficiencyScore = (burnScore + runwayScore) / 2;
 

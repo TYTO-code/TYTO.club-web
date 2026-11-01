@@ -26,13 +26,37 @@ const MIN_POPULATION = 30000;
 const COUNTRIES = ['BR', 'US', 'PT', 'ES', 'MA', 'IE', 'UK'];
 const SITE_CODE = { GB: 'UK' };
 
+// Nome em português de cidades que o GeoNames traz em inglês ou no idioma local ("PAÍS:nome original" → nome exibido).
+// Só cidades com nome português consagrado; as demais ficam como estão. Posição e população não mudam.
+const NOMES_PT = {
+  'PT:Lisbon': 'Lisboa',
+  'UK:London': 'Londres',
+  'UK:Edinburgh': 'Edimburgo',
+  'UK:Cardiff': 'Cardiff',
+  'US:New York City': 'Nova York',
+  'ES:Sevilla': 'Sevilha',
+  'ES:Valencia': 'Valência',
+  'ES:Zaragoza': 'Saragoça',
+  'ES:Málaga': 'Málaga',
+  'ES:Córdoba': 'Córdova',
+  'ES:Palma': 'Palma de Maiorca',
+  'MA:Marrakesh': 'Marrakech',
+  'MA:Fès': 'Fez',
+  'MA:Tangier': 'Tânger',
+  'MA:Meknès': 'Meknés',
+  'MA:Tétouan': 'Tetuão',
+  'MA:Kenitra': 'Kenitra',
+  'IE:Luimneach': 'Limerick',
+  'IE:Gaillimh': 'Galway',
+};
+
 const byCountry = new Map();
 for (const city of all) {
   if (city.population < MIN_POPULATION) continue;
   const code = SITE_CODE[city.country] ?? city.country;
   if (!COUNTRIES.includes(code)) continue;
   const [lng, lat] = city.loc.coordinates;
-  const name = city.name.replace(/[\t\n]/g, ' ');
+  const name = (NOMES_PT[`${code}:${city.name}`] ?? city.name).replace(/[\t\n]/g, ' ');
   const row = `${name}\t${lat.toFixed(4)}\t${lng.toFixed(4)}\t${city.population}`;
   if (!byCountry.has(code)) byCountry.set(code, []);
   byCountry.get(code).push({ row, population: city.population });

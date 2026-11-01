@@ -67,6 +67,7 @@ export default function SalesHub({ userData }: SalesHubProps) {
     <SalesHubSessionProvider uid={uid} name={name} isRealAdmin={isRealAdmin}>
       <SalesHubLayoutProvider onOpenMobileMenu={() => setMobileMenuOpen(true)}>
         <div className="h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-violet-500/30 flex flex-col overflow-hidden">
+          <Navbars />
           <div className="fixed inset-0 pointer-events-none opacity-20 bg-[radial-gradient(ellipse_at_top,_rgba(124,58,237,0.25),_transparent_60%)]" />
 
           <div className="flex flex-1 overflow-hidden relative z-10">

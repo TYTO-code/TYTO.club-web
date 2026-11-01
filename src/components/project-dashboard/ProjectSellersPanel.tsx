@@ -84,7 +84,7 @@ export default function ProjectSellersPanel({ projectId, approverUid, isAdmin }:
 
       <div className="p-5 space-y-4 cmd-card">
         <h3 className="text-xs font-mono uppercase tracking-widest text-slate-200 flex items-center gap-2">
-          <UserCheck className="w-4 h-4 text-cyan-400" /> Solicitações de Vínculo ({pendingRequests.length})
+          <UserCheck className="w-4 h-4 text-amber-400" /> Solicitações de Vínculo ({pendingRequests.length})
         </h3>
 
         {requestsLoading ? (
@@ -187,7 +187,7 @@ export default function ProjectSellersPanel({ projectId, approverUid, isAdmin }:
         ) : (
           <div className="flex flex-wrap gap-2">
             {approvedSellers.map((request) => (
-              <span key={request.id} className="rounded-full bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 text-xs text-cyan-300">
+              <span key={request.id} className="rounded-full bg-amber-500/10 border border-amber-500/20 px-3 py-1 text-xs text-amber-300">
                 {request.sellerName}
               </span>
             ))}

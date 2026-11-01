@@ -5,6 +5,7 @@ import Navbars from '../components/navbars.tsx';
 import CouncilCompositionPanel from '../components/council/CouncilCompositionPanel';
 import ExclusionVotingPanel from '../components/council/ExclusionVotingPanel';
 import ImpeachmentPanel from '../components/council/ImpeachmentPanel';
+import MemberRemovalVotingPanel from '../components/council/MemberRemovalVotingPanel';
 import VoteMandatePanel from '../components/council/VoteMandatePanel';
 import RexMandateDurationBanner from '../components/council/RexMandateDurationBanner';
 import MandateHistoryPanel from '../components/council/MandateHistoryPanel';
@@ -12,6 +13,8 @@ import ReinoSemesterReportPanel from '../components/council/ReinoSemesterReportP
 import FomentoRegioPanel from '../components/council/FomentoRegioPanel';
 import CompanyAnalysisPanel from '../components/CompanyAnalysisPanel';
 import GuardaPretorianaPanel from '../components/council/GuardaPretorianaPanel';
+import ProjectClosurePanel from '../components/council/ProjectClosurePanel';
+import ProjectLeaderChangePanel from '../components/council/ProjectLeaderChangePanel';
 import PolisConflictPanel from '../components/council/PolisConflictPanel';
 import ReservaDinheiroRealPanel from '../components/council/ReservaDinheiroRealPanel';
 import PolisManagementPanel from '../components/council/PolisManagementPanel';
@@ -292,6 +295,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                     currentName={userData?.name}
                     isRex={isRex}
                   />
+                  <MemberRemovalVotingPanel currentUid={uid} />
                   {userData?.countryCode && uid && (
                     <VoteMandatePanel countryCode={userData.countryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} isRex={isRex} />
                   )}
@@ -312,6 +316,12 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                   )}
                   {activeCountryCode && uid && (
                     <PolisConflictPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
+                  )}
+                  {activeCountryCode && uid && (
+                    <ProjectClosurePanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
+                  )}
+                  {activeCountryCode && uid && (
+                    <ProjectLeaderChangePanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid} />
                   )}
                 </>
               ),

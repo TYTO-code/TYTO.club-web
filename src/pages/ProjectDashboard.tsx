@@ -16,10 +16,11 @@ import ProjectDashboardSidebar from '../components/project-dashboard/ProjectDash
 import ProjectDashboardHeader from '../components/project-dashboard/ProjectDashboardHeader';
 import ProjectDashboardOverview from '../components/project-dashboard/ProjectDashboardOverview';
 import ProjectDashboardTabs from '../components/project-dashboard/ProjectDashboardTabs';
+import type { DashboardCard } from '../components/project-dashboard/types';
 import { useTranslation } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
 import { calculateProjectIpt } from '../utils/companyTier';
-import { formatBRL } from '../utils/projectDashboardFormat';
+import { formatBRL, formatCount, formatScore, hasNumber } from '../utils/projectDashboardFormat';
 
 export interface ProjectStatsWithId extends ProjectStats {
   id: string;
@@ -43,7 +44,12 @@ export default function ProjectDashboard() {
   const { showAlert, showConfirm } = useAlertModal();
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedProjectId, setSelectedProjectId] = useState<string>('');
+  // Semeia da URL quando ela já vem com `?projectId=` (ex.: redirect de volta do OAuth do ClickUp,
+  // ver ClickUpConnectPanel.tsx) — o efeito abaixo ainda confere se o id é mesmo um dos projetos
+  // disponíveis assim que eles carregam, e cai no primeiro se não for.
+  const [selectedProjectId, setSelectedProjectId] = useState<string>(
+    () => new URLSearchParams(window.location.search).get('projectId') ?? ''
+  );
   const [isProjectDropdownOpen, setIsProjectDropdownOpen] = useState(false);
   const [clientForm, setClientForm] = useState({
     name: '',
@@ -214,20 +220,27 @@ export default function ProjectDashboard() {
     ];
   }, [missions, activeProject?.id]);
 
-  const dashboardCards = useMemo(() => {
+  const dashboardCards = useMemo((): DashboardCard[] => {
     const financials = effectiveProject?.financials || { mrr: 0, arr: 0, growth: 0, burnRate: 0, runwayMonths: 0 };
     const productMetrics = effectiveProject?.productMetrics || { dau: 0, mau: 0, retentionRate: 0, churnRate: 0 };
     const safeUsersCount = users?.length || 0;
-    
+    // `healthScore`/`deliveryHealth`/`devsCount`/`criticalBugsOpen` não têm NENHUMA rota de escrita
+    // (nem aqui, nem na TYTO.club-API) — se aparecem, foi alguém editando o Firestore direto. Um
+    // projeto criado normalmente nunca tem esses campos, então "0/100"/"0" seria número inventado;
+    // por isso passam por formatScore/formatCount/hasNumber (mesma regra de formatPercent: "—" sem
+    // dado, zero é valor real). A "Saúde" já é o painel grande à esquerda — não duplica aqui.
+    const deliveryHealth = effectiveProject?.deliveryHealth;
+    const criticalBugsOpen = effectiveProject?.criticalBugsOpen;
+    const devsCountLabel = formatCount(effectiveProject?.devsCount);
+
     return [
-      { title: t.projectDashboard.mrr, val: formatBRL(financials.mrr, locale), change: financials.growth ? `+${financials.growth}%` : '-', up: (financials.growth || 0) >= 0 },
-      { title: t.projectDashboard.arr, val: formatBRL(financials.arr, locale), change: t.projectDashboard.annual, up: true },
-      { title: t.projectDashboard.health, val: `${effectiveProject?.healthScore ?? 0}/100`, change: t.projectDashboard.performance, up: (effectiveProject?.healthScore ?? 0) >= 70 },
-      { title: t.projectDashboard.dau, val: `${productMetrics.dau || 0}`, change: `${t.projectDashboard.retention} ${productMetrics.retentionRate ?? 0}%`, up: (productMetrics.retentionRate ?? 0) >= 70 },
-      { title: t.projectDashboard.team, val: `${effectiveProject?.teamSize ?? safeUsersCount}`, change: `${effectiveProject?.devsCount ?? 0} devs`, up: true },
-      { title: t.projectDashboard.delivery, val: `${effectiveProject?.deliveryHealth ?? 0}/100`, change: locale === 'en' ? 'Delivery' : 'Entrega', up: (effectiveProject?.deliveryHealth ?? 0) >= 70 },
-      { title: t.projectDashboard.burnRate, val: formatBRL(financials.burnRate, locale), change: `${financials.runwayMonths ?? 0} ${t.projectDashboard.months}`, up: (financials.burnRate || 0) <= 30000 },
-      { title: t.projectDashboard.criticalBugs, val: `${effectiveProject?.criticalBugsOpen ?? 0}`, change: t.projectDashboard.active, up: (effectiveProject?.criticalBugsOpen ?? 0) === 0 }
+      { title: t.projectDashboard.mrr, val: formatBRL(financials.mrr, locale), change: financials.growth ? `+${financials.growth}%` : '-', up: (financials.growth || 0) >= 0, group: 'financial' },
+      { title: t.projectDashboard.arr, val: formatBRL(financials.arr, locale), change: t.projectDashboard.annual, up: true, group: 'financial' },
+      { title: t.projectDashboard.burnRate, val: formatBRL(financials.burnRate, locale), change: `${financials.runwayMonths ?? 0} ${t.projectDashboard.months}`, up: (financials.burnRate || 0) <= 30000, group: 'financial' },
+      { title: t.projectDashboard.dau, val: `${productMetrics.dau || 0}`, change: `${t.projectDashboard.retention} ${productMetrics.retentionRate ?? 0}%`, up: (productMetrics.retentionRate ?? 0) >= 70, group: 'delivery' },
+      { title: t.projectDashboard.delivery, val: formatScore(deliveryHealth), change: locale === 'en' ? 'Delivery' : 'Entrega', up: hasNumber(deliveryHealth) && deliveryHealth >= 70, group: 'delivery' },
+      { title: t.projectDashboard.criticalBugs, val: formatCount(criticalBugsOpen), change: t.projectDashboard.active, up: hasNumber(criticalBugsOpen) && criticalBugsOpen === 0, group: 'delivery' },
+      { title: t.projectDashboard.team, val: `${effectiveProject?.teamSize ?? safeUsersCount}`, change: `${devsCountLabel} devs`, up: true, group: 'team' },
     ];
   }, [effectiveProject, users, locale, t]);
 
@@ -548,7 +561,7 @@ export default function ProjectDashboard() {
         <Navbars />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
-            <p className="text-cyan-400 font-black uppercase tracking-[0.35em]">{t.projectDashboard.syncing}</p>
+            <p className="text-amber-400 font-black uppercase tracking-[0.35em]">{t.projectDashboard.syncing}</p>
             <p className="mt-4 text-slate-400">{t.projectDashboard.searchingMicrosservices}</p>
           </div>
         </div>
@@ -571,7 +584,7 @@ export default function ProjectDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-amber-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-10"></div>
 
       <div className="flex flex-col h-screen relative z-10">
@@ -624,6 +637,7 @@ export default function ProjectDashboard() {
                 <ProjectDashboardTabs
                   activeTab={activeTab}
                   activeProjectId={activeProject.id}
+                  activeProjectTitle={activeProject.title}
                   currentUserUid={userData?.uid || ''}
                   isAdmin={isAdmin}
                   kanbanTasks={kanbanTasks}

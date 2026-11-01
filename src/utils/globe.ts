@@ -131,6 +131,59 @@ export function polisCoordinates(polis: LocatablePolis): { lat: number; lng: num
   };
 }
 
+export interface ReinoPoint {
+  id: string;
+  lat: number;
+  lng: number;
+  /** Reino efetivo da Pólis — o próprio país se pleno, ou o da Metrópole se for Colônia
+   * (`useReinoStatus`); `null`/ausente se a Pólis não tem país definido. */
+  reino: string | null | undefined;
+}
+
+/** Distância angular (radianos) entre dois pontos na esfera — quanto menor, mais perto. */
+function angularDistance(a: ReinoPoint, b: ReinoPoint): number {
+  const va = toVec(a.lat, a.lng);
+  const vb = toVec(b.lat, b.lng);
+  const dot = Math.max(-1, Math.min(1, va.x * vb.x + va.y * vb.y + va.z * vb.z));
+  return Math.acos(dot);
+}
+
+/**
+ * Pares de índices (posição no array de entrada) de Pólis do mesmo reino — cada Pólis liga só às
+ * duas mais próximas do grupo (não é um clique: fica mais limpo visualmente com reinos grandes).
+ * Colônia conta junto da Metrópole (mesmo reino). Sem reino, ou reino com uma única Pólis, fica de
+ * fora (sem par); com exatamente duas, a única aresta possível aparece uma vez só.
+ */
+export function reinoEdges(points: ReinoPoint[]): Array<[number, number]> {
+  const byReino = new Map<string, number[]>();
+  points.forEach((point, index) => {
+    if (!point.reino) return;
+    const indices = byReino.get(point.reino) ?? [];
+    indices.push(index);
+    byReino.set(point.reino, indices);
+  });
+
+  const edgeKeys = new Set<string>();
+  const edges: Array<[number, number]> = [];
+  for (const indices of byReino.values()) {
+    if (indices.length < 2) continue;
+    for (const index of indices) {
+      const nearest = indices
+        .filter((other) => other !== index)
+        .sort((x, y) => angularDistance(points[index], points[x]) - angularDistance(points[index], points[y]))
+        .slice(0, 2);
+
+      for (const other of nearest) {
+        const key = index < other ? `${index}:${other}` : `${other}:${index}`;
+        if (edgeKeys.has(key)) continue;
+        edgeKeys.add(key);
+        edges.push(index < other ? [index, other] : [other, index]);
+      }
+    }
+  }
+  return edges;
+}
+
 // -- Arcos e acerto ----------------------------------------------------------------------------
 
 /** Pontos de um arco entre dois pontos da esfera, levantado no meio (`lift` = fração do raio). */
@@ -151,26 +204,6 @@ export function arcPoints(a: Vec3, b: Vec3, steps = 24, lift = 0.12): Vec3[] {
     });
   }
   return points;
-}
-
-/** Liga cada ponto aos `k` mais próximos (sem repetir arestas): a "rede" desenhada entre as Pólis. */
-export function nearestEdges(vectors: Vec3[], k = 2): Array<[number, number]> {
-  const seen = new Set<string>();
-  const edges: Array<[number, number]> = [];
-  vectors.forEach((from, i) => {
-    vectors
-      .map((to, j) => ({ j, d: j === i ? Infinity : from.x * to.x + from.y * to.y + from.z * to.z }))
-      .filter((item) => item.j !== i)
-      .sort((p, q) => q.d - p.d)
-      .slice(0, k)
-      .forEach(({ j }) => {
-        const key = i < j ? `${i}-${j}` : `${j}-${i}`;
-        if (seen.has(key)) return;
-        seen.add(key);
-        edges.push([Math.min(i, j), Math.max(i, j)]);
-      });
-  });
-  return edges;
 }
 
 /** Índice do ponto visível mais próximo do cursor, dentro de `maxDistance` px (ou -1). */

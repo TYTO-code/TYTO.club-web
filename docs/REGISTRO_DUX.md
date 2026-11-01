@@ -9,7 +9,7 @@
 
 Toda concessão da condição de Dux Vecturium, e toda mentoria por ela exercida, é registrada, em
 cumprimento ao princípio de Prestação de Contas do Preâmbulo da Carta Institucional. O registro
-cumpre dupla função: é a base pela qual a concessão do cargo pode ser auditada pelo Conselho que a
+cumpre dupla função: é a base pela qual a concessão do cargo pode ser auditada pelo Rex que a
 concedeu, e é o mecanismo que sustenta a contenção de abuso prevista no Art. VI — sem o registro de
 cada mentoria, não há como aplicar o limite de mentorias simultâneas, detectar par repetido em
 excesso, ou apurar uma contestação.
@@ -17,20 +17,20 @@ excesso, ou apurar uma contestação.
 ## Artigo 2 — Registro de Concessão
 
 Cada concessão da condição de Dux Vecturium gera um registro próprio, vinculado ao membro e ao reino
-concedente, contendo:
+cujo Rex concedeu, contendo:
 
 | Campo | Conteúdo |
 |---|---|
-| Identificação | Membro e reino do Conselho Régio que concedeu |
+| Identificação | Membro e reino do Rex (Dominatium) que concedeu |
 | Patente na concessão | Patente do membro no momento em que recebeu a condição |
-| Critério de concessão | Referência à patente mínima global fixada pelo Dominatium e ao critério adicional, se houver, do reino concedente (`CARTA_INSTITUCIONAL.md` Art. VI, "Elegibilidade") |
+| Critério de concessão | Referência à patente mínima global fixada pelo Dominatium e ao critério adicional, se houver, do Rex concedente (`CARTA_INSTITUCIONAL.md` Art. VI, "Elegibilidade") |
 | Data de concessão | Início da condição |
 | Data de revogação | Encerramento da condição, se houver |
-| Motivo de revogação | Decisão do Conselho concedente, ou abuso comprovado via contestação de mentoria julgada por outro Conselho (Art. VI) |
+| Motivo de revogação | Decisão do Rex concedente, ou abuso comprovado via contestação de mentoria julgada por um Conselho (Art. VI) |
 | Acúmulo com outros cargos | Outros cargos exercidos simultaneamente pelo mesmo membro, se houver (Art. VI, "Acúmulo com outros cargos") |
 
 **§1º.** A condição de Dux Vecturium não tem prazo fixo — permanece vigente até revogação expressa
-pelo Conselho que a concedeu. Não há renovação nem reeleição, por não haver mandato a vencer.
+pelo Rex que a concedeu. Não há renovação nem reeleição, por não haver mandato a vencer.
 
 **§2º.** Não existe motivo de encerramento por queda de patente: a patente de um membro é
 irrevogável (`docs/XP.md`) e nunca é causa, por si só, de perda da condição.
@@ -70,17 +70,17 @@ com jurisdição sobre as missões envolvidas.
 mentorada, independentemente do reino que concedeu a condição de Dux ao mentor (Art. VI). Julgada
 procedente, é marcada como tal no registro, com a reversão da recompensa de 40% obtida
 indevidamente; o registro da mentoria permanece, para efeito de histórico, mesmo revertida. O
-Conselho julgador comunica o resultado ao Conselho que concedeu a condição de Dux, para que este
+Conselho julgador comunica o resultado ao Rex que concedeu a condição de Dux, para que este
 delibere sobre eventual revogação (Art. 2 acima).
 
 ## Artigo 4 — Ciclo de Vida
 
-**§1º.** O registro de concessão é criado no momento em que o Conselho Régio concede a condição
-de Dux Vecturium, com data de revogação em aberto.
+**§1º.** O registro de concessão é criado no momento em que o Rex (Dominatium) do reino concede a
+condição de Dux Vecturium, com data de revogação em aberto.
 
-**§2º.** O registro de concessão é encerrado por decisão do Conselho concedente, a qualquer
+**§2º.** O registro de concessão é encerrado por decisão do Rex concedente, a qualquer
 momento — inclusive quando motivada pela comunicação de uma contestação de mentoria julgada
-procedente por outro Conselho (Art. 3 §3º). No encerramento, grava-se a data e o motivo.
+procedente por um Conselho (Art. 3 §3º). No encerramento, grava-se a data e o motivo.
 
 **§3º.** Cada registro de mentoria nasce junto ao ato de anexação do Dux à missão (Art. VI, passo
 2) e se completa com a confirmação do mentorado, a conclusão da missão, e, se houver, o resultado

@@ -20,10 +20,10 @@ Depois, a mesma base serve a **recrutamento** e à **credibilidade pública** (v
 | Fase | Quem vê | O que entrega | Estado |
 |---|---|---|---|
 | 0 | membros | Globo de pontos; cada ponto é uma Pólis com ao menos um membro; lista acessível | **feito** (`claude/mapa-polis`) |
-| 1 | membros | **Localização exata da Pólis** (cidade, no ponto exato, definida pelo Conselheiro ao criá-la) + **cartão da Pólis** | **feito** (`claude/mapa-polis`); falta o número de projetos no cartão (ver §8) e migrar as Pólis antigas |
-| 2 | membros | **Motor de efeitos** modular (§4) + efeito de **missão concluída** + **conexão de desafio** (linha ativa até o desafio acabar) | a fazer |
-| 3 | membros | **Camada de equipes**: cidades onde cada equipe tem clientes, por cor; ponto repartido quando há várias equipes; efeito de **cliente novo** (ponto acende na cor da equipe) | a fazer |
-| 4 | público | Versão aberta: **só pontos aproximados** onde há membros, sem detalhe (endpoint agregado na API) | a fazer; ver §6 |
+| 1 | membros | **Localização exata da Pólis** (cidade, no ponto exato, definida pelo Conselheiro ao criá-la) + **cartão da Pólis** | **feito**, com número de projetos no cartão; Pólis antigas são localizadas pelo Conselheiro (botão "localizar", com sugestão pelo nome da Pólis) |
+| 2 | membros | **Motor de efeitos** modular (§4) + efeito de **missão concluída** + **conexão de desafio** (linha ativa até o desafio acabar) | **feito** (emissor único: `MapEventService` da API — o de duelo, `duelSync`, foi portado de `TYTO-duel`/`mapConnection.ts` em 2026-10) |
+| 3 | membros | **Camada de equipes**: cidades onde cada equipe tem clientes, por cor; ponto repartido quando há várias equipes; efeito de **cliente novo** (ponto acende na cor da equipe) | **feito** (`map_clients`, `mapTeams.ts`, `ProjectMapClients`) |
+| 4 | público | Versão aberta: **só pontos aproximados** onde há membros, sem detalhe (endpoint agregado na API) | **feito** (`GET /api/public/mapa` + `/mapa`) |
 
 ## 3. Decisões tomadas
 
@@ -66,11 +66,18 @@ type MapEffect =
   desenhista, sem mexer no laço principal. O mesmo motor pode desenhar efeitos em outras telas (ex.: ligar
   duas Pólis na página do ranking, ou membros num duelo).
 - **Teto de efeitos simultâneos** (ex.: 24) e descarte do mais antigo — o mapa nunca pesa por excesso de eventos.
-- **Fonte dos eventos:** um lugar só, `map_events`, escrito **pelo servidor** (API) quando algo acontece
+- **Fonte dos eventos:** um lugar só, `map_pulses` e `map_connections`, escritos **pelo servidor** (API) quando algo acontece
   (missão concluída, desafio aberto/encerrado, cliente registrado). Só cidade/ponto + tipo + cor da equipe;
   **nunca nome de pessoa ou de cliente**. O navegador só lê (membros).
 - **Conexão de desafio:** liga a cidade da Pólis de um membro à cidade da Pólis do outro (só quando são Pólis
   diferentes); a luz percorre o arco em laço até o desafio ser finalizado.
+- **Linha de reino (dourada):** cada Pólis liga **só às duas Pólis mais próximas** do mesmo reino (Colônia conta
+  junto da Metrópole) — não é um clique completo, fica mais limpo com reinos grandes (`reinoEdges`, `globe.ts`).
+  Sem reino, ou reino com uma única Pólis, fica sem linha. Cor âmbar/dourada, fixa (sem animação).
+- **Transferência de Dracmas (lampejo):** espessura do traço e do rastro de luz crescem com `sizeTier` (1–4),
+  uma **faixa** do valor transferido, não o valor exato — o valor de uma transferência específica é dado
+  individual demais pro mapa (ver §7). A faixa é calculada no servidor (`transferSizeTier`,
+  `TYTO.club-API/src/domain/mapEvents.ts`) e viaja no próprio documento `map_transfers`.
 
 ## 5. Camada de equipes (clientes por cidade)
 
@@ -96,7 +103,7 @@ cidade, o ponto **acende com a cor dela**.
 |---|---|
 | P1 | **Versão pública = só pontos, sem localização exata.** Mostra onde a TYTO tem membros, nada mais: sem cartão, nome, contagem, conexão nem cidade exata. O servidor devolve pontos **arredondados** (grade de ~1°, ≈ 100 km) e **sem repetição**, de modo que um ponto nunca identifica uma cidade pequena nem uma pessoa. A localização exata da cidade é só do mapa de **membros**. |
 | P2 | **Cidade de cliente:** divulgar exige **opt-in do líder do projeto, por cliente**; o padrão é **não divulgar**. |
-| P4 | **Desafio entre membros:** o **serviço de Duelos** (`TYTO-duel`) emite o evento (aberto → aceito → encerrado); o mapa só lê `map_events`. |
+| P4 | **Desafio entre membros:** o módulo de **Duelos** da `TYTO.club-API` emite o evento (aberto → aceito → encerrado); o mapa só lê `map_connections`. |
 | P5 | **Conexões e pulsos mostram todas as Pólis** (não só as do país do membro), sempre sem nomes. |
 | P7 | **A conexão não aparece na versão pública** (consequência de P1: público = só pontos). |
 
@@ -104,7 +111,7 @@ cidade, o ponto **acende com a cor dela**.
 
 | # | Pergunta | Antes de | Inclinação atual |
 |---|---|---|---|
-| P3 | Quem **registra a cidade do cliente**: o líder, no cadastro do cliente (com opt-in do P2) | fase 3 | líder; **a confirmar** |
+| P3 | Quem **registra a cidade do cliente**: o líder, na aba Clientes do projeto ("Clientes no Mapa das Pólis"); criar a entrada **é** o opt-in. Entrada separada em `map_clients` (equipe, cidade, ponto — **sem nome do cliente**), pois `project_stats` é legível por todos | fase 3 | **implementado**; a confirmar com o líder de projeto |
 | P6 (resolvido) | **Fonte de cidades com coordenadas.** Lista embutida de cidades com 30 mil habitantes ou mais (GeoNames, CC BY 4.0), gerada por `scripts/gerar-cidades.mjs` e carregada sob demanda; o Conselheiro busca a cidade ao criar a Pólis (e "localiza" as antigas). Limitação: os nomes vêm em inglês quando o GeoNames os tem assim ("Lisbon"), e a Pólis tem nome próprio, que pode ser em português. Era a pergunta original: Foi dito que já existe uma lista no site. Verificado: existe a **lista de Pólis** (nome + país) no painel do Conselheiro e o formulário de criação (`AdminPanel`, `createPolis`), mas **não há lista de cidades com latitude/longitude** | fase 1 | confirmar o que é "a lista"; se for a de Pólis, falta o ponto exato da cidade — proposta: lista embutida de cidades (≥100 mil hab., Natural Earth/GeoNames, gerada por script versionado, sem serviço externo) para o Conselheiro escolher |
 
 Até serem respondidas, **agentes não decidem por conta própria**: implementam o que está decidido, deixam o
@@ -117,17 +124,17 @@ resto atrás de uma função pura/constante fácil de trocar e perguntam.
 - Dado novo para o mapa público passa por **endpoint agregado na API**, com as regras de omissão aplicadas **no
   servidor** (nunca só no navegador).
 - Cidade de cliente só aparece com o **opt-in do líder**, por cliente (P2); padrão = não divulgar.
-- Eventos (`map_events`) não carregam identificação de pessoa nem de cliente.
+- Eventos (`map_pulses`, `map_connections`) não carregam identificação de pessoa nem de cliente.
 
 ## 8. Dados
 
 | Dado | Fonte | Observação |
 |---|---|---|
 | Pólis (nome, país, Tribuno, **cidade e lat/lng**) | `polis/{id}` (`cityName`, `lat`, `lng`) | capturados na criação e validados nas regras do Firestore; Pólis antigas são localizadas pelo Conselheiro no painel |
-| Cartão da Pólis | `usePolisCard`: Tribuno (`users`), missões locais (`polis_missions`), eventos (`community_events`) | **número de projetos fica de fora**: o território do projeto é derivado do líder (`usePolisProjects` assina todos os `project_stats` e `users`, pesado demais para o mapa). Precisa de um contador agregado (ex.: na API) |
+| Cartão da Pólis | `usePolisCard`: Tribuno (`users`), missões locais (`polis_missions`), eventos (`community_events`) | `projects`: o território do projeto é derivado do líder (nada guardado). Ao selecionar a Pólis, lê `project_stats` uma vez, acha os líderes dela (consulta por blocos de 30 ids) e conta — `projectLeaders`/`countProjectsOfPolis` em `polisCard.ts`. Se o projeto crescer muito, vale um contador agregado na API |
 | Membros por Pólis | contagem agregada de `users.polisId` | `usePolisPresence` |
 | Posição | `lat`/`lng` da Pólis (exata). Sem elas, hoje: centro do país + deslocamento — **provisório** | remover o provisório quando todas tiverem cidade |
 | Continentes | `src/data/landMask.ts` (Natural Earth) | gerado por `scripts/gerar-mascara-terrestre.mjs` |
-| Eventos de efeito | `map_events` (a criar) | escrito pelo servidor; ver §4 |
+| Eventos de efeito | `map_pulses` + `map_connections` | escrito pelo servidor; ver §4 |
 | Clientes por equipe/cidade | `project.clients` + **cidade** (a criar) + consentimento | ver §5 e P2/P3 |
 | Cor da equipe | função pura do id da equipe | um único lugar |

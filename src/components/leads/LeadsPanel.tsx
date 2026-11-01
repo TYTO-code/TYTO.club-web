@@ -1,9 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Loader2 } from 'lucide-react';
 import { useLeadList } from '../../hooks/useLeads';
 import type { LeadProject } from '../../types/leads';
 import { ENTIDADE_LABEL, STATUS_LABEL } from '../../utils/leadsForm';
-import LeadsTable from './LeadsTable';
+import { useAlertModal } from '../AlertModalProvider';
+import { leadsService, LeadsApiError } from '../../services/leadsService';
+import { canSellRole } from '../../utils/leadSelection';
+import type { LeadRow } from '../../types/leads';
+import LeadsTable, { type SelectProps } from './LeadsTable';
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 const selectClass =
@@ -22,13 +26,49 @@ export default function LeadsPanel({ project }: { project: LeadProject }) {
   const [porte, setPorte] = useState('');
   const [entidade, setEntidade] = useState('');
   const [status, setStatus] = useState('');
+  const [cidadeTexto, setCidadeTexto] = useState('');
+  const [cidade, setCidade] = useState('');
+  // Filtro por cidade: espera o usuário parar de digitar para não consultar a cada tecla.
+  useEffect(() => {
+    const timer = setTimeout(() => setCidade(cidadeTexto.trim()), 400);
+    return () => clearTimeout(timer);
+  }, [cidadeTexto]);
   const [dormentes, setDormentes] = useState(false);
 
   const query = useMemo(
-    () => ({ projeto: project.id, perfil: perfil || undefined, uf: uf || undefined, porte: porte || undefined, entidade: entidade || undefined, status: status || undefined, dormentes }),
-    [project.id, perfil, uf, porte, entidade, status, dormentes],
+    () => ({ projeto: project.id, perfil: perfil || undefined, uf: uf || undefined, porte: porte || undefined, entidade: entidade || undefined, cidade: cidade || undefined, status: status || undefined, dormentes }),
+    [project.id, perfil, uf, porte, entidade, cidade, status, dormentes],
   );
-  const { items, loading, loadingMore, hasMore, error, loadMore } = useLeadList(query);
+  const { items: fetched, loading, loadingMore, hasMore, error, loadMore } = useLeadList(query);
+
+  // Seleção pelo mercador: o servidor decide (limite, prazo, cooldown); aqui só se reflete o resultado.
+  const { showAlert } = useAlertModal();
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const items = useMemo(
+    () => fetched.map((lead): LeadRow => (selected.has(lead.lead_id) ? { ...lead, status: 'selecionado' } : lead)),
+    [fetched, selected],
+  );
+  const selectLead = async (lead: LeadRow) => {
+    setBusyId(lead.lead_id);
+    try {
+      const created = await leadsService.select(lead.lead_id);
+      setSelected((prev) => new Set(prev).add(lead.lead_id));
+      showAlert(
+        `Lead selecionado! Você tem até ${new Date(created.prazo_vence_em).toLocaleDateString('pt-BR')} (20 dias) para trabalhá-lo — acompanhe em "Minhas seleções".`,
+        { type: 'success' },
+      );
+    } catch (e) {
+      showAlert(e instanceof LeadsApiError ? e.message : 'Não foi possível selecionar o lead.', { type: 'error' });
+      // 409 = alguém chegou antes ou o limite foi atingido: o status da lista pode estar velho.
+      if (e instanceof LeadsApiError && e.status === 409) setSelected((prev) => new Set(prev).add(lead.lead_id));
+    } finally {
+      setBusyId(null);
+    }
+  };
+  const select: SelectProps | undefined = canSellRole(project.meu_papel)
+    ? { role: project.meu_papel ?? '', busyId, onSelect: selectLead }
+    : undefined;
 
   const totals = project.perfis.reduce((acc, p) => acc + p.leads_ativos, 0);
   const lastRun = project.perfis
@@ -66,6 +106,15 @@ export default function LeadsPanel({ project }: { project: LeadProject }) {
           <option value="">Todos os estados</option>
           {UFS.map((u) => <option key={u} value={u}>{u}</option>)}
         </select>
+        <input
+          type="search"
+          aria-label="Cidade"
+          placeholder="Cidade"
+          value={cidadeTexto}
+          onChange={(e) => setCidadeTexto(e.target.value)}
+          maxLength={60}
+          className={`${selectClass} w-36 placeholder:text-slate-500`}
+        />
         <select aria-label="Porte" value={porte} onChange={(e) => setPorte(e.target.value)} className={selectClass}>
           <option value="">Todos os portes</option>
           {['MEI', 'ME', 'EPP', 'DEMAIS'].map((p) => <option key={p} value={p}>{p}</option>)}
@@ -103,7 +152,7 @@ export default function LeadsPanel({ project }: { project: LeadProject }) {
         </div>
       ) : (
         <>
-          <LeadsTable items={items} />
+          <LeadsTable items={items} select={select} />
           {hasMore && (
             <div className="flex justify-center">
               <button type="button" onClick={loadMore} disabled={loadingMore} className="inline-flex items-center gap-2 border border-white/10 px-5 py-2 text-xs font-bold uppercase tracking-widest text-slate-300 hover:text-white hover:border-violet-400/50 disabled:opacity-50">

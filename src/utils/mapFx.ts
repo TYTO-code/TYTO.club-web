@@ -1,0 +1,298 @@
+/**
+ * Motor de efeitos do mapa: os efeitos são **dados** (pulso, conexão, acendimento) e o estilo de cada um é
+ * uma **função pura** de `(efeito, agora)`. O canvas só aplica o estilo; adicionar um efeito novo é um tipo
+ * novo + uma função de estilo + um desenhista (`src/components/map/fx/`), sem mexer no laço do globo.
+ *
+ * Nada aqui conhece o globo, o React ou o Firestore — o motor serve a outras telas (ex.: ligar duas Pólis no
+ * ranking). Ver `docs/MAPA_DAS_POLIS.md` §4. Eventos nunca carregam nome de pessoa nem de cliente.
+ */
+
+export interface GeoPoint {
+  lat: number;
+  lng: number;
+}
+
+interface EffectBase {
+  id: string;
+  /** Instante de início (ms desde a época). */
+  startedAt: number;
+}
+
+/** Algo aconteceu neste ponto (missão concluída): anéis que se abrem e somem. */
+export interface PulseEffect extends EffectBase {
+  kind: 'pulse';
+  at: GeoPoint;
+  label?: string;
+  color?: string;
+}
+
+/**
+ * Duas Pólis ligadas por um arco com uma luz que percorre o caminho. Fica **ativa até `endedAt` existir**
+ * (ex.: um desafio entre membros, do convite ao fim); ao terminar, apaga em `CONNECTION_CLOSE_MS`.
+ */
+export interface ConnectionEffect extends EffectBase {
+  kind: 'connection';
+  from: GeoPoint;
+  to: GeoPoint;
+  endedAt?: number;
+  /** `pending` = convite ainda sem resposta (arco tracejado e mais fraco); `active` = em andamento. */
+  state?: 'pending' | 'active';
+  fromLabel?: string;
+  toLabel?: string;
+  color?: string;
+}
+
+/** Um ponto acende na cor de uma equipe (cliente novo). */
+export interface IgniteEffect extends EffectBase {
+  kind: 'ignite';
+  at: GeoPoint;
+  color: string;
+}
+
+/**
+ * Dracmas atravessaram de uma Pólis para outra: um lampejo único que percorre o arco uma vez e some
+ * (ao contrário de `connection`, não fica aberto — não há "convite" nem "fim", é um evento instantâneo).
+ */
+export interface TransferEffect extends EffectBase {
+  kind: 'transfer';
+  from: GeoPoint;
+  to: GeoPoint;
+  fromLabel?: string;
+  toLabel?: string;
+  color?: string;
+  /** Faixa de tamanho (1–4), não o valor exato — ver `transferSizeTier` em `TYTO.club-API`
+   * (`domain/mapEvents.ts`): o valor exato de uma transferência é dado individual demais pro
+   * mapa. Sem a faixa (evento antigo), trata como a menor. */
+  sizeTier?: 1 | 2 | 3 | 4;
+}
+
+export type MapEffect = PulseEffect | ConnectionEffect | IgniteEffect | TransferEffect;
+export type MapEffectKind = MapEffect['kind'];
+
+export const PULSE_MS = 4500;
+export const IGNITE_MS = 3500;
+export const CONNECTION_FADE_IN_MS = 600;
+export const CONNECTION_CLOSE_MS = 900;
+export const CONNECTION_SWEEP_MS = 2600;
+export const TRANSFER_MS = 2200;
+/** Teto de efeitos desenhados ao mesmo tempo: o mapa nunca pesa por excesso de eventos. */
+export const MAX_ACTIVE_EFFECTS = 24;
+/** Segurança: uma conexão sem fim registrado some depois disso (evento perdido não fica para sempre). */
+export const CONNECTION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+export interface EffectStyle {
+  /** 0 → 1 ao longo da vida do efeito (pulso e acendimento); 0 nas conexões. */
+  progress: number;
+  /** Opacidade geral, 0–1. */
+  alpha: number;
+  /** Tamanho relativo do efeito, 0–1 (raio do anel, brilho do ponto). */
+  scale: number;
+  /** Posição da luz ao longo do arco (0 = origem, 1 = destino); só conexões ativas. */
+  lightT: number | null;
+  /** Arco tracejado (convite ainda pendente). */
+  dashed: boolean;
+  /** A conexão já terminou e está apagando. */
+  closing: boolean;
+}
+
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+
+export function isExpired(effect: MapEffect, now: number): boolean {
+  switch (effect.kind) {
+    case 'pulse':
+      return now - effect.startedAt >= PULSE_MS;
+    case 'ignite':
+      return now - effect.startedAt >= IGNITE_MS;
+    case 'connection':
+      if (effect.endedAt !== undefined) return now - effect.endedAt >= CONNECTION_CLOSE_MS;
+      return now - effect.startedAt >= CONNECTION_MAX_AGE_MS;
+    case 'transfer':
+      return now - effect.startedAt >= TRANSFER_MS;
+  }
+}
+
+/** Estilo do efeito no instante `now`. Puro: o mesmo `(efeito, agora)` dá sempre o mesmo resultado. */
+export function effectStyle(effect: MapEffect, now: number): EffectStyle {
+  const age = Math.max(0, now - effect.startedAt);
+
+  switch (effect.kind) {
+    case 'pulse': {
+      const progress = clamp01(age / PULSE_MS);
+      return { progress, alpha: Math.pow(1 - progress, 1.5), scale: progress, lightT: null, dashed: false, closing: false };
+    }
+    case 'ignite': {
+      const progress = clamp01(age / IGNITE_MS);
+      // Acende rápido (ease-out) e vai esmaecendo até sobrar só o ponto colorido.
+      return { progress, alpha: 1 - progress * 0.75, scale: 1 - Math.pow(1 - clamp01(age / 700), 3), lightT: null, dashed: false, closing: false };
+    }
+    case 'connection': {
+      const pending = effect.state === 'pending';
+      const base = pending ? 0.55 : 0.9;
+      const closing = effect.endedAt !== undefined;
+      const fadeIn = clamp01(age / CONNECTION_FADE_IN_MS);
+
+      if (closing) {
+        const sinceEnd = now - (effect.endedAt as number);
+        return { progress: 0, alpha: base * (1 - clamp01(sinceEnd / CONNECTION_CLOSE_MS)), scale: 1, lightT: null, dashed: pending, closing: true };
+      }
+      return {
+        progress: 0,
+        alpha: base * fadeIn,
+        scale: 1,
+        lightT: pending ? null : (age % CONNECTION_SWEEP_MS) / CONNECTION_SWEEP_MS,
+        dashed: pending,
+        closing: false,
+      };
+    }
+    case 'transfer': {
+      const progress = clamp01(age / TRANSFER_MS);
+      // Entra rápido, atravessa o arco uma vez só, some no fim — nunca fica "aberto" como a conexão.
+      const fadeIn = clamp01(age / (TRANSFER_MS * 0.15));
+      const fadeOut = 1 - clamp01((progress - 0.7) / 0.3);
+      return { progress, alpha: Math.min(fadeIn, fadeOut), scale: 1, lightT: progress, dashed: false, closing: false };
+    }
+  }
+}
+
+/**
+ * Efeitos que valem agora: descarta os que expiraram e, passando do teto, fica com os mais recentes.
+ * Conexões em andamento têm prioridade sobre pulsos (a conexão é o que "dura").
+ */
+export function activeEffects(effects: MapEffect[], now: number, cap = MAX_ACTIVE_EFFECTS): MapEffect[] {
+  const live = effects.filter((effect) => effect.startedAt <= now + 1000 && !isExpired(effect, now));
+  if (live.length <= cap) return live;
+  const newestFirst = (a: MapEffect, b: MapEffect) => b.startedAt - a.startedAt;
+  const connections = live.filter((effect) => effect.kind === 'connection').sort(newestFirst);
+  const others = live.filter((effect) => effect.kind !== 'connection').sort(newestFirst);
+  return [...connections, ...others].slice(0, cap);
+}
+
+// -- Leitura dos documentos (map_pulses / map_connections) --------------------------------------
+
+function toMillis(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (value && typeof value === 'object') {
+    const v = value as { toMillis?: () => number; seconds?: number; _seconds?: number };
+    if (typeof v.toMillis === 'function') return v.toMillis();
+    const seconds = v.seconds ?? v._seconds;
+    if (typeof seconds === 'number') return seconds * 1000;
+  }
+  return null;
+}
+
+function toPoint(value: unknown): GeoPoint | null {
+  if (!value || typeof value !== 'object') return null;
+  const { lat, lng } = value as { lat?: unknown; lng?: unknown };
+  if (typeof lat !== 'number' || typeof lng !== 'number') return null;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return { lat, lng };
+}
+
+const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim().slice(0, 80) : undefined);
+
+/** `map_pulses/{id}` → pulso. Documento malformado vira `null` (o mapa ignora em vez de quebrar). */
+export function pulseFromDoc(id: string, data: Record<string, unknown>): PulseEffect | null {
+  const at = toPoint(data.at);
+  const startedAt = toMillis(data.startedAt);
+  if (!at || startedAt === null) return null;
+  return { kind: 'pulse', id, at, startedAt, label: text(data.cityName) };
+}
+
+/** `map_connections/{id}` → conexão. `state: 'ended'` (ou `endedAt`) fecha a conexão. */
+export function connectionFromDoc(id: string, data: Record<string, unknown>): ConnectionEffect | null {
+  const from = toPoint(data.from);
+  const to = toPoint(data.to);
+  const startedAt = toMillis(data.startedAt);
+  if (!from || !to || startedAt === null) return null;
+
+  const endedFromField = toMillis(data.endedAt);
+  const ended = data.state === 'ended' || endedFromField !== null;
+  return {
+    kind: 'connection',
+    id,
+    from,
+    to,
+    startedAt,
+    ...(ended ? { endedAt: endedFromField ?? startedAt } : {}),
+    state: data.state === 'pending' ? 'pending' : 'active',
+    fromLabel: text(data.fromCity),
+    toLabel: text(data.toCity),
+  };
+}
+
+/**
+ * `map_transfers/{id}` → efeito. Ao contrário de `connectionFromDoc`, o documento não traz lat/lng: só
+ * `fromPolisId`/`toPolisId`. Quem resolve a coordenada é `resolvePolis` — no site, a lista de Pólis que a
+ * tela já tem assinada (`usePolisList`), sem nenhuma leitura nova ao servidor. Pólis desconhecida/sem
+ * posição (ou origem == destino) e o documento é ignorado, como os demais leitores desta família.
+ */
+export function transferFromDoc(
+  id: string,
+  data: Record<string, unknown>,
+  resolvePolis: (polisId: string) => { point: GeoPoint; cityName?: string } | null
+): TransferEffect | null {
+  const startedAt = toMillis(data.startedAt);
+  const fromPolisId = typeof data.fromPolisId === 'string' ? data.fromPolisId : null;
+  const toPolisId = typeof data.toPolisId === 'string' ? data.toPolisId : null;
+  if (startedAt === null || !fromPolisId || !toPolisId || fromPolisId === toPolisId) return null;
+
+  const from = resolvePolis(fromPolisId);
+  const to = resolvePolis(toPolisId);
+  if (!from || !to) return null;
+
+  const rawTier = data.sizeTier;
+  const sizeTier = rawTier === 1 || rawTier === 2 || rawTier === 3 || rawTier === 4 ? rawTier : 1;
+
+  return {
+    kind: 'transfer',
+    id,
+    from: from.point,
+    to: to.point,
+    startedAt,
+    fromLabel: text(from.cityName),
+    toLabel: text(to.cityName),
+    sizeTier,
+  };
+}
+
+/** Espessura do traço (px) conforme a faixa de tamanho — quanto maior a transferência, mais grosso o sinal. */
+export function transferLineWidth(sizeTier: 1 | 2 | 3 | 4 | undefined): number {
+  switch (sizeTier) {
+    case 4:
+      return 3.5;
+    case 3:
+      return 2.6;
+    case 2:
+      return 1.8;
+    default:
+      return 1;
+  }
+}
+
+/** Frase para a lista de atividade (o globo não é o único jeito de saber o que está acontecendo). */
+export function describeEffect(effect: MapEffect): string | null {
+  switch (effect.kind) {
+    case 'pulse':
+      return effect.label ? `Missão concluída em ${effect.label}` : 'Missão concluída';
+    case 'connection': {
+      if (effect.endedAt !== undefined) return null;
+      const route = effect.fromLabel && effect.toLabel ? `${effect.fromLabel} e ${effect.toLabel}` : 'duas Pólis';
+      return effect.state === 'pending' ? `Desafio enviado entre ${route}` : `Desafio em andamento entre ${route}`;
+    }
+    case 'transfer': {
+      const route = effect.fromLabel && effect.toLabel ? `${effect.fromLabel} e ${effect.toLabel}` : 'duas Pólis';
+      return `Dracmas enviados entre ${route}`;
+    }
+    case 'ignite':
+      return null;
+  }
+}
+
+/** `#0af` / `#00aaff` → "0, 170, 255" (para `rgba(...)`). Cor inválida cai no `fallback`. */
+export function rgbTriplet(color: string | undefined, fallback = '255, 190, 40'): string {
+  if (!color) return fallback;
+  const hex = color.trim().replace(/^#/, '');
+  const full = hex.length === 3 ? hex.replace(/./g, (c) => c + c) : hex;
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return fallback;
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)).join(', ');
+}
