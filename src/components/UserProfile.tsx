@@ -10,7 +10,6 @@ import {
   GitBranch,
   Save
 } from 'lucide-react'
-import { Progress } from './ui/progress';
 import { getTierProgress } from '../constants/tiers';
 
 interface UserProfileProps {
@@ -29,7 +28,7 @@ interface UserProfileProps {
 export default function UserProfile({ user }: UserProfileProps) {
   // Estados para controlar as redes sociais
   const [githubUrl, setGithubUrl] = useState(user.githubUrl || '');
-  const [linkedinUrl, setLinkedinUrl] = useState(user.linkedinUrl || '');
+  const [linkedinUrl] = useState(user.linkedinUrl || '');
   const [isSaving, setIsSaving] = useState(false);
 
   // Verifica se o usuário alterou os links originais para mostrar o botão de salvar

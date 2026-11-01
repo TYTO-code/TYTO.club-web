@@ -120,9 +120,9 @@ export default function CreateMissionModal({
       setSelectedProjectId('public')
       
       onClose()
-    } catch (error: any) {
+    } catch (error) {
       console.error('Erro ao criar missão:', error)
-      setErrorMessage(error?.message || 'Erro ao lançar a missão no sistema. Verifique suas permissões.')
+      setErrorMessage((error instanceof Error && error.message) || 'Erro ao lançar a missão no sistema. Verifique suas permissões.')
     } finally {
       setIsSubmitting(false)
     }

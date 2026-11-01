@@ -16,12 +16,6 @@ export interface PublicUser {
   dracmas: number;
 }
 
-interface ApiResponse<T> {
-  success?: boolean;
-  data?: T;
-  message?: string;
-}
-
 async function getAuthHeaders(): Promise<HeadersInit> {
   // Aguarda o Firebase terminar de carregar a sessão do armazenamento local
   if (typeof auth.authStateReady === "function") {
@@ -56,11 +50,11 @@ async function parseResponse<T>(response: Response): Promise<T> {
     return {} as T;
   }
 
-  let body: any = null;
+  let body: { message?: string; error?: string; data?: unknown } | null = null;
 
   try {
     body = JSON.parse(text);
-  } catch (error) {
+  } catch {
     console.error("Falha ao realizar parse do JSON da API. Conteúdo retornado:", text);
     throw new Error(`Resposta inválida da API (${response.status}).`);
   }

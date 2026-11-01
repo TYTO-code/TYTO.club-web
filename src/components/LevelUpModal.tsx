@@ -9,7 +9,6 @@ import {
   DialogDescription,
 } from './ui/dialog'
 import { Trophy, Star, ArrowUpRight, Share2 } from 'lucide-react'
-import { Progress } from './ui/progress';
 
 interface LevelUpModalProps {
   isOpen: boolean;

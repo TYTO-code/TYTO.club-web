@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Target, Award, Users, ShieldAlert, Zap, Cpu } from 'lucide-react';
+import { Users, Zap, Cpu } from 'lucide-react';
 import { formatCount, formatScore, leaderDisplayName } from '../utils/projectDashboardFormat';
 
 interface ProjectLeaderPanelsProps {
@@ -8,7 +8,7 @@ interface ProjectLeaderPanelsProps {
   users: any[];
 }
 
-export default function ProjectLeaderPanels({ activeProject, teamMembers, users }: ProjectLeaderPanelsProps) {
+export default function ProjectLeaderPanels({ activeProject, teamMembers }: ProjectLeaderPanelsProps) {
   
   // Extrai as informações reais de MRR, ARR e margem de saúde
   const financials = useMemo(() => {

@@ -1,9 +1,7 @@
 import { formatDracmas } from '../utils/dracmas';
 import {
-  addDoc,
   collection,
   doc,
-  getDoc,
   getDocs,
   increment,
   query,

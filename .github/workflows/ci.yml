@@ -37,11 +37,9 @@ jobs:
       - name: Typecheck + build
         run: npm run build
 
-  # Informativo por enquanto: o `eslint .` já falha na main (~148 erros antigos, quase todos
-  # no-explicit-any / no-unused-vars). Quando zerar, tire o continue-on-error.
+  # Bloqueia em erro; os avisos (any, regras do React Compiler) aparecem no log sem barrar.
   lint:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
