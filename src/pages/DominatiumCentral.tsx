@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Ban, Bell, ClipboardCheck, Landmark, Megaphone, MessageCircle, Scale, ShieldOff, UserCog } from 'lucide-react';
+import { Ban, Bell, ClipboardCheck, Inbox, Landmark, Megaphone, MessageCircle, Scale, ShieldOff, UserCog } from 'lucide-react';
 import PanelSections from '../components/PanelSections';
+import PendingVotesInbox from '../components/council/PendingVotesInbox';
+import { usePendingVotes } from '../hooks/usePendingVotes';
 import Navbars from '../components/navbars.tsx';
 import CommunityEventPanel from '../components/CommunityEventPanel';
 import MandateHeader from '../components/dominatium/MandateHeader';
@@ -31,6 +33,8 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
   // escondido), mesmo classe de bug já corrigida no Tribuno/Conselheiro por pedido explícito.
   const hasAccess = userData?.dominatium === true;
 
+  const pending = usePendingVotes(hasAccess);
+  const pendingCount = pending.data?.rex.length ?? 0;
   const weight = useMyDominatiumWeight(countryCode);
   const { pots } = useNationalPots();
   const { supply } = useLedgerEntries();
@@ -80,6 +84,20 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
             accent="violet"
             label="Seções da Central do Rex"
             sections={[
+              {
+                id: 'pendencias',
+                label: pendingCount > 0 ? `Pendências (${pendingCount})` : 'Pendências',
+                icon: Inbox,
+                content: (
+                  <PendingVotesInbox
+                    role="rex"
+                    data={pending.data}
+                    loading={pending.loading}
+                    error={pending.error}
+                    onRefresh={pending.refresh}
+                  />
+                ),
+              },
               {
                 id: 'mandato',
                 label: 'Mandato',

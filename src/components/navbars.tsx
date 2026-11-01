@@ -26,6 +26,8 @@ import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
 import { useHasActionableEleicoes } from '../hooks/useHasActionableEleicoes';
 import { useMyPolis } from '../hooks/useMyPolis';
+import { usePendingVotes } from '../hooks/usePendingVotes';
+import { badgeText } from '../utils/pendingVotes';
 import { useTranslation } from '../hooks/useTranslation';
 import type { TranslationType } from '../config/locales';
 import { signOut } from 'firebase/auth';
@@ -81,6 +83,11 @@ const Navbars = () => {
   // bypass de dev, mesmo princípio de `isTribuno`/`isConselheiro` acima, por
   // pedido explícito: o link não deve aparecer pra quem não tem nada pra fazer.
   const showEleicoesLink = hasActionableEleicoes;
+  // Contador de votos pendentes (caixa única em /conselho e /dominatium, seção "Pendências").
+  const isRexUser = userData?.dominatium === true;
+  const { data: pendingVotes } = usePendingVotes(isConselheiro || isRexUser);
+  const conselhoBadge = isConselheiro ? badgeText(pendingVotes?.conselho.length ?? 0) : null;
+  const rexBadge = isRexUser ? badgeText(pendingVotes?.rex.length ?? 0) : null;
 
   if (loading) {
     return (
@@ -206,9 +213,10 @@ const Navbars = () => {
             )}
 
             {userData?.dominatium === true && (
-              <a href="/dominatium" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
+              <a href={rexBadge ? '/dominatium#pendencias' : '/dominatium'} className="relative flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
                 <Landmark size={16} />
                 <span className="sr-only min-[1800px]:not-sr-only">{t.nav.dominatium}</span>
+                {rexBadge && <PendingBadge text={rexBadge} tone="violet" />}
               </a>
             )}
 
@@ -220,9 +228,10 @@ const Navbars = () => {
             )}
 
             {isConselheiro && (
-              <a href="/conselho" className="flex items-center gap-2 text-slate-400 hover:text-red-400 transition-colors text-xs font-bold uppercase tracking-widest">
+              <a href={conselhoBadge ? '/conselho#pendencias' : '/conselho'} className="relative flex items-center gap-2 text-slate-400 hover:text-red-400 transition-colors text-xs font-bold uppercase tracking-widest">
                 <Building2 size={16} />
                 <span className="sr-only min-[1800px]:not-sr-only">{t.nav.conselho}</span>
+                {conselhoBadge && <PendingBadge text={conselhoBadge} tone="red" />}
               </a>
             )}
           </>
@@ -466,12 +475,13 @@ const Navbars = () => {
                 )}
                 {userData?.dominatium === true && (
                   <a
-                    href="/dominatium"
+                    href={rexBadge ? '/dominatium#pendencias' : '/dominatium'}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                   >
                     <Landmark size={16} />
                     <span>{t.nav.dominatium}</span>
+                    {rexBadge && <PendingBadge text={rexBadge} tone="violet" inline />}
                   </a>
                 )}
                 {isTribuno && (
@@ -486,12 +496,13 @@ const Navbars = () => {
                 )}
                 {isConselheiro && (
                   <a
-                    href="/conselho"
+                    href={conselhoBadge ? '/conselho#pendencias' : '/conselho'}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="flex items-center gap-3 text-slate-300 hover:text-red-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                   >
                     <Building2 size={16} />
                     <span>{t.nav.conselho}</span>
+                    {conselhoBadge && <PendingBadge text={conselhoBadge} tone="red" inline />}
                   </a>
                 )}
               </>
@@ -563,3 +574,17 @@ const Navbars = () => {
 };
 
 export default Navbars;
+
+/** Contador de votos pendentes ao lado do link do painel (Conselho em vermelho, Rex em violeta). */
+function PendingBadge({ text, tone, inline = false }: { text: string; tone: 'red' | 'violet'; inline?: boolean }) {
+  const color = tone === 'red' ? 'bg-red-500 text-white' : 'bg-violet-500 text-white';
+  const position = inline ? 'ml-auto' : 'absolute -top-2 -right-3 min-[1800px]:static';
+  return (
+    <span
+      className={`${position} ${color} min-w-[1.1rem] h-[1.1rem] px-1 rounded-full text-[10px] leading-[1.1rem] font-mono font-bold text-center tracking-normal`}
+      aria-label={`${text} votos pendentes`}
+    >
+      {text}
+    </span>
+  );
+}

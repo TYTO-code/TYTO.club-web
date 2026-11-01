@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { Building2, ClipboardCheck, Coins, Crown, Landmark, LayoutDashboard, Loader2, LogOut, Map, Megaphone, Scale, ShieldOff, Trophy, Users, Vote } from 'lucide-react';
+import { Building2, ClipboardCheck, Inbox, Coins, Crown, Landmark, LayoutDashboard, Loader2, LogOut, Map, Megaphone, Scale, ShieldOff, Trophy, Users, Vote } from 'lucide-react';
 import PanelSections from '../components/PanelSections';
+import PendingVotesInbox from '../components/council/PendingVotesInbox';
+import { usePendingVotes } from '../hooks/usePendingVotes';
 import Navbars from '../components/navbars.tsx';
 import CouncilCompositionPanel from '../components/council/CouncilCompositionPanel';
 import ExclusionVotingPanel from '../components/council/ExclusionVotingPanel';
@@ -66,6 +68,8 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
     ? COUNTRY_OPTIONS.find((option) => option.code === activeCountryCode)?.label ?? activeCountryCode
     : null;
   const { polisList } = usePolisList();
+  const pending = usePendingVotes(hasAccess);
+  const pendingCount = pending.data?.conselho.length ?? 0;
 
   async function handleRenounceRex() {
     if (!uid) return;
@@ -200,6 +204,20 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
           </div>
         ) : (
           <PanelSections accent="red" label="Seções do painel do Conselheiro" sections={[
+            {
+              id: 'pendencias',
+              label: pendingCount > 0 ? `Pendências (${pendingCount})` : 'Pendências',
+              icon: Inbox,
+              content: (
+                <PendingVotesInbox
+                  role="conselho"
+                  data={pending.data}
+                  loading={pending.loading}
+                  error={pending.error}
+                  onRefresh={pending.refresh}
+                />
+              ),
+            },
             {
               id: 'visao',
               label: 'Visão geral',
