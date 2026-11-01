@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Navbars from '../components/navbars.tsx';
-import { Users, User, Search, Shield, Zap, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check, Settings, Crown, Landmark, Gavel, Swords } from 'lucide-react';
+import { Users, User, Search, Shield, Zap, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check, Settings, Crown, Landmark, Gavel, Swords, Scale } from 'lucide-react';
 // MODIFICADO: Importado o 'auth' do seu serviço Firebase
 import { db, auth } from '../services/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -332,6 +332,13 @@ export default function MembersPage() {
                 >
                   <Swords className="w-4 h-4 text-violet-300" />
                   {t.nav.duelos}
+                </a>
+                <a
+                  href="/desafios"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-200 text-xs font-bold uppercase tracking-widest hover:bg-violet-500/15 transition-all"
+                >
+                  <Scale className="w-4 h-4 text-violet-300" />
+                  Desafios
                 </a>
                 <a
                   href="/mapa-polis"

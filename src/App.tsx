@@ -52,6 +52,7 @@ import ResearchLab from './pages/ResearchLab';
 import CandidaturaPage from './pages/Candidatura';
 import HalftoneLab from './pages/HalftoneLab';
 import DuelosPage from './pages/Duelos';
+import DesafiosPage from './pages/Desafios';
 import ConfiguracoesPage from './pages/Configuracoes';
 import VideosPage from './pages/Videos';
 import SkillsPage from './pages/Skills';
@@ -395,6 +396,18 @@ const App = () => {
             user ? (
               <RequireMemberAccount userData={userData}>
                 <DuelosPage userData={userData} />
+              </RequireMemberAccount>
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/desafios"
+          element={
+            user ? (
+              <RequireMemberAccount userData={userData}>
+                <DesafiosPage userData={userData} />
               </RequireMemberAccount>
             ) : (
               <Navigate to="/login" />
