@@ -19,7 +19,21 @@ export function polisAccountId(polisId: string): string {
  * para auditar" do Extrato do membro. Opcional: nem toda entrada tem uma
  * origem auditável (ex.: doações não apontam pra nada além de si mesmas). */
 export interface LedgerSourceRef {
-  type: 'mission' | 'dispute' | 'marketplace' | 'loan' | 'project_sale' | 'guarda_pretoriana' | 'member_removal';
+  type:
+    | 'mission'
+    | 'dispute'
+    | 'marketplace'
+    | 'loan'
+    | 'project_sale'
+    | 'guarda_pretoriana'
+    | 'member_removal'
+    // Gravados pela TYTO.club-API (ver `TYTO.club-API/src/types/ledger.ts`).
+    | 'transfer'
+    | 'purchase'
+    | 'monthly_fee'
+    | 'duel'
+    | 'signup'
+    | 'community_migration';
   id: string;
 }
 

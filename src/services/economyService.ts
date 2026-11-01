@@ -68,6 +68,8 @@ export interface EconomyTransaction {
     seconds?: number;
     nanoseconds?: number;
   };
+  /** `ledgerTransactionId`: a entrada do Ledger Central que espelha esta movimentação. */
+  metadata?: { ledgerTransactionId?: string; [key: string]: unknown };
 }
 
 // CORREÇÃO: Aguarda o Firebase restaurar a sessão antes de checar o usuário

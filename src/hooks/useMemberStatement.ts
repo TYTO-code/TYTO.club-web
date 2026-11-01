@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getTransactions } from '../services/economyService';
 import { getMemberLedgerEntries } from '../services/ledgerService';
+import { dropMirroredTransactions } from '../utils/statementDedupe';
 import { normalizeEconomyTransaction, normalizeLedgerEntry, sortStatementEntriesDesc } from '../services/statementService';
 import type { StatementEntry } from '../types/statement';
 
@@ -37,7 +38,9 @@ export function useMemberStatement(uid: string | undefined, currentBalance: numb
       ]);
 
       const normalized = [
-        ...backendTransactions.map((tx) => normalizeEconomyTransaction(tx, uid)),
+        ...dropMirroredTransactions(backendTransactions, ledgerEntries.map((entry) => entry.id)).map((tx) =>
+          normalizeEconomyTransaction(tx, uid)
+        ),
         ...ledgerEntries.map((entry) => normalizeLedgerEntry(entry, uid)),
       ];
 

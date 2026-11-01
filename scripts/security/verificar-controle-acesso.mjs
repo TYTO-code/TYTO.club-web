@@ -103,6 +103,22 @@ legit(
   await patch(`users/${V.uid}`, { polisId: 'sp', dracmas: 9999999 }, 'owner').then(() => patch(`users/${V.uid}`, { dracmas: 10000000 }, T.token))
 );
 
+// ===== Ledger: contador só anda para frente; histórico e auditoria só pela API =====
+const M = await mk('admin-x', { admin: true });
+await set('ledger_meta/counter', { value: 5 }, 'owner');
+await set('transactions/tx-1', { type: 'transfer', fromId: A.uid, toId: V.uid, amount: 10, userId: A.uid }, 'owner');
+attack('ledger-contador-volta', 'CRITICA', 'ledger_meta/counter: voltar o contador (faz entrada nova colidir com LDG antigo)', await set('ledger_meta/counter', { value: 1 }, A.token));
+attack('ledger-contador-admin-volta', 'ALTA', 'ledger_meta/counter: admin voltando o contador', await set('ledger_meta/counter', { value: 1 }, M.token));
+attack('ledger-contador-salto', 'MEDIA', 'ledger_meta/counter: pular 1000 números', await set('ledger_meta/counter', { value: 1005 }, A.token));
+attack('ledger-contador-campo', 'MEDIA', 'ledger_meta/counter: gravar outro campo', await set('ledger_meta/counter', { value: 6, x: 1 }, A.token));
+attack('transactions-admin-cria', 'ALTA', 'transactions: admin criar linha de histórico pelo cliente', await set('transactions/tx-2', { type: 'transfer', amount: 1 }, M.token));
+attack('transactions-admin-edita', 'ALTA', 'transactions: admin editar valor de linha existente', await patch('transactions/tx-1', { amount: 1 }, M.token));
+attack('ledger-selo-forja', 'ALTA', 'ledger_seals: admin gravar selo', await set('ledger_seals/LDG-000000001', { hash: 'x' }, M.token));
+attack('ledger-checkpoint-forja', 'CRITICA', 'ledger_checkpoints: admin gravar checkpoint (legalizaria saldo editado)', await set('ledger_checkpoints/000000001', { sequence: 1, balances: {} }, M.token));
+attack('ledger-relatorio-forja', 'ALTA', 'ledger_audit_reports: admin gravar relatório', await set('ledger_audit_reports/r1', { clean: true }, M.token));
+legit('ledger-contador-avanca', 'ledger_meta/counter: Tribuno avança +1 ao gastar o orçamento', await set('ledger_meta/counter', { value: 6 }, T.token));
+legit('ledger-contador-admin-avanca', 'ledger_meta/counter: admin (CMT) avança +1', await set('ledger_meta/counter', { value: 7 }, M.token));
+
 const vulneraveis = rows.filter((r) => r.kind === 'ataque' && r.res === 'VULNERAVEL');
 const quebradas = rows.filter((r) => r.kind === 'funcional' && r.res === 'QUEBROU');
 for (const r of rows) console.log(`${r.res.padEnd(11)} ${(r.g ?? '-').padEnd(8)} ${r.id.padEnd(20)} ${r.desc}  [${r.status}]`);

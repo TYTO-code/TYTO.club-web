@@ -188,9 +188,11 @@ service cloud.firestore {
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(selfEditablePublicUserFields()));
     }
 
+    // Histórico econômico gravado só pela TYTO.club-API (Admin SDK). Nenhum cliente grava, nem
+    // admin: antes `allow write: if isAdmin()` deixava o histórico ser editado ou apagado.
     match /transactions/{transactionId} {
       allow read: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     match /marketplace_services/{serviceId} {
@@ -364,9 +366,41 @@ service cloud.firestore {
     // Tribuno gastando o próprio orçamento — é só um número monotônico, sem
     // valor econômico próprio, então o risco de abrir pra qualquer autenticado
     // é baixo.
+    //
+    // O contador só ANDA PARA FRENTE (até 10 por escrita, para caber mais de uma entrada na mesma
+    // transação), para qualquer um — admin incluso. Antes qualquer usuário logado podia gravar
+    // qualquer valor: voltar o contador fazia a próxima entrada colidir com um `LDG-...` antigo.
+    function counterOnlyAdvances() {
+      let previous = resource == null ? 0 : resource.data.get('value', 0);
+      return request.resource.data.keys().hasOnly(['value']) &&
+             request.resource.data.value is int &&
+             request.resource.data.value > previous &&
+             request.resource.data.value <= previous + 10;
+    }
+
     match /ledger_meta/{docId} {
       allow read: if isAuthenticated();
-      allow write: if isAdmin() || (isAuthenticated() && docId == 'counter');
+      allow write: if docId == 'counter'
+        ? (isAuthenticated() && counterOnlyAdvances())
+        : isAdmin();
+    }
+
+    // Auditoria do Ledger (selo em cadeia, checkpoints de saldo, relatórios) — ver
+    // `TYTO.club-API/src/services/LedgerAuditService.ts`. Só a API grava; selos e checkpoints têm
+    // leitura aberta (qualquer membro pode refazer a conta), relatórios só admin.
+    match /ledger_seals/{transactionId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    match /ledger_checkpoints/{checkpointId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    match /ledger_audit_reports/{reportId} {
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     function isDominatiumFor(countryCode) {

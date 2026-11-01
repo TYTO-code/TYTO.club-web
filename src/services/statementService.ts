@@ -109,10 +109,30 @@ export function normalizeEconomyTransaction(tx: EconomyTransaction, myUid: strin
  * entrada já foi filtrada por `getMemberLedgerEntries(myUid)` — ou seja,
  * `myUid` é sempre `origin` ou `destination` dela.
  */
+/**
+ * Entradas gravadas pela TYTO.club-API (doação, duelo, compra, taxa, missão,
+ * migração) não passam por Conselheiro nem CMT: quem autoriza é o próprio
+ * membro ou uma regra automática (`authorizedBy: "SYSTEM:..."`).
+ */
+const API_SOURCE_TYPES = new Set(['transfer', 'purchase', 'monthly_fee', 'duel', 'signup', 'community_migration']);
+
+function apiAuthority(entry: LedgerEntry): string | null {
+  if (entry.authorizedBy?.startsWith('SYSTEM:')) return 'Sistema (regra automática)';
+  if (entry.origin?.startsWith('MISSION:')) return 'Sistema (conclusão de missão)';
+  if (entry.sourceRef && API_SOURCE_TYPES.has(entry.sourceRef.type)) return 'Membro (própria carteira)';
+  if (entry.sourceRef?.type === 'mission' && entry.destination?.startsWith('MISSION:')) return 'Membro (própria carteira)';
+  return null;
+}
+
 export function normalizeLedgerEntry(entry: LedgerEntry, myUid: string): StatementEntry {
   const isCredit = entry.destination === myUid;
+  const automaticAuthority = apiAuthority(entry);
   const date = toDateFromLedgerTimestamp(entry.timestamp);
-  const auditLink = entry.sourceRef ? { kind: entry.sourceRef.type, id: entry.sourceRef.id } : undefined;
+  // O "auditar" do Extrato abre missão ou contestação; as origens da API (doação, duelo…) não têm tela própria.
+  const auditLink =
+    entry.sourceRef && !API_SOURCE_TYPES.has(entry.sourceRef.type)
+      ? { kind: entry.sourceRef.type, id: entry.sourceRef.id }
+      : undefined;
 
   if (entry.type === 'BURN') {
     return {
@@ -122,7 +142,7 @@ export function normalizeLedgerEntry(entry: LedgerEntry, myUid: string): Stateme
       category: 'despesa',
       signedAmount: -entry.amount,
       reason: entry.reason,
-      authority: 'Conselheiro (decisão do Conselho)',
+      authority: automaticAuthority ?? 'Conselheiro (decisão do Conselho)',
       source: 'ledger',
       auditLink,
     };
@@ -133,21 +153,22 @@ export function normalizeLedgerEntry(entry: LedgerEntry, myUid: string): Stateme
       id: `ledger-${entry.id}`,
       date,
       visualType: 'REWARD',
-      category: 'receita',
-      signedAmount: entry.amount,
+      category: isCredit ? 'receita' : 'despesa',
+      signedAmount: isCredit ? entry.amount : -entry.amount,
       reason: entry.reason,
-      authority: 'Conselheiro (aprovação da CMT)',
+      authority: automaticAuthority ?? 'Conselheiro (aprovação da CMT)',
       source: 'ledger',
       auditLink,
     };
   }
 
   const authority =
-    entry.origin === SYSTEM_MINT
+    automaticAuthority ??
+    (entry.origin === SYSTEM_MINT
       ? 'Representante do Dominatium (emissão)'
       : entry.destination === SYSTEM_BURN
         ? 'Conselheiro (decisão do Conselho)'
-        : 'Conselheiro (aprovação da CMT)';
+        : 'Conselheiro (aprovação da CMT)');
 
   return {
     id: `ledger-${entry.id}`,
