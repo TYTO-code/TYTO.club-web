@@ -263,6 +263,15 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Substituição do líder técnico pelo Conselho (docs/ADMINISTRACAO_REINO.md Art. 7º §6º–§8º).
+    // Proposta, votos e troca são gravados só pela TYTO.club-API (Admin SDK), que valida quem
+    // propõe/vota e se o indicado é membro da TYTO. Leitura aberta a autenticados: é o histórico
+    // de líderes do registro de Projetos (docs/EMPRESAS.md Art. 10º §1º–§2º).
+    match /project_leader_changes/{changeId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
     // project_integrations, clickup_webhooks e clickup_events guardam token e
     // segredos do ClickUp cifrados: sem regra aqui = acesso negado ao cliente.
 
