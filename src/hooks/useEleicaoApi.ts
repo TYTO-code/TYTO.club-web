@@ -3,7 +3,24 @@ import { getElection, listElections } from '../services/eleicaoApiService';
 import { EleicoesApiError } from '../services/eleicoesApi';
 import type { ElectionResponse, ListElectionsFilters } from '../types/eleicaoApi';
 
-const POLL_INTERVAL_MS = 20000;
+// Cada consulta acorda o eleicoes-service (e cobra CPU dele); prazos de eleição são de dias,
+// então 1 min basta. Com a aba em segundo plano não consulta: volta a consultar ao reabrir.
+const POLL_INTERVAL_MS = 60000;
+
+/** Chama `tick` a cada `POLL_INTERVAL_MS` só com a aba visível, e de imediato ao voltar para ela. */
+function pollWhileVisible(tick: () => void): () => void {
+  const interval = setInterval(() => {
+    if (document.visibilityState === 'visible') tick();
+  }, POLL_INTERVAL_MS);
+  const onVisibility = () => {
+    if (document.visibilityState === 'visible') tick();
+  };
+  document.addEventListener('visibilitychange', onVisibility);
+  return () => {
+    clearInterval(interval);
+    document.removeEventListener('visibilitychange', onVisibility);
+  };
+}
 
 function errorMessage(error: unknown): string {
   if (error instanceof EleicoesApiError) return error.message;
@@ -66,8 +83,7 @@ export function useEleicoesApiList(filters: ListElectionsFilters) {
     setLoading(true);
     void refetch();
 
-    const interval = setInterval(() => void refetch(), POLL_INTERVAL_MS);
-    return () => clearInterval(interval);
+    return pollWhileVisible(() => void refetch());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters.reinoId, filtersKey]);
 
@@ -105,10 +121,9 @@ export function useEleicaoApi(id?: string) {
     setLoading(true);
     void refetch();
 
-    const interval = setInterval(() => {
+    return pollWhileVisible(() => {
       if (statusRef.current !== 'RESOLVIDA') void refetch();
-    }, POLL_INTERVAL_MS);
-    return () => clearInterval(interval);
+    });
   }, [id, refetch]);
 
   return { election, loading, error, refetch };

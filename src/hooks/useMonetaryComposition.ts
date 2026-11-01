@@ -1,16 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { collection, onSnapshot } from 'firebase/firestore';
-import { db } from '../services/firebase';
+import { getAllUsersCached } from '../services/allUsersCache';
+import { activeHolderBalances, type HolderBalance } from '../utils/activeMembers';
 import { getBurnLedgerEntries } from '../services/ledgerService';
 import { calculateMonetaryComposition, type MonetaryComposition } from '../utils/economicIndex';
 import type { NationalPot } from '../types/nationalPot';
 import type { LedgerEntry } from '../types/ledger';
 
-export interface HolderBalance {
-  id: string;
-  name?: string;
-  dracmas: number;
-}
+export type { HolderBalance };
 
 export interface MonetaryCompositionResult {
   composition: MonetaryComposition;
@@ -25,7 +21,8 @@ export interface MonetaryCompositionResult {
  * não-suspenso/não-Mercador — inclui saldo emitido pelo backend externo, por
  * isso o total normalmente diverge do teto de 7B do Ledger (ver
  * docs/CMT_DASHBOARD.md). Recebe os Potes já carregados por `useNationalPots`
- * pra não duplicar leitura.
+ * pra não duplicar leitura. Os saldos vêm de uma leitura única com cache de 5 min
+ * (`allUsersCache`), não de um listener ao vivo na coleção inteira.
  */
 export function useMonetaryComposition(pots: NationalPot[]): MonetaryCompositionResult {
   const [holders, setHolders] = useState<HolderBalance[]>([]);
@@ -34,30 +31,18 @@ export function useMonetaryComposition(pots: NationalPot[]): MonetaryComposition
   const [loadingBurned, setLoadingBurned] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onSnapshot(
-      collection(db, 'users'),
-      (snapshot) => {
-        const next: HolderBalance[] = [];
-        snapshot.docs.forEach((docSnap) => {
-          const data = docSnap.data();
-          if (data.accountType === 'merchant') return;
-          if (data.suspended === true) return;
-          next.push({
-            id: docSnap.id,
-            name: typeof data.name === 'string' ? data.name : undefined,
-            dracmas: typeof data.dracmas === 'number' ? data.dracmas : 0,
-          });
-        });
-        setHolders(next);
-        setLoadingUsers(false);
-      },
-      (error) => {
-        console.error('Erro ao carregar saldos para composição da oferta:', error);
-        setLoadingUsers(false);
-      }
-    );
-
-    return () => unsubscribe();
+    let cancelled = false;
+    getAllUsersCached()
+      .then((users) => {
+        if (!cancelled) setHolders(activeHolderBalances(users));
+      })
+      .catch((error) => console.error('Erro ao carregar saldos para composição da oferta:', error))
+      .finally(() => {
+        if (!cancelled) setLoadingUsers(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
