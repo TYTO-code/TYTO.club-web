@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import { loadSnippets, saveSnippets, type Snippet } from '../utils/studySnippets';
+import StudyLinksPanel from '../components/study/StudyLinksPanel';
 
 // Interfaces
 interface Note {
@@ -240,7 +241,7 @@ export default function StudyDashboard() {
                 Workspace de Estudos
               </h1>
               <p className="text-[10px] font-mono text-slate-400 text-left mt-1">
-                Terminal de foco e documentação ativa - só neste dispositivo.
+                Terminal de foco e documentação ativa. Notas e snippets ficam neste dispositivo; links de notas, na sua conta.
               </p>
             </div>
           </div>
@@ -557,6 +558,9 @@ export default function StudyDashboard() {
           </section>
 
         </div>
+
+        {/* LINKS DE NOTAS (GitHub, Notion, Obsidian…): salvos na conta, via TYTO.club-API */}
+        <StudyLinksPanel />
       </main>
     </div>
   );
