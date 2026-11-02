@@ -51,6 +51,7 @@ function applyThemeToDocument(theme: ThemeDefinition): void {
 
   root.style.setProperty('--pattern-background-image', theme.pattern.backgroundImage);
   root.style.setProperty('--pattern-background-size', theme.pattern.backgroundSize);
+  root.style.setProperty('--pattern-background-position', theme.pattern.backgroundPosition ?? '0 0');
   root.style.setProperty('--pattern-opacity', theme.pattern.opacity);
 }
 
