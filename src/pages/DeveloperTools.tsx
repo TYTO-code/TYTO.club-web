@@ -17,6 +17,7 @@ import {
   Database,
   Palette,
   Dot,
+  Castle,
 } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import JsonFormatterTool from '../components/dev-tools/JsonFormatterTool';
@@ -29,6 +30,7 @@ import FakeDataGeneratorTool from '../components/dev-tools/FakeDataGeneratorTool
 import SqlValidatorTool from '../components/dev-tools/SqlValidatorTool';
 import ThemeSwitcherTool from '../components/dev-tools/ThemeSwitcherTool';
 import HalftoneLabLauncherTool from '../components/dev-tools/HalftoneLabLauncherTool';
+import MedievalLabLauncherTool from '../components/dev-tools/MedievalLabLauncherTool';
 
 interface DevToolDefinition {
   id: string;
@@ -108,6 +110,13 @@ const DEV_TOOLS: DevToolDefinition[] = [
     description: 'Demonstração completa do tema Halftone Dots: formação, distorção, botões, scroll reveal.',
     icon: Dot,
     Component: HalftoneLabLauncherTool,
+  },
+  {
+    id: 'medieval-lab',
+    name: 'Medieval Lab',
+    description: 'Vitrine do tema Medieval: papel de parede do castelo e botões de pedra com friso de bronze.',
+    icon: Castle,
+    Component: MedievalLabLauncherTool,
   },
 ];
 

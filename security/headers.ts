@@ -49,7 +49,7 @@ export function contentSecurityPolicy(env: Env): string {
     // apis.google.com: o Firebase Auth carrega o gapi para o login com Google.
     "script-src": lista(["'self'", "https://apis.google.com", ...recaptchaScripts]),
     // 'unsafe-inline' só em estilos: react-hot-toast injeta <style> em runtime.
-    // fonts.googleapis.com: o index.html carrega Chakra Petch / Hanken Grotesk / JetBrains Mono.
+    // fonts.googleapis.com: o index.html carrega Chakra Petch / Cinzel / Hanken Grotesk / JetBrains Mono.
     "style-src": "'self' 'unsafe-inline' https://fonts.googleapis.com",
     // https: porque a foto de perfil aceita URL externa digitada pelo membro
     // (ver "Decisões pendentes" no doc). data:/blob: cobrem fotos enviadas.

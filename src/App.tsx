@@ -51,6 +51,7 @@ import Leads from './pages/Leads';
 import ResearchLab from './pages/ResearchLab';
 import CandidaturaPage from './pages/Candidatura';
 import HalftoneLab from './pages/HalftoneLab';
+import MedievalLab from './pages/MedievalLab';
 import DuelosPage from './pages/Duelos';
 import DesafiosPage from './pages/Desafios';
 import ConfiguracoesPage from './pages/Configuracoes';
@@ -210,6 +211,7 @@ const App = () => {
         <Route path="/mapa" element={<MapaPublicoPage />} />
         <Route path="/candidatura" element={<CandidaturaPage />} />
         <Route path="/halftone-lab" element={<HalftoneLab />} />
+        <Route path="/medieval-lab" element={<MedievalLab />} />
         <Route path="/skills" element={<SkillsPage />} />
         <Route path="/comunidade" element={<CommunityPage />} />
 

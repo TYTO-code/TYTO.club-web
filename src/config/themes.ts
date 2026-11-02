@@ -37,6 +37,8 @@ export interface ThemeFontTokens {
 export interface ThemePatternTokens {
   backgroundImage: string;
   backgroundSize: string;
+  /** Opcional — padrão `0 0`. Papéis de parede (`cover`) usam `center`. */
+  backgroundPosition?: string;
   opacity: string;
 }
 
@@ -179,10 +181,18 @@ const HALFTONE_DOTS: ThemeDefinition = {
   },
 };
 
+/**
+ * Medieval — arte vinda do projeto Castle Collis Angelus (do próprio Dayvid):
+ * papel de parede do salão do castelo à luz de tochas e botões de pedra com
+ * friso de bronze (src/components/medieval/, CSS .medieval-btn* em index.css).
+ * A imagem é escurecida por um gradiente no próprio `pattern` para o texto
+ * continuar legível por cima. Ainda rascunho: nenhuma tela do app consome os
+ * tokens; a vitrine é /medieval-lab.
+ */
 const MEDIEVAL: ThemeDefinition = {
   id: 'medieval',
   name: 'Medieval',
-  description: 'Rascunho — paleta quente (âmbar/bronze sobre marrom escuro), clima de pergaminho e forja.',
+  description: 'Salão de castelo à luz de tochas, botões de pedra com friso de bronze, títulos em Cinzel.',
   status: 'draft',
   colors: {
     background: '23 16 11', // marrom quase-preto
@@ -204,7 +214,13 @@ const MEDIEVAL: ThemeDefinition = {
     heading: "'Cinzel', Georgia, 'Times New Roman', serif",
     mono: MONO_STACK,
   },
-  pattern: NO_PATTERN,
+  pattern: {
+    backgroundImage:
+      "linear-gradient(rgb(23 16 11 / 0.35), rgb(23 16 11 / 0.85)), url('/themes/medieval/salao-do-castelo.webp')",
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+    opacity: '1',
+  },
 };
 
 const SPACE: ThemeDefinition = {

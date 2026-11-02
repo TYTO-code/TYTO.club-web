@@ -69,6 +69,7 @@ export default function ThemeSwitcherTool() {
               style={{
                 backgroundImage: theme.pattern.backgroundImage,
                 backgroundSize: theme.pattern.backgroundSize,
+                backgroundPosition: theme.pattern.backgroundPosition,
                 opacity: theme.pattern.opacity,
               }}
             />
