@@ -113,7 +113,7 @@ function TagInput({ value, onChange, known }: { value: string[]; onChange: (tags
         />
       </div>
       {open && suggestions.length > 0 && !full && (
-        <ul role="listbox" className="absolute z-30 mt-1 w-full max-h-44 overflow-y-auto bg-[#0b0f1f] border border-white/10 rounded-lg shadow-xl py-1">
+        <ul role="listbox" className="absolute z-30 mt-1 w-full max-h-44 overflow-y-auto bg-[#111113] border border-white/10 rounded-lg shadow-xl py-1">
           {suggestions.map((tag, i) => (
             <li key={tag} role="option" aria-selected={i === highlight}>
               <button
@@ -257,7 +257,7 @@ export default function StudyLinksPanel() {
   };
 
   return (
-    <section className="hud-panel-amber p-6">
+    <section className="hud-panel-amber !bg-[#111113]/80 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 className="hud-label text-amber-400">
           <Library className="w-3.5 h-3.5" /> Links de Notas
