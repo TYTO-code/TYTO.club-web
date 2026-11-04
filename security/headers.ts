@@ -149,6 +149,11 @@ ${cabecalhos.map(([nome, valor]) => `  Header always set ${nome} ${aspas(valor)}
   <FilesMatch "^index\\.html$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
+
+  # Camadas do avatar: a versão está no caminho (/avatar/v1/…), então podem ficar em cache longo.
+  <If "%{REQUEST_URI} =~ m#^/avatar/v[0-9]+/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
 </IfModule>
 `;
 }

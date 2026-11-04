@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import MemberAvatar from '../components/avatar/MemberAvatar';
 import Navbars from '../components/navbars.tsx';
 import { Users, User, Search, Shield, Zap, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check, Settings, Crown, Landmark, Gavel, Swords, Scale } from 'lucide-react';
 // MODIFICADO: Importado o 'auth' do seu serviço Firebase
@@ -451,15 +452,13 @@ export default function MembersPage() {
                   <div className="flex justify-between items-start gap-4 mb-6">
                     <div className="flex items-center gap-4 min-w-0 flex-1">
                       <div className="rivet-corners w-12 h-12 bg-slate-800 flex items-center justify-center border border-cyan-500/20 group-hover:border-cyan-500/50 transition-colors shrink-0 overflow-hidden">
-                        {member.photoUrl ? (
-                          <img
-                            src={member.photoUrl}
-                            alt={member.name}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <User className="w-5 h-5 text-cyan-400" />
-                        )}
+                        <MemberAvatar
+                          uid={member.id}
+                          name={member.name}
+                          photoUrl={member.photoUrl}
+                          className="w-full h-full"
+                          fallback={<User className="w-5 h-5 text-cyan-400" />}
+                        />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
