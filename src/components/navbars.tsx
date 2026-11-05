@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import MemberAvatar from './mascot/MemberAvatar';
+import MemberAvatar from './avatar/MemberAvatar';
 import {
   User,
   Users,

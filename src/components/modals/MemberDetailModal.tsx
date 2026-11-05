@@ -1,10 +1,8 @@
 import { X, User, Shield, Zap, Globe, Briefcase, Code2, GitBranch, Network, Settings, FlaskConical, Swords } from 'lucide-react';
-import { lazy, Suspense } from 'react';
-import MemberAvatar from '../mascot/MemberAvatar';
-import { useMemberMascot } from '../../hooks/useMemberMascots';
+import MemberAvatar from '../avatar/MemberAvatar';
+import AvatarImage from '../avatar/AvatarImage';
+import { useMemberAvatar } from '../../hooks/useMemberAvatars';
 import { getResearchField } from '../../config/researchFields';
-
-const MascotViewer = lazy(() => import('../mascot/MascotViewer'));
 
 interface DetailMember {
   id: string;
@@ -50,8 +48,8 @@ export default function MemberDetailModal({
   getLinkedinHref,
   getWebsiteHref,
 }: MemberDetailModalProps) {
-  const mascot = useMemberMascot(member.id);
   const researchField = getResearchField(member.researchField);
+  const avatar = useMemberAvatar(member.id);
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onClick={onClose}>
@@ -86,11 +84,9 @@ export default function MemberDetailModal({
           </div>
         </div>
 
-        {mascot && (
-          <div className="mb-5 h-56 rounded-xl border border-violet-500/20 bg-gradient-to-b from-violet-950/50 to-slate-950 overflow-hidden">
-            <Suspense fallback={null}>
-              <MascotViewer config={mascot} className="w-full h-full" />
-            </Suspense>
+        {avatar && (
+          <div className="flex justify-center mb-5">
+            <AvatarImage config={avatar} animated title={member.name} className="h-64 w-32 rounded-2xl border border-white/10" />
           </div>
         )}
 
