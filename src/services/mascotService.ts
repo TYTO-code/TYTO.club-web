@@ -1,9 +1,9 @@
 import { API_URL } from './api';
 import { auth } from './firebase';
-import { normalizeAvatarConfig, type AvatarConfig, type AvatarSlot } from '../utils/avatar';
+import { normalizeMascotConfig, type MascotConfig, type MascotSlot } from '../utils/mascot';
 
 /*
- * Avatar opcional, guardado na TYTO.club-API (`/api/avatar`). A API valida cada id contra o
+ * Mascote 3D opcional, guardado na TYTO.club-API (`/api/mascot`). A API valida cada id contra o
  * catálogo e a patente do membro; aqui só se envia o JSON e se guarda um cache para as listas
  * (uma requisição em lote por leva de membros na tela, não uma por membro).
  */
@@ -14,19 +14,20 @@ interface ApiResponse<T> {
   message?: string;
 }
 
-export interface AvatarCatalogItem {
+export interface MascotCatalogItem {
   id: string;
   minTierLevel: number;
   unlocked: boolean;
+  twoHanded: boolean;
 }
 
-export interface AvatarCatalog {
+export interface MascotCatalog {
   version: number;
   tierLevel: number;
-  slots: Record<AvatarSlot, AvatarCatalogItem[]>;
+  slots: Record<MascotSlot, MascotCatalogItem[]>;
 }
 
-interface AvatarDto {
+interface MascotDto {
   uid: string;
   config: unknown;
   updatedAt: string | null;
@@ -41,7 +42,7 @@ async function request<T>(path: string, init: { method?: string; body?: unknown 
     throw new Error('Você precisa estar autenticado.');
   }
 
-  const response = await fetch(`${API_URL}/api/avatar${path}`, {
+  const response = await fetch(`${API_URL}/api/mascot${path}`, {
     method: init.method ?? 'GET',
     headers: {
       Accept: 'application/json',
@@ -65,7 +66,7 @@ async function request<T>(path: string, init: { method?: string; body?: unknown 
 
 // ---- cache compartilhado (listas, navbar, perfil) ----
 
-const cache = new Map<string, AvatarConfig | null>();
+const cache = new Map<string, MascotConfig | null>();
 const listeners = new Set<() => void>();
 let pending = new Set<string>();
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
@@ -75,12 +76,12 @@ function notify(): void {
   listeners.forEach((listener) => listener());
 }
 
-export function subscribeAvatars(listener: () => void): () => void {
+export function subscribeMascots(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
-export function getCachedAvatar(uid: string): AvatarConfig | null | undefined {
+export function getCachedMascot(uid: string): MascotConfig | null | undefined {
   return cache.get(uid);
 }
 
@@ -91,8 +92,8 @@ async function flush(): Promise<void> {
   for (let i = 0; i < uids.length; i += BATCH_LIMIT) {
     const chunk = uids.slice(i, i + BATCH_LIMIT);
     try {
-      const found = await request<Record<string, AvatarDto>>(`?uids=${chunk.map(encodeURIComponent).join(',')}`);
-      for (const uid of chunk) cache.set(uid, normalizeAvatarConfig(found[uid]?.config));
+      const found = await request<Record<string, MascotDto>>(`?uids=${chunk.map(encodeURIComponent).join(',')}`);
+      for (const uid of chunk) cache.set(uid, normalizeMascotConfig(found[uid]?.config));
     } catch {
       // Sem API (ou fora do ar): todos ficam nas iniciais/foto, sem tentar de novo nesta sessão.
       for (const uid of chunk) cache.set(uid, null);
@@ -101,8 +102,8 @@ async function flush(): Promise<void> {
   notify();
 }
 
-/** Pede os avatares que faltam no cache; junta os pedidos do mesmo instante em um lote. */
-export function requestAvatars(uids: string[]): void {
+/** Pede os mascotes que faltam no cache; junta os pedidos do mesmo instante em um lote. */
+export function requestMascots(uids: string[]): void {
   let added = false;
   for (const uid of uids) {
     if (!uid || cache.has(uid) || pending.has(uid)) continue;
@@ -112,34 +113,34 @@ export function requestAvatars(uids: string[]): void {
   if (added && !flushTimer) flushTimer = setTimeout(() => void flush(), 20);
 }
 
-function remember(uid: string, config: AvatarConfig | null): void {
+function remember(uid: string, config: MascotConfig | null): void {
   cache.set(uid, config);
   notify();
 }
 
-// ---- dono do avatar ----
+// ---- dono do mascote ----
 
-export const avatarService = {
-  async getMine(): Promise<AvatarConfig | null> {
-    const dto = await request<AvatarDto>('/me');
-    const config = normalizeAvatarConfig(dto.config);
+export const mascotService = {
+  async getMine(): Promise<MascotConfig | null> {
+    const dto = await request<MascotDto>('/me');
+    const config = normalizeMascotConfig(dto.config);
     remember(dto.uid, config);
     return config;
   },
 
-  getCatalog(): Promise<AvatarCatalog> {
-    return request<AvatarCatalog>('/catalog');
+  getCatalog(): Promise<MascotCatalog> {
+    return request<MascotCatalog>('/catalog');
   },
 
-  async saveMine(config: AvatarConfig): Promise<AvatarConfig | null> {
-    const dto = await request<AvatarDto>('/me', { method: 'PUT', body: { config } });
-    const saved = normalizeAvatarConfig(dto.config);
+  async saveMine(config: MascotConfig): Promise<MascotConfig | null> {
+    const dto = await request<MascotDto>('/me', { method: 'PUT', body: { config } });
+    const saved = normalizeMascotConfig(dto.config);
     remember(dto.uid, saved);
     return saved;
   },
 
   async removeMine(): Promise<void> {
-    const dto = await request<AvatarDto>('/me', { method: 'DELETE' });
+    const dto = await request<MascotDto>('/me', { method: 'DELETE' });
     remember(dto.uid, null);
   },
 };

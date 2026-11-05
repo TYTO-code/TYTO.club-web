@@ -1,6 +1,10 @@
 import { X, User, Shield, Zap, Globe, Briefcase, Code2, GitBranch, Network, Settings, FlaskConical, Swords } from 'lucide-react';
-import MemberAvatar from '../avatar/MemberAvatar';
+import { lazy, Suspense } from 'react';
+import MemberAvatar from '../mascot/MemberAvatar';
+import { useMemberMascot } from '../../hooks/useMemberMascots';
 import { getResearchField } from '../../config/researchFields';
+
+const MascotViewer = lazy(() => import('../mascot/MascotViewer'));
 
 interface DetailMember {
   id: string;
@@ -46,6 +50,7 @@ export default function MemberDetailModal({
   getLinkedinHref,
   getWebsiteHref,
 }: MemberDetailModalProps) {
+  const mascot = useMemberMascot(member.id);
   const researchField = getResearchField(member.researchField);
 
   return (
@@ -80,6 +85,14 @@ export default function MemberDetailModal({
             <p className="text-xs font-mono text-cyan-500/80 mt-0.5 truncate">{member.role}</p>
           </div>
         </div>
+
+        {mascot && (
+          <div className="mb-5 h-56 rounded-xl border border-violet-500/20 bg-gradient-to-b from-violet-950/50 to-slate-950 overflow-hidden">
+            <Suspense fallback={null}>
+              <MascotViewer config={mascot} className="w-full h-full" />
+            </Suspense>
+          </div>
+        )}
 
         {researchField ? (
           <div className={`flex items-center gap-3 rounded-xl border p-3 mb-5 ${researchField.badgeClass}`}>

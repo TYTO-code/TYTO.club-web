@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import MemberAvatar from '../components/avatar/MemberAvatar';
+import MemberAvatar from '../components/mascot/MemberAvatar';
 import Navbars from '../components/navbars.tsx';
 import { Users, User, Search, Shield, Zap, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check, Settings, Crown, Landmark, Gavel, Swords, Scale } from 'lucide-react';
 // MODIFICADO: Importado o 'auth' do seu serviço Firebase

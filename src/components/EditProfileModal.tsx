@@ -13,8 +13,8 @@ import { auth, db } from '../services/firebase';
 import { X, GitBranch, Camera, Link2, Upload, Activity, Globe, Code2, Plus, Kanban, Mail, KeyRound, ShieldCheck, Lock, MessageCircle, Phone, Sparkles } from 'lucide-react'; // Importado o Globe
 import { useAlertModal } from './AlertModalProvider';
 import { normalizarWhatsapp } from '../utils/whatsapp';
-import AvatarEditorModal from './avatar/AvatarEditorModal';
-import MemberAvatar from './avatar/MemberAvatar';
+import MascotEditorModal from './mascot/MascotEditorModal';
+import MemberAvatar from './mascot/MemberAvatar';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -60,7 +60,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
   const [techStack, setTechStack] = useState<string[]>(userData?.techStack || []);
   const [techInput, setTechInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isAvatarEditorOpen, setIsAvatarEditorOpen] = useState(false);
+  const [isMascotEditorOpen, setIsMascotEditorOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [showUrlInput, setShowUrlInput] = useState(false);
 
@@ -337,14 +337,14 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
             <span className="text-slate-600">|</span>
             <button
               type="button"
-              onClick={() => setIsAvatarEditorOpen(true)}
+              onClick={() => setIsMascotEditorOpen(true)}
               className="flex items-center gap-1.5 text-slate-400 hover:text-cyan-400 transition-colors"
             >
-              <Sparkles size={12} /> Montar avatar
+              <Sparkles size={12} /> Montar mascote 3D
             </button>
           </div>
-          <p className="mt-2 text-[10px] text-slate-500 text-center">Com avatar montado, ele aparece no lugar da foto.</p>
-          {isAvatarEditorOpen && <AvatarEditorModal onClose={() => setIsAvatarEditorOpen(false)} name={name} />}
+          <p className="mt-2 text-[10px] text-slate-500 text-center">Com mascote montado, o retrato dele aparece no lugar da foto.</p>
+          {isMascotEditorOpen && <MascotEditorModal onClose={() => setIsMascotEditorOpen(false)} />}
 
           {showUrlInput && (
             <div className="w-full mt-3 animate-fadeIn">

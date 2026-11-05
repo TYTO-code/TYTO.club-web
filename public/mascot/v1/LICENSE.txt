@@ -1,0 +1,3 @@
+KayKit Adventurers Character Pack 1.0, by Kay Lousberg (https://kaylousberg.com).
+License: Creative Commons Zero (CC0) — http://creativecommons.org/publicdomain/zero/1.0/
+Processed for TYTO.club by scripts/gerar-mascote.mjs (animations split, meshopt compression).
