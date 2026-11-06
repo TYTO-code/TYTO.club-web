@@ -58,6 +58,7 @@ import ConfiguracoesPage from './pages/Configuracoes';
 import VideosPage from './pages/Videos';
 import SkillsPage from './pages/Skills';
 import CommunityPage from './pages/Comunidade';
+import ProdutosPage from './pages/Produtos';
 
 
 /**
@@ -214,6 +215,7 @@ const App = () => {
         <Route path="/medieval-lab" element={<MedievalLab />} />
         <Route path="/skills" element={<SkillsPage />} />
         <Route path="/comunidade" element={<CommunityPage />} />
+        <Route path="/produtos" element={<ProdutosPage />} />
 
         {/* --- ROTAS PRIVADAS --- */}
         <Route
