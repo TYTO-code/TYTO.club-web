@@ -8,6 +8,7 @@ import {
   Kanban,
   Search,
   ShoppingCart,
+  Package,
 } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
 
@@ -26,6 +27,7 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange, userNa
     { id: 'projects', label: t.common.projects, icon: Kanban },
     { id: 'team', label: t.common.team, icon: Users },
     { id: 'business', label: t.projectDashboard.businessAndClients, icon: Briefcase },
+    { id: 'products', label: 'Produtos', icon: Package },
     { id: 'sellers', label: 'Vendedores', icon: ShoppingCart },
     { id: 'missions', label: t.common.missions, icon: Award },
   ] as const;

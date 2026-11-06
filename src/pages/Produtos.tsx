@@ -1,9 +1,11 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import SiteNav from "../components/SiteNav";
 import { PRODUCTS, PRODUCT_CATEGORIES, type Product, type ProductStatus } from "../data/products";
 import { STATUS_LABEL, countByStatus, groupProducts, linkKind, type StatusFilter } from "../utils/products";
+import { groupByProject, parsePublicProjectProducts, type PublicProjectProduct } from "../utils/projectProducts";
+import { API_URL } from "../services/api";
 
 const focusRing =
   "outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tyto-amber";
@@ -81,10 +83,50 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => (
   </article>
 );
 
+const ProjectProductCard: React.FC<{ product: PublicProjectProduct }> = ({ product }) => (
+  <ProductCard
+    product={{
+      id: product.id,
+      name: product.name,
+      tagline: product.tagline,
+      description: product.description,
+      category: "comercial",
+      status: product.status,
+      highlights: product.highlights,
+      link: product.url ? { label: "Conhecer", href: product.url } : undefined,
+    }}
+  />
+);
+
+/** Produtos que os líderes marcaram como públicos no Dashboard de projetos (`GET /api/public/produtos`). */
+function usePublicProjectProducts(): PublicProjectProduct[] {
+  const [products, setProducts] = useState<PublicProjectProduct[]>([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`${API_URL}/api/public/produtos`, { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+      .then((body) => setProducts(parsePublicProjectProducts(body)))
+      .catch((failure) => {
+        // Sem a API a página continua de pé com o catálogo fixo; só some a seção dos projetos.
+        if (!controller.signal.aborted) console.error("Erro ao carregar os produtos dos projetos:", failure);
+      });
+    return () => controller.abort();
+  }, []);
+  return products;
+}
+
 const ProdutosPage: React.FC = () => {
   const [filter, setFilter] = useState<StatusFilter>("todos");
-  const counts = useMemo(() => countByStatus(PRODUCTS), []);
+  const projectProducts = usePublicProjectProducts();
+  const counts = useMemo(
+    () => countByStatus([...PRODUCTS, ...projectProducts.map((p) => ({ ...p, category: "comercial" as const }))]),
+    [projectProducts],
+  );
   const groups = useMemo(() => groupProducts(PRODUCTS, PRODUCT_CATEGORIES, filter), [filter]);
+  const projectGroups = useMemo(
+    () => groupByProject(filter === "todos" ? projectProducts : projectProducts.filter((p) => p.status === filter)),
+    [projectProducts, filter],
+  );
 
   return (
     <div className="min-h-screen bg-tyto-bg text-tyto-text font-body antialiased">
@@ -165,6 +207,29 @@ const ProdutosPage: React.FC = () => {
                   </section>
                 );
               })}
+
+              {projectGroups.length > 0 && (
+                <section aria-labelledby="categoria-projetos">
+                  <h2 id="categoria-projetos" className="font-heading text-lg font-semibold text-tyto-text">
+                    Feito pelos projetos
+                  </h2>
+                  <p className="mt-1 max-w-[60ch] text-sm text-tyto-muted-alt">
+                    Produtos das equipes de projeto da TYTO, publicados pelo líder de cada uma.
+                  </p>
+                  <div className="mt-5 space-y-8">
+                    {projectGroups.map((group) => (
+                      <div key={group.projectId}>
+                        <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-tyto-amber">{group.projectTitle}</h3>
+                        <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
+                          {group.products.map((product) => (
+                            <ProjectProductCard key={product.id} product={product} />
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
             </div>
           </div>
         </section>
