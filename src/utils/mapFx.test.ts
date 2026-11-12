@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   activeEffects,
+  ciGreenMix,
+  coinRise,
+  emissionFromDoc,
+  flameFlicker,
+  shakeOffset,
+  SIGNAL_MS,
+  sparkRays,
   codeEventFromDoc,
   COMMIT_MS,
   CONNECTION_CLOSE_MS,
@@ -251,5 +258,64 @@ describe('commits e pull requests (map_code_events)', () => {
     expect(describeEffect(commit(0, { label: 'Natal', sizeTier: 2 }))).toBe('Commits em Natal');
     expect(describeEffect(pr(0, { label: 'Natal' }))).toBe('Pull request aberto em Natal');
     expect(describeEffect(pr(0, { action: 'merged' }))).toBe('Pull request integrado numa Pólis');
+  });
+});
+
+describe('sinais de ponto (review, issue, release, chama, CI, Dracmas emitidos)', () => {
+  const polis = { natal: { point: P, cityName: 'Natal' }, lisboa: { point: Q, cityName: 'Lisboa' } } as Record<string, { point: typeof P; cityName?: string }>;
+  const resolve = (id: string) => polis[id] ?? null;
+
+  it('lê cada tipo gravado pela API; tipo desconhecido é ignorado', () => {
+    const kinds = { review_approved: 'reviewApproved', issue_closed: 'issueClosed', release: 'release', streak: 'streak', ci_failed: 'ciFailed', ci_fixed: 'ciFixed' };
+    for (const [stored, kind] of Object.entries(kinds)) {
+      expect(codeEventFromDoc('x', { kind: stored, polisId: 'natal', startedAt: 5 }, resolve)).toMatchObject({ kind, label: 'Natal', at: P });
+    }
+    expect(codeEventFromDoc('x', { kind: 'deploy', polisId: 'natal', startedAt: 5 }, resolve)).toBeNull();
+  });
+  it('review cruzado vira arco entre as duas Pólis; mesma Pólis ou desconhecida, nada', () => {
+    expect(codeEventFromDoc('x', { kind: 'review_link', polisId: 'natal', fromPolisId: 'lisboa', toPolisId: 'natal', startedAt: 5 }, resolve)).toMatchObject({
+      kind: 'reviewLink', from: Q, to: P, fromLabel: 'Lisboa', toLabel: 'Natal',
+    });
+    expect(codeEventFromDoc('x', { kind: 'review_link', polisId: 'natal', fromPolisId: 'natal', toPolisId: 'natal', startedAt: 5 }, resolve)).toBeNull();
+    expect(codeEventFromDoc('x', { kind: 'review_link', polisId: 'natal', fromPolisId: 'recife', toPolisId: 'natal', startedAt: 5 }, resolve)).toBeNull();
+  });
+  it('emissão: só polisId e faixa; faixa inválida cai em 1', () => {
+    expect(emissionFromDoc('m', { kind: 'dracmas_issued', polisId: 'natal', sizeTier: 3, startedAt: 5 }, resolve)).toMatchObject({ kind: 'dracmasIssued', sizeTier: 3 });
+    expect(emissionFromDoc('m', { kind: 'dracmas_issued', polisId: 'natal', sizeTier: 'x', startedAt: 5 }, resolve)).toMatchObject({ sizeTier: 1 });
+    expect(emissionFromDoc('m', { kind: 'outro', polisId: 'natal', startedAt: 5 }, resolve)).toBeNull();
+    expect(emissionFromDoc('m', { kind: 'dracmas_issued', polisId: 'recife', startedAt: 5 }, resolve)).toBeNull();
+  });
+  it('cada sinal expira na própria duração', () => {
+    for (const [kind, ms] of Object.entries(SIGNAL_MS)) {
+      const effect = { kind, id: 's', at: P, startedAt: 0 } as MapEffect;
+      expect(isExpired(effect, ms - 1)).toBe(false);
+      expect(isExpired(effect, ms)).toBe(true);
+    }
+  });
+  it('tremor do CI morre e o verde chega depois dele', () => {
+    expect(shakeOffset(0.7)).toBe(0);
+    expect(Math.abs(shakeOffset(0.03))).toBeGreaterThan(0);
+    expect(ciGreenMix(0.3)).toBe(0);
+    expect(ciGreenMix(1)).toBe(1);
+  });
+  it('faíscas saem do centro; moedas crescem com a faixa e sobem', () => {
+    expect(sparkRays(0)).toHaveLength(8);
+    expect(sparkRays(0.9)[0].inner).toBeGreaterThan(sparkRays(0.1)[0].inner);
+    expect(coinRise(0.5, 1)).toHaveLength(3);
+    expect(coinRise(0.5, 4)).toHaveLength(6);
+    expect(coinRise(0.9, 1)[0].rise).toBeGreaterThan(coinRise(0.2, 1)[0].rise);
+    expect(coinRise(0, 2).every((c) => c.alpha === 0)).toBe(true);
+  });
+  it('chama tremula de forma determinística entre 0,75 e 1', () => {
+    for (let p = 0; p <= 1; p += 0.05) {
+      expect(flameFlicker(p)).toBeGreaterThanOrEqual(0.75);
+      expect(flameFlicker(p)).toBeLessThanOrEqual(1);
+    }
+    expect(flameFlicker(0.33)).toBe(flameFlicker(0.33));
+  });
+  it('descreve sem nomes', () => {
+    expect(describeEffect({ kind: 'ciFixed', id: 's', at: P, startedAt: 0, label: 'Natal' })).toBe('CI voltou a passar em Natal');
+    expect(describeEffect({ kind: 'dracmasIssued', id: 's', at: P, startedAt: 0 })).toBe('Dracmas emitidos numa Pólis');
+    expect(describeEffect({ kind: 'reviewLink', id: 'r', from: Q, to: P, startedAt: 0, fromLabel: 'Lisboa', toLabel: 'Natal' })).toBe('Review aprovado de Lisboa para Natal');
   });
 });
