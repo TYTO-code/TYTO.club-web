@@ -78,7 +78,7 @@ export default function EditMissionModal({ mission, onClose, onSaved }: EditMiss
       onClick={saving ? undefined : onClose}
     >
       <div
-        className="relative w-full max-w-lg bg-[#0a0a0c] border border-cyan-500/20 rounded-2xl p-6 shadow-2xl"
+        className="relative w-full max-w-lg bg-slate-950 border border-cyan-500/20 rounded-2xl p-6 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <button

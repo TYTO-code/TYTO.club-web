@@ -31,7 +31,7 @@ export default function DuxMentorshipModal({ dux, mentee, onClose }: DuxMentorsh
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[#0a0a0c] border border-cyan-500/20 rounded-2xl p-6 shadow-2xl"
+        className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto bg-slate-950 border border-cyan-500/20 rounded-2xl p-6 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <button

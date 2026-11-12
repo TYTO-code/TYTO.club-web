@@ -99,7 +99,7 @@ export default function EconomyPanel({
 
           <div className="flex justify-between items-center">
             <span className="text-xs uppercase tracking-wide text-slate-400">Tempo Restante</span>
-            <span className="font-bold text-[#8C04EC]">{daysRemaining} dias</span>
+            <span className="font-bold text-tyto-violet">{daysRemaining} dias</span>
           </div>
         </div>
       </div>

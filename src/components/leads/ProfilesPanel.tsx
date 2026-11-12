@@ -144,7 +144,7 @@ export default function ProfilesPanel({ project }: { project: LeadProject }) {
         <p className="text-xs text-slate-400 max-w-xl">
           Um perfil descreve o tipo de empresa que você procura. Depois de aprovado, um Conselheiro pede a coleta quando for preciso — nada roda sozinho.
         </p>
-        <button type="button" onClick={() => setCreating(true)} className="inline-flex items-center gap-2 bg-[#8C04EC] hover:bg-[#9F1FF2] px-4 py-2 text-xs font-black uppercase tracking-widest text-white">
+        <button type="button" onClick={() => setCreating(true)} className="inline-flex items-center gap-2 bg-tyto-violet hover:bg-tyto-violet-hover px-4 py-2 text-xs font-black uppercase tracking-widest text-white">
           <Plus className="w-4 h-4" /> Novo perfil
         </button>
       </div>

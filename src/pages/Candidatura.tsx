@@ -254,11 +254,11 @@ export default function CandidaturaPage() {
   const labelClass = 'text-slate-400 text-[10px] uppercase font-bold tracking-widest ml-1';
 
   return (
-    <div className="min-h-screen bg-[#0a0a0c] flex flex-col relative overflow-hidden font-sans text-slate-200">
+    <div className="min-h-screen bg-neon-abyss flex flex-col relative overflow-hidden font-sans text-slate-200">
       {/* Efeitos visuais de fundo */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-purple-600/15 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-[#a855f7]/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[120px]" />
         <div
           className="absolute inset-0 opacity-[0.05]"
           style={{
@@ -284,7 +284,7 @@ export default function CandidaturaPage() {
         <button
           type="button"
           onClick={() => navigate('/login')}
-          className="flex items-center gap-2 text-sm text-slate-400 hover:text-[#a855f7] transition-colors group"
+          className="flex items-center gap-2 text-sm text-slate-400 hover:text-cyan-500 transition-colors group"
         >
           <LogIn className="h-4 w-4 group-hover:scale-110 transition-transform" />
           Já é membro? Entrar
@@ -299,7 +299,7 @@ export default function CandidaturaPage() {
             <div className="relative mx-auto w-24 h-24 mb-4">
               <div className="absolute inset-0 rounded-full bg-purple-600/30 blur-xl animate-pulse" />
               <div className="relative z-10 w-full h-full rounded-full border-2 border-purple-500/40 p-1 bg-slate-900">
-                <div className="w-full h-full rounded-full bg-[#0a0a0c] flex items-center justify-center overflow-hidden">
+                <div className="w-full h-full rounded-full bg-slate-950 flex items-center justify-center overflow-hidden">
                   <img
                     src="/simbolo.webp"
                     alt="TYTO"
@@ -313,7 +313,7 @@ export default function CandidaturaPage() {
 
             <h1 className="text-3xl font-black text-white tracking-tighter uppercase">
               Candidatura{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-[#a855f7]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-500">
                 TYTO.CODE
               </span>
             </h1>
@@ -324,7 +324,7 @@ export default function CandidaturaPage() {
 
           {/* Card do formulário */}
           <div className="relative group">
-            <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-b from-purple-600/50 to-[#a855f7]/50 opacity-20 blur" />
+            <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-b from-purple-600/50 to-cyan-500/50 opacity-20 blur" />
 
             <div className="relative p-8 cmd-card">
               {submitStatus === 'success' ? (
@@ -450,9 +450,9 @@ export default function CandidaturaPage() {
                         disabled={submitStatus === 'submitting'}
                         className={`${inputClass} appearance-none cursor-pointer ${showError('location') ? 'border-rose-500/60' : ''}`}
                       >
-                        <option value="" className="bg-[#111113]">Selecione...</option>
+                        <option value="" className="bg-tyto-panel">Selecione...</option>
                         {LOCATION_OPTIONS.map((option) => (
-                          <option key={option.value} value={option.value} className="bg-[#111113]">
+                          <option key={option.value} value={option.value} className="bg-tyto-panel">
                             {option.label}
                           </option>
                         ))}
@@ -485,9 +485,9 @@ export default function CandidaturaPage() {
                         disabled={submitStatus === 'submitting'}
                         className={`${inputClass} appearance-none cursor-pointer ${showError('specialty') ? 'border-rose-500/60' : ''}`}
                       >
-                        <option value="" className="bg-[#111113]">Selecione...</option>
+                        <option value="" className="bg-tyto-panel">Selecione...</option>
                         {SPECIALTY_OPTIONS.map((option) => (
-                          <option key={option.value} value={option.value} className="bg-[#111113]">
+                          <option key={option.value} value={option.value} className="bg-tyto-panel">
                             {option.label}
                           </option>
                         ))}
@@ -509,7 +509,7 @@ export default function CandidaturaPage() {
                         className={`${inputClass} appearance-none cursor-pointer`}
                       >
                         {HOW_FOUND_OPTIONS.map((option) => (
-                          <option key={option.value} value={option.value} className="bg-[#111113]">
+                          <option key={option.value} value={option.value} className="bg-tyto-panel">
                             {option.label}
                           </option>
                         ))}
@@ -588,7 +588,7 @@ export default function CandidaturaPage() {
                   <button
                     type="submit"
                     disabled={submitStatus === 'submitting' || !isFormValid}
-                    className="w-full h-12 bg-gradient-to-r from-purple-600 via-[#a855f7] to-purple-600 bg-[length:200%_auto] hover:bg-right text-white font-black uppercase tracking-widest rounded-lg shadow-[0_0_15px_rgba(147,51,234,0.4)] hover:shadow-[0_0_30px_rgba(168,85,247,0.8)] border border-purple-500/30 hover:border-[#a855f7]/50 transition-all duration-500 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 relative overflow-hidden group/btn"
+                    className="w-full h-12 bg-gradient-to-r from-purple-600 via-cyan-500 to-purple-600 bg-[length:200%_auto] hover:bg-right text-white font-black uppercase tracking-widest rounded-lg shadow-[0_0_15px_rgba(147,51,234,0.4)] hover:shadow-[0_0_30px_rgba(168,85,247,0.8)] border border-purple-500/30 hover:border-cyan-500/50 transition-all duration-500 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 relative overflow-hidden group/btn"
                   >
                     <span className="relative z-10">
                       {submitStatus === 'submitting' ? (
