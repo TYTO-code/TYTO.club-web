@@ -12,7 +12,10 @@ import {
   type AvatarConfig,
   type AvatarSlot,
 } from '../../utils/avatar';
+import { animeDrawings, isAnimeAvatarEnabled } from '../../utils/avatarAnime';
 import AvatarImage from './AvatarImage';
+
+const ANIME_SLOTS: ReadonlySet<string> = new Set(['hair_style', 'facial_hair', 'top', 'bottom', 'shoes', 'accessory']);
 
 const SLOT_LABELS: Record<AvatarSlot, string> = {
   body_type: 'Corpo',
@@ -95,7 +98,13 @@ export default function AvatarEditorModal({ onClose, name }: AvatarEditorModalPr
     };
   }, []);
 
-  const items = useMemo(() => catalog?.slots[slot] ?? [], [catalog, slot]);
+  const items = useMemo(() => {
+    const all = catalog?.slots[slot] ?? [];
+    // Na pintura anime, só aparece a peça que já tem desenho (ou "nenhum").
+    if (!isAnimeAvatarEnabled() || !ANIME_SLOTS.has(slot)) return all;
+    const drawn = animeDrawings()[slot] ?? new Set<string>();
+    return all.filter((item) => item.id === 'none' || drawn.has(item.id));
+  }, [catalog, slot]);
 
   const save = async () => {
     setSaving(true);
@@ -152,7 +161,7 @@ export default function AvatarEditorModal({ onClose, name }: AvatarEditorModalPr
         ) : (
           <div className="flex flex-col sm:flex-row gap-6">
             <div className="flex flex-col items-center gap-3 sm:w-52 shrink-0">
-              <AvatarImage config={draft} animated title={name} className="w-36 h-72 sm:w-48 sm:h-96 rounded-2xl border border-violet-500/30" />
+              <AvatarImage config={draft} animated scene title={name} className="w-36 h-72 sm:w-48 sm:h-96 rounded-2xl border border-violet-500/30" />
               <p className="text-[10px] uppercase tracking-widest font-bold text-slate-500">Patente: {tierName(catalog.tierLevel)}</p>
             </div>
 

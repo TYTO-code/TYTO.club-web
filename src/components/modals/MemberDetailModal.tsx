@@ -86,7 +86,7 @@ export default function MemberDetailModal({
 
         {avatar && (
           <div className="flex justify-center mb-5">
-            <AvatarImage config={avatar} animated title={member.name} className="h-64 w-32 rounded-2xl border border-white/10" />
+            <AvatarImage config={avatar} animated scene title={member.name} className="h-64 w-32 rounded-2xl border border-white/10" />
           </div>
         )}
 
