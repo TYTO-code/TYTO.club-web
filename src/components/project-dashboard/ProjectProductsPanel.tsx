@@ -10,6 +10,7 @@ import {
 import { STATUS_LABEL } from '../../utils/products';
 import {
   EMPTY_PRODUCT_FORM,
+  authorshipLine,
   formFromProduct,
   payloadFromForm,
   type ProjectProduct,
@@ -20,7 +21,7 @@ import type { ProductStatus } from '../../data/products';
 interface ProjectProductsPanelProps {
   projectId: string;
   projectTitle: string;
-  /** Só muda o que aparece; quem decide de verdade é a API (líder do projeto ou admin). */
+  /** Só muda o que aparece; quem decide de verdade é a API (líder, sócio ou admin). */
   canManage: boolean;
 }
 
@@ -198,7 +199,7 @@ export default function ProjectProductsPanel({ projectId, projectTitle, canManag
           <p role="alert" className="text-xs font-mono text-rose-300">{loadError}</p>
         ) : products.length === 0 ? (
           <p className="text-xs font-mono text-slate-600 italic">
-            {canManage ? 'Nenhum produto ainda. Cadastre o primeiro acima.' : 'O líder ainda não cadastrou produtos.'}
+            {canManage ? 'Nenhum produto ainda. Cadastre o primeiro acima.' : 'O líder ou os sócios ainda não cadastraram produtos.'}
           </p>
         ) : (
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
@@ -217,6 +218,9 @@ export default function ProjectProductsPanel({ projectId, projectTitle, canManag
                   </div>
                 </div>
                 {product.description && <p className="text-xs text-slate-400 leading-relaxed">{product.description}</p>}
+                {authorshipLine(product) && (
+                  <p className="text-[10px] font-mono text-slate-500">{authorshipLine(product)}</p>
+                )}
                 {product.highlights.length > 0 && (
                   <ul className="flex flex-wrap gap-1.5">
                     {product.highlights.map((h) => (

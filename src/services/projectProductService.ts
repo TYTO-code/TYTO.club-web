@@ -44,7 +44,7 @@ async function request<T>(projectId: string, path: string, init: { method?: stri
   return body.data;
 }
 
-export type ProjectProductInput = Omit<ProjectProduct, 'id' | 'projectId'>;
+export type ProjectProductInput = Omit<ProjectProduct, 'id' | 'projectId' | 'createdByName' | 'updatedByName'>;
 
 export function listProjectProducts(projectId: string): Promise<ProjectProduct[]> {
   return request<ProjectProduct[]>(projectId, '');

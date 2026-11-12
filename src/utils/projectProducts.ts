@@ -16,6 +16,17 @@ export interface ProjectProduct {
   highlights: string[];
   url: string;
   public: boolean;
+  /** Quem cadastrou e quem editou por último (nome registrado pela API no momento). */
+  createdByName: string;
+  updatedByName: string;
+}
+
+/** "Cadastrado por Ana" ou "Cadastrado por Ana · editado por Bruno". */
+export function authorshipLine(product: Pick<ProjectProduct, 'createdByName' | 'updatedByName'>): string {
+  const created = product.createdByName?.trim();
+  const updated = product.updatedByName?.trim();
+  if (!created) return updated ? `Editado por ${updated}` : '';
+  return updated && updated !== created ? `Cadastrado por ${created} · editado por ${updated}` : `Cadastrado por ${created}`;
 }
 
 export interface PublicProjectProduct {

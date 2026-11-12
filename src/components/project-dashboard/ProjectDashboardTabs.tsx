@@ -17,6 +17,8 @@ interface ProjectDashboardTabsProps {
   groupedMissions: any[];
   courses: any[];
   isProjectLeader: boolean;
+  /** Líder, sócio ou admin: cadastra produtos do projeto. */
+  canManageProducts: boolean;
   clients: Array<{
     name: string;
     description: string;
@@ -61,6 +63,7 @@ export default function ProjectDashboardTabs({
   courses,
   clients,
   isProjectLeader,
+  canManageProducts,
   clientForm,
   isSavingClient,
   handleCreateClient,
@@ -446,7 +449,7 @@ export default function ProjectDashboardTabs({
 
   if (activeTab === 'products') {
     return (
-      <ProjectProductsPanel key={activeProjectId} projectId={activeProjectId} projectTitle={activeProjectTitle} canManage={isProjectLeader || isAdmin} />
+      <ProjectProductsPanel key={activeProjectId} projectId={activeProjectId} projectTitle={activeProjectTitle} canManage={canManageProducts} />
     );
   }
 

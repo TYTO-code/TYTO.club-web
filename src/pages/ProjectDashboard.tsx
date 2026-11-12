@@ -276,6 +276,9 @@ export default function ProjectDashboard() {
 
     return memberRole === 'leader' || leaderName === userData.name || leaderName === userData.displayName || leaderName === userData.uid;
   }, [effectiveProject, userData]);
+  // Produtos: líder, sócio ou admin cadastram (a API confere de novo e registra quem fez).
+  const canManageProducts =
+    isProjectLeader || isAdmin || (Boolean(userData?.uid) && effectiveProject?.members?.[userData?.uid ?? ''] === 'partner');
 
   useEffect(() => {
     if (!effectiveProject) {
@@ -646,6 +649,7 @@ export default function ProjectDashboard() {
                   courses={courses}
                   clients={clients}
                   isProjectLeader={isProjectLeader}
+                  canManageProducts={canManageProducts}
                   clientForm={clientForm}
                   isSavingClient={isSavingClient}
                   handleCreateClient={handleCreateClient}
