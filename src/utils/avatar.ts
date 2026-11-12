@@ -90,10 +90,10 @@ export const DEFAULT_AVATAR_CONFIG: Readonly<AvatarConfig> = {
 };
 
 /** Versão da pasta dos desenhos: sobe quando um desenho muda de forma incompatível (cache longo). */
-export const AVATAR_ASSET_VERSION = 'v1';
+export const AVATAR_ASSET_VERSION = 'v2';
 
 /** Enquadramentos da mesma pilha de camadas: corpo inteiro ou busto (listas). */
-export const AVATAR_VIEWBOX = { full: '0 0 400 800', bust: '90 30 220 220' } as const;
+export const AVATAR_VIEWBOX = { full: '-10 -30 420 840', bust: '80 -12 240 240' } as const;
 export type AvatarFraming = keyof typeof AVATAR_VIEWBOX;
 
 export interface AvatarLayer {
@@ -116,7 +116,9 @@ export function avatarLayers(config: AvatarConfig, framing: AvatarFraming = 'ful
   const body = (BODY_TYPES as readonly string[]).includes(config.body_type) ? config.body_type : DEFAULT_AVATAR_CONFIG.body_type;
   const layers: AvatarLayer[] = [];
   const hair = has('hair_style', config.hair_style) ? config.hair_style : null;
-  if (hair) layers.push({ key: 'hair_back', href: file(`hair/${hair}`, 'back') });
+  // Gorro e boné cobrem o coque e a crista do moicano: essas partes do cabelo não aparecem.
+  const hat = config.accessory === 'cap' || config.accessory === 'beanie';
+  if (hair && !(hat && hair === 'bun')) layers.push({ key: 'hair_back', href: file(`hair/${hair}`, 'back') });
   layers.push({ key: 'body', href: file(`body/${body}`) });
   if (framing === 'full') {
     if (has('bottom', config.bottom)) layers.push({ key: 'bottom', href: file(`bottom/${config.bottom}_${body}`) });
@@ -124,7 +126,7 @@ export function avatarLayers(config: AvatarConfig, framing: AvatarFraming = 'ful
   }
   if (has('top', config.top)) layers.push({ key: 'top', href: file(`top/${config.top}_${body}`) });
   if (has('facial_hair', config.facial_hair)) layers.push({ key: 'facial_hair', href: file(`facial_hair/${config.facial_hair}`) });
-  if (hair) layers.push({ key: 'hair_front', href: file(`hair/${hair}`, 'front') });
+  if (hair && !(hat && hair === 'mohawk')) layers.push({ key: 'hair_front', href: file(`hair/${hair}`, 'front') });
   if (has('accessory', config.accessory)) layers.push({ key: 'accessory', href: file(`accessory/${config.accessory}`) });
   if (has('badge', config.badge)) layers.push({ key: 'badge', href: file(`badge/${config.badge}`) });
   return layers;

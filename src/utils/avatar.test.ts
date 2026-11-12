@@ -87,4 +87,11 @@ describe('avatar de corpo inteiro', () => {
     expect(avatarInitials('tyto')).toBe('TY');
     expect(avatarInitials(undefined)).toBe('TY');
   });
+
+  it('boné e gorro escondem o coque e a crista do moicano', () => {
+    const keys = (config: Partial<typeof DEFAULT_AVATAR_CONFIG>) => avatarLayers({ ...DEFAULT_AVATAR_CONFIG, ...config }).map((layer) => layer.key);
+    expect(keys({ hair_style: 'bun', accessory: 'cap' })).not.toContain('hair_back');
+    expect(keys({ hair_style: 'bun', accessory: 'glasses' })).toContain('hair_back');
+    expect(keys({ hair_style: 'mohawk', accessory: 'beanie' })).not.toContain('hair_front');
+  });
 });
