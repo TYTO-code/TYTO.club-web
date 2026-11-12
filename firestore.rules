@@ -673,8 +673,13 @@ service cloud.firestore {
       allow read: if isAuthenticated();
       allow write: if false;
     }
-    // Commits e pull requests da org no GitHub (webhook na TYTO.club-API). Só `polisId`, tipo e faixa.
+    // Atividade da org no GitHub (webhook na TYTO.club-API). Só `polisId`, tipo e faixa.
     match /map_code_events/{id} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+    // Dracmas emitidos (a API observa o Ledger). Só `polisId` e faixa do valor.
+    match /map_emissions/{id} {
       allow read: if isAuthenticated();
       allow write: if false;
     }
