@@ -41,11 +41,11 @@ export default function MissionDetailModal({
         </button>
 
         <div className="flex items-center gap-4 mb-6 pr-8">
-          <div className={`p-3 rounded-xl ${completed ? 'bg-emerald-500/10' : 'bg-[#8C04EC]/10'}`}>
+          <div className={`p-3 rounded-xl ${completed ? 'bg-emerald-500/10' : 'bg-tyto-violet/10'}`}>
             {completed ? (
               <CheckCircle2 className="w-8 h-8 text-emerald-400" />
             ) : (
-              <Star className="w-8 h-8 text-[#8C04EC]" />
+              <Star className="w-8 h-8 text-tyto-violet" />
             )}
           </div>
 
@@ -69,8 +69,8 @@ export default function MissionDetailModal({
           <div className="flex items-center gap-6 p-4 bg-white/5 rounded-xl border border-white/5">
             <div className="flex flex-col">
               <span className="text-[10px] text-slate-500 uppercase font-bold">Recompensa em XP</span>
-              <span className="text-[#8C04EC] font-black flex items-center gap-1 text-lg">
-                <Star className="w-4 h-4 fill-[#8C04EC]" />
+              <span className="text-tyto-violet font-black flex items-center gap-1 text-lg">
+                <Star className="w-4 h-4 fill-tyto-violet" />
                 {mission.rewardXp ?? 0}
               </span>
             </div>

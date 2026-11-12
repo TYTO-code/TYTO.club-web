@@ -39,13 +39,13 @@ export default function ProjectDashboardHeader({
   const { t } = useTranslation();
 
   return (
-    <header className="h-20 bg-[#0b0b0d]/90 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-20 relative">
+    <header className="h-20 bg-tyto-bg/90 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-20 relative">
       <div className="holo-divider absolute bottom-0 left-0 right-0 opacity-70" />
       <div className="flex items-center gap-4">
         <div className="relative">
           <button
             onClick={() => setIsProjectDropdownOpen(!isProjectDropdownOpen)}
-            className="hud-corners-amber flex items-center gap-3 px-4 py-2 bg-[#111113] border border-amber-500/15 hover:border-amber-500/40 hover:bg-[#1a1a1d] transition-all group"
+            className="hud-corners-amber flex items-center gap-3 px-4 py-2 bg-tyto-panel border border-amber-500/15 hover:border-amber-500/40 hover:bg-[#1a1a1d] transition-all group"
           >
             <div>
               <h1
@@ -60,7 +60,7 @@ export default function ProjectDashboardHeader({
           </button>
 
           {isProjectDropdownOpen && (
-            <div className="hud-panel-amber !bg-[#111113]/80 absolute top-full left-0 mt-2 w-80 shadow-2xl z-30 overflow-hidden">
+            <div className="hud-panel-amber !bg-tyto-panel/80 absolute top-full left-0 mt-2 w-80 shadow-2xl z-30 overflow-hidden">
               <div className="p-3 space-y-1 max-h-[400px] overflow-y-auto">
                 {availableProjects.map((project) => (
                   <button
@@ -107,11 +107,11 @@ export default function ProjectDashboardHeader({
             placeholder={t.projectDashboard.globalCommandPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-64 bg-[#111113] border border-amber-500/15 pl-9 pr-4 py-1.5 text-xs font-mono text-slate-300 outline-none focus:border-amber-500/50 transition-all placeholder:text-slate-600"
+            className="w-64 bg-tyto-panel border border-amber-500/15 pl-9 pr-4 py-1.5 text-xs font-mono text-slate-300 outline-none focus:border-amber-500/50 transition-all placeholder:text-slate-600"
           />
         </div>
 
-        <div className="hud-corners-amber rivet-corners px-3 py-1.5 bg-[#111113] border border-amber-500/25 border-b-2 border-b-orange-500/70 text-amber-300 font-mono text-xs flex items-center gap-2">
+        <div className="hud-corners-amber rivet-corners px-3 py-1.5 bg-tyto-panel border border-amber-500/25 border-b-2 border-b-orange-500/70 text-amber-300 font-mono text-xs flex items-center gap-2">
           <Flame className="w-3.5 h-3.5 animate-pulse text-amber-400" /> IPT: <span className="neon-text-magenta neon-flicker font-bold">{projectIpt !== null ? projectIpt : '-'}</span>
         </div>
       </div>

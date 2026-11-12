@@ -1,4 +1,6 @@
 @use 'sass:list';
+@use 'sass:meta';
+@use 'sass:string';
 
 // Base de estilos genéricos do tema "cyberpunk" do TYTO.club (ver CLAUDE.md — fundo quase preto,
 // cards com borda semi-transparente, acentos violeta/ciano/esmeralda/rose). A maior parte do app
@@ -10,10 +12,14 @@
 // Mesmos tons já usados nas classes Tailwind do app (cyan-400/500, violet-500/600, emerald-400/500,
 // rose-400/500, amber-400/500) — centralizados aqui como variáveis SCSS pra montar gradientes e
 // glows sem repetir valores hex espalhados pelos componentes.
-$c-cyan: #c084fc; // estilo Command: o 'ciano' do app agora é violeta
-$c-cyan-deep: #8C04EC;
-$c-violet: #a78bfa;
-$c-violet-deep: #7c3aed;
+// Os quatro tons de destaque seguem o tema ativo: leem as variáveis --pal-* de
+// src/config/themePalettes.ts (padrão = estilo Command: o 'ciano' do app é violeta; no Medieval
+// viram bronze e vinho). Para aplicar opacidade use `a($cor, $alfa)` em vez de `rgba()`, que
+// funciona tanto com estes tons quanto com hex fixo.
+$c-cyan: rgb(var(--pal-brand-400)); // #c084fc no Command
+$c-cyan-deep: rgb(var(--pal-brand-600)); // #8C04EC
+$c-violet: rgb(var(--pal-violet-400)); // #a78bfa
+$c-violet-deep: rgb(var(--pal-violet-600)); // #7c3aed
 $c-emerald: #34d399;
 $c-emerald-deep: #059669;
 $c-rose: #fb7185;
@@ -26,6 +32,16 @@ $c-red-deep: #dc2626;
 $c-neon-magenta: #ff2ec4;
 $c-neon-magenta-deep: #b3009e;
 $c-neon-yellow: #f2ff2e;
+
+
+/// Cor com opacidade: `rgba()` para hex fixo, `rgb(var(--x) / α)` para tom que segue o tema.
+@function a($color, $alpha) {
+  @if meta.type-of($color) == 'color' {
+    @return rgba($color, $alpha);
+  }
+  $css: meta.inspect($color);
+  @return string.unquote(string.slice($css, 1, -2) + ' / ' + $alpha + ')');
+}
 
 $accent-colors: (
   'cyan': ($c-cyan, $c-cyan-deep),
@@ -65,7 +81,7 @@ $accent-colors: (
     right: -10%;
     width: 45%;
     height: 45%;
-    background: radial-gradient(circle, rgba($accent, 0.16) 0%, transparent 70%);
+    background: radial-gradient(circle, a($accent, 0.16) 0%, transparent 70%);
     pointer-events: none;
   }
 }
@@ -81,8 +97,8 @@ $accent-colors: (
 /// Contorno + sombra suave na cor de destaque, pra elementos que precisam "acender" (badges de
 /// status, ícones de destaque, hover de card).
 @mixin neon-glow($color, $strength: 0.35) {
-  border-color: rgba($color, 0.4);
-  box-shadow: 0 0 24px -8px rgba($color, $strength);
+  border-color: a($color, 0.4);
+  box-shadow: 0 0 24px -8px a($color, $strength);
 }
 
 // ---------- Classes utilitárias ----------
@@ -133,7 +149,7 @@ $accent-colors: (
     height: $size;
     pointer-events: none;
     border-style: solid;
-    border-color: rgba($accent, 0.85);
+    border-color: a($accent, 0.85);
     border-width: 0;
     z-index: 1;
   }
@@ -170,8 +186,8 @@ $accent-colors: (
   @include hud-corners($accent);
   @include scanlines(0.025);
   background-color: rgba(6, 12, 26, 0.75);
-  border: 1px solid rgba($accent, 0.22);
-  box-shadow: inset 0 0 40px -20px rgba($accent, 0.35);
+  border: 1px solid a($accent, 0.22);
+  box-shadow: inset 0 0 40px -20px a($accent, 0.35);
 }
 
 @each $name, $pair in $accent-colors {
@@ -213,7 +229,7 @@ $accent-colors: (
 /// Divisor horizontal fino e luminoso — a "linha de energia" entre seções de um HUD.
 .hud-divider {
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba($c-cyan, 0.6), transparent);
+  background: linear-gradient(90deg, transparent, a($c-cyan, 0.6), transparent);
 }
 
 // ---------- Mech (pegada "War Robots") ----------
@@ -229,8 +245,8 @@ $c-steel: #a1a3ad;
 @mixin hazard-stripes($color: $c-warbot-orange, $size: 8px) {
   background-image: repeating-linear-gradient(
     45deg,
-    rgba($color, 0.9) 0,
-    rgba($color, 0.9) $size,
+    a($color, 0.9) 0,
+    a($color, 0.9) $size,
     rgba(10, 10, 12, 0.95) $size,
     rgba(10, 10, 12, 0.95) $size * 2
   );
@@ -239,7 +255,7 @@ $c-steel: #a1a3ad;
 /// Rebites de canto — 4 pontos metálicos, textura de placa blindada de mech. Usa `background`
 /// (não pseudo-elemento) pra caber os 4 cantos num elemento só.
 @mixin rivet-corners($color: $c-steel, $size: 4px, $inset: 7px) {
-  $dot: radial-gradient(circle, rgba($color, 0.95) 0%, rgba($color, 0.5) 55%, transparent 68%);
+  $dot: radial-gradient(circle, a($color, 0.95) 0%, a($color, 0.5) 55%, transparent 68%);
   background-image: $dot, $dot, $dot, $dot;
   background-size: $size $size;
   background-repeat: no-repeat;
@@ -257,14 +273,14 @@ $c-steel: #a1a3ad;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 45%),
     linear-gradient(180deg, #2a2f3a, #12151d);
-  border: 1px solid rgba($accent, 0.45);
-  border-bottom: 2px solid rgba($accent, 0.9);
+  border: 1px solid a($accent, 0.45);
+  border-bottom: 2px solid a($accent, 0.9);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &:hover {
-    border-color: rgba($accent, 0.75);
-    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 16px -6px rgba($accent, 0.6);
+    border-color: a($accent, 0.75);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 16px -6px a($accent, 0.6);
   }
 }
 
@@ -274,8 +290,8 @@ $c-steel: #a1a3ad;
   @include hud-corners($hud-accent);
   position: relative;
   background-color: rgba(10, 12, 18, 0.85);
-  border: 1px solid rgba($hud-accent, 0.18);
-  border-bottom: 2px solid rgba($hazard-accent, 0.45);
+  border: 1px solid a($hud-accent, 0.18);
+  border-bottom: 2px solid a($hazard-accent, 0.45);
 }
 
 .hazard-stripes {
@@ -304,9 +320,19 @@ $c-steel: #a1a3ad;
 // paleta $c-* acima porque são sistemas diferentes: $c-violet etc. seguem alimentando os mixins de
 // glow/gradiente já usados página a página (glass-card, armored-panel...), enquanto estas variáveis
 // viram a fundação de todo o site — fundo, foco, seleção, scrollbar e tipografia de título/botão.
-$identity-violet: #8C04EC;
-$identity-amber: #F0B429;
-$identity-bg: #0b0b0d;
+// Leem as variáveis --pal-tyto-* (src/config/themePalettes.ts): padrão = identidade TYTO.CODE,
+// e cada tema pode trocar (o Medieval vira bronze sobre madeira escura).
+$identity-violet: rgb(var(--pal-tyto-violet));
+$identity-amber: rgb(var(--pal-tyto-amber));
+$identity-bg: rgb(var(--pal-tyto-bg));
+
+@function identity-violet($alpha) {
+  @return rgb(var(--pal-tyto-violet) / $alpha);
+}
+
+@function identity-amber($alpha) {
+  @return rgb(var(--pal-tyto-amber) / $alpha);
+}
 
 // ---------- Atmosfera global (todo o site) ----------
 // Diferente do resto deste arquivo (classes que cada componente escolhe usar), isto aplica sozinho
@@ -324,7 +350,7 @@ input[type="button"] {
 }
 
 ::selection {
-  background: rgba($identity-violet, 0.35);
+  background: identity-violet(0.35);
   color: #fff;
 }
 
@@ -343,16 +369,16 @@ input[type="button"] {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba($identity-violet, 0.45), rgba($identity-amber, 0.35));
+  background: linear-gradient(180deg, identity-violet(0.45), identity-amber(0.35));
   border: 2px solid $identity-bg;
 
   &:hover {
-    background: linear-gradient(180deg, rgba($identity-violet, 0.65), rgba($identity-amber, 0.55));
+    background: linear-gradient(180deg, identity-violet(0.65), identity-amber(0.55));
   }
 }
 
 * {
-  scrollbar-color: rgba($identity-violet, 0.5) $identity-bg;
+  scrollbar-color: identity-violet(0.5) $identity-bg;
   scrollbar-width: thin;
 }
 
@@ -378,12 +404,12 @@ input[type="button"] {
 /// Texto com glow ciano+magenta — "letreiro de néon" em vez de texto plano.
 .neon-text {
   color: #fff;
-  text-shadow: 0 0 4px rgba($c-cyan, 0.9), 0 0 14px rgba($c-cyan, 0.55), 0 0 28px rgba($c-neon-magenta, 0.35);
+  text-shadow: 0 0 4px a($c-cyan, 0.9), 0 0 14px a($c-cyan, 0.55), 0 0 28px a($c-neon-magenta, 0.35);
 }
 
 .neon-text-magenta {
   color: $c-neon-magenta;
-  text-shadow: 0 0 4px rgba($c-neon-magenta, 0.95), 0 0 16px rgba($c-neon-magenta, 0.6);
+  text-shadow: 0 0 4px a($c-neon-magenta, 0.95), 0 0 16px a($c-neon-magenta, 0.6);
 }
 
 /// Pisca como um letreiro de néon com mau contato — aplicar só num elemento de destaque isolado.
@@ -461,6 +487,99 @@ input[type="button"] {
   background-color: $identity-bg;
 }
 
+/// Remapeia cores de conteúdo escrito para fundo escuro (text-white, text-slate-*, estados claros)
+/// para tons escuros, para uso em cima de superfície clara (metal escovado, pergaminho).
+/// Seletor de descendente (0,2,0) vence as utilitárias do Tailwind (0,1,0).
+@mixin dark-on-light {
+  [class*='text-cyan-'], [class*='text-violet-'], [class*='text-purple-'], [class*='text-indigo-'] { color: #5b21b6; }
+  [class*='text-emerald-'], [class*='text-green-'] { color: #047857; }
+  [class*='text-yellow-'], [class*='text-amber-'], [class*='text-orange-'] { color: #92400e; }
+  [class*='text-rose-'], [class*='text-red-'] { color: #b91c1c; }
+  [class*='text-blue-'] { color: #1d4ed8; }
+  // Por último: o texto base vence variantes como group-hover:text-cyan-400 no mesmo elemento.
+  .text-white, .text-slate-100, .text-slate-200, .text-slate-300 { color: #15151a; }
+  .text-slate-400, .text-slate-500, .text-slate-600, .text-gray-400 { color: #3b3c46; }
+  .border-white\/5, .border-white\/10 { border-color: rgb(0 0 0 / 0.25); }
+}
+
+// ---------- Tema Medieval nas telas ----------
+// A paleta já vira madeira/pergaminho/bronze pelas variáveis --pal-* (themePalettes.ts). Aqui entra
+// o que não é cor: o salão do castelo atrás das páginas (o `pattern` do tema, que já traz o
+// gradiente escuro para o texto continuar legível) e os títulos em Cinzel.
+:root[data-theme='medieval'] {
+  body,
+  .bg-neon-abyss {
+    background-image: var(--pattern-background-image);
+    background-size: var(--pattern-background-size);
+    background-position: var(--pattern-background-position);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+
+  h1, h2, h3, h4,
+  .font-heading {
+    font-family: var(--font-heading);
+  }
+
+  ::selection {
+    color: rgb(var(--pal-white));
+  }
+
+  // Painéis com fundo azul-marinho cravado (HUD/blindado) viram madeira escura translúcida, e o
+  // neon magenta (saldo em destaque) vira ouro.
+  .armored-panel,
+  [class*='hud-panel-'] {
+    background-color: rgb(var(--pal-gray-900) / 0.85);
+  }
+
+  // Cards e painéis viram pergaminho em moldura de madeira (arte do Castle Collis Angelus). O
+  // conteúdo foi escrito para fundo escuro, então o texto é remapeado para tons escuros e os
+  // campos de formulário ganham o papel claro com borda de madeira.
+  .cmd-card,
+  .cmd-panel {
+    color: #2a1a0e;
+    background: url('/themes/medieval/pergaminho.webp') center / cover;
+    border: 6px solid #5a2d0a;
+    border-image: url('/themes/medieval/madeira.webp') 80 / 6px stretch;
+    border-radius: 0;
+    clip-path: none;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.55), inset 0 0 28px rgb(90 45 10 / 0.35);
+    @include dark-on-light;
+
+    input:not([type='checkbox']):not([type='radio']):not([type='range']),
+    select,
+    textarea {
+      background-color: #f8f4e1;
+      border-color: #65310c;
+      color: #2a1a0e;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #8a6a4a;
+    }
+
+    // Rótulos de seção e texto com opacidade (text-white/50, bg-white/10) que o remapeamento acima
+    // não alcança: viram marrom-tinta e tinta translúcida.
+    .cmd-label,
+    .cmd-label * { color: #5a2d0a; }
+    [class*='text-white/'] { color: rgb(42 26 14 / 0.65); }
+    [class*='bg-white/'] { background-color: rgb(90 45 10 / 0.14); }
+    input[type='checkbox'] { accent-color: #8b2424; }
+    input[type='range'] { accent-color: #8b2424; background-color: transparent; }
+  }
+
+  // Navbar em madeira escura.
+  nav.backdrop-blur-md {
+    background: linear-gradient(rgb(23 16 11 / 0.55), rgb(23 16 11 / 0.8)), url('/themes/medieval/madeira.webp') center / cover;
+  }
+
+  .neon-text-magenta {
+    color: rgb(var(--pal-brand-300));
+    text-shadow: 0 0 10px rgb(var(--pal-brand-500) / 0.5);
+  }
+}
+
 // ---------- Estilo "Command" (cockpit de mecha) ----------
 // Painéis e HUD do tema padrão. Leem as variáveis do tema ativo (src/config/themes.ts), então
 // acompanham a troca de tema. Fundo sempre neutro escuro; o violeta aparece só em borda, brilho e
@@ -501,18 +620,7 @@ $cmd-bevel: 10px;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -2px 0 rgb(0 0 0 / 0.25);
   @include cmd-bevel();
 
-  // O conteúdo foi escrito para fundo escuro (text-white, text-slate-*, cores de estado claras).
-  // Em cima do metal claro essas cores somem, então os descendentes são remapeados para tons
-  // escuros equivalentes. Seletor de descendente (0,2,0) vence as utilitárias do Tailwind (0,1,0).
-  [class*='text-cyan-'], [class*='text-violet-'], [class*='text-purple-'], [class*='text-indigo-'] { color: #5b21b6; }
-  [class*='text-emerald-'], [class*='text-green-'] { color: #047857; }
-  [class*='text-yellow-'], [class*='text-amber-'], [class*='text-orange-'] { color: #92400e; }
-  [class*='text-rose-'], [class*='text-red-'] { color: #b91c1c; }
-  [class*='text-blue-'] { color: #1d4ed8; }
-  // Por último: o texto base vence variantes como group-hover:text-cyan-400 no mesmo elemento.
-  .text-white, .text-slate-100, .text-slate-200, .text-slate-300 { color: #15151a; }
-  .text-slate-400, .text-slate-500, .text-slate-600, .text-gray-400 { color: #3b3c46; }
-  .border-white\/5, .border-white\/10 { border-color: rgb(0 0 0 / 0.25); }
+  @include dark-on-light;
 }
 
 /// Barra de progresso do HUD — trilho escuro, preenchimento violeta com brilho.

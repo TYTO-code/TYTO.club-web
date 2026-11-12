@@ -26,7 +26,7 @@ interface ProjectProductsPanelProps {
 }
 
 const inputClass =
-  'w-full rounded-lg bg-[#111113] border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40';
+  'w-full rounded-lg bg-tyto-panel border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40';
 const labelClass = 'block text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-1';
 
 const STATUS_STYLE: Record<ProductStatus, string> = {

@@ -29,7 +29,7 @@ export function Dialog({ open, children }: DialogProps) {
 
 export function DialogContent({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`relative bg-[#0a0a0c] border border-white/10 rounded-2xl p-6 shadow-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto ${className}`}>
+    <div className={`relative bg-slate-950 border border-white/10 rounded-2xl p-6 shadow-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto ${className}`}>
       {children}
     </div>
   );

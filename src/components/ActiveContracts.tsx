@@ -135,7 +135,7 @@ export default function ActiveContracts({
   if (loading) {
     return (
       <div className="w-full h-32 flex items-center justify-center cmd-card">
-        <div className="w-6 h-6 border-2 border-[#8C04EC] border-t-transparent rounded-full animate-spin motion-reduce:animate-none" />
+        <div className="w-6 h-6 border-2 border-tyto-violet border-t-transparent rounded-full animate-spin motion-reduce:animate-none" />
       </div>
     );
   }
@@ -171,14 +171,14 @@ export default function ActiveContracts({
               <div
                 key={contract.id}
                 onClick={() => setSelectedContract(contract)}
-                className="relative overflow-hidden bg-gradient-to-r from-[#111113] to-slate-900 border border-[#8C04EC]/30 rounded-xl p-5 shadow-[0_0_15px_rgba(140,4,236,0.15)] cursor-pointer"
+                className="relative overflow-hidden bg-gradient-to-r from-tyto-panel to-slate-900 border border-tyto-violet/30 rounded-xl p-5 shadow-[0_0_15px_rgba(140,4,236,0.15)] cursor-pointer"
               >
-                <div className="absolute top-0 right-0 w-32 h-32 bg-[#8C04EC]/5 rounded-full blur-2xl -mr-10 -mt-10" />
+                <div className="absolute top-0 right-0 w-32 h-32 bg-tyto-violet/5 rounded-full blur-2xl -mr-10 -mt-10" />
 
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <Zap className="w-4 h-4 text-[#8C04EC]" />
+                      <Zap className="w-4 h-4 text-tyto-violet" />
 
                       <span className="text-[10px] uppercase tracking-[0.2em] text-violet-300 font-bold">
                         Contrato ativo
@@ -223,7 +223,7 @@ export default function ActiveContracts({
                         completingContractId !==
                         null
                       }
-                      className="group flex items-center gap-2 px-5 py-2.5 bg-[#8C04EC]/10 hover:bg-[#8C04EC] hover:text-white text-[#8C04EC] border border-[#8C04EC]/50 rounded-lg transition-all font-bold uppercase tracking-widest text-xs disabled:cursor-not-allowed disabled:opacity-50"
+                      className="group flex items-center gap-2 px-5 py-2.5 bg-tyto-violet/10 hover:bg-tyto-violet hover:text-white text-tyto-violet border border-tyto-violet/50 rounded-lg transition-all font-bold uppercase tracking-widest text-xs disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <CheckCircle2 className="w-4 h-4 group-hover:scale-110 transition-transform" />
 
@@ -262,7 +262,7 @@ export default function ActiveContracts({
                 void handleComplete(contract);
               }}
               disabled={completingContractId !== null}
-              className="w-full py-4 bg-[#8C04EC] hover:bg-[#9F1FF2] text-white font-black uppercase tracking-widest rounded-xl transition-all transform hover:scale-[1.02] active:scale-95 motion-reduce:transform-none shadow-[0_0_20px_rgba(140,4,236,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full py-4 bg-tyto-violet hover:bg-tyto-violet-hover text-white font-black uppercase tracking-widest rounded-xl transition-all transform hover:scale-[1.02] active:scale-95 motion-reduce:transform-none shadow-[0_0_20px_rgba(140,4,236,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {completingContractId === selectedContract.id
                 ? "FINALIZANDO..."

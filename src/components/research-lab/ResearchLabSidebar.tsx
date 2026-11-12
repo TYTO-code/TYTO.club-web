@@ -134,14 +134,14 @@ function SidebarContent({ activeSection, activeSubTab, onNavigate }: Omit<Resear
 export default function ResearchLabSidebar({ activeSection, activeSubTab, onNavigate, mobileOpen, onCloseMobile }: ResearchLabSidebarProps) {
   return (
     <>
-      <aside className="w-64 bg-[#0a0a0c] border-r border-white/10 flex-col justify-between hidden lg:flex shrink-0">
+      <aside className="w-64 bg-slate-950 border-r border-white/10 flex-col justify-between hidden lg:flex shrink-0">
         <SidebarContent activeSection={activeSection} activeSubTab={activeSubTab} onNavigate={onNavigate} />
       </aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/70" onClick={onCloseMobile} />
-          <aside className="absolute inset-y-0 left-0 w-72 bg-[#0a0a0c] border-r border-white/10 flex flex-col">
+          <aside className="absolute inset-y-0 left-0 w-72 bg-slate-950 border-r border-white/10 flex flex-col">
             <SidebarContent
               activeSection={activeSection}
               activeSubTab={activeSubTab}

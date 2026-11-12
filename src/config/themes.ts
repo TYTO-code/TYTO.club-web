@@ -186,14 +186,17 @@ const HALFTONE_DOTS: ThemeDefinition = {
  * papel de parede do salão do castelo à luz de tochas e botões de pedra com
  * friso de bronze (src/components/medieval/, CSS .medieval-btn* em index.css).
  * A imagem é escurecida por um gradiente no próprio `pattern` para o texto
- * continuar legível por cima. Ainda rascunho: nenhuma tela do app consome os
- * tokens; a vitrine é /medieval-lab.
+ * continuar legível por cima. Nas telas, a paleta do Tailwind (slate, cyan, violet,
+ * white...) vira madeira/pergaminho/bronze/vinho pelas variáveis de
+ * src/config/themePalettes.ts, e o salão do castelo + títulos em Cinzel entram
+ * pelo bloco "Tema Medieval nas telas" de src/styles/base.scss. Vitrine dos
+ * componentes próprios (botão de pedra): /medieval-lab.
  */
 const MEDIEVAL: ThemeDefinition = {
   id: 'medieval',
   name: 'Medieval',
   description: 'Salão de castelo à luz de tochas, botões de pedra com friso de bronze, títulos em Cinzel.',
-  status: 'draft',
+  status: 'ready',
   colors: {
     background: '23 16 11', // marrom quase-preto
     surface: '41 29 20',

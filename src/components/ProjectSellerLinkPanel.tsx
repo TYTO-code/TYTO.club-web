@@ -137,7 +137,7 @@ export default function ProjectSellerLinkPanel({ sellerUid, sellerName }: Projec
   return (
     <section className="p-6 space-y-8 cmd-card">
       <div className="flex items-center gap-2">
-        <Link2 className="text-[#8C04EC] w-5 h-5" />
+        <Link2 className="text-tyto-violet w-5 h-5" />
         <h3 className="text-sm font-bold text-violet-300 uppercase tracking-widest">Vínculo com Projetos</h3>
       </div>
 
@@ -152,7 +152,7 @@ export default function ProjectSellerLinkPanel({ sellerUid, sellerName }: Projec
             value={requestProjectId}
             onChange={(e) => setRequestProjectId(e.target.value)}
             disabled={isRequesting || projectsLoading || linkableProjects.length === 0}
-            className="bg-black/50 border border-white/10 rounded-lg text-sm text-slate-200 h-11 px-3 outline-none focus:border-[#8C04EC]/60 disabled:opacity-50"
+            className="bg-black/50 border border-white/10 rounded-lg text-sm text-slate-200 h-11 px-3 outline-none focus:border-tyto-violet/60 disabled:opacity-50"
           >
             <option value="">
               {linkableProjects.length === 0 ? 'Nenhum projeto disponível' : 'Selecione um projeto'}
@@ -167,13 +167,13 @@ export default function ProjectSellerLinkPanel({ sellerUid, sellerName }: Projec
             placeholder="Mensagem (opcional)"
             value={requestMessage}
             onChange={(e) => setRequestMessage(e.target.value)}
-            className="bg-black/50 border border-white/10 rounded-lg text-sm text-white h-11 px-3 outline-none focus:border-[#8C04EC]/60"
+            className="bg-black/50 border border-white/10 rounded-lg text-sm text-white h-11 px-3 outline-none focus:border-tyto-violet/60"
           />
 
           <button
             type="submit"
             disabled={isRequesting || !requestProjectId}
-            className="sm:col-span-2 bg-[#8C04EC] hover:bg-[#9F1FF2] disabled:opacity-50 h-11 rounded-lg font-bold uppercase tracking-widest text-white transition-colors flex items-center justify-center gap-2"
+            className="sm:col-span-2 bg-tyto-violet hover:bg-tyto-violet-hover disabled:opacity-50 h-11 rounded-lg font-bold uppercase tracking-widest text-white transition-colors flex items-center justify-center gap-2"
           >
             {isRequesting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             Solicitar Vínculo
@@ -208,7 +208,7 @@ export default function ProjectSellerLinkPanel({ sellerUid, sellerName }: Projec
               value={saleForm.projectId}
               onChange={(e) => setSaleForm((current) => ({ ...current, projectId: e.target.value }))}
               disabled={isRegisteringSale}
-              className="bg-black/50 border border-white/10 rounded-lg text-sm text-slate-200 h-11 px-3 outline-none focus:border-[#8C04EC]/60 sm:col-span-2"
+              className="bg-black/50 border border-white/10 rounded-lg text-sm text-slate-200 h-11 px-3 outline-none focus:border-tyto-violet/60 sm:col-span-2"
             >
               <option value="">Selecione o projeto</option>
               {sellerProjects.map((project) => (
@@ -222,7 +222,7 @@ export default function ProjectSellerLinkPanel({ sellerUid, sellerName }: Projec
               value={saleForm.clientName}
               onChange={(e) => setSaleForm((current) => ({ ...current, clientName: e.target.value }))}
               required
-              className="bg-black/50 border border-white/10 rounded-lg text-sm text-white h-11 px-3 outline-none focus:border-[#8C04EC]/60"
+              className="bg-black/50 border border-white/10 rounded-lg text-sm text-white h-11 px-3 outline-none focus:border-tyto-violet/60"
             />
 
             <input
@@ -233,14 +233,14 @@ export default function ProjectSellerLinkPanel({ sellerUid, sellerName }: Projec
               step="0.01"
               onChange={(e) => setSaleForm((current) => ({ ...current, amount: Number(e.target.value) }))}
               required
-              className="bg-black/50 border border-white/10 rounded-lg text-sm text-white h-11 px-3 outline-none focus:border-[#8C04EC]/60"
+              className="bg-black/50 border border-white/10 rounded-lg text-sm text-white h-11 px-3 outline-none focus:border-tyto-violet/60"
             />
 
             <textarea
               placeholder="Descrição (opcional)"
               value={saleForm.description}
               onChange={(e) => setSaleForm((current) => ({ ...current, description: e.target.value }))}
-              className="bg-black/50 border border-white/10 rounded-lg text-sm text-white p-3 outline-none focus:border-[#8C04EC]/60 sm:col-span-2 min-h-[60px]"
+              className="bg-black/50 border border-white/10 rounded-lg text-sm text-white p-3 outline-none focus:border-tyto-violet/60 sm:col-span-2 min-h-[60px]"
             />
 
             <input
@@ -251,7 +251,7 @@ export default function ProjectSellerLinkPanel({ sellerUid, sellerName }: Projec
               step="1"
               onChange={(e) => setSaleForm((current) => ({ ...current, rewardDracmas: Number(e.target.value) }))}
               required
-              className="bg-black/50 border border-white/10 rounded-lg text-sm text-white h-11 px-3 outline-none focus:border-[#8C04EC]/60 sm:col-span-2"
+              className="bg-black/50 border border-white/10 rounded-lg text-sm text-white h-11 px-3 outline-none focus:border-tyto-violet/60 sm:col-span-2"
             />
 
             <button

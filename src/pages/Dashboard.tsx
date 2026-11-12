@@ -91,7 +91,7 @@ export default function Dashboard({ userData }: DashboardProps) {
   }, [userData?.completedMissions]);
 
   return (
-    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-[#8C04EC]/30">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-tyto-violet/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20"></div>
 
       <Navbars />
@@ -187,7 +187,7 @@ export default function Dashboard({ userData }: DashboardProps) {
 
             {loading ? (
               <div className="py-12 flex items-center justify-center text-slate-500 font-mono gap-2 text-xs uppercase tracking-widest">
-                <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none text-[#8C04EC]" /> {t.dashboard.loadingContracts}
+                <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none text-tyto-violet" /> {t.dashboard.loadingContracts}
               </div>
             ) : completedMissions.length === 0 ? (
               <div className="p-12 border-dashed text-center text-slate-500 font-mono text-xs uppercase tracking-wider cmd-card">

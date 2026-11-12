@@ -87,7 +87,7 @@ export default function TransferPanel({ currentUserId, currentUserName, currentB
       <button
         type="button"
         onClick={() => setStep('form')}
-        className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs font-black uppercase tracking-widest hover:bg-amber-500/20 transition-colors"
+        className="medieval-stone w-full h-11 inline-flex items-center justify-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs font-black uppercase tracking-widest hover:bg-amber-500/20 transition-colors"
       >
         <Send className="w-4 h-4" aria-hidden="true" /> Enviar Dracmas
       </button>

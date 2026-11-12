@@ -179,7 +179,8 @@
  * Camadas: gradiente de pedra + veios (repeating-linear-gradient) + friso de
  * bronze (borda + inset) + quatro cravos (::before) + brilho de tocha (::after).
  */
-.medieval-btn {
+.medieval-btn,
+:root[data-theme='medieval'] a.bg-tyto-violet, :root[data-theme='medieval'] button.bg-tyto-violet, :root[data-theme='medieval'] .medieval-stone {
   --mb-stone-top: #6b625a;
   --mb-stone-bottom: #3b342e;
   --mb-trim: #b8863b;
@@ -227,7 +228,8 @@
 }
 
 /* Cravos de bronze nos quatro cantos. */
-.medieval-btn::before {
+.medieval-btn::before,
+:root[data-theme='medieval'] a.bg-tyto-violet::before, :root[data-theme='medieval'] button.bg-tyto-violet::before, :root[data-theme='medieval'] .medieval-stone::before {
   content: '';
   position: absolute;
   inset: 5px;
@@ -240,7 +242,8 @@
 }
 
 /* Brilho de tocha — sobe de baixo no hover, acende no clique. */
-.medieval-btn::after {
+.medieval-btn::after,
+:root[data-theme='medieval'] a.bg-tyto-violet::after, :root[data-theme='medieval'] button.bg-tyto-violet::after, :root[data-theme='medieval'] .medieval-stone::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -252,17 +255,22 @@
 }
 
 .medieval-btn:hover,
-.medieval-btn:focus-visible {
+.medieval-btn:focus-visible,
+:root[data-theme='medieval'] a.bg-tyto-violet:hover, :root[data-theme='medieval'] button.bg-tyto-violet:hover, :root[data-theme='medieval'] .medieval-stone:hover,
+:root[data-theme='medieval'] a.bg-tyto-violet:focus-visible, :root[data-theme='medieval'] button.bg-tyto-violet:focus-visible, :root[data-theme='medieval'] .medieval-stone:focus-visible {
   filter: brightness(1.12);
   outline: none;
 }
 
 .medieval-btn:hover::after,
-.medieval-btn:focus-visible::after {
+.medieval-btn:focus-visible::after,
+:root[data-theme='medieval'] a.bg-tyto-violet:hover::after, :root[data-theme='medieval'] button.bg-tyto-violet:hover::after, :root[data-theme='medieval'] .medieval-stone:hover::after,
+:root[data-theme='medieval'] a.bg-tyto-violet:focus-visible::after, :root[data-theme='medieval'] button.bg-tyto-violet:focus-visible::after, :root[data-theme='medieval'] .medieval-stone:focus-visible::after {
   opacity: 1;
 }
 
-.medieval-btn:focus-visible {
+.medieval-btn:focus-visible,
+:root[data-theme='medieval'] a.bg-tyto-violet:focus-visible, :root[data-theme='medieval'] button.bg-tyto-violet:focus-visible, :root[data-theme='medieval'] .medieval-stone:focus-visible {
   box-shadow:
     inset 0 0 0 1px var(--mb-trim),
     inset 0 2px 0 1px rgb(255 255 255 / 0.12),
@@ -271,7 +279,8 @@
     0 0 0 3px rgb(var(--mb-glow) / 0.55);
 }
 
-.medieval-btn:active {
+.medieval-btn:active,
+:root[data-theme='medieval'] a.bg-tyto-violet:active, :root[data-theme='medieval'] button.bg-tyto-violet:active, :root[data-theme='medieval'] .medieval-stone:active {
   transform: translateY(3px) scale(0.98);
   box-shadow:
     inset 0 0 0 1px var(--mb-trim),
@@ -282,7 +291,9 @@
 }
 
 .medieval-btn:disabled,
-.medieval-btn[aria-disabled='true'] {
+.medieval-btn[aria-disabled='true'],
+:root[data-theme='medieval'] a.bg-tyto-violet:disabled, :root[data-theme='medieval'] button.bg-tyto-violet:disabled, :root[data-theme='medieval'] .medieval-stone:disabled,
+:root[data-theme='medieval'] a.bg-tyto-violet[aria-disabled='true'], :root[data-theme='medieval'] button.bg-tyto-violet, :root[data-theme='medieval'] .medieval-stone[aria-disabled='true'] {
   cursor: not-allowed;
   filter: grayscale(0.6) brightness(0.7);
   transform: none;
@@ -312,4 +323,23 @@
   .medieval-btn::after {
     transition: none;
   }
+}
+
+/* Botões primários do app (bg-tyto-violet) e os marcados com .medieval-stone viram pedra com friso de bronze no tema Medieval. */
+:root[data-theme='medieval'] a.bg-tyto-violet,
+:root[data-theme='medieval'] button.bg-tyto-violet, :root[data-theme='medieval'] .medieval-stone {
+  font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+  color: var(--mb-text);
+  border-radius: 6px;
+  overflow: visible;
+}
+
+/* Dentro do pergaminho o texto escuro é remapeado; o botão de pedra mantém o texto claro. */
+:root[data-theme='medieval'] .medieval-stone,
+:root[data-theme='medieval'] .medieval-stone *,
+:root[data-theme='medieval'] a.bg-tyto-violet,
+:root[data-theme='medieval'] a.bg-tyto-violet *,
+:root[data-theme='medieval'] button.bg-tyto-violet,
+:root[data-theme='medieval'] button.bg-tyto-violet * {
+  color: var(--mb-text) !important;
 }

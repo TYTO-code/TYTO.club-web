@@ -36,7 +36,7 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange, userNa
   const ACTIVE_ICON_CLASSES = 'text-amber-400';
 
   return (
-    <aside className="w-64 bg-[#111113] flex flex-col justify-between hidden lg:flex relative">
+    <aside className="w-64 bg-tyto-panel flex flex-col justify-between hidden lg:flex relative">
       <div className="hud-divider absolute top-0 bottom-0 right-0 w-px h-full" />
       <div>
         <nav className="p-4 space-y-1.5">
@@ -69,7 +69,7 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange, userNa
         </nav>
       </div>
 
-      <div className="p-4 bg-[#111113]/40 relative">
+      <div className="p-4 bg-tyto-panel/40 relative">
         <div className="hud-divider absolute top-0 left-0 right-0" />
         <div className="flex items-center gap-3">
           <div className="hud-corners-amber w-9 h-9 bg-[#1a1a1d] border border-amber-500/30 overflow-hidden flex items-center justify-center text-xs font-bold font-mono text-amber-400">

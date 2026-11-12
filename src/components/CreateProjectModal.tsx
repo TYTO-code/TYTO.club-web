@@ -330,7 +330,7 @@ export default function CreateProjectModal({
       {/* Modal container */}
       <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto cmd-card">
         {/* Header */}
-        <div className="sticky top-0 z-10 p-6 border-b border-white/5 bg-[#111113]/95 backdrop-blur-sm flex items-center justify-between">
+        <div className="sticky top-0 z-10 p-6 border-b border-white/5 bg-tyto-panel/95 backdrop-blur-sm flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-indigo-500/10 border border-indigo-500/20 rounded-lg">
               <FolderPlus className="w-5 h-5 text-indigo-400" />
