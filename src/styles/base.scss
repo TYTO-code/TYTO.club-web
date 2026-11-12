@@ -487,6 +487,21 @@ input[type="button"] {
   background-color: $identity-bg;
 }
 
+/// Remapeia cores de conteúdo escrito para fundo escuro (text-white, text-slate-*, estados claros)
+/// para tons escuros, para uso em cima de superfície clara (metal escovado, pergaminho).
+/// Seletor de descendente (0,2,0) vence as utilitárias do Tailwind (0,1,0).
+@mixin dark-on-light {
+  [class*='text-cyan-'], [class*='text-violet-'], [class*='text-purple-'], [class*='text-indigo-'] { color: #5b21b6; }
+  [class*='text-emerald-'], [class*='text-green-'] { color: #047857; }
+  [class*='text-yellow-'], [class*='text-amber-'], [class*='text-orange-'] { color: #92400e; }
+  [class*='text-rose-'], [class*='text-red-'] { color: #b91c1c; }
+  [class*='text-blue-'] { color: #1d4ed8; }
+  // Por último: o texto base vence variantes como group-hover:text-cyan-400 no mesmo elemento.
+  .text-white, .text-slate-100, .text-slate-200, .text-slate-300 { color: #15151a; }
+  .text-slate-400, .text-slate-500, .text-slate-600, .text-gray-400 { color: #3b3c46; }
+  .border-white\/5, .border-white\/10 { border-color: rgb(0 0 0 / 0.25); }
+}
+
 // ---------- Tema Medieval nas telas ----------
 // A paleta já vira madeira/pergaminho/bronze pelas variáveis --pal-* (themePalettes.ts). Aqui entra
 // o que não é cor: o salão do castelo atrás das páginas (o `pattern` do tema, que já traz o
@@ -515,6 +530,48 @@ input[type="button"] {
   .armored-panel,
   [class*='hud-panel-'] {
     background-color: rgb(var(--pal-gray-900) / 0.85);
+  }
+
+  // Cards e painéis viram pergaminho em moldura de madeira (arte do Castle Collis Angelus). O
+  // conteúdo foi escrito para fundo escuro, então o texto é remapeado para tons escuros e os
+  // campos de formulário ganham o papel claro com borda de madeira.
+  .cmd-card,
+  .cmd-panel {
+    color: #2a1a0e;
+    background: url('/themes/medieval/pergaminho.webp') center / cover;
+    border: 6px solid #5a2d0a;
+    border-image: url('/themes/medieval/madeira.webp') 80 / 6px stretch;
+    border-radius: 0;
+    clip-path: none;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.55), inset 0 0 28px rgb(90 45 10 / 0.35);
+    @include dark-on-light;
+
+    input:not([type='checkbox']):not([type='radio']):not([type='range']),
+    select,
+    textarea {
+      background-color: #f8f4e1;
+      border-color: #65310c;
+      color: #2a1a0e;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #8a6a4a;
+    }
+
+    // Rótulos de seção e texto com opacidade (text-white/50, bg-white/10) que o remapeamento acima
+    // não alcança: viram marrom-tinta e tinta translúcida.
+    .cmd-label,
+    .cmd-label * { color: #5a2d0a; }
+    [class*='text-white/'] { color: rgb(42 26 14 / 0.65); }
+    [class*='bg-white/'] { background-color: rgb(90 45 10 / 0.14); }
+    input[type='checkbox'] { accent-color: #8b2424; }
+    input[type='range'] { accent-color: #8b2424; background-color: transparent; }
+  }
+
+  // Navbar em madeira escura.
+  nav.backdrop-blur-md {
+    background: linear-gradient(rgb(23 16 11 / 0.55), rgb(23 16 11 / 0.8)), url('/themes/medieval/madeira.webp') center / cover;
   }
 
   .neon-text-magenta {
@@ -563,18 +620,7 @@ $cmd-bevel: 10px;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -2px 0 rgb(0 0 0 / 0.25);
   @include cmd-bevel();
 
-  // O conteúdo foi escrito para fundo escuro (text-white, text-slate-*, cores de estado claras).
-  // Em cima do metal claro essas cores somem, então os descendentes são remapeados para tons
-  // escuros equivalentes. Seletor de descendente (0,2,0) vence as utilitárias do Tailwind (0,1,0).
-  [class*='text-cyan-'], [class*='text-violet-'], [class*='text-purple-'], [class*='text-indigo-'] { color: #5b21b6; }
-  [class*='text-emerald-'], [class*='text-green-'] { color: #047857; }
-  [class*='text-yellow-'], [class*='text-amber-'], [class*='text-orange-'] { color: #92400e; }
-  [class*='text-rose-'], [class*='text-red-'] { color: #b91c1c; }
-  [class*='text-blue-'] { color: #1d4ed8; }
-  // Por último: o texto base vence variantes como group-hover:text-cyan-400 no mesmo elemento.
-  .text-white, .text-slate-100, .text-slate-200, .text-slate-300 { color: #15151a; }
-  .text-slate-400, .text-slate-500, .text-slate-600, .text-gray-400 { color: #3b3c46; }
-  .border-white\/5, .border-white\/10 { border-color: rgb(0 0 0 / 0.25); }
+  @include dark-on-light;
 }
 
 /// Barra de progresso do HUD — trilho escuro, preenchimento violeta com brilho.
