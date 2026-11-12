@@ -100,8 +100,8 @@ function scaleVars(group: string, scale: Partial<Record<string, string>>): Palet
  */
 const MEDIEVAL: PaletteOverrides = {
   ...scaleVars('gray', {
-    50: '#faf3e8', 100: '#f2e6d3', 200: '#e8d6bb', 300: '#d6bd9e', 400: '#b39a7c',
-    500: '#8c745c', 600: '#65513f', 700: '#4a3a2c', 800: '#34281e', 900: '#261c14', 950: '#17100b',
+    50: '#faf3e8', 100: '#f2e6d3', 200: '#e8d6bb', 300: '#d6bd9e', 400: '#c7ae8e',
+    500: '#a58b6f', 600: '#65513f', 700: '#4a3a2c', 800: '#34281e', 900: '#261c14', 950: '#17100b',
   }),
   ...scaleVars('brand', {
     50: '#fbf5e9', 100: '#f5e7c8', 200: '#ecd29a', 300: '#e0b96b', 400: '#d4a04a',
