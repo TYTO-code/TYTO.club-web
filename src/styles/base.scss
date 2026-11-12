@@ -536,7 +536,11 @@ input[type="button"] {
   // conteúdo foi escrito para fundo escuro, então o texto é remapeado para tons escuros e os
   // campos de formulário ganham o papel claro com borda de madeira.
   .cmd-card,
-  .cmd-panel {
+  .cmd-panel,
+  .cmd-metal,
+  .armored-panel,
+  [class*='hud-panel-'],
+  [class*='hud-corners-'][class*='bg-slate-900'] {
     color: #2a1a0e;
     background: url('/themes/medieval/pergaminho.webp') center / cover;
     border: 6px solid #5a2d0a;
