@@ -51,7 +51,7 @@ Invariantes:
   pura de `(efeito, agora)` em `src/utils/mapFx.ts` (testada); o canvas só aplica. Efeito novo = tipo + estilo +
   desenhista, **sem mexer no laço principal**. Teto de efeitos simultâneos. A `connection` fica ativa até o fim
   do evento; com `prefers-reduced-motion` vira linha estática. O motor deve poder ser usado fora do mapa.
-- **Eventos vêm de um lugar só** (`map_pulses` e `map_connections`, escritos pelo servidor; `firestore.rules` bloqueia escrita do cliente) e **nunca** com nome de pessoa ou de
+- **Eventos vêm de um lugar só** (`map_pulses`, `map_connections`, `map_transfers` e `map_code_events`, escritos pelo servidor; `firestore.rules` bloqueia escrita do cliente) e **nunca** com nome de pessoa ou de
   cliente.
 - **Camada de equipes** (§5): ponto repartido por cores via funções puras (`cityTeamBreakdown`, `pieSegments`);
   cor da equipe é função do id, num lugar só; nunca só cor (legenda/lista dizem o mesmo). **Cidade de cliente só

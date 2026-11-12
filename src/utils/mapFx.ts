@@ -66,7 +66,30 @@ export interface TransferEffect extends EffectBase {
   sizeTier?: 1 | 2 | 3 | 4;
 }
 
-export type MapEffect = PulseEffect | ConnectionEffect | IgniteEffect | TransferEffect;
+/**
+ * Alguém da Pólis fez commit num repositório da org (um efeito por Pólis por push): um sinal curto e
+ * seco, em ciano — "código entrou". Mais rápido e mais discreto que o pulso de missão, porque é frequente.
+ */
+export interface CommitEffect extends EffectBase {
+  kind: 'commit';
+  at: GeoPoint;
+  label?: string;
+  /** Faixa da quantidade de commits do push (1–4), nunca o número exato — ver `commitSizeTier` na API. */
+  sizeTier?: 1 | 2 | 3 | 4;
+}
+
+/**
+ * Pull request aberto (violeta) ou integrado (âmbar) por alguém da Pólis: um farol — feixe de luz que
+ * sobe do ponto e um losango que se abre girando. Mais raro e mais "cerimonial" que o commit, de propósito.
+ */
+export interface PullRequestEffect extends EffectBase {
+  kind: 'pullRequest';
+  at: GeoPoint;
+  label?: string;
+  action: 'opened' | 'merged';
+}
+
+export type MapEffect = PulseEffect | ConnectionEffect | IgniteEffect | TransferEffect | CommitEffect | PullRequestEffect;
 export type MapEffectKind = MapEffect['kind'];
 
 export const PULSE_MS = 4500;
@@ -75,6 +98,8 @@ export const CONNECTION_FADE_IN_MS = 600;
 export const CONNECTION_CLOSE_MS = 900;
 export const CONNECTION_SWEEP_MS = 2600;
 export const TRANSFER_MS = 2200;
+export const COMMIT_MS = 1800;
+export const PULL_REQUEST_MS = 5200;
 /** Teto de efeitos desenhados ao mesmo tempo: o mapa nunca pesa por excesso de eventos. */
 export const MAX_ACTIVE_EFFECTS = 24;
 /** Segurança: uma conexão sem fim registrado some depois disso (evento perdido não fica para sempre). */
@@ -108,6 +133,10 @@ export function isExpired(effect: MapEffect, now: number): boolean {
       return now - effect.startedAt >= CONNECTION_MAX_AGE_MS;
     case 'transfer':
       return now - effect.startedAt >= TRANSFER_MS;
+    case 'commit':
+      return now - effect.startedAt >= COMMIT_MS;
+    case 'pullRequest':
+      return now - effect.startedAt >= PULL_REQUEST_MS;
   }
 }
 
@@ -151,23 +180,36 @@ export function effectStyle(effect: MapEffect, now: number): EffectStyle {
       const fadeOut = 1 - clamp01((progress - 0.7) / 0.3);
       return { progress, alpha: Math.min(fadeIn, fadeOut), scale: 1, lightT: progress, dashed: false, closing: false };
     }
+    case 'commit': {
+      const progress = clamp01(age / COMMIT_MS);
+      // Abre rápido (ease-out) e some linear: um "tique", não uma onda.
+      return { progress, alpha: 1 - progress, scale: 1 - Math.pow(1 - progress, 3), lightT: null, dashed: false, closing: false };
+    }
+    case 'pullRequest': {
+      const progress = clamp01(age / PULL_REQUEST_MS);
+      // O feixe sobe no primeiro quarto e fica; tudo esmaece no último terço.
+      const fadeOut = 1 - clamp01((progress - 0.65) / 0.35);
+      return { progress, alpha: Math.min(clamp01(age / 250), fadeOut), scale: 1 - Math.pow(1 - clamp01(progress / 0.25), 2), lightT: null, dashed: false, closing: false };
+    }
   }
 }
 
 /**
  * Efeitos que valem agora: descarta os que expiraram e, passando do teto, fica com os mais recentes.
- * Conexões em andamento têm prioridade sobre pulsos (a conexão é o que "dura").
+ * Conexões em andamento têm prioridade sobre pulsos (a conexão é o que "dura"); commits, que são os mais
+ * frequentes, ficam por último — uma rajada de pushes nunca apaga uma missão ou um PR.
  */
 export function activeEffects(effects: MapEffect[], now: number, cap = MAX_ACTIVE_EFFECTS): MapEffect[] {
   const live = effects.filter((effect) => effect.startedAt <= now + 1000 && !isExpired(effect, now));
   if (live.length <= cap) return live;
   const newestFirst = (a: MapEffect, b: MapEffect) => b.startedAt - a.startedAt;
   const connections = live.filter((effect) => effect.kind === 'connection').sort(newestFirst);
-  const others = live.filter((effect) => effect.kind !== 'connection').sort(newestFirst);
-  return [...connections, ...others].slice(0, cap);
+  const commits = live.filter((effect) => effect.kind === 'commit').sort(newestFirst);
+  const others = live.filter((effect) => effect.kind !== 'connection' && effect.kind !== 'commit').sort(newestFirst);
+  return [...connections, ...others, ...commits].slice(0, cap);
 }
 
-// -- Leitura dos documentos (map_pulses / map_connections) --------------------------------------
+// -- Leitura dos documentos (map_pulses / map_connections / map_transfers / map_code_events) --------------------------------------
 
 function toMillis(value: unknown): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
@@ -255,6 +297,34 @@ export function transferFromDoc(
   };
 }
 
+/**
+ * `map_code_events/{id}` → commit ou pull request. Como `map_transfers`, o documento só traz `polisId` (nunca
+ * login, repositório nem mensagem); a posição vem de `resolvePolis`, sem leitura nova.
+ */
+export function codeEventFromDoc(
+  id: string,
+  data: Record<string, unknown>,
+  resolvePolis: (polisId: string) => { point: GeoPoint; cityName?: string } | null
+): CommitEffect | PullRequestEffect | null {
+  const startedAt = toMillis(data.startedAt);
+  const polisId = typeof data.polisId === 'string' ? data.polisId : null;
+  if (startedAt === null || !polisId) return null;
+  const polis = resolvePolis(polisId);
+  if (!polis) return null;
+  const base = { id, at: polis.point, startedAt, label: text(polis.cityName) };
+
+  if (data.kind === 'commit') {
+    const raw = data.sizeTier;
+    const sizeTier = raw === 1 || raw === 2 || raw === 3 || raw === 4 ? raw : 1;
+    return { kind: 'commit', ...base, sizeTier };
+  }
+  if (data.kind === 'pull_request') {
+    if (data.action !== 'opened' && data.action !== 'merged') return null;
+    return { kind: 'pullRequest', ...base, action: data.action };
+  }
+  return null;
+}
+
 /** Espessura do traço (px) conforme a faixa de tamanho — quanto maior a transferência, mais grosso o sinal. */
 export function transferLineWidth(sizeTier: 1 | 2 | 3 | 4 | undefined): number {
   switch (sizeTier) {
@@ -282,6 +352,14 @@ export function describeEffect(effect: MapEffect): string | null {
     case 'transfer': {
       const route = effect.fromLabel && effect.toLabel ? `${effect.fromLabel} e ${effect.toLabel}` : 'duas Pólis';
       return `Dracmas enviados entre ${route}`;
+    }
+    case 'commit': {
+      const what = (effect.sizeTier ?? 1) > 1 ? 'Commits' : 'Commit';
+      return effect.label ? `${what} em ${effect.label}` : `${what} numa Pólis`;
+    }
+    case 'pullRequest': {
+      const what = effect.action === 'merged' ? 'Pull request integrado' : 'Pull request aberto';
+      return effect.label ? `${what} em ${effect.label}` : `${what} numa Pólis`;
     }
     case 'ignite':
       return null;

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   activeEffects,
+  codeEventFromDoc,
+  COMMIT_MS,
   CONNECTION_CLOSE_MS,
   CONNECTION_FADE_IN_MS,
   CONNECTION_MAX_AGE_MS,
@@ -11,15 +13,18 @@ import {
   IGNITE_MS,
   isExpired,
   MAX_ACTIVE_EFFECTS,
+  PULL_REQUEST_MS,
   PULSE_MS,
   pulseFromDoc,
   rgbTriplet,
   TRANSFER_MS,
   transferFromDoc,
   transferLineWidth,
+  type CommitEffect,
   type ConnectionEffect,
   type IgniteEffect,
   type MapEffect,
+  type PullRequestEffect,
   type PulseEffect,
   type TransferEffect,
 } from './mapFx';
@@ -195,5 +200,56 @@ describe('rgbTriplet', () => {
     expect(rgbTriplet('#FF8800')).toBe('255, 136, 0');
     expect(rgbTriplet('azul')).toBe('255, 190, 40');
     expect(rgbTriplet(undefined, '1, 2, 3')).toBe('1, 2, 3');
+  });
+});
+
+describe('commits e pull requests (map_code_events)', () => {
+  const polis = { natal: { point: P, cityName: 'Natal' } } as Record<string, { point: typeof P; cityName?: string }>;
+  const resolve = (id: string) => polis[id] ?? null;
+  const commit = (startedAt: number, over: Partial<CommitEffect> = {}): CommitEffect => ({ kind: 'commit', id: 'k', at: P, startedAt, ...over });
+  const pr = (startedAt: number, over: Partial<PullRequestEffect> = {}): PullRequestEffect => ({ kind: 'pullRequest', id: 'r', at: P, startedAt, action: 'opened', ...over });
+
+  it('lê commit e PR só com a Pólis; posição vem da lista de Pólis', () => {
+    expect(codeEventFromDoc('a', { kind: 'commit', polisId: 'natal', sizeTier: 3, startedAt: 10 }, resolve)).toEqual({
+      kind: 'commit', id: 'a', at: P, startedAt: 10, label: 'Natal', sizeTier: 3,
+    });
+    expect(codeEventFromDoc('b', { kind: 'pull_request', polisId: 'natal', action: 'merged', startedAt: 10 }, resolve)).toEqual({
+      kind: 'pullRequest', id: 'b', at: P, startedAt: 10, label: 'Natal', action: 'merged',
+    });
+  });
+  it('documento malformado, Pólis desconhecida ou ação estranha é ignorado', () => {
+    expect(codeEventFromDoc('a', { kind: 'commit', polisId: 'recife', startedAt: 10 }, resolve)).toBeNull();
+    expect(codeEventFromDoc('a', { kind: 'commit', polisId: 'natal' }, resolve)).toBeNull();
+    expect(codeEventFromDoc('a', { kind: 'pull_request', polisId: 'natal', action: 'closed', startedAt: 10 }, resolve)).toBeNull();
+    expect(codeEventFromDoc('a', { kind: 'outro', polisId: 'natal', startedAt: 10 }, resolve)).toBeNull();
+    expect(codeEventFromDoc('a', { kind: 'commit', polisId: 'natal', sizeTier: 99, startedAt: 10 }, resolve)).toMatchObject({ sizeTier: 1 });
+  });
+  it('commit é curto; PR dura mais — efeitos diferentes', () => {
+    expect(COMMIT_MS).toBeLessThan(PULSE_MS);
+    expect(PULL_REQUEST_MS).toBeGreaterThan(PULSE_MS);
+    expect(isExpired(commit(0), COMMIT_MS - 1)).toBe(false);
+    expect(isExpired(commit(0), COMMIT_MS)).toBe(true);
+    expect(isExpired(pr(0), PULL_REQUEST_MS - 1)).toBe(false);
+    expect(isExpired(pr(0), PULL_REQUEST_MS)).toBe(true);
+  });
+  it('estilo: commit some aos poucos; PR entra, fica e esmaece no fim', () => {
+    expect(effectStyle(commit(0), 0).alpha).toBe(1);
+    expect(effectStyle(commit(0), COMMIT_MS / 2).alpha).toBeCloseTo(0.5);
+    expect(effectStyle(pr(0), PULL_REQUEST_MS * 0.5).alpha).toBe(1);
+    expect(effectStyle(pr(0), PULL_REQUEST_MS * 0.5).scale).toBe(1);
+    expect(effectStyle(pr(0), PULL_REQUEST_MS).alpha).toBe(0);
+  });
+  it('rajada de commits não tira PR nem missão da tela', () => {
+    const many = Array.from({ length: MAX_ACTIVE_EFFECTS + 5 }, (_, i) => commit(100 + i, { id: `k${i}` }));
+    const kept = activeEffects([pr(0), pulse(0), ...many], 200);
+    expect(kept).toHaveLength(MAX_ACTIVE_EFFECTS);
+    expect(kept.some((e) => e.kind === 'pullRequest')).toBe(true);
+    expect(kept.some((e) => e.kind === 'pulse')).toBe(true);
+  });
+  it('descreve sem nome de pessoa nem repositório', () => {
+    expect(describeEffect(commit(0, { label: 'Natal' }))).toBe('Commit em Natal');
+    expect(describeEffect(commit(0, { label: 'Natal', sizeTier: 2 }))).toBe('Commits em Natal');
+    expect(describeEffect(pr(0, { label: 'Natal' }))).toBe('Pull request aberto em Natal');
+    expect(describeEffect(pr(0, { action: 'merged' }))).toBe('Pull request integrado numa Pólis');
   });
 });
