@@ -1,6 +1,8 @@
 import { effectStyle, type MapEffect, type MapEffectKind } from '../../../utils/mapFx';
+import { drawCommit } from './drawCommit';
 import { drawConnection } from './drawConnection';
 import { drawIgnite } from './drawIgnite';
+import { drawPullRequest } from './drawPullRequest';
 import { drawPulse } from './drawPulse';
 import { drawTransfer } from './drawTransfer';
 import type { FxDrawer, FxView } from './types';
@@ -14,6 +16,8 @@ const DRAWERS: { [K in MapEffectKind]: FxDrawer<Extract<MapEffect, { kind: K }>>
   connection: drawConnection,
   ignite: drawIgnite,
   transfer: drawTransfer,
+  commit: drawCommit,
+  pullRequest: drawPullRequest,
 };
 
 export function drawEffect(ctx: CanvasRenderingContext2D, effect: MapEffect, now: number, view: FxView): void {
