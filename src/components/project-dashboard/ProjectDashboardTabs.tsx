@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Plus, Clock, Search, UserMinus, Trash2, Loader2 } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
 import ProjectSellersPanel from './ProjectSellersPanel';
+import ProjectProductsPanel from './ProjectProductsPanel';
 
 interface ProjectDashboardTabsProps {
   activeTab: string;
@@ -16,6 +17,8 @@ interface ProjectDashboardTabsProps {
   groupedMissions: any[];
   courses: any[];
   isProjectLeader: boolean;
+  /** Líder, sócio ou admin: cadastra produtos do projeto. */
+  canManageProducts: boolean;
   clients: Array<{
     name: string;
     description: string;
@@ -60,6 +63,7 @@ export default function ProjectDashboardTabs({
   courses,
   clients,
   isProjectLeader,
+  canManageProducts,
   clientForm,
   isSavingClient,
   handleCreateClient,
@@ -440,6 +444,12 @@ export default function ProjectDashboardTabs({
           </>
         )}
       </div>
+    );
+  }
+
+  if (activeTab === 'products') {
+    return (
+      <ProjectProductsPanel key={activeProjectId} projectId={activeProjectId} projectTitle={activeProjectTitle} canManage={canManageProducts} />
     );
   }
 

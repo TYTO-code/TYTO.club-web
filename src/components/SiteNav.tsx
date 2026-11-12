@@ -1,10 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-export type SiteNavActive = "comunidade" | "skills" | null;
+export type SiteNavActive = "comunidade" | "skills" | "produtos" | null;
 
 interface SiteNavProps {
   active: SiteNavActive;
+  /** Marca no canto: TYTO.CODE (padrão, páginas da comunidade) ou TYTO (páginas da TYTO como um todo). */
+  brand?: "code" | "tyto";
 }
 
 const focusRing =
@@ -13,15 +15,15 @@ const focusRing =
 const linkBase = `rounded text-tyto-text/80 transition-colors hover:text-tyto-text motion-reduce:transition-none ${focusRing}`;
 const linkActive = `rounded border-b-2 border-tyto-violet pb-0.5 text-tyto-text ${focusRing}`;
 
-const SiteNav: React.FC<SiteNavProps> = ({ active }) => {
+const SiteNav: React.FC<SiteNavProps> = ({ active, brand = "code" }) => {
   return (
     <nav className="border-b border-tyto-border">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-4">
-        <Link to="/comunidade" className={`flex items-center gap-2 rounded ${focusRing}`}>
-          <img src="/owl.svg" alt="" className="h-6 w-6" />
+        <Link to={brand === "tyto" ? "/produtos" : "/comunidade"} className={`flex items-center gap-2 rounded ${focusRing}`}>
+          <img src="/simbolo.webp" alt="" className="h-6 w-6" />
           <span className="font-heading text-base font-bold tracking-tight">
             <span className="text-tyto-text">TYTO</span>
-            <span className="text-tyto-violet">.CODE</span>
+            {brand === "code" && <span className="text-tyto-violet">.CODE</span>}
           </span>
         </Link>
 
@@ -45,6 +47,13 @@ const SiteNav: React.FC<SiteNavProps> = ({ active }) => {
             className={active === "skills" ? linkActive : linkBase}
           >
             Skills
+          </Link>
+          <Link
+            to="/produtos"
+            aria-current={active === "produtos" ? "page" : undefined}
+            className={active === "produtos" ? linkActive : linkBase}
+          >
+            Produtos
           </Link>
         </div>
       </div>
