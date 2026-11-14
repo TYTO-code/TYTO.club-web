@@ -20,7 +20,8 @@ import {
   Headphones,
   Building2,
   AlertTriangle,
-  Settings
+  Settings,
+  ClipboardList
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
@@ -181,6 +182,11 @@ const Navbars = () => {
             <a href="/carteira" className="flex items-center gap-2 text-slate-400 hover:text-amber-400 transition-colors text-xs font-bold uppercase tracking-widest">
               <HandCoins size={16} />
               <span className="sr-only min-[1800px]:not-sr-only">{t.nav.carteira}</span>
+            </a>
+
+            <a href="/gerente" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
+              <ClipboardList size={16} />
+              <span className="sr-only min-[1800px]:not-sr-only">{t.nav.gerente}</span>
             </a>
 
 
@@ -448,6 +454,14 @@ const Navbars = () => {
                 >
                   <ShieldCheck size={16} />
                   <span>{t.nav.carteira}</span>
+                </a>
+                <a
+                  href="/gerente"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                >
+                  <ClipboardList size={16} />
+                  <span>{t.nav.gerente}</span>
                 </a>
                 {BRIDGE_ENABLED && (
                   <button
