@@ -275,6 +275,11 @@ service cloud.firestore {
     // project_integrations, clickup_webhooks e clickup_events guardam token e
     // segredos do ClickUp cifrados: sem regra aqui = acesso negado ao cliente.
 
+    // gerente_* (tasks do ClickUp em cache, fila de mensagens da Atena, relatório
+    // do modo sombra, boas-vindas, config do gerente): só a TYTO.club-API lê e
+    // escreve. Sem regra aqui = acesso negado; o site usa GET /api/gerente/painel,
+    // que já filtra pelo cargo de quem pede.
+
     // Solicitação de um membro comum pra se vincular a um projeto como
     // vendedor — ganha Dracmas por venda aprovada, ver `project_sales`
     // abaixo. Self-service: qualquer autenticado propõe pra si mesmo; só o

@@ -1,0 +1,86 @@
+/*
+ * Contrato de `GET /api/gerente/painel` (TYTO.club-API, src/domain/gerente/views.ts). A API já
+ * filtra pelo cargo: o site só mostra o que chegou, não decide acesso.
+ */
+
+export type ProjectState = 'ok' | 'atencao' | 'parado' | 'sem_tasks' | 'inativo';
+export type AlertLevel = 'ok' | 'atencao' | 'alerta' | 'risco';
+
+export type GerenteScope =
+  | { kind: 'global' }
+  | { kind: 'realm'; realm: string }
+  | { kind: 'projects'; projectIds: string[] }
+  | { kind: 'self' };
+
+export interface GerenteLoadRow {
+  uid: string;
+  nome: string;
+  open: number;
+  overdue: number;
+  nextDueAt: number | null;
+}
+
+export interface GerenteProjectCard {
+  projectId: string;
+  title: string;
+  realm: string | null;
+  status: string;
+  acesso: 'completo' | 'resumo';
+  health: {
+    state: ProjectState;
+    open?: number;
+    overdue?: number;
+    doneThisWeek?: number;
+    nextDueAt?: number | null;
+    lastMovementAt?: number | null;
+    daysSinceMovement?: number | null;
+  };
+  carga?: GerenteLoadRow[];
+}
+
+export interface GerentePersonRow {
+  uid: string;
+  nome: string;
+  realm: string | null;
+  days: number;
+  level: AlertLevel;
+  projectIds: string[];
+  openTasks: number;
+  oldestTask: { name: string; url: string; dueAt: number | null };
+}
+
+export interface GerenteMission {
+  missionId: string;
+  title: string;
+  rewardDracmas: number;
+  rewardXp: number;
+  url: string;
+  createdAt: number;
+}
+
+export interface GerenteMyTask {
+  taskId: string;
+  name: string;
+  url: string;
+  projectId: string;
+  projeto: string;
+  dueAt: number | null;
+  statusType: string;
+  atrasada: boolean;
+}
+
+export interface GerenteUnlinked {
+  projectId: string;
+  title: string;
+  items: Array<{ username: string | null; tasks: number; reason: string }>;
+}
+
+export interface GerentePanel {
+  scope: GerenteScope;
+  lastSyncAt: number | null;
+  projetos: GerenteProjectCard[];
+  pessoas: GerentePersonRow[];
+  missoesAbandonadas: GerenteMission[];
+  minhasTasks: GerenteMyTask[];
+  semVinculo: GerenteUnlinked[];
+}
