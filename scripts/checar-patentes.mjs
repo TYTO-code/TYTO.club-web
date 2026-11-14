@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Confere que as cópias da escala de patentes concordam com a regra (docs/XP.md Art. 2º):
- * site (tiers.ts), API (TYTO.club-API), bot Atena, Elections-Services e as listas do firestore.rules.
+ * site (tiers.ts), API (TYTO.club-API), bot Atena, Elections-Services, app mobile (tyto-mobile, tiers.dart)
+ * e as listas do firestore.rules.
  *
  *   node scripts/checar-patentes.mjs [pasta-dos-repositorios]   (padrão: a pasta acima deste repositório)
  *
@@ -83,6 +84,20 @@ if (elei) {
   const bloco = /PATENTES\s*=\s*List\.of\(([\s\S]*?)\);/.exec(elei)?.[1] ?? '';
   const labels = [...bloco.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
   igual(labels, nomes) ? ok('nomes e ordem') : falha(`Elections: nomes divergem do XP.md\n       Elections: ${labels.join(', ')}`);
+}
+
+// -- App mobile (Flutter) ----------------------------------------------------------------------
+console.log('App mobile (tyto-mobile/lib/core/tiers.dart)');
+// O repositório do app ainda pode estar só como pasta `tyto_mobile`; aceita os dois nomes.
+const pastaMobile = ['tyto.mobile', 'tyto-mobile', 'tyto_mobile'].find((r) => existsSync(join(raiz, r, 'lib/core/tiers.dart')));
+const dart = ler(pastaMobile ?? 'tyto-mobile', 'lib/core/tiers.dart');
+if (dart) {
+  const base = Number(/tierBaseXp\s*=\s*(\d+)/.exec(dart)?.[1]);
+  const mult = Number(/tierMultiplier\s*=\s*(\d+)/.exec(dart)?.[1]);
+  const bloco = /tierLabels\s*=\s*\[([\s\S]*?)\];/.exec(dart)?.[1] ?? '';
+  const labels = [...bloco.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  base === 400 && mult === 4 ? ok('constantes 400 / 4') : falha(`Mobile: tierBaseXp=${base}, tierMultiplier=${mult}`);
+  igual(labels, nomes) ? ok('nomes e ordem') : falha(`Mobile: nomes divergem do XP.md\n       Mobile: ${labels.join(', ')}`);
 }
 
 // -- firestore.rules ---------------------------------------------------------------------------
