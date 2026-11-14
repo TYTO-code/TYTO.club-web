@@ -17,7 +17,7 @@ Você está mexendo na **escala de patentes**. Ela vive em quatro lugares e **nu
 | Backend | `TYTO.club-API/src/constants/tiers.ts` — as mesmas constantes |
 | Bot Atena | `Athena-Oracle-Bot/src/oraculo/domain/hierarchy.py` — `XP_BASE`, `XP_MULTIPLICADOR` |
 | Elegibilidade | `Elections-Services/.../MembroDocumentRules.java` — só nomes e ordem (`PATENTES`) |
-| App mobile | `tyto-mobile/lib/core/tiers.dart` — `tierBaseXp`, `tierMultiplier`, `tierLabels` |
+| App mobile | `TYTO.mobile/lib/core/tiers.dart` — `tierBaseXp`, `tierMultiplier`, `tierLabels` |
 
 **A regra:** Neófito começa em 0 XP; Escudeiro exige 400; cada patamar seguinte exige exatamente
 4× o anterior — `minXp(n) = 400 × 4^(n−2)`, n ≥ 2. Nunca escreva um limiar como número solto: derive

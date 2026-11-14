@@ -89,7 +89,7 @@ if (elei) {
 // -- App mobile (Flutter) ----------------------------------------------------------------------
 console.log('App mobile (tyto-mobile/lib/core/tiers.dart)');
 // O repositório do app ainda pode estar só como pasta `tyto_mobile`; aceita os dois nomes.
-const pastaMobile = ['tyto-mobile', 'tyto_mobile'].find((r) => existsSync(join(raiz, r, 'lib/core/tiers.dart')));
+const pastaMobile = ['tyto.mobile', 'tyto-mobile', 'tyto_mobile'].find((r) => existsSync(join(raiz, r, 'lib/core/tiers.dart')));
 const dart = ler(pastaMobile ?? 'tyto-mobile', 'lib/core/tiers.dart');
 if (dart) {
   const base = Number(/tierBaseXp\s*=\s*(\d+)/.exec(dart)?.[1]);
