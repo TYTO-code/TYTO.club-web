@@ -175,10 +175,11 @@ export const PRODUCTS: Product[] = [
     name: 'App TYTO',
     tagline: 'O clube no celular',
     description:
-      'Aplicativo para Android e iOS com perfil e patente, projetos e notificações, usando a mesma conta do site.',
+      'Aplicativo Android com perfil e patente, missões, duelos, projetos e notificações, usando a mesma conta do site. Exclusivo para membros.',
     category: 'integracoes',
-    status: 'desenvolvimento',
-    highlights: ['Android e iOS', 'Mesma conta', 'Notificações'],
+    status: 'beta',
+    highlights: ['Android', 'Mesma conta', 'Notificações'],
+    link: { label: 'Baixar (membros)', href: '/app' },
   },
   {
     id: 'emails',

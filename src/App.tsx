@@ -60,6 +60,7 @@ import VideosPage from './pages/Videos';
 import SkillsPage from './pages/Skills';
 import CommunityPage from './pages/Comunidade';
 import ProdutosPage from './pages/Produtos';
+import AppDownloadPage from './pages/AppDownload';
 
 
 /**
@@ -420,6 +421,7 @@ const App = () => {
           }
         />
         <Route path="/configuracoes" element={user ? <ConfiguracoesPage /> : <Navigate to="/login" />} />
+        <Route path="/app" element={user ? <AppDownloadPage /> : <Navigate to="/login" />} />
         <Route path="/study" element={user ? <StudyDashboard /> : <Navigate to="/login" />} />
         <Route path="/dev-tools" element={user ? <DeveloperTools /> : <Navigate to="/login" />} />
         <Route path="/sales-hub" element={user ? <SalesHub userData={userData} /> : <Navigate to="/login" />} />

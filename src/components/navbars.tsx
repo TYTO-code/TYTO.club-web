@@ -21,7 +21,8 @@ import {
   Building2,
   AlertTriangle,
   Settings,
-  ClipboardList
+  ClipboardList,
+  Smartphone,
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
@@ -284,6 +285,14 @@ const Navbars = () => {
         >
           <AlertTriangle size={18} />
         </button>
+
+        <a
+          href="/app"
+          title="Baixar o app"
+          className="p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
+        >
+          <Smartphone size={18} />
+        </a>
 
         <a
           href="/configuracoes"
@@ -561,6 +570,15 @@ const Navbars = () => {
               <span>{t.nav.clickup}</span>
             </a>
             
+            <a
+              href="/app"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest mt-2"
+            >
+              <Smartphone size={16} />
+              <span>Baixar o app</span>
+            </a>
+
             <a
               href="/configuracoes"
               onClick={() => setIsMobileMenuOpen(false)}
