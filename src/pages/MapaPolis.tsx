@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Globe2, Loader2, Maximize2, MapPin, Minimize2, Users } from 'lucide-react';
+import { Globe2, Loader2, Maximize2, MapPin, Minimize2, Pause, Play, Users } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import PolisGlobe, { type GlobeMarker } from '../components/map/PolisGlobe';
 import PolisCard from '../components/map/PolisCard';
@@ -50,6 +50,7 @@ export default function MapaPolisPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(true);
 
   useEffect(() => {
     if (!fullscreen) return;
@@ -186,6 +187,15 @@ export default function MapaPolisPage() {
             >
               {fullscreen ? <Minimize2 className="w-4 h-4" aria-hidden="true" /> : <Maximize2 className="w-4 h-4" aria-hidden="true" />}
             </button>
+            <button
+              type="button"
+              onClick={() => setAutoRotate((current) => !current)}
+              aria-pressed={!autoRotate}
+              aria-label={autoRotate ? 'Parar o giro do mapa' : 'Retomar o giro do mapa'}
+              className="absolute right-14 top-3 z-10 rounded-lg border border-white/10 bg-black/70 p-2 text-slate-300 backdrop-blur hover:border-amber-500/40 hover:text-amber-300"
+            >
+              {autoRotate ? <Pause className="w-4 h-4" aria-hidden="true" /> : <Play className="w-4 h-4" aria-hidden="true" />}
+            </button>
             {loading ? (
               <div role="status" className="absolute inset-0 flex items-center justify-center gap-2 text-xs font-mono text-slate-400">
                 <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> Localizando as Pólis…
@@ -203,6 +213,7 @@ export default function MapaPolisPage() {
                 clients={mapClients}
                 teamColors={teamColors}
                 reinoEdges={showPolis ? reinoEdges : undefined}
+                autoRotate={autoRotate}
                 ariaLabel={`Globo com ${located.length} Pólis com membros, em ${countries} países. Use a lista ao lado para navegar.`}
               />
             )}
