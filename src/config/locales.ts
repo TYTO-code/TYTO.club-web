@@ -51,7 +51,9 @@ export const translations = {
       duelos: 'Duelos',
       mapa: 'Mapa das Pólis',
       conselho: 'Conselho',
-      gerente: 'Gerente'
+      gerente: 'Gerente',
+      app: 'Baixar o app',
+      settings: 'Configurações'
     },
     gerente: {
       kicker: 'Atena',
@@ -624,7 +626,9 @@ export const translations = {
       duelos: 'Duels',
       mapa: 'Polis Map',
       conselho: 'Council',
-      gerente: 'Manager'
+      gerente: 'Manager',
+      app: 'Get the app',
+      settings: 'Settings'
     },
     gerente: {
       kicker: 'Atena',
@@ -1197,7 +1201,9 @@ export const translations = {
       duelos: 'Duelos',
       mapa: 'Mapa de las Pólis',
       conselho: 'Conselho',
-      gerente: 'Gerente'
+      gerente: 'Gerente',
+      app: 'Descargar la app',
+      settings: 'Configuración'
     },
     gerente: {
       kicker: 'Atena',
