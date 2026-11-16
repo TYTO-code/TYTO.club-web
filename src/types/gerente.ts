@@ -36,6 +36,20 @@ export interface GerenteProjectCard {
     daysSinceMovement?: number | null;
   };
   carga?: GerenteLoadRow[];
+  /** ID do ClickUp cadastrado no painel; ausente para quem só vê o resumo. */
+  clickup?: GerenteClickUpRef | null;
+  /** Admin, ou Conselheiro/Rex do reino do projeto (a API decide). */
+  podeEditarClickup?: boolean;
+}
+
+export type ClickUpRefKind = 'workspace' | 'space' | 'folder' | 'list';
+
+export interface GerenteClickUpRef {
+  kind: ClickUpRefKind;
+  id: string;
+  updatedBy: string;
+  updatedByName: string;
+  updatedAt: number;
 }
 
 export interface GerentePersonRow {
