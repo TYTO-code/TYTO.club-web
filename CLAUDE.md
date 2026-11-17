@@ -26,6 +26,8 @@ Required env vars live in `.env` (see `.env.example`): `VITE_FIREBASE_API_KEY`, 
 
 `firestore.rules`'s `users`/`public_users` write rules are an **allowlist**, not a blocklist: `selfEditableUserFields()`/`allowedUserCreateFields()`/`selfEditablePublicUserFields()` list exactly the fields the owner may write (self-create/self-update); any other field — existing or new — is denied by default, so a field added to `EditProfileModal.tsx`/`CustomSidebar.tsx`/`Configuracoes.tsx` needs to be added to the matching list in the same change. `scripts/security/verificar-controle-acesso.mjs` (run via `firebase emulators:exec --only auth,firestore --project demo-tyto "node scripts/security/verificar-controle-acesso.mjs"`) is the regression test for this — reproduces the Guarda Pretoriana pentest PoC plus the broader scan done to verify it, and asserts legitimate self-edits still work. See `docs/SEGURANCA_E_PRIVACIDADE.md` §6 for what's fixed and what's still pending (notably: `users/{uid}` read access and `project_stats` self-declared project leadership).
 
+**Bateria de invasão** (procedimento padrão de todo projeto da TYTO, só contra cópia local): `docs/seguranca/BATERIA_DE_INVASAO.md`. Parte genérica (segredos com histórico, dependências, semgrep com regras locais) em `scripts/security/bateria/rodar-bateria.sh <repo>`; ataques às regras em `scripts/security/bateria/ataques-firestore.mjs` (emulador); ataques à API em `TYTO.club-API/scripts/security/rodar-ataques-api.sh`. Correção de segurança vem com o ataque virando regressão.
+
 ## Deploy
 
 Passo a passo completo (ordem, variáveis, conferências, reversão): `docs/DEPLOY.md`.
