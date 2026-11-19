@@ -14,7 +14,7 @@ import CMTVisibilityDashboard from './cmt-dashboard/CMTVisibilityDashboard';
 import EmailBroadcastPanel from './EmailBroadcastPanel';
 import { MISSION_CATEGORIES_LIST } from '../constants/registry';
 import { CLAN_TIERS } from '../constants/tiers';
-import { COUNTRY_OPTIONS } from '../constants/countries';
+import { useCountryOptions } from '../hooks/useCountryOptions';
 import { useAlertModal } from './AlertModalProvider';
 import { db } from '../services/firebase';
 import { doc, updateDoc, collection, query, where, onSnapshot, getDoc, getDocs } from 'firebase/firestore';
@@ -36,6 +36,7 @@ import VacanciaTotalPanel from './council/VacanciaTotalPanel';
 import MetropoleAssignmentPanel from './council/MetropoleAssignmentPanel';
 
 export default function AdminPanel() {
+  const COUNTRY_OPTIONS = useCountryOptions();
   const { showAlert, showConfirm } = useAlertModal();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'missions' | 'users' | 'projects' | 'suspended' | 'council' | 'cmt' | 'cmt-dashboard' | 'email'>('missions');

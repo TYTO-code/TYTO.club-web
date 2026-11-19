@@ -2,7 +2,7 @@ import { formatDracmas } from '../../utils/dracmas';
 import { Globe2, AlertTriangle } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts';
 import { calculateTerritorialBalance } from '../../utils/economicIndex';
-import { COUNTRY_OPTIONS } from '../../constants/countries';
+import { useCountryOptions } from '../../hooks/useCountryOptions';
 import type { NationalPot } from '../../types/nationalPot';
 
 interface TerritorialLiquidityPanelProps {
@@ -10,11 +10,9 @@ interface TerritorialLiquidityPanelProps {
   memberCounts: Record<string, number>;
 }
 
-function countryLabel(code: string): string {
-  return COUNTRY_OPTIONS.find((option) => option.code === code)?.label ?? code;
-}
-
 export default function TerritorialLiquidityPanel({ pots, memberCounts }: TerritorialLiquidityPanelProps) {
+  const COUNTRY_OPTIONS = useCountryOptions();
+  const countryLabel = (code: string): string => COUNTRY_OPTIONS.find((option) => option.code === code)?.label ?? code;
   const balance = calculateTerritorialBalance(pots, memberCounts)
     .slice()
     .sort((a, b) => b.potBalance - a.potBalance);

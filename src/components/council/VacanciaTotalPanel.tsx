@@ -5,7 +5,7 @@ import { db, auth } from '../../services/firebase';
 import { useCountryMemberCounts } from '../../hooks/useCountryMemberCounts';
 import { useConselheiroCountsByCountry } from '../../hooks/useConselheiroCountsByCountry';
 import { openConselhoPopularElection, ratifyPopularElection } from '../../services/electionService';
-import { COUNTRY_OPTIONS } from '../../constants/countries';
+import { useCountryOptions } from '../../hooks/useCountryOptions';
 import { useAlertModal } from '../AlertModalProvider';
 import type { Eleicao } from '../../types/eleicao';
 
@@ -15,6 +15,7 @@ import type { Eleicao } from '../../types/eleicao';
  * no país afetado. Cobre abertura do voto popular e a ratificação do Dominatium do resultado.
  */
 export default function VacanciaTotalPanel() {
+  const COUNTRY_OPTIONS = useCountryOptions();
   const { showAlert } = useAlertModal();
   const { counts: memberCounts } = useCountryMemberCounts();
   const { counts: conselheiroCounts } = useConselheiroCountsByCountry();

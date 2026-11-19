@@ -227,3 +227,14 @@ decresce, mesmo que a ex-Colônia encolha depois ou que a própria Metrópole mu
 gera XP nem Dracmas por si só — é o §6º que faz isso, a cada emancipação; este parágrafo só garante
 que a trajetória de expansão do reino, incluindo colônias já emancipadas, fique visível a todos,
 mesmo espírito de transparência do Art. 9º de `docs/ADMINISTRACAO_REINO.md`.
+
+## Cadastro de país novo pelo Conselheiro (implementação)
+
+Um Conselheiro de reino pleno pode abrir a primeira Pólis numa cidade de país ainda não cadastrado
+(Conselheiro → Pólis → "A cidade fica num país que ainda não está cadastrado"). Num único lote o site grava
+`countries/{código}` (código ISO de 2 letras e nome), `reinos/{código}` com a Metrópole igual ao reino do
+Conselheiro (Art. 2º) e a `polis`; o país passa a aparecer em todas as listas (`useCountryOptions`) como Colônia.
+A cidade é digitada (nome, latitude, longitude), pois só há lista de cidades para os países da lista fixa.
+Uma Colônia não funda outra (Art. 2º §5º): o formulário só aparece para reino pleno. Países da lista fixa
+(`COUNTRY_OPTIONS`) não podem ser recadastrados; a regra está em `firestore.rules`
+(`isFixedCountryCode`) e é conferida por `scripts/security/verificar-pais-novo.mjs`.

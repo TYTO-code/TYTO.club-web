@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Check, Globe2, Loader2, Trash2 } from 'lucide-react';
 import CityPicker from '../map/CityPicker';
-import { COUNTRY_OPTIONS } from '../../constants/countries';
+import { useCountryOptions } from '../../hooks/useCountryOptions';
 import { useMapClients } from '../../hooks/useMapClients';
 import { useProjectMapColors } from '../../hooks/useProjectMapColors';
 import { addMapClient, removeMapClient, setProjectMapColor } from '../../services/mapClientService';
@@ -19,6 +19,7 @@ interface ProjectMapClientsProps {
  * líder adiciona aqui; nada é divulgado por padrão e o nome do cliente nunca é pedido nem gravado.
  */
 export default function ProjectMapClients({ projectId, projectTitle, uid }: ProjectMapClientsProps) {
+  const COUNTRY_OPTIONS = useCountryOptions();
   const { clients } = useMapClients(projectId);
   const teamColors = useProjectMapColors();
   const myColor = resolveTeamColor(projectId, teamColors);
