@@ -17,10 +17,8 @@ import { approveLoan, vetoLoan, repayLoan } from '../services/nationalLoanServic
 import { reconstructBalance } from '../services/ledgerService';
 import { SYSTEM_BURN, SYSTEM_MINT, type LedgerEntryType } from '../types/ledger';
 import { calculateTerritorialBalance } from '../utils/economicIndex';
-import { COUNTRY_OPTIONS } from '../constants/countries';
+import { useCountryOptions } from '../hooks/useCountryOptions';
 import { MISSION_CATEGORIES_LIST } from '../constants/registry';
-
-const REAL_COUNTRIES = COUNTRY_OPTIONS.filter((option) => option.code !== 'GLOBAL');
 
 const TYPE_COLORS: Record<LedgerEntryType, string> = {
   MINT: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
@@ -43,6 +41,8 @@ const inputClass =
   'bg-black/50 border border-white/10 focus:border-red-500/50 rounded-lg text-sm text-white h-11 px-3 outline-none transition-all disabled:opacity-50';
 
 export default function CMTPanel() {
+  const COUNTRY_OPTIONS = useCountryOptions();
+  const REAL_COUNTRIES = COUNTRY_OPTIONS.filter((option) => option.code !== 'GLOBAL');
   const { showAlert, showConfirm } = useAlertModal();
   const { counts: countryMemberCounts } = useCountryMemberCounts();
   const { pots } = useNationalPots();

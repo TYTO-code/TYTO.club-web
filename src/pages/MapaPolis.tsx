@@ -10,12 +10,13 @@ import { describeEffect } from '../utils/mapFx';
 import { useMapClients } from '../hooks/useMapClients';
 import { useProjectMapColors } from '../hooks/useProjectMapColors';
 import { cityTeamBreakdown, teamLegend, territoryBlobs } from '../utils/mapTeams';
-import { COUNTRY_OPTIONS } from '../constants/countries';
+import { useCountryOptions } from '../hooks/useCountryOptions';
+import type { CountryOption } from '../constants/countries';
 import { polisCoordinates, reinoEdges as computeReinoEdges } from '../utils/globe';
 import { useReinoStatus } from '../hooks/useReinoStatus';
 
-function countryName(code?: string): string {
-  const option = COUNTRY_OPTIONS.find((item) => item.code === code);
+function countryName(options: CountryOption[], code?: string): string {
+  const option = options.find((item) => item.code === code);
   // O rótulo traz bandeira e sigla ("🇧🇷 Brasil (BR)"): para o texto corrido, só o nome.
   return option ? option.label.replace(/^\S+\s/, '').replace(/\s\(\w+\)$/, '') : (code ?? '—');
 }
@@ -25,6 +26,7 @@ function countryName(code?: string): string {
  * caminho por teclado/leitor de tela e o único jeito de ler os dados no celular sem arrastar o globo.
  */
 export default function MapaPolisPage() {
+  const countryOptions = useCountryOptions();
   const { presence, loading, error } = usePolisPresence();
   const { userData } = useUserData();
   const polisList = useMemo(() => presence.map((row) => row.polis), [presence]);
@@ -222,7 +224,7 @@ export default function MapaPolisPage() {
               <div role="status" className="absolute left-3 bottom-3 max-w-[16rem] rounded-lg border border-amber-500/30 bg-black/80 backdrop-blur px-3 py-2 pointer-events-none">
                 <p className="text-sm font-black text-white truncate">{focus.polis.name}</p>
                 <p className="font-mono text-[11px] text-slate-400">
-                  {countryName(focus.polis.countryCode)} · {focus.members} {focus.members === 1 ? 'membro' : 'membros'}
+                  {countryName(countryOptions, focus.polis.countryCode)} · {focus.members} {focus.members === 1 ? 'membro' : 'membros'}
                 </p>
               </div>
             )}
@@ -233,7 +235,7 @@ export default function MapaPolisPage() {
               <PolisCard
                 polis={selected.polis}
                 members={selected.members}
-                countryName={countryName(selected.polis.countryCode)}
+                countryName={countryName(countryOptions, selected.polis.countryCode)}
                 mine={userData?.polisId === selected.polis.id}
                 approximate={selected.coords?.approximate}
                 onClose={() => setSelectedId(null)}
@@ -301,7 +303,7 @@ export default function MapaPolisPage() {
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-bold text-white">{row.polis.name}</span>
                         <span className="block truncate text-[11px] text-slate-500">
-                          {countryName(row.polis.countryCode)}
+                          {countryName(countryOptions, row.polis.countryCode)}
                           {!row.coords && ' · sem localização'}
                           {row.coords?.approximate && ' · posição aproximada'}
                         </span>

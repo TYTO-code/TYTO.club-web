@@ -1,6 +1,6 @@
 import { formatDracmas } from '../../utils/dracmas';
 import { Scale, Landmark } from 'lucide-react';
-import { COUNTRY_OPTIONS } from '../../constants/countries';
+import { useCountryOptions } from '../../hooks/useCountryOptions';
 import type { DominatiumWeight } from '../../utils/councilFormulas';
 import type { NationalPot } from '../../types/nationalPot';
 
@@ -11,6 +11,7 @@ interface MandateHeaderProps {
 }
 
 export default function MandateHeader({ countryCode, weight, pot }: MandateHeaderProps) {
+  const COUNTRY_OPTIONS = useCountryOptions();
   const countryLabel = COUNTRY_OPTIONS.find((option) => option.code === countryCode)?.label ?? countryCode ?? '-';
   const available = pot ? pot.balance - pot.reserved : 0;
 

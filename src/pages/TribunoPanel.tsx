@@ -15,7 +15,7 @@ import { proposePolisBudgetRequest, resolvePolisBudgetRequestIfDue } from '../se
 import { resolvePolisCouncilRequestIfDue } from '../services/polisCouncilRequestService';
 import { createNotification } from '../services/notificationService';
 import { useAlertModal } from '../components/AlertModalProvider';
-import { COUNTRY_OPTIONS } from '../constants/countries';
+import { useCountryOptions } from '../hooks/useCountryOptions';
 import DisputeVotingQueue from '../components/council/DisputeVotingQueue';
 import PolisMediationPanel from '../components/tribuno/PolisMediationPanel';
 import PolisCouncilRequestsPanel from '../components/tribuno/PolisCouncilRequestsPanel';
@@ -59,6 +59,7 @@ function formatTimeLeft(closesAtMs: number, nowMs: number): string {
 
 
 export default function TribunoPanel({ userData }: TribunoPanelProps) {
+  const COUNTRY_OPTIONS = useCountryOptions();
   const uid = userData?.uid || userData?.id;
   const isAdmin = userData?.admin === true;
   const { showAlert } = useAlertModal();

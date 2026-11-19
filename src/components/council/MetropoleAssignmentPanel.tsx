@@ -3,7 +3,7 @@ import { Landmark, Loader2 } from 'lucide-react';
 import { auth } from '../../services/firebase';
 import { useReinoStatus } from '../../hooks/useReinoStatus';
 import { assignMetropole } from '../../services/reinoService';
-import { COUNTRY_OPTIONS } from '../../constants/countries';
+import { useCountryOptions } from '../../hooks/useCountryOptions';
 import { useAlertModal } from '../AlertModalProvider';
 
 /**
@@ -12,6 +12,7 @@ import { useAlertModal } from '../AlertModalProvider';
  * 1º §1º), então ninguém chegaria a essa ação de lá. Mesmo motivo de `VacanciaTotalPanel.tsx`.
  */
 export default function MetropoleAssignmentPanel() {
+  const COUNTRY_OPTIONS = useCountryOptions();
   const { showAlert } = useAlertModal();
   const { statuses: reinoStatuses, loading } = useReinoStatus();
   const [selected, setSelected] = useState<Record<string, string>>({});

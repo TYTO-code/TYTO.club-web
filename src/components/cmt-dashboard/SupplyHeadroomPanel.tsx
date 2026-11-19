@@ -7,7 +7,7 @@ import type { MonetaryComposition } from '../../utils/economicIndex';
 import type { HolderBalance } from '../../hooks/useMonetaryComposition';
 import type { NationalPot } from '../../types/nationalPot';
 import type { LedgerEntry, LedgerSupplySnapshot } from '../../types/ledger';
-import { COUNTRY_OPTIONS } from '../../constants/countries';
+import { useCountryOptions } from '../../hooks/useCountryOptions';
 
 interface SupplyHeadroomPanelProps {
   supply: LedgerSupplySnapshot;
@@ -27,10 +27,6 @@ const BUCKET_META: Record<BucketKey, { label: string; color: string; icon: typeo
   burned: { label: 'Queimado', color: '#fb7185', icon: Flame },
 };
 
-function countryLabel(code: string): string {
-  return COUNTRY_OPTIONS.find((option) => option.code === code)?.label ?? code;
-}
-
 export default function SupplyHeadroomPanel({
   supply,
   composition,
@@ -39,6 +35,8 @@ export default function SupplyHeadroomPanel({
   burnEntries,
   onAuditLedger,
 }: SupplyHeadroomPanelProps) {
+  const COUNTRY_OPTIONS = useCountryOptions();
+  const countryLabel = (code: string): string => COUNTRY_OPTIONS.find((option) => option.code === code)?.label ?? code;
   const [openBucket, setOpenBucket] = useState<BucketKey | null>(null);
 
   const headroom = Math.max(0, supply.cap - supply.totalIssued);

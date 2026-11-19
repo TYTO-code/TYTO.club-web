@@ -1042,12 +1042,48 @@ service cloud.firestore {
     // (Art. 1º §3º: "verificada automaticamente... não é autodeclaração"). A designação é
     // permanente (Art. 2º §4º) — o split create/update abaixo torna isso estrutural, não só
     // uma checagem de conveniência no client (ver reinoService.ts).
+    // Países da lista fixa do site (`COUNTRY_OPTIONS`) — nenhum Conselheiro pode "cadastrar de novo" um
+    // deles como país novo. Ao incluir um país na lista fixa, inclua aqui.
+    function isFixedCountryCode(code) {
+      return code in ['BR', 'US', 'PT', 'ES', 'MA', 'IE', 'UK', 'GB', 'GLOBAL'];
+    }
+
+    // Um Conselheiro cadastra um país novo ao abrir a primeira Pólis dele: o lote cria `countries/{code}`,
+    // `reinos/{code}` (Metrópole = o reino do próprio Conselheiro, Art. 2º) e a `polis`, tudo junto.
+    function isNewCountryBatch(countryCode) {
+      return !exists(/databases/$(database)/documents/countries/$(countryCode)) &&
+             existsAfter(/databases/$(database)/documents/countries/$(countryCode)) &&
+             existsAfter(/databases/$(database)/documents/reinos/$(countryCode));
+    }
+
+    match /countries/{countryCode} {
+      allow read: if isAuthenticated();
+      allow create: if countryCode.matches('^[A-Z]{2}$') && !isFixedCountryCode(countryCode) &&
+        request.resource.data.keys().hasOnly(['name', 'createdByUid', 'createdAt', 'metropoleCountryCode']) &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60 &&
+        request.resource.data.createdByUid == request.auth.uid &&
+        request.resource.data.metropoleCountryCode is string &&
+        (isAdmin() || isConselheiroFor(request.resource.data.metropoleCountryCode)) &&
+        isNewCountryBatch(countryCode) &&
+        getAfter(/databases/$(database)/documents/reinos/$(countryCode)).data.metropoleCountryCode ==
+          request.resource.data.metropoleCountryCode;
+      allow update, delete: if false;
+    }
+
     match /reinos/{countryCode} {
       allow read: if isAuthenticated();
-      allow create: if isAdmin() &&
+      allow create: if (isAdmin() &&
         request.resource.data.metropoleCountryCode is string &&
         request.resource.data.metropoleCountryCode != countryCode &&
-        request.resource.data.metropoleAssignedByUid == request.auth.uid;
+        request.resource.data.metropoleAssignedByUid == request.auth.uid) ||
+        // Conselheiro que funda um país novo (ver `countries`): a Metrópole é o reino dele.
+        (countryCode.matches('^[A-Z]{2}$') && !isFixedCountryCode(countryCode) &&
+         request.resource.data.metropoleCountryCode is string &&
+         request.resource.data.metropoleCountryCode != countryCode &&
+         request.resource.data.metropoleAssignedByUid == request.auth.uid &&
+         isConselheiroFor(request.resource.data.metropoleCountryCode) &&
+         isNewCountryBatch(countryCode));
       allow update: if isAdmin() && resource.data.metropoleCountryCode == null &&
         request.resource.data.metropoleCountryCode != countryCode &&
         request.resource.data.metropoleAssignedByUid == request.auth.uid;
@@ -1089,7 +1125,11 @@ service cloud.firestore {
       // Conselheiro cria Polis só no próprio reino (docs/POLIS.md Art. 4º §1º trata a criação
       // como ação do Conselho Régio sobre o próprio território, nunca cross-reino); admin cria
       // em qualquer país.
-      allow create: if (isAdmin() || isConselheiroFor(request.resource.data.countryCode)) &&
+      // Também o Conselho da Metrópole, na Colônia que administra (docs/COLONIAS_E_METROPOLES.md Art. 3º §1º) —
+      // inclusive a primeira Pólis de um país recém-cadastrado, no mesmo lote que cria `countries`/`reinos`.
+      allow create: if (isAdmin() || isConselheiroFor(request.resource.data.countryCode) ||
+          (request.resource.data.countryCode is string &&
+           isConselheiroFor(getAfter(/databases/$(database)/documents/reinos/$(request.resource.data.countryCode)).data.metropoleCountryCode))) &&
         validPolisLocation(request.resource.data);
       // O Tribuno em exercício pode nomear/remover responsáveis operacionais locais —
       // poder exclusivo, sem aprovação do Conselho (docs/ADMINISTRACAO_POLIS.md Art. 2º §2º).

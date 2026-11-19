@@ -27,7 +27,7 @@ import PolisMediationContestQueue from '../components/PolisMediationContestQueue
 import { renounceConselheiro, revokeRex } from '../services/conselhoService';
 import { openRexElection } from '../services/electionService';
 import { useAlertModal } from '../components/AlertModalProvider';
-import { COUNTRY_OPTIONS } from '../constants/countries';
+import { useCountryOptions } from '../hooks/useCountryOptions';
 import { useCountryProjects } from '../hooks/useCountryProjects';
 import { useEnrichedProjectFinancials } from '../hooks/useEnrichedProjectFinancials';
 import { useReinoStatus } from '../hooks/useReinoStatus';
@@ -40,6 +40,7 @@ interface ConselheiroPanelProps {
 }
 
 export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
+  const COUNTRY_OPTIONS = useCountryOptions();
   const { showConfirm, showAlert } = useAlertModal();
   const uid = userData?.uid || userData?.id;
   const isConselheiro = userData?.conselheiro === true;
@@ -328,7 +329,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
               content: (
                 <>
                   {territorySelector}
-                  <PolisManagementPanel key={activeCountryCode} countryCode={activeCountryCode} isAdmin={userData?.admin === true} />
+                  <PolisManagementPanel key={activeCountryCode} countryCode={activeCountryCode} ownCountryCode={userData?.countryCode} isAdmin={userData?.admin === true} />
                   {activeCountryCode && (
                     <GuardaPretorianaPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} />
                   )}
