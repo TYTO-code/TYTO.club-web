@@ -4,8 +4,8 @@ import Navbars from '../components/navbars';
 import PanelSections, { type PanelSection } from '../components/PanelSections';
 import DracmaAmount from '../components/dracmas/DracmaAmount';
 import { useTranslation } from '../hooks/useTranslation';
-import { getGerentePanel, getWelcomeText, saveWelcomeText } from '../services/gerenteService';
-import type { GerentePanel, GerenteProjectCard, GerenteScope } from '../types/gerente';
+import { getGerentePanel, getWelcomeText, removeProjectClickUp, saveProjectClickUp, saveWelcomeText } from '../services/gerenteService';
+import type { ClickUpRefKind, GerentePanel, GerenteProjectCard, GerenteScope } from '../types/gerente';
 import { EMPTY_FILTERS, filterPanel, formatDate, panelAsText, realmOptions, type GerenteFilters } from '../utils/gerente';
 import type { TranslationType } from '../config/locales';
 
@@ -51,7 +51,139 @@ function Empty({ text }: { text: string }) {
   return <p className="cmd-card p-6 text-sm text-slate-400">{text}</p>;
 }
 
-function ProjectCardView({ card, g }: { card: GerenteProjectCard; g: G }) {
+const CLICKUP_KINDS: ClickUpRefKind[] = ['workspace', 'space', 'folder', 'list'];
+
+/**
+ * ID do ClickUp do projeto. Aparece para quem vê os números do projeto; o formulário só para quem
+ * a API marcou como `podeEditarClickup` (admin, ou Conselho do reino). Quem valida é a API.
+ */
+function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; onChanged: () => Promise<void> }) {
+  const ref = card.clickup ?? null;
+  const [editing, setEditing] = useState(false);
+  const [kind, setKind] = useState<ClickUpRefKind>(ref?.kind ?? 'list');
+  const [value, setValue] = useState(ref?.id ?? '');
+  const [busy, setBusy] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (card.clickup === undefined) return null;
+
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await action();
+      await onChanged();
+      setEditing(false);
+      setConfirmRemove(false);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const startEdit = () => {
+    setKind(ref?.kind ?? 'list');
+    setValue(ref?.id ?? '');
+    setError(null);
+    setEditing(true);
+  };
+
+  const inputId = `clickup-${card.projectId}`;
+  return (
+    <div className="border-t border-white/10 pt-3 space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[10px] font-black uppercase tracking-widest text-violet-300">{g.clickupTitle}</p>
+        {card.podeEditarClickup && !editing && (
+          <button
+            type="button"
+            onClick={startEdit}
+            className="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-violet-300"
+          >
+            {ref ? g.clickupEdit : g.clickupAdd}
+          </button>
+        )}
+      </div>
+      {!editing &&
+        (ref ? (
+          <p className="text-xs text-slate-300 break-all">
+            <span className="text-slate-500">{g.clickupKinds[ref.kind]}:</span>{' '}
+            <span className="font-mono text-white">{ref.id}</span>
+            <span className="block text-[10px] text-slate-500">
+              {g.clickupBy} {ref.updatedByName} · {formatDate(ref.updatedAt)}
+            </span>
+          </p>
+        ) : (
+          <p className="text-xs text-slate-500">{g.clickupNone}</p>
+        ))}
+      {editing && (
+        <form
+          className="space-y-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void run(() => saveProjectClickUp(card.projectId, kind, value));
+          }}
+        >
+          <p className="text-[11px] text-slate-500">{g.clickupHint}</p>
+          <div className="flex flex-wrap gap-2">
+            <select
+              aria-label={g.clickupTitle}
+              value={kind}
+              onChange={(e) => setKind(e.target.value as ClickUpRefKind)}
+              className="bg-black/40 border border-white/10 focus:border-violet-500/60 px-2 py-2 text-xs text-white outline-none"
+            >
+              {CLICKUP_KINDS.map((k) => (
+                <option key={k} value={k}>{g.clickupKinds[k]}</option>
+              ))}
+            </select>
+            <label htmlFor={inputId} className="sr-only">{g.clickupTitle}</label>
+            <input
+              id={inputId}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder={g.clickupPlaceholder}
+              maxLength={300}
+              inputMode="text"
+              autoComplete="off"
+              className="min-w-0 flex-1 basis-40 bg-black/40 border border-white/10 focus:border-violet-500/60 px-3 py-2 text-xs text-white font-mono outline-none"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="submit"
+              disabled={busy || !value.trim()}
+              className="border border-violet-500/50 bg-violet-500/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-violet-100 hover:bg-violet-500/20 disabled:opacity-50"
+            >
+              {g.save}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setEditing(false)}
+              className="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-white disabled:opacity-50"
+            >
+              {g.cancel}
+            </button>
+            {ref && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => (confirmRemove ? void run(() => removeProjectClickUp(card.projectId)) : setConfirmRemove(true))}
+                className="ml-auto px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-rose-300 hover:text-rose-200 disabled:opacity-50"
+              >
+                {confirmRemove ? g.clickupRemoveConfirm : g.clickupRemove}
+              </button>
+            )}
+          </div>
+        </form>
+      )}
+      {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
+    </div>
+  );
+}
+
+function ProjectCardView({ card, g, onChanged }: { card: GerenteProjectCard; g: G; onChanged: () => Promise<void> }) {
   const h = card.health;
   return (
     <article className="cmd-card p-5 space-y-3">
@@ -101,6 +233,7 @@ function ProjectCardView({ card, g }: { card: GerenteProjectCard; g: G }) {
           </ul>
         </div>
       )}
+      <ClickUpField card={card} g={g} onChanged={onChanged} />
     </article>
   );
 }
@@ -201,6 +334,10 @@ export default function Gerente() {
     };
   }, []);
 
+  const reload = async () => {
+    setPanel(await getGerentePanel());
+  };
+
   const view = useMemo(() => (panel ? filterPanel(panel, filters) : null), [panel, filters]);
   const realms = useMemo(() => (panel ? realmOptions(panel) : []), [panel]);
 
@@ -238,7 +375,7 @@ export default function Gerente() {
           <Empty text={g.noProjects} />
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
-            {view.projetos.map((p) => <ProjectCardView key={p.projectId} card={p} g={g} />)}
+            {view.projetos.map((p) => <ProjectCardView key={p.projectId} card={p} g={g} onChanged={reload} />)}
           </div>
         ),
     });
