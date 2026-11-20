@@ -8,6 +8,7 @@ import { getGerentePanel, getWelcomeText, removeProjectClickUp, saveProjectClick
 import type { ClickUpRefKind, GerentePanel, GerenteProjectCard, GerenteScope } from '../types/gerente';
 import { EMPTY_FILTERS, filterPanel, formatDate, panelAsText, realmOptions, type GerenteFilters } from '../utils/gerente';
 import type { TranslationType } from '../config/locales';
+import ClickUpImport from '../components/gerente/ClickUpImport';
 
 /*
  * Painel do gerente dos projetos. A API (`GET /api/gerente/painel`) já manda só o que o cargo de
@@ -65,6 +66,7 @@ function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; 
   const [busy, setBusy] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
 
   if (card.clickup === undefined) return null;
 
@@ -95,21 +97,43 @@ function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; 
     <div className="border-t border-white/10 pt-3 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[10px] font-black uppercase tracking-widest text-violet-300">{g.clickupTitle}</p>
-        {card.podeEditarClickup && !editing && (
-          <button
-            type="button"
-            onClick={startEdit}
-            className="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-violet-300"
-          >
-            {ref ? g.clickupEdit : g.clickupAdd}
-          </button>
+        {card.podeEditarClickup && !editing && !importing && (
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => setImporting(true)}
+              className="text-[10px] font-black uppercase tracking-widest text-violet-300 hover:text-violet-200"
+            >
+              {g.importButton}
+            </button>
+            <button
+              type="button"
+              onClick={startEdit}
+              className="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-violet-300"
+            >
+              {ref ? g.clickupEdit : g.clickupAdd}
+            </button>
+          </div>
         )}
       </div>
+      {importing && (
+        <ClickUpImport
+          projectId={card.projectId}
+          g={g}
+          onCancel={() => setImporting(false)}
+          onDone={async () => {
+            await onChanged();
+            setImporting(false);
+          }}
+        />
+      )}
       {!editing &&
+        !importing &&
         (ref ? (
           <p className="text-xs text-slate-300 break-all">
             <span className="text-slate-500">{g.clickupKinds[ref.kind]}:</span>{' '}
             <span className="font-mono text-white">{ref.id}</span>
+            {ref.nome && <span className="text-slate-400"> · {ref.nome}</span>}
             <span className="block text-[10px] text-slate-500">
               {g.clickupBy} {ref.updatedByName} · {formatDate(ref.updatedAt)}
             </span>
