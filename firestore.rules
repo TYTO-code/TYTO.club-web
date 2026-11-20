@@ -280,6 +280,10 @@ service cloud.firestore {
     // escreve. Sem regra aqui = acesso negado; o site usa GET /api/gerente/painel,
     // que já filtra pelo cargo de quem pede.
 
+    // gemeos_* (Gêmeo Digital: log de eventos, gêmeos de pessoa e equipe, vínculo
+    // uid↔código, config): só a TYTO.club-API lê e escreve. Sem regra aqui = acesso
+    // negado a todos, inclusive admin; o site usa GET /api/gemeos/meu.
+
     // Solicitação de um membro comum pra se vincular a um projeto como
     // vendedor — ganha Dracmas por venda aprovada, ver `project_sales`
     // abaixo. Self-service: qualquer autenticado propõe pra si mesmo; só o

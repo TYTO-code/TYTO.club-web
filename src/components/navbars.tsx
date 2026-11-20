@@ -22,6 +22,7 @@ import {
   AlertTriangle,
   Settings,
   ClipboardList,
+  Activity,
   Smartphone,
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
@@ -292,6 +293,14 @@ const Navbars = () => {
           className="p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
         >
           <Smartphone size={18} />
+        </a>
+
+        <a
+          href="/meu-gemeo"
+          title={t.gemeo.menu}
+          className="p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
+        >
+          <Activity size={18} />
         </a>
 
         <a
@@ -577,6 +586,15 @@ const Navbars = () => {
             >
               <Smartphone size={16} />
               <span>Baixar o app</span>
+            </a>
+
+            <a
+              href="/meu-gemeo"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest mt-2"
+            >
+              <Activity size={16} />
+              <span>{t.gemeo.menu}</span>
             </a>
 
             <a
