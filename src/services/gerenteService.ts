@@ -1,6 +1,6 @@
 import { API_URL } from './api';
 import { auth } from './firebase';
-import type { GerentePanel } from '../types/gerente';
+import type { ClickUpImportLink, ClickUpImportPreview, ClickUpRefKind, GerentePanel } from '../types/gerente';
 
 /*
  * Painel do gerente dos projetos (`/gerente`). Tudo vem da TYTO.club-API (`/api/gerente`), que lê
@@ -53,4 +53,31 @@ export async function getWelcomeText(projectId: string): Promise<string> {
 
 export async function saveWelcomeText(projectId: string, text: string): Promise<void> {
   await request(`/projetos/${encodeURIComponent(projectId)}/boas-vindas`, { method: 'PUT', body: { text } });
+}
+
+/** Cadastra ou troca o ID do ClickUp do projeto. A API valida o formato e quem pode. */
+export async function saveProjectClickUp(projectId: string, kind: ClickUpRefKind, id: string): Promise<void> {
+  await request(`/projetos/${encodeURIComponent(projectId)}/clickup`, { method: 'PUT', body: { kind, id } });
+}
+
+export async function removeProjectClickUp(projectId: string): Promise<void> {
+  await request(`/projetos/${encodeURIComponent(projectId)}/clickup`, { method: 'DELETE' });
+}
+
+/** Prévia da importação por link: a API lê o link e o ClickUp e sugere vínculos. Não grava nada. */
+export async function previewClickUpImport(projectId: string, url: string): Promise<ClickUpImportPreview> {
+  const data = await request<ClickUpImportPreview>(`/projetos/${encodeURIComponent(projectId)}/clickup/importar`, {
+    method: 'POST',
+    body: { url },
+  });
+  if (!data) throw new Error('Prévia vazia.');
+  return data;
+}
+
+/** Grava o ID e os vínculos confirmados. A API recalcula a prévia e confere cada vínculo. */
+export async function applyClickUpImport(projectId: string, url: string, vinculos: ClickUpImportLink[]): Promise<void> {
+  await request(`/projetos/${encodeURIComponent(projectId)}/clickup/importar/aplicar`, {
+    method: 'POST',
+    body: { url, vinculos },
+  });
 }

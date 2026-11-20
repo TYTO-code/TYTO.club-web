@@ -36,6 +36,55 @@ export interface GerenteProjectCard {
     daysSinceMovement?: number | null;
   };
   carga?: GerenteLoadRow[];
+  /** ID do ClickUp cadastrado no painel; ausente para quem só vê o resumo. */
+  clickup?: GerenteClickUpRef | null;
+  /** Admin, ou Conselheiro/Rex do reino do projeto (a API decide). */
+  podeEditarClickup?: boolean;
+}
+
+export type ClickUpRefKind = 'workspace' | 'space' | 'folder' | 'list';
+
+export interface GerenteClickUpRef {
+  kind: ClickUpRefKind;
+  id: string;
+  updatedBy: string;
+  updatedByName: string;
+  updatedAt: number;
+  /** Nome no ClickUp e os níveis acima, quando o ID veio da importação por link. */
+  nome?: string;
+  niveis?: ClickUpLevels;
+}
+
+export interface ClickUpLevels {
+  workspaceId: string | null;
+  spaceId: string | null;
+  folderId: string | null;
+  listId: string | null;
+}
+
+export type ImportPersonStatus = 'vinculado' | 'sugerido' | 'ambiguo' | 'em_uso' | 'sem_correspondencia';
+
+/** Prévia de `POST /api/gerente/projetos/:id/clickup/importar` (nada foi gravado ainda). */
+export interface ClickUpImportPreview {
+  ref: { kind: ClickUpRefKind; id: string; nome: string; niveis: ClickUpLevels };
+  conectado: boolean;
+  avisos: string[];
+  pessoas: Array<{
+    clickupUserId: string;
+    username: string | null;
+    /** Mascarado pela API (`an•••@exemplo.com`). */
+    email: string | null;
+    status: ImportPersonStatus;
+    uid: string | null;
+    nome: string | null;
+    motivo: 'email_clickup' | 'email_conta' | null;
+  }>;
+  membrosSemVinculo: Array<{ uid: string; nome: string }>;
+}
+
+export interface ClickUpImportLink {
+  uid: string;
+  clickupUserId: string;
 }
 
 export interface GerentePersonRow {
