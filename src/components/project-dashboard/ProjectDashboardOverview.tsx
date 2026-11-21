@@ -211,6 +211,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           projectId={activeProject.id}
           connected={Boolean(activeProject.clickupConnected)}
           listId={activeProject.clickupListId}
+          scopeKind={activeProject.clickupScopeKind}
           workspaceId={activeProject.clickupWorkspaceId}
         />
       )}
