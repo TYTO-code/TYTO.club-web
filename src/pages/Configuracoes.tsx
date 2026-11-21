@@ -6,6 +6,7 @@ import { useTheme } from '../hooks/useTheme';
 import { useTranslation, type Locale } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
 import EmailPreferencesSection from '../components/EmailPreferencesSection';
+import BackgroundPicker from '../components/BackgroundPicker';
 import { auth, db } from '../services/firebase';
 import { useSound } from '../hooks/useSound';
 import { SOUND_LABELS, SOUND_NAMES } from '../audio/types';
@@ -16,7 +17,7 @@ const LANGUAGES: { id: Locale; label: string }[] = [
   { id: 'es', label: 'Español' },
 ];
 
-export default function ConfiguracoesPage() {
+export default function ConfiguracoesPage({ userBackground }: { userBackground?: unknown }) {
   const { themeId, themes, setThemeId } = useTheme();
   const { locale } = useTranslation();
   const { showAlert } = useAlertModal();
@@ -100,6 +101,10 @@ export default function ConfiguracoesPage() {
               A escolha fica salva neste navegador. Páginas em rascunho ainda não têm paleta final — a prévia
               completa fica em Developer Tools.
             </p>
+          </section>
+
+          <section className="cmd-panel p-6 mt-6">
+            <BackgroundPicker saved={userBackground} />
           </section>
 
           <section className="cmd-panel p-6 mt-6">

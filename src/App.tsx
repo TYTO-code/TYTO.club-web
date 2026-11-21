@@ -56,6 +56,7 @@ import MedievalLab from './pages/MedievalLab';
 import DuelosPage from './pages/Duelos';
 import DesafiosPage from './pages/Desafios';
 import ConfiguracoesPage from './pages/Configuracoes';
+import { useUserBackground } from './hooks/useUserBackground';
 import VideosPage from './pages/Videos';
 import SkillsPage from './pages/Skills';
 import CommunityPage from './pages/Comunidade';
@@ -176,6 +177,7 @@ const App = () => {
     };
   }, []);
 
+  useUserBackground(user ? userData?.background : null);
   useAchievementEngine(user, userData);
   useMerchantAchievementEngine(user, userData);
   useDuxMentorshipPayout(userData);
@@ -420,7 +422,7 @@ const App = () => {
             )
           }
         />
-        <Route path="/configuracoes" element={user ? <ConfiguracoesPage /> : <Navigate to="/login" />} />
+        <Route path="/configuracoes" element={user ? <ConfiguracoesPage userBackground={userData?.background} /> : <Navigate to="/login" />} />
         <Route path="/app" element={user ? <AppDownloadPage /> : <Navigate to="/login" />} />
         <Route path="/study" element={user ? <StudyDashboard /> : <Navigate to="/login" />} />
         <Route path="/dev-tools" element={user ? <DeveloperTools /> : <Navigate to="/login" />} />
