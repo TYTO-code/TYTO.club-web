@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, Link2, Loader2, Unlink } from "lucide-react";
-import { connectClickUp, disconnectClickUp, startClickUpOAuth } from "../../services/clickupService";
+import {
+  connectClickUp,
+  disconnectClickUp,
+  getClickUpSuggestion,
+  startClickUpOAuth,
+  type ClickUpConnectSuggestion,
+} from "../../services/clickupService";
+import { prefillFromSuggestion, suggestionNotice } from "../../utils/clickupConnect";
 import { useAlertModal } from "../AlertModalProvider";
 
 interface Props {
@@ -54,6 +61,26 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, work
   const [list, setList] = useState(listId ?? "");
   const [workspace, setWorkspace] = useState(workspaceId ?? "");
   const [busy, setBusy] = useState(false);
+  const [suggestion, setSuggestion] = useState<ClickUpConnectSuggestion | null>(null);
+
+  // O ID cadastrado no /gerente pré-preenche a conexão (só enquanto não conectado). Se a consulta
+  // falhar, o formulário segue como sempre.
+  useEffect(() => {
+    if (connected) return;
+    let active = true;
+    getClickUpSuggestion(projectId)
+      .then((found) => {
+        if (!active || !found) return;
+        setSuggestion(found);
+        const filled = prefillFromSuggestion({ list: "", workspace: "" }, found);
+        setList((current) => current.trim() ? current : filled.list);
+        setWorkspace((current) => current.trim() ? current : filled.workspace);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [projectId, connected]);
 
   useOAuthRedirectResult((result: OAuthRedirectResult) => {
     if (result.ok) {
@@ -150,6 +177,11 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, work
         </div>
       ) : (
         <div className="space-y-4">
+          {suggestion && !connected && (
+            <p className="text-[11px] text-cyan-200 border border-cyan-500/30 bg-cyan-500/[0.06] px-3 py-2">
+              {suggestionNotice(suggestion)}
+            </p>
+          )}
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <label className="block">
               <span className="text-[10px] uppercase font-bold text-slate-400">ID da lista</span>

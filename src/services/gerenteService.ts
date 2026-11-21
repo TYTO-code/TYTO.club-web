@@ -75,9 +75,14 @@ export async function previewClickUpImport(projectId: string, url: string): Prom
 }
 
 /** Grava o ID e os vínculos confirmados. A API recalcula a prévia e confere cada vínculo. */
-export async function applyClickUpImport(projectId: string, url: string, vinculos: ClickUpImportLink[]): Promise<void> {
-  await request(`/projetos/${encodeURIComponent(projectId)}/clickup/importar/aplicar`, {
+export async function applyClickUpImport(
+  projectId: string,
+  url: string,
+  vinculos: ClickUpImportLink[]
+): Promise<{ conexao?: { mensagem: string } }> {
+  const data = await request<{ conexao?: { mensagem: string } }>(`/projetos/${encodeURIComponent(projectId)}/clickup/importar/aplicar`, {
     method: 'POST',
     body: { url, vinculos },
   });
+  return data ?? {};
 }

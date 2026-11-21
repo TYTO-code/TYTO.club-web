@@ -35,6 +35,8 @@ export default function ClickUpImport({
   const [choices, setChoices] = useState<ImportChoices>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Resultado da conexão do ClickUp feita pela API ao aplicar; fica na tela até fechar.
+  const [result, setResult] = useState<string | null>(null);
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -161,13 +163,17 @@ export default function ClickUpImport({
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        {preview && (
+        {preview && !result && (
           <button
             type="button"
             disabled={busy}
             onClick={() =>
               void run(async () => {
-                await applyClickUpImport(projectId, url.trim(), links);
+                const applied = await applyClickUpImport(projectId, url.trim(), links);
+                if (applied.conexao?.mensagem) {
+                  setResult(applied.conexao.mensagem);
+                  return;
+                }
                 await onDone();
               })
             }
@@ -185,6 +191,18 @@ export default function ClickUpImport({
           {g.cancel}
         </button>
       </div>
+      {result && (
+        <div className="space-y-2">
+          <p role="status" className="text-xs text-emerald-300">{g.importApplied} {result}</p>
+          <button
+            type="button"
+            onClick={() => void onDone()}
+            className="border border-violet-500/50 bg-violet-500/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-violet-100 hover:bg-violet-500/20"
+          >
+            {g.importDone}
+          </button>
+        </div>
+      )}
       {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
     </div>
   );

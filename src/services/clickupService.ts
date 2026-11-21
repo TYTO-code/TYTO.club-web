@@ -85,6 +85,20 @@ async function request<T>(path: string, init: { method?: string; body?: unknown 
   return body.data;
 }
 
+/** O que o `/gerente` já cadastrou para o projeto (só o líder): pré-preenche a conexão. */
+export interface ClickUpConnectSuggestion {
+  kind: "workspace" | "space" | "folder" | "list";
+  id: string;
+  nome: string | null;
+  workspaceId: string | null;
+  /** Só há lista quando o cadastro é de uma lista (o webhook das missões é por lista). */
+  listId: string | null;
+}
+
+export function getClickUpSuggestion(projectId: string): Promise<ClickUpConnectSuggestion | null> {
+  return request(`/projects/${encodeURIComponent(projectId)}/clickup/sugestao`);
+}
+
 export function connectClickUp(
   projectId: string,
   input: { token: string; listId: string; workspaceId?: string }
