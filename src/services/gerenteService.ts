@@ -86,3 +86,21 @@ export async function applyClickUpImport(
   });
   return data ?? {};
 }
+
+export interface BulkConnectItem {
+  projectId: string;
+  titulo: string;
+  status: 'conectar' | 'conectado' | 'falhou' | 'ja_conectado' | 'compartilhado';
+  nivel: string | null;
+  id: string | null;
+  mensagem: string;
+}
+
+/** Admin: simula (`aplicar` falso) ou conecta os projetos que já têm ID do ClickUp cadastrado. */
+export async function connectRegisteredProjects(aplicar: boolean): Promise<{ simulacao: boolean; itens: BulkConnectItem[] }> {
+  const data = await request<{ simulacao: boolean; itens: BulkConnectItem[] }>('/clickup/conectar-cadastrados', {
+    method: 'POST',
+    body: { aplicar },
+  });
+  return data ?? { simulacao: aplicar, itens: [] };
+}

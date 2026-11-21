@@ -9,6 +9,7 @@ import type { ClickUpRefKind, GerentePanel, GerenteProjectCard, GerenteScope } f
 import { EMPTY_FILTERS, filterPanel, formatDate, panelAsText, realmOptions, type GerenteFilters } from '../utils/gerente';
 import type { TranslationType } from '../config/locales';
 import ClickUpImport from '../components/gerente/ClickUpImport';
+import BulkConnect from '../components/gerente/BulkConnect';
 
 /*
  * Painel do gerente dos projetos. A API (`GET /api/gerente/painel`) já manda só o que o cargo de
@@ -395,13 +396,16 @@ export default function Gerente() {
       label: g.secProjects,
       icon: FolderKanban,
       content:
-        view.projetos.length === 0 ? (
-          <Empty text={g.noProjects} />
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {view.projetos.map((p) => <ProjectCardView key={p.projectId} card={p} g={g} onChanged={reload} />)}
-          </div>
-        ),
+        <>
+          {panel.scope.kind === 'global' && <BulkConnect g={g} onDone={reload} />}
+          {view.projetos.length === 0 ? (
+            <Empty text={g.noProjects} />
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {view.projetos.map((p) => <ProjectCardView key={p.projectId} card={p} g={g} onChanged={reload} />)}
+            </div>
+          )}
+        </>,
     });
     if (showPeople) {
       sections.push({
