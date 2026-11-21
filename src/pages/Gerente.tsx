@@ -4,7 +4,7 @@ import Navbars from '../components/navbars';
 import PanelSections, { type PanelSection } from '../components/PanelSections';
 import DracmaAmount from '../components/dracmas/DracmaAmount';
 import { useTranslation } from '../hooks/useTranslation';
-import { getGerentePanel, getWelcomeText, removeProjectClickUp, saveProjectClickUp, saveWelcomeText } from '../services/gerenteService';
+import { getGerentePanel, getWelcomeText, removeProjectClickUp, saveProjectClickUp, saveWelcomeText, startProjectClickUpConnect } from '../services/gerenteService';
 import type { ClickUpRefKind, GerentePanel, GerenteProjectCard, GerenteScope } from '../types/gerente';
 import { EMPTY_FILTERS, filterPanel, formatDate, panelAsText, realmOptions, type GerenteFilters } from '../utils/gerente';
 import type { TranslationType } from '../config/locales';
@@ -58,7 +58,7 @@ const CLICKUP_KINDS: ClickUpRefKind[] = ['workspace', 'space', 'folder', 'list']
  * ID do ClickUp do projeto. Aparece para quem vê os números do projeto; o formulário só para quem
  * a API marcou como `podeEditarClickup` (admin, ou Conselho do reino). Quem valida é a API.
  */
-function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; onChanged: () => Promise<void> }) {
+function ClickUpField({ card, g, onChanged, isAdmin }: { card: GerenteProjectCard; g: G; onChanged: () => Promise<void>; isAdmin: boolean }) {
   const ref = card.clickup ?? null;
   const [editing, setEditing] = useState(false);
   const [kind, setKind] = useState<ClickUpRefKind>(ref?.kind ?? 'list');
@@ -67,6 +67,8 @@ function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; 
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+  const [connectList, setConnectList] = useState(ref?.niveis?.listId ?? '');
 
   if (card.clickup === undefined) return null;
 
@@ -116,6 +118,56 @@ function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; 
           </div>
         )}
       </div>
+      {isAdmin && ref && !editing && !importing && (
+        <div className="space-y-2">
+          {connecting ? (
+            <form
+              className="flex flex-wrap items-center gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void run(async () => {
+                  window.location.href = await startProjectClickUpConnect(card.projectId, connectList);
+                });
+              }}
+            >
+              <label htmlFor={`clickup-list-${card.projectId}`} className="sr-only">{g.connectList}</label>
+              <input
+                id={`clickup-list-${card.projectId}`}
+                value={connectList}
+                onChange={(e) => setConnectList(e.target.value)}
+                placeholder={g.connectList}
+                inputMode="numeric"
+                autoComplete="off"
+                className="min-w-0 flex-1 basis-40 bg-black/40 border border-white/10 focus:border-violet-500/60 px-3 py-2 text-xs text-white font-mono outline-none"
+              />
+              <button
+                type="submit"
+                disabled={busy}
+                className="border border-violet-500/50 bg-violet-500/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-violet-100 hover:bg-violet-500/20 disabled:opacity-50"
+              >
+                {g.connectGo}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setConnecting(false)}
+                className="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-white disabled:opacity-50"
+              >
+                {g.cancel}
+              </button>
+              <p className="basis-full text-[11px] text-slate-500">{g.connectHint}</p>
+            </form>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConnecting(true)}
+              className="text-[10px] font-black uppercase tracking-widest text-emerald-300 hover:text-emerald-200"
+            >
+              {g.connectButton}
+            </button>
+          )}
+        </div>
+      )}
       {importing && (
         <ClickUpImport
           projectId={card.projectId}
@@ -207,7 +259,7 @@ function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; 
   );
 }
 
-function ProjectCardView({ card, g, onChanged }: { card: GerenteProjectCard; g: G; onChanged: () => Promise<void> }) {
+function ProjectCardView({ card, g, onChanged, isAdmin }: { card: GerenteProjectCard; g: G; onChanged: () => Promise<void>; isAdmin: boolean }) {
   const h = card.health;
   return (
     <article className="cmd-card p-5 space-y-3">
@@ -257,7 +309,7 @@ function ProjectCardView({ card, g, onChanged }: { card: GerenteProjectCard; g: 
           </ul>
         </div>
       )}
-      <ClickUpField card={card} g={g} onChanged={onChanged} />
+      <ClickUpField card={card} g={g} onChanged={onChanged} isAdmin={isAdmin} />
     </article>
   );
 }
@@ -347,6 +399,19 @@ export default function Gerente() {
   const [filters, setFilters] = useState<GerenteFilters>(EMPTY_FILTERS);
   const [copied, setCopied] = useState(false);
   const [now] = useState(() => Date.now());
+  // Volta do ClickUp depois de o admin autorizar a conexão (`?clickup=connected|error&message=…`).
+  const [connectResult] = useState<{ ok: boolean; message: string } | null>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get('clickup');
+    if (!status) return null;
+    return status === 'connected'
+      ? { ok: true, message: g.connectedOk }
+      : { ok: false, message: params.get('message') || g.connectError };
+  });
+
+  useEffect(() => {
+    if (connectResult && window.location.search) window.history.replaceState(null, '', window.location.pathname);
+  }, [connectResult]);
 
   useEffect(() => {
     let alive = true;
@@ -399,7 +464,7 @@ export default function Gerente() {
           <Empty text={g.noProjects} />
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
-            {view.projetos.map((p) => <ProjectCardView key={p.projectId} card={p} g={g} onChanged={reload} />)}
+            {view.projetos.map((p) => <ProjectCardView key={p.projectId} card={p} g={g} onChanged={reload} isAdmin={panel.scope.kind === 'global'} />)}
           </div>
         ),
     });
@@ -557,6 +622,15 @@ export default function Gerente() {
             </div>
           )}
         </header>
+
+        {connectResult && (
+          <p
+            role={connectResult.ok ? 'status' : 'alert'}
+            className={`cmd-card p-4 text-sm ${connectResult.ok ? 'text-emerald-300' : 'text-rose-300'}`}
+          >
+            {connectResult.message}
+          </p>
+        )}
 
         {!panel && !error && <div role="status" className="cmd-card p-8 text-xs text-slate-500">{g.loading}</div>}
         {error && (

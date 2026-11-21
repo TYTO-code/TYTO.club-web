@@ -81,3 +81,17 @@ export async function applyClickUpImport(projectId: string, url: string, vinculo
     body: { url, vinculos },
   });
 }
+
+/**
+ * Conecta o ClickUp do projeto (token + webhook da lista) com a conta do ClickUp do admin. Devolve a
+ * URL de autorização: quem navega até lá é o navegador (`window.location.href`), nunca um fetch. Só
+ * admin; a API confere. Sem `listId`, a API usa a lista do cadastro do /gerente.
+ */
+export async function startProjectClickUpConnect(projectId: string, listId?: string): Promise<string> {
+  const data = await request<{ authorizeUrl: string }>(`/projetos/${encodeURIComponent(projectId)}/clickup/conectar`, {
+    method: 'POST',
+    body: listId?.trim() ? { listId: listId.trim() } : {},
+  });
+  if (!data?.authorizeUrl) throw new Error('A API não devolveu a URL de autorização.');
+  return data.authorizeUrl;
+}
