@@ -769,3 +769,20 @@ html, body { overflow-x: clip; }
   .route-progress { animation: none; opacity: 0; }
   .page-enter { animation: none; }
 }
+
+
+// ---------- Plano de fundo escolhido pelo membro ----------
+// `data-user-bg` no <html> (useUserBackground, a partir de `users/{uid}.background`) troca o fundo
+// das páginas — por último no arquivo para vencer o salão do castelo do Tema Medieval (mesma
+// especificidade). A imagem vem só da galeria do site; o véu escuro já está em `--user-bg-image`.
+:root[data-user-bg] {
+  body,
+  .bg-neon-abyss {
+    background-color: var(--user-bg-color);
+    background-image: var(--user-bg-image);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+}
