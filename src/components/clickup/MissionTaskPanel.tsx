@@ -13,6 +13,7 @@ import {
 } from "../../services/clickupService";
 import { getProjectMembers, type ProjectTeamMember } from "../../services/projectService";
 import { useAlertModal } from "../AlertModalProvider";
+import { filterAvailableTasks, TASK_PICKER_PAGE } from "../../utils/clickupTaskSearch";
 
 interface Props {
   mission: Mission;
@@ -28,7 +29,7 @@ function isDone(task: Pick<MissionTask, "statusType">): boolean {
 
 const ISSUE_LABELS: Record<ClickUpPreviewIssue, string> = {
   not_found: "não encontrada no ClickUp",
-  other_list: "não é da lista deste projeto",
+  other_list: "não é do ClickUp deste projeto",
   done: "já concluída",
   other_mission: "já vinculada a outra missão",
 };
@@ -51,11 +52,15 @@ export default function MissionTaskPanel({ mission, canManage, onChanged }: Prop
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [pasted, setPasted] = useState("");
+  const [filter, setFilter] = useState("");
   const [searching, setSearching] = useState(false);
   const [rejected, setRejected] = useState<PreviewedClickUpTask[]>([]);
   const [invalidText, setInvalidText] = useState<string[]>([]);
   const [members, setMembers] = useState<ProjectTeamMember[]>([]);
   const [assignee, setAssignee] = useState<Record<string, string>>({});
+
+  const filtered = filterAvailableTasks(available, filter, selected);
+  const shown = filtered.slice(0, TASK_PICKER_PAGE);
 
   const hasPending = tasks.some(([, task]) => isDone(task) && !task.completedBy?.uid);
   const projectId = typeof mission.projectId === "string" ? mission.projectId : "";
@@ -215,10 +220,25 @@ export default function MissionTaskPanel({ mission, canManage, onChanged }: Prop
               )}
             </div>
             {available.length === 0 ? (
-              <p className="text-xs text-slate-500 font-mono">Nenhuma task disponível na lista do projeto.</p>
+              <p className="text-xs text-slate-500 font-mono">Nenhuma task disponível no ClickUp do projeto.</p>
             ) : (
+              <>
+              <label className="block">
+                <span className="sr-only">Pesquisar tasks do projeto</span>
+                <input
+                  type="search"
+                  value={filter}
+                  onChange={(event) => setFilter(event.target.value)}
+                  placeholder={`Pesquisar entre ${available.length} tasks (nome, status ou ID)`}
+                  autoComplete="off"
+                  className="w-full bg-black/40 border border-white/10 focus:border-cyan-500/60 rounded-lg px-3 py-2 text-xs text-white outline-none"
+                />
+              </label>
+              {filtered.length === 0 && (
+                <p className="text-xs text-slate-500 font-mono">Nenhuma task encontrada para "{filter.trim()}".</p>
+              )}
               <ul className="max-h-64 overflow-y-auto space-y-1 pr-1">
-                {available.map((task) => (
+                {shown.map((task) => (
                   <li key={task.id}>
                     <label className="flex items-center gap-3 p-2 rounded-lg hover:bg-white/5 cursor-pointer">
                       <input
@@ -239,6 +259,12 @@ export default function MissionTaskPanel({ mission, canManage, onChanged }: Prop
                   </li>
                 ))}
               </ul>
+              {filtered.length > shown.length && (
+                <p className="text-[11px] text-slate-500 font-mono">
+                  Mostrando {shown.length} de {filtered.length}: refine a pesquisa para ver as outras.
+                </p>
+              )}
+              </>
             )}
             <div className="flex justify-end gap-2">
               <button

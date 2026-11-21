@@ -14,6 +14,8 @@ interface Props {
   projectId: string;
   connected: boolean;
   listId?: string;
+  /** Nível conectado (pasta, space ou workspace quando a importação do /gerente conectou mais que uma lista). */
+  scopeKind?: string;
   workspaceId?: string;
 }
 
@@ -53,7 +55,9 @@ function useOAuthRedirectResult(onResult: (result: OAuthRedirectResult) => void)
  * - **OAuth** (recomendado): o líder aprova numa tela do próprio ClickUp, sem ver nem colar nada.
  * - **Manual** (alternativa, ex.: antes de configurar o app OAuth): cola um Token Pessoal (`pk_…`).
  */
-export default function ClickUpConnectPanel({ projectId, connected, listId, workspaceId }: Props) {
+const SCOPE_LABEL: Record<string, string> = { list: "lista", folder: "pasta", space: "space", workspace: "workspace" };
+
+export default function ClickUpConnectPanel({ projectId, connected, listId, scopeKind, workspaceId }: Props) {
   const { showAlert, showConfirm } = useAlertModal();
   const [editing, setEditing] = useState(!connected);
   const [manualMode, setManualMode] = useState(false);
@@ -153,7 +157,7 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, work
           <Link2 className="w-4 h-4 text-cyan-400" aria-hidden="true" /> Integração com o ClickUp
         </h3>
         {connected && !editing && (
-          <span className="text-[10px] font-mono text-emerald-400">✓ conectado · lista {listId}</span>
+          <span className="text-[10px] font-mono text-emerald-400">✓ conectado · {SCOPE_LABEL[scopeKind ?? "list"] ?? "lista"}{listId ? ` ${listId}` : ""}</span>
         )}
       </div>
 
