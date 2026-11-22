@@ -4,6 +4,7 @@ import { castMemberRemovalVote, resolveMemberRemovalIfDue } from '../../services
 import { useOpenMemberRemovalRequests } from '../../hooks/useMemberRemovalRequests';
 import { useAlertModal } from '../AlertModalProvider';
 import type { MemberRemovalVote } from '../../types/memberRemovalRequest';
+import PendingPurgeList from './PendingPurgeList';
 
 const VOTE_LABEL: Record<MemberRemovalVote, string> = { remover: 'Remover', manter: 'Manter' };
 
@@ -94,6 +95,8 @@ export default function MemberRemovalVotingPanel({ currentUid }: { currentUid?: 
           ))}
         </div>
       )}
+
+      <PendingPurgeList />
     </div>
   );
 }
