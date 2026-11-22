@@ -41,3 +41,23 @@ export function mergeCountryOptions(fixed: CountryOption[], registered: Register
   const global = fixed.filter((option) => option.code === 'GLOBAL');
   return [...fixed.filter((option) => option.code !== 'GLOBAL'), ...extras, ...global];
 }
+
+/**
+ * Reino que vira Metrópole de um país novo cadastrado ao criar uma Pólis (docs/COLONIAS_E_METROPOLES.md
+ * Art. 2º), ou `undefined` se quem está na tela não pode cadastrar país.
+ * - Conselheiro: só o próprio reino, se for pleno e estiver vendo o próprio reino (`foundingCountryCode`).
+ * - Admin: o reino escolhido na lista de países vira a Metrópole (as regras do Firestore já aceitam admin).
+ */
+export function newCountryMetropole(input: {
+  isAdmin: boolean;
+  foundingCountryCode?: string;
+  fixedCountry?: string;
+  selectedCountry: string;
+}): string | undefined {
+  if (input.isAdmin) {
+    const code = normalizeCountryCode(input.selectedCountry);
+    return isValidCountryCode(code) ? code : undefined;
+  }
+  if (!input.foundingCountryCode) return undefined;
+  return (input.fixedCountry ?? input.foundingCountryCode) === input.foundingCountryCode ? input.foundingCountryCode : undefined;
+}

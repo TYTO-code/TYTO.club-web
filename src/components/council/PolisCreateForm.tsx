@@ -4,7 +4,7 @@ import CityPicker from '../map/CityPicker';
 import { createPolis, createPolisInNewCountry } from '../../services/polisService';
 import { auth } from '../../services/firebase';
 import { useCountryOptions } from '../../hooks/useCountryOptions';
-import { isValidCountryCode, normalizeCountryCode } from '../../utils/countryRegistry';
+import { isValidCountryCode, newCountryMetropole, normalizeCountryCode } from '../../utils/countryRegistry';
 import type { City } from '../../utils/cities';
 import { useAlertModal } from '../AlertModalProvider';
 
@@ -43,7 +43,9 @@ export default function PolisCreateForm({ isAdmin, fixedCountry, defaultCountry 
   const [newCityName, setNewCityName] = useState('');
   const [newLat, setNewLat] = useState('');
   const [newLng, setNewLng] = useState('');
-  const canFoundCountry = !isAdmin && !!foundingCountryCode && (fixedCountry ?? foundingCountryCode) === foundingCountryCode;
+  // Admin também cadastra: o reino escolhido na lista vira a Metrópole da Colônia.
+  const metropoleCountryCode = newCountryMetropole({ isAdmin, foundingCountryCode, fixedCountry, selectedCountry: country });
+  const canFoundCountry = !!metropoleCountryCode;
 
   const effectiveCountry = isAdmin ? country : (fixedCountry ?? country);
   const countryLabel = COUNTRY_OPTIONS.find((option) => option.code === effectiveCountry)?.label ?? effectiveCountry;
@@ -60,7 +62,7 @@ export default function PolisCreateForm({ isAdmin, fixedCountry, defaultCountry 
       const lat = Number(newLat.replace(',', '.'));
       const lng = Number(newLng.replace(',', '.'));
       if (!isValidCountryCode(code)) return showAlert('Informe o código do país com 2 letras (ex.: AR).', { type: 'warning' });
-      if (COUNTRY_OPTIONS.some((option) => option.code === code)) return showAlert('Esse país já está cadastrado — escolha-o na lista.', { type: 'warning' });
+      if (code === 'GB' || COUNTRY_OPTIONS.some((option) => option.code === code)) return showAlert('Esse país já está cadastrado — escolha-o na lista.', { type: 'warning' });
       if (!newCountryName.trim()) return showAlert('Informe o nome do país.', { type: 'warning' });
       if (!newCityName.trim()) return showAlert('Informe a cidade da Polis.', { type: 'warning' });
       if (!newLat.trim() || !newLng.trim() || Math.abs(lat) > 90 || Math.abs(lng) > 180 || Number.isNaN(lat) || Number.isNaN(lng)) {
@@ -74,12 +76,12 @@ export default function PolisCreateForm({ isAdmin, fixedCountry, defaultCountry 
           polisName: trimmed,
           countryCode: code,
           countryName: newCountryName,
-          metropoleCountryCode: foundingCountryCode!,
+          metropoleCountryCode: metropoleCountryCode!,
           uid,
           location: { cityName: newCityName, lat, lng },
         });
         setName(''); setNewCode(''); setNewCountryName(''); setNewCityName(''); setNewLat(''); setNewLng(''); setNewCountry(false);
-        showAlert('País cadastrado como Colônia do seu reino e Polis criada.', { type: 'success' });
+        showAlert(isAdmin ? 'País cadastrado como Colônia e Polis criada.' : 'País cadastrado como Colônia do seu reino e Polis criada.', { type: 'success' });
       } catch (error) {
         console.error('Erro ao cadastrar país e criar Polis:', error);
         showAlert(error instanceof Error && error.message ? error.message : 'Não foi possível cadastrar o país e criar a Polis.', { type: 'error' });
@@ -110,7 +112,9 @@ export default function PolisCreateForm({ isAdmin, fixedCountry, defaultCountry 
   return (
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2 mb-5">
       <div>
-        <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">País</span>
+        <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">
+          {isAdmin && newCountry ? 'Metrópole (reino que administra o país novo)' : 'País'}
+        </span>
         {isAdmin ? (
           <select
             value={country}
@@ -142,7 +146,8 @@ export default function PolisCreateForm({ isAdmin, fixedCountry, defaultCountry 
       {newCountry && canFoundCountry ? (
         <div className="sm:col-span-2 grid gap-3 sm:grid-cols-2 rounded-lg border border-amber-500/20 bg-amber-500/[0.04] p-3">
           <p className="sm:col-span-2 text-xs text-amber-300">
-            O país será cadastrado agora como <strong>Colônia do seu reino</strong>, administrada pelo seu Conselho (Art. 2º e 3º de
+            O país será cadastrado agora como{' '}
+            <strong>{isAdmin ? `Colônia de ${countryLabel}` : 'Colônia do seu reino'}</strong>, administrada pelo Conselho da Metrópole (Art. 2º e 3º de
             Colônias e Metrópoles). A cidade não vem de uma lista: informe o nome e as coordenadas.
           </p>
           <input type="text" maxLength={2} placeholder="Código (ex.: AR)" aria-label="Código do país" value={newCode}
