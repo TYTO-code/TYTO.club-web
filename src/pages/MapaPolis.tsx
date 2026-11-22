@@ -3,6 +3,7 @@ import { Globe2, Loader2, Maximize2, MapPin, Minimize2, Pause, Play, Users } fro
 import Navbars from '../components/navbars.tsx';
 import PolisGlobe, { type GlobeMarker } from '../components/map/PolisGlobe';
 import PolisCard from '../components/map/PolisCard';
+import PotDonationPanel from '../components/dracmas/PotDonationPanel';
 import { useUserData } from '../hooks/useUserData';
 import { usePolisPresence } from '../hooks/usePolisPresence';
 import { useMapEffects } from '../hooks/useMapEffects';
@@ -239,6 +240,15 @@ export default function MapaPolisPage() {
                 mine={userData?.polisId === selected.polis.id}
                 approximate={selected.coords?.approximate}
                 onClose={() => setSelectedId(null)}
+              />
+            )}
+            {selected && (
+              <PotDonationPanel
+                key={selected.polis.countryCode}
+                countryCode={selected.polis.countryCode}
+                countryName={countryName(countryOptions, selected.polis.countryCode)}
+                currentBalance={userData?.dracmas ?? 0}
+                ownCountryCode={userData?.countryCode}
               />
             )}
             {activity.length > 0 && (

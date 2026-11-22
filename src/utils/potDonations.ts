@@ -1,4 +1,3 @@
-import type { CountryOption } from '../constants/countries';
 import { formatDracmas } from './dracmas';
 
 /**
@@ -9,24 +8,15 @@ import { formatDracmas } from './dracmas';
 /** Mesmo teto da API: protege contra erro de digitação. */
 export const POT_DONATION_MAX = 1_000_000;
 
-export interface DonatableKingdom {
-  code: string;
-  label: string;
-  own: boolean;
-}
-
 /**
- * Reinos que aceitam doação: os que já têm Pote e o do próprio membro (mesma regra da API).
- * O reino do membro vem primeiro; os outros em ordem alfabética do nome.
+ * O reino aceita doação se já tem Pote ou é o reino do próprio membro (mesma regra da API,
+ * `canDonateToPot`). Sem isso o botão nem aparece no mapa.
  */
-export function donatableKingdoms(potCodes: string[], ownCountryCode: string | null | undefined, options: CountryOption[]): DonatableKingdom[] {
-  const own = ownCountryCode?.trim().toUpperCase() || null;
-  const codes = new Set(potCodes.map((code) => code.toUpperCase()).filter((code) => /^[A-Z]{2}$/.test(code)));
-  if (own && /^[A-Z]{2}$/.test(own)) codes.add(own);
-  const labelOf = (code: string) => options.find((option) => option.code === code)?.label ?? code;
-  return [...codes]
-    .map((code) => ({ code, label: labelOf(code), own: code === own }))
-    .sort((a, b) => (a.own === b.own ? a.label.localeCompare(b.label, 'pt-BR') : a.own ? -1 : 1));
+export function kingdomAcceptsDonation(code: string | undefined, potCodes: string[], ownCountryCode: string | null | undefined): boolean {
+  const target = code?.trim().toUpperCase();
+  if (!target || !/^[A-Z]{2}$/.test(target)) return false;
+  if (ownCountryCode?.trim().toUpperCase() === target) return true;
+  return potCodes.some((potCode) => potCode.toUpperCase() === target);
 }
 
 /** Problema do valor da doação além do saldo (o saldo é checado por `amountProblem`). */

@@ -1,25 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { POT_DONATION_MAX, donatableKingdoms, donationCapProblem, newDonationRequestId } from './potDonations';
+import { POT_DONATION_MAX, donationCapProblem, kingdomAcceptsDonation, newDonationRequestId } from './potDonations';
 
-const options = [
-  { code: 'BR', label: 'Brasil (BR)' },
-  { code: 'PT', label: 'Portugal (PT)' },
-  { code: 'AR', label: 'Argentina (AR)' },
-];
-
-describe('donatableKingdoms', () => {
-  it('reinos com Pote + o do membro, o dele primeiro', () => {
-    expect(donatableKingdoms(['PT', 'AR'], 'br', options).map((k) => k.code)).toEqual(['BR', 'AR', 'PT']);
-    expect(donatableKingdoms(['PT', 'AR'], 'br', options)[0].own).toBe(true);
+describe('kingdomAcceptsDonation', () => {
+  it('reino com Pote', () => {
+    expect(kingdomAcceptsDonation('PT', ['PT', 'AR'], 'BR')).toBe(true);
   });
-  it('sem duplicar quando o reino do membro já tem Pote', () => {
-    expect(donatableKingdoms(['BR', 'PT'], 'BR', options).map((k) => k.code)).toEqual(['BR', 'PT']);
+  it('o próprio reino, mesmo sem Pote ainda', () => {
+    expect(kingdomAcceptsDonation('br', [], ' BR ')).toBe(true);
   });
-  it('membro sem reino vê só os Potes existentes; código inválido sai', () => {
-    expect(donatableKingdoms(['PT', 'xyz'], undefined, options).map((k) => k.code)).toEqual(['PT']);
+  it('reino sem Pote e que não é o do membro: não mostra', () => {
+    expect(kingdomAcceptsDonation('ZZ', ['PT'], 'BR')).toBe(false);
+    expect(kingdomAcceptsDonation('ZZ', ['PT'], undefined)).toBe(false);
   });
-  it('país fora da lista aparece pelo código', () => {
-    expect(donatableKingdoms(['ZZ'], null, options)[0].label).toBe('ZZ');
+  it('código ausente ou inválido', () => {
+    expect(kingdomAcceptsDonation(undefined, ['PT'], 'PT')).toBe(false);
+    expect(kingdomAcceptsDonation('BRA', ['BRA'], 'BRA')).toBe(false);
   });
 });
 
