@@ -161,8 +161,6 @@ export default function Dashboard({ userData }: DashboardProps) {
                   lastMonthlyFee={userData?.lastMonthlyFee}
                   userId={userData?.uid}
                   userName={userData?.displayName || userData?.name}
-                  countryCode={userData?.countryCode}
-                  allowPotDonation
                />
             </section>
 
