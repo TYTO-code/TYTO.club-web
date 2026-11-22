@@ -3,6 +3,7 @@ import { Ban, Loader2 } from 'lucide-react';
 import { useCountryRoster, type CountryRosterMember } from '../../hooks/useCountryRoster';
 import { useOpenMemberRemovalRequests } from '../../hooks/useMemberRemovalRequests';
 import { requestMemberRemoval } from '../../services/memberRemovalService';
+import PendingPurgeList from '../council/PendingPurgeList';
 import { useAlertModal } from '../AlertModalProvider';
 
 interface MemberRemovalRequestPanelProps {
@@ -13,9 +14,9 @@ interface MemberRemovalRequestPanelProps {
 
 /**
  * O Rex propõe a remoção de uma conta do próprio reino — só propõe; quem decide é o Conselho, por
- * maioria do roster inteiro, no painel do Conselheiro (`MemberRemovalVotingPanel.tsx`). "Remoção"
- * aqui é suspender o acesso (`users/{uid}.suspended`) — sem Cloud Functions no cliente, não há como
- * apagar a conta do Firebase Auth a partir do navegador.
+ * maioria do roster inteiro, no painel do Conselheiro (`MemberRemovalVotingPanel.tsx`). Aprovada, a
+ * conta é suspensa e apagada pela `TYTO.club-API`; se a exclusão não concluir, `PendingPurgeList`
+ * mostra "Concluir remoção" aqui e no painel do Conselheiro.
  */
 export default function MemberRemovalRequestPanel({ countryCode, currentUid, currentName }: MemberRemovalRequestPanelProps) {
   const { showAlert, showConfirm } = useAlertModal();
@@ -135,6 +136,8 @@ export default function MemberRemovalRequestPanel({ countryCode, currentUid, cur
           ))}
         </div>
       )}
+
+      <PendingPurgeList countryCode={countryCode} />
     </div>
   );
 }

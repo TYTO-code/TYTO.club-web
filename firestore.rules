@@ -160,7 +160,10 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read: if isAuthenticated();
-      allow create: if isAdmin() || (isAuthenticated() && request.auth.uid == userId && hasOnlyAllowedFieldsOnCreate());
+      // Conta apagada por decisão do Conselho (`deleted_accounts/{uid}`, lápide gravada pela API): um
+      // token ainda válido não recria o perfil depois da remoção.
+      allow create: if isAdmin() || (isAuthenticated() && request.auth.uid == userId && hasOnlyAllowedFieldsOnCreate() &&
+        !exists(/databases/$(database)/documents/deleted_accounts/$(userId)));
       allow update: if (isAdmin() && !touchesDuxField()) ||
         (touchesDuxField() && isDominatiumFor(resource.data.countryCode) &&
          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['duxVecturium'])) ||
@@ -180,6 +183,7 @@ service cloud.firestore {
     match /public_users/{userId} {
       allow read: if isAuthenticated();
       allow create: if isAuthenticated() && request.auth.uid == userId &&
+        !exists(/databases/$(database)/documents/deleted_accounts/$(userId)) &&
         request.resource.data.keys().hasOnly(['uid', 'name', 'tier', 'dracmas', 'locale', 'xp']) &&
         request.resource.data.get('tier', 'Neófito') in ['Neófito', 'Iniciante'] &&
         request.resource.data.get('dracmas', 0) <= 50 &&
@@ -908,7 +912,8 @@ service cloud.firestore {
     }
 
     // Remoção de conta proposta pelo Rex, decidida por maioria do Conselho (mesmo padrão de
-    // `conselho_impeachments`) — "remoção" aqui é suspender o acesso (`users/{uid}.suspended`).
+    // `conselho_impeachments`). Aprovada, o voto suspende a conta e a TYTO.club-API a apaga
+    // (`purgedAt`/`purgeStartedAt`/`purgedBy` só a API grava; `deleted_accounts` é só da API).
     match /member_removal_requests/{requestId} {
       allow read: if isAuthenticated();
       allow create: if isAdmin() &&

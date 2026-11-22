@@ -68,6 +68,10 @@ A generic registry pattern: the `DEV_TOOLS` array (id, name, description, icon, 
 
 A primeira seção de `/conselho` e de `/dominatium` é "Pendências" (`PendingVotesInbox`): tudo o que o usuário ainda precisa votar ou decidir, vindo de `GET /api/pending-votes` da `TYTO.club-API` (que decide o que entra: roster congelado, voto já dado, prazo, impedimento por participação no Projeto). A caixa não vota — cada item leva à seção onde o voto já acontece (`PENDING_VOTE_TARGETS` em `src/utils/pendingVotes.ts`). O menu mostra o contador (`usePendingVotes`, uma requisição compartilhada, atualiza a cada minuto e no foco). Fluxo de voto novo: some na API (`domain/pendingVotes.ts`) e no mapa de destinos aqui.
 
+### Remoção de conta (Rex propõe, Conselho decide)
+
+O Rex propõe em `MemberRemovalRequestPanel` (Dominatium), o Conselho vota em `MemberRemovalVotingPanel` (`src/services/memberRemovalService.ts`). Aprovada, a transação do voto suspende a conta e repassa o saldo ao Pote Régio pelo Ledger; em seguida o site chama `POST /api/member-removals/:id/purge` da `TYTO.club-API`, que **apaga de fato** login (Auth), `users`/`public_users` e dados pessoais e grava a lápide `deleted_accounts/{uid}` (as regras barram recriar o perfil). Ledger, transações e a decisão ficam (auditoria). Se a API falhar, a conta fica suspensa e `PendingPurgeList` mostra "Concluir remoção" (com simulação antes). Antes de 2026-11-22 a aprovação só suspendia; remoções antigas se limpam por esse botão ou pelo script `npm run limpar-contas-removidas` da API.
+
 ### Leads (Mercúrio)
 
 `/leads` (`src/pages/Leads.tsx`, `src/services/leadsService.ts`) fala só com a `TYTO.club-API`, que repassa ao serviço Mercúrio. A página mostra contatos mascarados (revelar é uma ação registrada e limitada no backend) e perfis de busca agnósticos de setor (`alvo` + `filtros`); líder escolhe do catálogo, Conselheiro/admin define. O front não decide acesso: a API e o Firestore decidem. A lista mostra a cidade do lead (filtro por cidade) e o perfil novo já vem com os sinais da Receita marcados (`suggestedSignals`, peso sugerido pelo Mercúrio), para a nota separar os leads.

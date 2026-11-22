@@ -103,6 +103,13 @@ legit(
   await patch(`users/${V.uid}`, { polisId: 'sp', dracmas: 9999999 }, 'owner').then(() => patch(`users/${V.uid}`, { dracmas: 10000000 }, T.token))
 );
 
+// ===== Conta apagada por decisão do Conselho: token ainda válido não recria o perfil =====
+const R = await user('removido@teste.com');
+await set(`deleted_accounts/${R.uid}`, { uid: R.uid, requestId: 'req-1' }, 'owner');
+attack('removido-recria-users', 'ALTA', 'conta apagada (deleted_accounts) recria users/{uid} com token ainda válido', await set(`users/${R.uid}`, { uid: R.uid, name: 'Volta', email: 'removido@teste.com', xp: 0, tier: 'Neófito', dracmas: 50, locale: 'pt', createdAt: '2026-01-01' }, R.token));
+attack('removido-recria-public', 'ALTA', 'conta apagada recria public_users/{uid}', await set(`public_users/${R.uid}`, { uid: R.uid, name: 'Volta', tier: 'Neófito', xp: 0, dracmas: 50, locale: 'pt' }, R.token));
+attack('removido-le-lapide', 'MEDIA', 'cliente grava deleted_accounts (só a API)', await set(`deleted_accounts/${A.uid}`, { uid: A.uid }, A.token));
+
 // ===== Ledger: contador só anda para frente; histórico e auditoria só pela API =====
 const M = await mk('admin-x', { admin: true });
 await set('ledger_meta/counter', { value: 5 }, 'owner');

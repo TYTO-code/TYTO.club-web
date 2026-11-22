@@ -6,6 +6,7 @@ import { readLedgerMeta, writeLedgerEntry } from './ledgerService';
 import { potAccountId } from '../types/ledger';
 import { addDays } from '../utils/loanEngine';
 import { formatDracmas } from '../utils/dracmas';
+import { executeMemberRemovalPurge } from './memberRemovalApi';
 import type { MemberRemovalRequest, MemberRemovalResolution, MemberRemovalVote } from '../types/memberRemovalRequest';
 
 const VOTE_WINDOW_DAYS = 7;
@@ -161,16 +162,26 @@ async function settleMemberRemoval(requestId: string, triggeredByUid?: string): 
     transferredDracmas: number;
   };
 
+  let purged = false;
   if (full.resolution === 'removido') {
     await closeMandate(full.targetUid, 'conselheiro', 'exclusao');
     await closeMandate(full.targetUid, 'rex', 'exclusao');
+
+    // A transação acima só suspende (o navegador não apaga ninguém do Firebase Auth). Quem apaga login,
+    // perfil e dados pessoais é a TYTO.club-API. Se ela falhar, a conta fica suspensa e o painel do
+    // Conselheiro mostra "Concluir remoção" para tentar de novo — nunca some sem registro.
+    try {
+      purged = (await executeMemberRemovalPurge(requestId)).executed;
+    } catch (error) {
+      console.error('Remoção aprovada, mas a API não apagou a conta (fica suspensa):', error);
+    }
   }
 
-  await createNotificationsForUsers([...full.eligibleVoterUids, full.targetUid], {
+  await createNotificationsForUsers(purged ? full.eligibleVoterUids : [...full.eligibleVoterUids, full.targetUid], {
     title: 'Solicitação de remoção resolvida',
     message:
       full.resolution === 'removido'
-        ? `${full.targetName} teve a conta removida (suspensa) por decisão do Conselho.${
+        ? `${full.targetName} teve a conta ${purged ? 'apagada' : 'suspensa (exclusão pendente)'} por decisão do Conselho.${
             full.transferredDracmas > 0 ? ` ${formatDracmas(full.transferredDracmas)} foram repassados ao Pote Régio.` : ''
           }`
         : `A remoção de ${full.targetName} foi rejeitada pelo Conselho — a conta continua ativa.`,
