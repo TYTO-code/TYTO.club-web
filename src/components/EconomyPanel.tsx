@@ -3,6 +3,7 @@ import { Coins } from "lucide-react";
 import TransactionHistory from "../components/TransactionHistory";
 import { useTransactions } from "../hooks/useTransactions";
 import TransferPanel from "./dracmas/TransferPanel";
+import PotDonationPanel from "./dracmas/PotDonationPanel";
 import DracmaAmount from "./dracmas/DracmaAmount";
 
 interface EconomyPanelProps {
@@ -10,6 +11,9 @@ interface EconomyPanelProps {
   lastMonthlyFee?: string;
   userId: string;
   userName?: string;
+  /** Reino do membro. Com `allowPotDonation`, mostra "Doar ao Pote Régio". */
+  countryCode?: string | null;
+  allowPotDonation?: boolean;
 }
 
 export default function EconomyPanel({
@@ -17,6 +21,8 @@ export default function EconomyPanel({
   lastMonthlyFee,
   userId,
   userName,
+  countryCode,
+  allowPotDonation = false,
 }: EconomyPanelProps) {
   const { transactions, loading, error, refreshTransactions } = useTransactions();
 
