@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import CityPicker from '../map/CityPicker';
-import { createPolis, createPolisInNewCountry } from '../../services/polisService';
-import { auth } from '../../services/firebase';
+import { createPolis } from '../../services/polisService';
+import { createCountryWithFirstPolis } from '../../services/countryService';
 import { useCountryOptions } from '../../hooks/useCountryOptions';
 import { isValidCountryCode, newCountryMetropole, normalizeCountryCode } from '../../utils/countryRegistry';
 import type { City } from '../../utils/cities';
@@ -68,20 +68,20 @@ export default function PolisCreateForm({ isAdmin, fixedCountry, defaultCountry 
       if (!newLat.trim() || !newLng.trim() || Math.abs(lat) > 90 || Math.abs(lng) > 180 || Number.isNaN(lat) || Number.isNaN(lng)) {
         return showAlert('Informe latitude (-90 a 90) e longitude (-180 a 180) da cidade.', { type: 'warning' });
       }
-      const uid = auth.currentUser?.uid;
-      if (!uid) return showAlert('Entre na sua conta para criar a Polis.', { type: 'warning' });
       setCreating(true);
       try {
-        await createPolisInNewCountry({
+        const created = await createCountryWithFirstPolis({
           polisName: trimmed,
           countryCode: code,
-          countryName: newCountryName,
-          metropoleCountryCode: metropoleCountryCode!,
-          uid,
-          location: { cityName: newCityName, lat, lng },
+          countryName: newCountryName.trim(),
+          cityName: newCityName.trim(),
+          lat,
+          lng,
+          ...(isAdmin ? { metropoleCountryCode: metropoleCountryCode! } : {}),
         });
         setName(''); setNewCode(''); setNewCountryName(''); setNewCityName(''); setNewLat(''); setNewLng(''); setNewCountry(false);
-        showAlert(isAdmin ? 'País cadastrado como Colônia e Polis criada.' : 'País cadastrado como Colônia do seu reino e Polis criada.', { type: 'success' });
+        const metropoleLabel = COUNTRY_OPTIONS.find((option) => option.code === created.metropoleCountryCode)?.label ?? created.metropoleCountryCode;
+        showAlert(`${created.countryName} cadastrado como Colônia de ${metropoleLabel}, com a Polis ${trimmed}.`, { type: 'success' });
       } catch (error) {
         console.error('Erro ao cadastrar país e criar Polis:', error);
         showAlert(error instanceof Error && error.message ? error.message : 'Não foi possível cadastrar o país e criar a Polis.', { type: 'error' });
@@ -148,7 +148,7 @@ export default function PolisCreateForm({ isAdmin, fixedCountry, defaultCountry 
           <p className="sm:col-span-2 text-xs text-amber-300">
             O país será cadastrado agora como{' '}
             <strong>{isAdmin ? `Colônia de ${countryLabel}` : 'Colônia do seu reino'}</strong>, administrada pelo Conselho da Metrópole (Art. 2º e 3º de
-            Colônias e Metrópoles). A cidade não vem de uma lista: informe o nome e as coordenadas.
+            Colônias e Metrópoles). Só reino pleno é Metrópole: se o escolhido for Colônia, vale a Metrópole dele. A cidade não vem de uma lista: informe o nome e as coordenadas.
           </p>
           <input type="text" maxLength={2} placeholder="Código (ex.: AR)" aria-label="Código do país" value={newCode}
             onChange={(event) => setNewCode(event.target.value.toUpperCase())} disabled={creating} className={`${inputClass} font-mono uppercase`} />
