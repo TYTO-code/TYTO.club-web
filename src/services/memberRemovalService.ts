@@ -109,7 +109,8 @@ async function settleMemberRemoval(requestId: string, triggeredByUid?: string): 
     let transferredDracmas = 0;
     if (resolution === 'removido') {
       const targetRef = doc(db, 'users', request.targetUid);
-      const targetSnap = await transaction.get(targetRef);
+      const targetPublicRef = doc(db, 'public_users', request.targetUid);
+      const [targetSnap, targetPublicSnap] = await Promise.all([transaction.get(targetRef), transaction.get(targetPublicRef)]);
       const targetBalance = (targetSnap.data()?.dracmas as number | undefined) ?? 0;
 
       if (targetBalance > 0) {
@@ -131,7 +132,8 @@ async function settleMemberRemoval(requestId: string, triggeredByUid?: string): 
         );
       }
 
-      transaction.update(targetRef, {
+      // Conta já sem documento (apagada antes): só fecha a solicitação; a API conclui o resto.
+      if (targetSnap.exists()) transaction.update(targetRef, {
         suspended: true,
         suspendedAt: serverTimestamp(),
         suspendedReason: 'remocao_conselho',
@@ -140,6 +142,11 @@ async function settleMemberRemoval(requestId: string, triggeredByUid?: string): 
         dominatium: false,
         ...(transferredDracmas > 0 ? { dracmas: increment(-transferredDracmas) } : {}),
       });
+      // Espelho público acompanha o saldo (senão o auditor do Ledger acusa divergência enquanto a
+      // conta estiver só suspensa, antes da exclusão).
+      if (transferredDracmas > 0 && targetPublicSnap.exists()) {
+        transaction.update(targetPublicRef, { dracmas: increment(-transferredDracmas) });
+      }
     }
 
     transaction.update(ref, { status: 'resolved', resolution, resolvedAt: serverTimestamp() });

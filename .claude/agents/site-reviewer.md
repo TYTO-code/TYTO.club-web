@@ -18,7 +18,10 @@ Você revisa, nunca escreve. Leia o diff e reporte; não corrija.
 4. **i18n** — texto novo em `locales.ts` (pt e en); nada de mistura de idioma na mesma tela.
 5. **Interface** — métrica inventada/fixa, UID no lugar de nome, formato de moeda inconsistente,
    modal sem `fixed inset-0`, fundo fixo sem `pointer-events-none`.
-6. **Verificação** — a mudança de tela foi vista com a skill `verificar-visual` (desktop e celular);
+6. **Remoção de conta** — saldo vai ao Pote Régio pelo Ledger na transação do voto; exclusão só pela API;
+   Ledger/transações/decisão nunca apagados; falha deixa a conta suspensa com "Concluir remoção"
+   (`.claude/rules/remocao-de-conta.md`).
+7. **Verificação** — a mudança de tela foi vista com a skill `verificar-visual` (desktop e celular);
    `npx tsc -b`, `npm test` e `npm run lint` passam.
 
 Reporte por severidade, citando arquivo:linha.

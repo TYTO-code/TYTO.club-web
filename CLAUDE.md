@@ -70,7 +70,7 @@ A primeira seção de `/conselho` e de `/dominatium` é "Pendências" (`PendingV
 
 ### Remoção de conta (Rex propõe, Conselho decide)
 
-O Rex propõe em `MemberRemovalRequestPanel` (Dominatium), o Conselho vota em `MemberRemovalVotingPanel` (`src/services/memberRemovalService.ts`). Aprovada, a transação do voto suspende a conta e repassa o saldo ao Pote Régio pelo Ledger; em seguida o site chama `POST /api/member-removals/:id/purge` da `TYTO.club-API`, que **apaga de fato** login (Auth), `users`/`public_users` e dados pessoais e grava a lápide `deleted_accounts/{uid}` (as regras barram recriar o perfil). Ledger, transações e a decisão ficam (auditoria). Se a API falhar, a conta fica suspensa e `PendingPurgeList` mostra "Concluir remoção" (com simulação antes). Antes de 2026-11-22 a aprovação só suspendia; remoções antigas se limpam por esse botão ou pelo script `npm run limpar-contas-removidas` da API.
+O Rex propõe em `MemberRemovalRequestPanel` (Dominatium), o Conselho vota em `MemberRemovalVotingPanel` (`src/services/memberRemovalService.ts`). Aprovada, a transação do voto suspende a conta e repassa o saldo ao Pote Régio pelo Ledger; em seguida o site chama `POST /api/member-removals/:id/purge` da `TYTO.club-API`, que **apaga de fato** login (Auth), `users`/`public_users` e dados pessoais e grava a lápide `deleted_accounts/{uid}` (as regras barram recriar o perfil). Ledger, transações e a decisão ficam (auditoria). Se a API falhar, a conta fica suspensa e `PendingPurgeList` mostra "Concluir remoção" (com simulação antes). Antes de 2026-11-22 a aprovação só suspendia; remoções antigas se limpam por esse botão ou pelo script `npm run limpar-contas-removidas` da API. Fluxo, falhas e o que fica: `docs/REMOCAO_DE_CONTA.md`; invariantes em `.claude/rules/remocao-de-conta.md`.
 
 ### Leads (Mercúrio)
 
@@ -120,7 +120,7 @@ Dark "cyberpunk" theme used consistently across pages: near-black backgrounds (`
 
 ## Harness (`.claude/`)
 
-`rules/` (instruções por caminho: `escala-de-patentes`, `modais-e-layout`, `mapa-das-polis`), `agents/site-reviewer.md` e `agents/mapa-reviewer.md`, `skills/evoluir-mapa` (como evoluir o mapa), (revisor — use depois de mexer em constants, services, `firestore.rules` ou telas), `skills/verificar-visual` (sobe emuladores + Vite, entra com usuário de teste, captura desktop/celular e reporta erros — **use antes de dar uma tela por pronta**; scripts versionados em `scripts/`). Hooks: `gate-testes.sh` (`tsc -b` + `npm test` antes de commit/push; libera com aviso sem `node_modules`), `bloquear-segredos.py` (barra commit com segredo ou e-mail pessoal — o repositório pode ficar público; teste: `python3 .claude/hooks/test_bloquear_segredos.py`) e `require-skill-author.py`.
+`rules/` (instruções por caminho: `escala-de-patentes`, `modais-e-layout`, `mapa-das-polis`, `remocao-de-conta`), `agents/site-reviewer.md` e `agents/mapa-reviewer.md`, `skills/evoluir-mapa` (como evoluir o mapa), (revisor — use depois de mexer em constants, services, `firestore.rules` ou telas), `skills/verificar-visual` (sobe emuladores + Vite, entra com usuário de teste, captura desktop/celular e reporta erros — **use antes de dar uma tela por pronta**; scripts versionados em `scripts/`). Hooks: `gate-testes.sh` (`tsc -b` + `npm test` antes de commit/push; libera com aviso sem `node_modules`), `bloquear-segredos.py` (barra commit com segredo ou e-mail pessoal — o repositório pode ficar público; teste: `python3 .claude/hooks/test_bloquear_segredos.py`) e `require-skill-author.py`.
 
 ## Note on root-level docs
 
