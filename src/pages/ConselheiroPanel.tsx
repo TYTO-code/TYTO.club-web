@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Building2, ClipboardCheck, Inbox, Coins, Crown, Landmark, LayoutDashboard, Loader2, LogOut, Map, Megaphone, Scale, ShieldOff, Trophy, Users, Vote } from 'lucide-react';
 import PanelSections from '../components/PanelSections';
 import PendingVotesInbox from '../components/council/PendingVotesInbox';
@@ -329,19 +329,23 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
               content: (
                 <>
                   {territorySelector}
-                  <PolisManagementPanel key={activeCountryCode} countryCode={activeCountryCode} ownCountryCode={userData?.countryCode} isAdmin={userData?.admin === true} />
+                  {/* Uma chave só para o bloco: trocar de Colônia remonta os painéis. Chaves repetidas entre
+                      irmãos faziam o React duplicar os painéis a cada atualização. */}
+                  <Fragment key={activeCountryCode}>
+                  <PolisManagementPanel countryCode={activeCountryCode} ownCountryCode={userData?.countryCode} isAdmin={userData?.admin === true} />
                   {activeCountryCode && (
-                    <GuardaPretorianaPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} />
+                    <GuardaPretorianaPanel countryCode={activeCountryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} />
                   )}
                   {activeCountryCode && uid && (
-                    <PolisConflictPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
+                    <PolisConflictPanel countryCode={activeCountryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
                   )}
                   {activeCountryCode && uid && (
-                    <ProjectClosurePanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
+                    <ProjectClosurePanel countryCode={activeCountryCode} currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />
                   )}
                   {activeCountryCode && uid && (
-                    <ProjectLeaderChangePanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid} />
+                    <ProjectLeaderChangePanel countryCode={activeCountryCode} currentUid={uid} />
                   )}
+                  </Fragment>
                 </>
               ),
             },
@@ -355,10 +359,12 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                   {userData?.countryCode && (
                     <CompanyAnalysisPanel projects={analyzedProjects} loading={loadingProjects} externalDataAvailable={externalDataAvailable} polisList={polisList} />
                   )}
+                  <Fragment key={activeCountryCode}>
                   {activeCountryCode && (
-                    <FomentoRegioPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} isRex={isRex} />
+                    <FomentoRegioPanel countryCode={activeCountryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} isRex={isRex} />
                   )}
-                  {activeCountryCode && uid && <ReservaDinheiroRealPanel key={activeCountryCode} countryCode={activeCountryCode} currentUid={uid} />}
+                  {activeCountryCode && uid && <ReservaDinheiroRealPanel countryCode={activeCountryCode} currentUid={uid} />}
+                  </Fragment>
                 </>
               ),
             },
