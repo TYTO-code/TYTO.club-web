@@ -36,7 +36,7 @@ Invariantes:
 - **Privacidade:** nenhum dado individual (nome, foto, contato, saldo) no mapa público nem em pulso. Contagem
   vem agregada (`usePolisPresence`), nunca baixando perfis. A versão pública só com agregados e limite mínimo,
   aplicado **no servidor** (endpoint agregado na API), não no navegador. Ver §5 do documento.
-- **`src/data/landMask.ts` e `src/data/cities.ts` são gerados.** Não edite; refaça com
+- **`src/data/landMask.ts`, `src/data/cities.ts` e `src/data/worldCities.ts` são gerados** (o último por `scripts/gerar-cidades-mundo.mjs`, junto com a cópia do app). Não edite; refaça com
   `scripts/gerar-mascara-terrestre.mjs` / `scripts/gerar-cidades.mjs`. Ao incluir um país em `COUNTRY_OPTIONS`,
   inclua-o em `gerar-cidades.mjs` (o teste `cities.test.ts` falha se faltar). Crédito GeoNames (CC BY 4.0) fica
   visível no seletor de cidade.
