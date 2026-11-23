@@ -1,6 +1,6 @@
 import { API_URL } from './api';
 import { auth } from './firebase';
-import type { ClickUpImportLink, ClickUpImportPreview, ClickUpRefKind, GerentePanel } from '../types/gerente';
+import type { ClickUpImportLink, ClickUpImportPreview, ClickUpRefKind, GerenteClickUpTasks, GerentePanel } from '../types/gerente';
 
 /*
  * Painel do gerente dos projetos (`/gerente`). Tudo vem da TYTO.club-API (`/api/gerente`), que lê
@@ -103,4 +103,10 @@ export async function connectRegisteredProjects(aplicar: boolean): Promise<{ sim
     body: { aplicar },
   });
   return data ?? { simulacao: aplicar, itens: [] };
+}
+
+/** Tasks do ClickUp conectado ao projeto (a API lê na hora, com cache de 90 s). Não grava nada. */
+export async function getProjectClickUpTasks(projectId: string): Promise<GerenteClickUpTasks> {
+  const data = await request<GerenteClickUpTasks>(`/projetos/${encodeURIComponent(projectId)}/clickup/tasks`);
+  return data ?? { conectado: false, escopo: null, total: 0, abertas: 0, tasks: [] };
 }
