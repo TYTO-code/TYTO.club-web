@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { TranslationType } from '../../config/locales';
 import { applyClickUpImport, previewClickUpImport } from '../../services/gerenteService';
 import type { ClickUpImportPreview } from '../../types/gerente';
+import ClickUpTasks from './ClickUpTasks';
 import { availableMembers, initialChoices, isChoosable, toLinks, type ImportChoices } from '../../utils/clickupImport';
 
 type G = TranslationType['gerente'];
@@ -194,6 +195,7 @@ export default function ClickUpImport({
       {result && (
         <div className="space-y-2">
           <p role="status" className="text-xs text-emerald-300">{g.importApplied} {result}</p>
+          <ClickUpTasks projectId={projectId} g={g} />
           <button
             type="button"
             onClick={() => void onDone()}

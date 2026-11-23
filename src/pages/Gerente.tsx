@@ -10,6 +10,7 @@ import { EMPTY_FILTERS, filterPanel, formatDate, panelAsText, realmOptions, type
 import type { TranslationType } from '../config/locales';
 import ClickUpImport from '../components/gerente/ClickUpImport';
 import BulkConnect from '../components/gerente/BulkConnect';
+import ClickUpTasks from '../components/gerente/ClickUpTasks';
 
 /*
  * Painel do gerente dos projetos. A API (`GET /api/gerente/painel`) já manda só o que o cargo de
@@ -68,6 +69,7 @@ function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; 
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
+  const [showTasks, setShowTasks] = useState(false);
 
   if (card.clickup === undefined) return null;
 
@@ -98,22 +100,34 @@ function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; 
     <div className="border-t border-white/10 pt-3 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[10px] font-black uppercase tracking-widest text-violet-300">{g.clickupTitle}</p>
-        {card.podeEditarClickup && !editing && !importing && (
+        {!editing && !importing && (
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => setImporting(true)}
-              className="text-[10px] font-black uppercase tracking-widest text-violet-300 hover:text-violet-200"
+              onClick={() => setShowTasks((v) => !v)}
+              aria-expanded={showTasks}
+              className="text-[10px] font-black uppercase tracking-widest text-cyan-300 hover:text-cyan-200"
             >
-              {g.importButton}
+              {showTasks ? g.tasksHide : g.tasksButton}
             </button>
-            <button
-              type="button"
-              onClick={startEdit}
-              className="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-violet-300"
-            >
-              {ref ? g.clickupEdit : g.clickupAdd}
-            </button>
+            {card.podeEditarClickup && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setImporting(true)}
+                  className="text-[10px] font-black uppercase tracking-widest text-violet-300 hover:text-violet-200"
+                >
+                  {g.importButton}
+                </button>
+                <button
+                  type="button"
+                  onClick={startEdit}
+                  className="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-violet-300"
+                >
+                  {ref ? g.clickupEdit : g.clickupAdd}
+                </button>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -125,6 +139,7 @@ function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; 
           onDone={async () => {
             await onChanged();
             setImporting(false);
+            setShowTasks(true);
           }}
         />
       )}
@@ -203,6 +218,7 @@ function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; 
           </div>
         </form>
       )}
+      {showTasks && !editing && !importing && <ClickUpTasks projectId={card.projectId} g={g} />}
       {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
     </div>
   );

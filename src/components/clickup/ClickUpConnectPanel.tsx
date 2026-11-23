@@ -7,7 +7,7 @@ import {
   startClickUpOAuth,
   type ClickUpConnectSuggestion,
 } from "../../services/clickupService";
-import { prefillFromSuggestion, suggestionNotice } from "../../utils/clickupConnect";
+import { connectTarget, prefillFromSuggestion, suggestionNotice } from "../../utils/clickupConnect";
 import { useAlertModal } from "../AlertModalProvider";
 
 interface Props {
@@ -88,7 +88,7 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, scop
 
   useOAuthRedirectResult((result: OAuthRedirectResult) => {
     if (result.ok) {
-      showAlert("Projeto conectado ao ClickUp. O webhook da lista foi registrado.", { type: "success" });
+      showAlert("Projeto conectado ao ClickUp. Todas as tasks do nível do link ficam disponíveis para as missões.", { type: "success" });
       setEditing(false);
     } else {
       showAlert(result.message || "Não foi possível concluir a conexão com o ClickUp.", { type: "error" });
@@ -97,13 +97,13 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, scop
 
   async function connectWithOAuth() {
     if (!list.trim()) {
-      showAlert("Informe o ID da lista do ClickUp antes de conectar.", { type: "warning" });
+      showAlert("Cole o link do ClickUp do projeto (ou o ID da lista) antes de conectar.", { type: "warning" });
       return;
     }
     setBusy(true);
     try {
       const { authorizeUrl } = await startClickUpOAuth(projectId, {
-        listId: list.trim(),
+        ...connectTarget(list),
         ...(workspace.trim() ? { workspaceId: workspace.trim() } : {}),
       });
       // Navegação de página de verdade — precisa ser o navegador indo até o ClickUp, não um fetch.
@@ -120,12 +120,12 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, scop
     try {
       await connectClickUp(projectId, {
         token: token.trim(),
-        listId: list.trim(),
+        ...connectTarget(list),
         ...(workspace.trim() ? { workspaceId: workspace.trim() } : {}),
       });
       setToken("");
       setEditing(false);
-      showAlert("Projeto conectado ao ClickUp. O webhook da lista foi registrado.", { type: "success" });
+      showAlert("Projeto conectado ao ClickUp. Todas as tasks do nível do link ficam disponíveis para as missões.", { type: "success" });
     } catch (error) {
       showAlert(error instanceof Error ? error.message : "Erro ao conectar.", { type: "error" });
     } finally {
@@ -134,7 +134,7 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, scop
   }
 
   async function disconnect() {
-    const confirmed = await showConfirm("Desconectar o projeto do ClickUp? O webhook da lista será removido.", {
+    const confirmed = await showConfirm("Desconectar o projeto do ClickUp? O webhook do projeto será removido.", {
       tone: "danger",
     });
     if (!confirmed) return;
@@ -168,7 +168,7 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, scop
             onClick={() => setEditing(true)}
             className="px-3 py-1.5 text-xs font-bold rounded-lg border border-white/10 text-slate-300 hover:text-white"
           >
-            Trocar token ou lista
+            Trocar token ou link
           </button>
           <button
             type="button"
@@ -188,10 +188,11 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, scop
           )}
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] uppercase font-bold text-slate-400">ID da lista</span>
+              <span className="text-[10px] uppercase font-bold text-slate-400">Link do ClickUp ou ID da lista</span>
               <input
                 required
                 value={list}
+                placeholder="https://app.clickup.com/…"
                 onChange={(event) => setList(event.target.value)}
                 disabled={busy}
                 className={inputClass}

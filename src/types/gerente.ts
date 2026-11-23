@@ -133,3 +133,20 @@ export interface GerentePanel {
   minhasTasks: GerenteMyTask[];
   semVinculo: GerenteUnlinked[];
 }
+
+/** `GET /api/gerente/projetos/:id/clickup/tasks`: tasks do escopo conectado, só leitura. */
+export interface GerenteClickUpTask {
+  id: string;
+  name: string;
+  url: string;
+  status: string;
+  concluida: boolean;
+}
+
+export interface GerenteClickUpTasks {
+  conectado: boolean;
+  escopo: { kind: ClickUpRefKind; id: string } | null;
+  total: number;
+  abertas: number;
+  tasks: GerenteClickUpTask[];
+}
