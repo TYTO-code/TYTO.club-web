@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import CityPicker from '../map/CityPicker';
+import WorldCitySearch from '../map/WorldCitySearch';
 import { createPolis } from '../../services/polisService';
 import { createCountryWithFirstPolis } from '../../services/countryService';
 import { useCountryOptions } from '../../hooks/useCountryOptions';
 import { isValidCountryCode, newCountryMetropole, normalizeCountryCode } from '../../utils/countryRegistry';
 import type { City } from '../../utils/cities';
+import type { WorldCity } from '../../utils/worldCities';
 import { useAlertModal } from '../AlertModalProvider';
 
 interface PolisCreateFormProps {
@@ -46,6 +48,17 @@ export default function PolisCreateForm({ isAdmin, fixedCountry, defaultCountry 
   // Admin também cadastra: o reino escolhido na lista vira a Metrópole da Colônia.
   const metropoleCountryCode = newCountryMetropole({ isAdmin, foundingCountryCode, fixedCountry, selectedCountry: country });
   const canFoundCountry = !!metropoleCountryCode;
+  const registeredCodes = useMemo(() => COUNTRY_OPTIONS.map((option) => option.code), [COUNTRY_OPTIONS]);
+
+  // Escolher a cidade na busca preenche o resto; os campos continuam editáveis.
+  const pickWorldCity = (picked: WorldCity) => {
+    setNewCode(picked.countryCode);
+    setNewCountryName(picked.countryName);
+    setNewCityName(picked.name);
+    setNewLat(String(picked.lat));
+    setNewLng(String(picked.lng));
+    if (!name.trim() || name.trim() === newCityName.trim()) setName(picked.name);
+  };
 
   const effectiveCountry = isAdmin ? country : (fixedCountry ?? country);
   const countryLabel = COUNTRY_OPTIONS.find((option) => option.code === effectiveCountry)?.label ?? effectiveCountry;
@@ -148,8 +161,9 @@ export default function PolisCreateForm({ isAdmin, fixedCountry, defaultCountry 
           <p className="sm:col-span-2 text-xs text-amber-300">
             O país será cadastrado agora como{' '}
             <strong>{isAdmin ? `Colônia de ${countryLabel}` : 'Colônia do seu reino'}</strong>, administrada pelo Conselho da Metrópole (Art. 2º e 3º de
-            Colônias e Metrópoles). Só reino pleno é Metrópole: se o escolhido for Colônia, vale a Metrópole dele. A cidade não vem de uma lista: informe o nome e as coordenadas.
+            Colônias e Metrópoles). Só reino pleno é Metrópole: se o escolhido for Colônia, vale a Metrópole dele. Busque a cidade para preencher país e coordenadas, ou digite à mão.
           </p>
+          <WorldCitySearch excludeCountries={registeredCodes} onPick={pickWorldCity} disabled={creating} />
           <input type="text" maxLength={2} placeholder="Código (ex.: AR)" aria-label="Código do país" value={newCode}
             onChange={(event) => setNewCode(event.target.value.toUpperCase())} disabled={creating} className={`${inputClass} font-mono uppercase`} />
           <input type="text" maxLength={60} placeholder="Nome do país (ex.: Argentina)" aria-label="Nome do país" value={newCountryName}
@@ -182,7 +196,7 @@ export default function PolisCreateForm({ isAdmin, fixedCountry, defaultCountry 
           value={name}
           onChange={(event) => setName(event.target.value)}
           disabled={creating}
-          className={`${inputClass} flex-1`}
+          className={`${inputClass} w-full sm:flex-1`}
         />
         <button
           type="submit"
