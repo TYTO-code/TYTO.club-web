@@ -243,7 +243,7 @@ export default function Dashboard({ userData }: DashboardProps) {
               <div>
                 <p className="text-sm font-bold text-white">Carteira de Dracmas</p>
                 <p className="text-xs text-slate-500">
-                  Saldo: <span className="neon-text-magenta font-mono font-bold">{formatDracmas(userData?.dracmas ?? 0)}</span>
+                  Saldo: <span className="neon-text-magenta font-dracma font-bold">{formatDracmas(userData?.dracmas ?? 0)}</span>
                   {' '}· extrato, propensão futura e crédito nacional
                 </p>
               </div>

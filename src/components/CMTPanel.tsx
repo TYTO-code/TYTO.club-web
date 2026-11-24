@@ -315,7 +315,7 @@ export default function CMTPanel() {
                       <td className="py-2 pr-4 text-slate-200 font-bold">
                         {COUNTRY_OPTIONS.find((option) => option.code === entry.countryCode)?.label ?? entry.countryCode}
                       </td>
-                      <td className="py-2 pr-4 font-mono text-emerald-400">{formatDracmas(entry.potBalance)}</td>
+                      <td className="py-2 pr-4 font-dracma text-emerald-400">{formatDracmas(entry.potBalance)}</td>
                       <td className="py-2 pr-4 font-mono text-slate-300">{entry.potSharePercent.toFixed(1)}%</td>
                       <td className="py-2 pr-4 font-mono text-slate-400">
                         {entry.memberSharePercent.toFixed(1)}%
@@ -654,7 +654,7 @@ export default function CMTPanel() {
             </div>
             <div className="p-3 cmd-card">
               <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Reconstruído do Ledger</p>
-              <p className="font-mono text-cyan-400 font-bold">{formatDracmas(reconcileResult.reconstructedBalance)}</p>
+              <p className="font-dracma text-cyan-400 font-bold">{formatDracmas(reconcileResult.reconstructedBalance)}</p>
             </div>
             <div className="p-3 cmd-card">
               <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">
@@ -703,7 +703,7 @@ export default function CMTPanel() {
                     </td>
                     <td className="py-2 pr-4 font-mono text-slate-300">{formatLedgerParty(entry.origin)}</td>
                     <td className="py-2 pr-4 font-mono text-slate-300">{formatLedgerParty(entry.destination)}</td>
-                    <td className="py-2 pr-4 font-mono text-white font-bold">{formatDracmas(entry.amount)}</td>
+                    <td className="py-2 pr-4 font-dracma text-white font-bold">{formatDracmas(entry.amount)}</td>
                     <td className="py-2 pr-4 text-slate-400 max-w-xs truncate" title={entry.reason}>{entry.reason}</td>
                   </tr>
                 ))}

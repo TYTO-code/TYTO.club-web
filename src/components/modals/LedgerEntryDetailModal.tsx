@@ -118,7 +118,7 @@ export default function LedgerEntryDetailModal({ transactionId, onClose }: Ledge
               </div>
               <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Valor</p>
-                <p className="font-bold text-emerald-400 font-mono">{formatDracmas(entry.amount)}</p>
+                <p className="font-bold text-emerald-400 font-dracma">{formatDracmas(entry.amount)}</p>
               </div>
               <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Origem</p>

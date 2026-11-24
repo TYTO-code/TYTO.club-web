@@ -48,7 +48,7 @@ export default function GlobalMintFeed({ myCountryCode, onOpenDispute, onAuditLe
                   <p className="text-xs text-slate-500 truncate max-w-md">{entry.reason}</p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  <span className="font-mono font-bold text-emerald-400">{formatDracmas(entry.amount)}</span>
+                  <span className="font-dracma font-bold text-emerald-400">{formatDracmas(entry.amount)}</span>
                   <button
                     type="button"
                     onClick={() => onAuditLedger(entry.transactionId)}

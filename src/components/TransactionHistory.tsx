@@ -81,7 +81,7 @@ export default function TransactionHistory({ transactions, currentUserId, loadin
                     )}
                   </div>
                   <span
-                    className={`shrink-0 font-mono text-sm font-bold tabular-nums ${incoming ? 'text-emerald-400' : 'text-rose-400'}`}
+                    className={`shrink-0 font-dracma text-sm font-bold tabular-nums ${incoming ? 'text-emerald-400' : 'text-rose-400'}`}
                     aria-label={`${incoming ? 'Entrada' : 'Saída'} de ${transaction.amount} dracmas`}
                   >
                     {transactionAmountLabel(transaction, currentUserId)}

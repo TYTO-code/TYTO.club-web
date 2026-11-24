@@ -112,7 +112,7 @@ export default function PolisBudgetApprovalQueue({ approverUid }: PolisBudgetApp
                   <p className="text-sm font-bold text-white">{request.polisName}</p>
                   <p className="text-xs text-slate-400">Proponente: {request.proposedByName}</p>
                 </div>
-                <p className="font-mono font-black text-emerald-400 shrink-0">{formatDracmas(request.amount)}</p>
+                <p className="font-dracma font-black text-emerald-400 shrink-0">{formatDracmas(request.amount)}</p>
               </div>
 
               <p className="text-xs text-slate-300 italic mb-3">"{request.justification}"</p>

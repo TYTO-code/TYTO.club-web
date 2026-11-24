@@ -203,7 +203,7 @@ export default function ActiveContracts({
                           •
                         </span>
 
-                        <span className="text-xs text-yellow-500 font-black">
+                        <span className="text-xs text-yellow-500 font-black font-dracma">
                           {contract.rewardDracmas} Ð
                         </span>
                       </div>
