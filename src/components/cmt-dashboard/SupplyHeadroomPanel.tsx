@@ -93,7 +93,7 @@ export default function SupplyHeadroomPanel({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
         <div>
           <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Capacidade de Emissão (Headroom)</p>
-          <p className="text-4xl font-black text-emerald-400 font-mono">{formatDracmas(headroom)}</p>
+          <p className="text-4xl font-black text-emerald-400 font-dracma">{formatDracmas(headroom)}</p>
           <p className="text-xs text-slate-500 font-mono mt-1">
             {(headroomRatio * 100).toFixed(1)}% do teto ainda disponível · {supply.totalIssued.toLocaleString('pt-BR')} / {formatDracmas(supply.cap)} emitidos
           </p>
@@ -110,7 +110,7 @@ export default function SupplyHeadroomPanel({
                   <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: bucket.color }} />
                   {bucket.name}
                 </span>
-                <span className="font-mono text-xs font-bold text-white">{formatDracmas(bucket.value)}</span>
+                <span className="font-dracma text-xs font-bold text-white">{formatDracmas(bucket.value)}</span>
               </button>
             ))}
           </div>

@@ -269,7 +269,7 @@ export default function ProjectDashboardTabs({
                       <span className="text-slate-200 font-bold">{lead.name || 'Agente Anonimizado'}</span>
                     </div>
                     <div className="text-right">
-                      <p className="text-amber-400 font-bold">{lead.dracmas || 0} DRAC</p>
+                      <p className="text-amber-400 font-bold font-dracma">{lead.dracmas || 0} DRAC</p>
                       <span className="text-[9px] text-slate-500 uppercase">{lead.tier || 'Operador'}</span>
                     </div>
                   </div>

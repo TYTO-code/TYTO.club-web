@@ -31,6 +31,8 @@ export interface ThemeFontTokens {
   sans: string;
   heading: string;
   mono: string;
+  /** Valores em Dracmas (saldo, Ð, Pote, extrato): fonte display com algarismos de largura fixa. */
+  dracma: string;
 }
 
 /** Textura/padrão de fundo do tema — `backgroundImage: 'none'` pra um tema sem padrão. */
@@ -60,6 +62,8 @@ const SANS_STACK =
   "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 const MONO_STACK =
   "'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace";
+/** Oxanium: futurista, algarismos já de largura fixa e com o glifo Ð (Orbitron não tem). */
+const DRACMA_STACK = "'Oxanium', " + MONO_STACK;
 
 const NO_PATTERN: ThemePatternTokens = {
   backgroundImage: 'none',
@@ -96,6 +100,7 @@ const COMMAND: ThemeDefinition = {
     sans: SANS_STACK,
     heading: "'Chakra Petch', " + SANS_STACK,
     mono: MONO_STACK,
+    dracma: DRACMA_STACK,
   },
   pattern: NO_PATTERN,
 };
@@ -131,6 +136,7 @@ const CYBERPUNK: ThemeDefinition = {
     sans: SANS_STACK,
     heading: SANS_STACK,
     mono: MONO_STACK,
+    dracma: DRACMA_STACK,
   },
   pattern: NO_PATTERN,
 };
@@ -173,6 +179,7 @@ const HALFTONE_DOTS: ThemeDefinition = {
     sans: SANS_STACK,
     heading: SANS_STACK,
     mono: MONO_STACK,
+    dracma: DRACMA_STACK,
   },
   pattern: {
     backgroundImage: 'radial-gradient(rgb(255 255 255 / 1) 1.5px, transparent 1.5px)',
@@ -216,6 +223,8 @@ const MEDIEVAL: ThemeDefinition = {
     sans: SANS_STACK,
     heading: "'Cinzel', Georgia, 'Times New Roman', serif",
     mono: MONO_STACK,
+    // No salão do castelo o valor vira moeda cunhada, não painel de nave.
+    dracma: "'Cinzel', Georgia, 'Times New Roman', serif",
   },
   pattern: {
     backgroundImage:
@@ -250,6 +259,7 @@ const SPACE: ThemeDefinition = {
     sans: SANS_STACK,
     heading: SANS_STACK,
     mono: MONO_STACK,
+    dracma: DRACMA_STACK,
   },
   pattern: {
     backgroundImage: "url('/grid.svg')",

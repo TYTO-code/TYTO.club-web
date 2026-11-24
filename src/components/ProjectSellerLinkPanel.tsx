@@ -279,7 +279,7 @@ export default function ProjectSellerLinkPanel({ sellerUid, sellerName }: Projec
                     <p className="text-[10px] text-slate-500 uppercase tracking-wider truncate">{sale.projectTitle}</p>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
-                    <span className="text-sm font-mono text-emerald-400">+{sale.rewardDracmas} Ð</span>
+                    <span className="text-sm font-dracma text-emerald-400">+{sale.rewardDracmas} Ð</span>
                     <span className={`rounded-full border px-2 py-1 text-[10px] font-mono uppercase ${SALE_STATUS_CLASSES[sale.status]}`}>
                       {SALE_STATUS_LABELS[sale.status]}
                     </span>

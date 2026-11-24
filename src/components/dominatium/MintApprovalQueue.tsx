@@ -103,7 +103,7 @@ export default function MintApprovalQueue({ countryCode, representativeUid, pot,
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="font-mono font-black text-emerald-400">{formatDracmas(request.rewardDracmas)}</p>
+                    <p className="font-dracma font-black text-emerald-400">{formatDracmas(request.rewardDracmas)}</p>
                     {!isMarketplacePurchase && (
                       <p className="font-mono text-xs text-cyan-400">+{request.rewardXp.toLocaleString('pt-BR')} XP</p>
                     )}

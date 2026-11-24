@@ -40,6 +40,8 @@ export default {
         heading: ['"Chakra Petch"', "sans-serif"],
         body: ['"Hanken Grotesk"', "sans-serif"],
         mono: 'var(--font-mono)',
+        // Dracmas: fonte do tema (Oxanium; Cinzel no Medieval) com algarismos tabulares.
+        dracma: ['var(--font-dracma)', { fontFeatureSettings: '"tnum", "lnum"' }],
       },
       keyframes: {
         "hero-rise": {

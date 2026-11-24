@@ -28,13 +28,13 @@ interface DracmaAmountProps {
 }
 
 /**
- * O valor em Dracmas, sempre igual: número em fonte mono com algarismos de largura fixa (colunas
+ * O valor em Dracmas, sempre igual: número na fonte de Dracmas do tema (Oxanium; Cinzel no Medieval) com algarismos de largura fixa (colunas
  * alinhadas no extrato), milhar em pt-BR e o símbolo Ð. Saldo negativo vira vermelho sozinho.
  */
 export default function DracmaAmount({ value, tone = 'neutral', size = 'md', sign = false, className = '' }: DracmaAmountProps) {
   const effective: Tone = value < 0 && tone === 'neutral' ? 'loss' : tone;
   return (
-    <span className={`font-mono font-bold tabular-nums whitespace-nowrap ${SIZE[size]} ${TONE[effective]} ${className}`}>
+    <span className={`font-dracma font-bold tabular-nums whitespace-nowrap ${SIZE[size]} ${TONE[effective]} ${className}`}>
       {formatDracmas(value, { sign })}
     </span>
   );
