@@ -4,7 +4,7 @@ import { useOpenTribunoRemovals } from '../../hooks/useTribunoRemovals';
 import { proposeTribunoRemoval, resolveTribunoRemovalIfDue, voteTribunoRemoval } from '../../services/tribunoRemovalService';
 import { getPublicUsers } from '../../services/userService';
 import type { Polis } from '../../types/polis';
-import type { TribunoRemovalBallot, TribunoRemovalGround } from '../../types/tribunoRemoval';
+import type { TribunoRemovalBallot } from '../../types/tribunoRemoval';
 import { isValidRemovalReason, TRIBUNO_REMOVAL_GROUND_LABELS, tribunoRemovalSummary } from '../../utils/tribunoRemoval';
 import { useAlertModal } from '../AlertModalProvider';
 
@@ -17,16 +17,18 @@ function toMillis(value: unknown): number | null {
 
 interface TribunoRemovalPanelProps {
   countryCode: string;
+  /** Reino do Conselheiro: as votações em que ele decide (inclusive de Colônias) aparecem sempre. */
+  ownCountryCode?: string | null;
   currentUid: string;
   polisList: Polis[];
 }
 
 interface Draft {
   reason: string;
-  ground: TribunoRemovalGround;
 }
 
-const EMPTY_DRAFT: Draft = { reason: '', ground: 'destituicao' };
+const EMPTY_DRAFT: Draft = { reason: '' };
+const MINUTE = 60_000;
 
 const BALLOT_BUTTONS: Array<{ ballot: TribunoRemovalBallot; label: string; className: string }> = [
   { ballot: 'remover', label: 'Remover', className: 'bg-rose-600 hover:bg-rose-500 text-white' },
@@ -40,9 +42,21 @@ const BALLOT_BUTTONS: Array<{ ballot: TribunoRemovalBallot; label: string; class
  * em cédula secreta por até 7 dias e mais de 50% decide; empate mantém. Tira só o cargo, nunca o
  * membro. Tudo é validado e aplicado pela API; aqui só pedimos e mostramos.
  */
-export default function TribunoRemovalPanel({ countryCode, currentUid, polisList }: TribunoRemovalPanelProps) {
+export default function TribunoRemovalPanel({ countryCode, ownCountryCode, currentUid, polisList }: TribunoRemovalPanelProps) {
   const { showAlert, showConfirm } = useAlertModal();
-  const { removals, loading } = useOpenTribunoRemovals({ countryCode });
+  const territory = useOpenTribunoRemovals({ countryCode });
+  const mine = useOpenTribunoRemovals({ realm: ownCountryCode ?? null });
+  const loading = territory.loading || mine.loading;
+  const removals = useMemo(() => {
+    const byId = new Map([...territory.removals, ...mine.removals].map((removal) => [removal.id, removal]));
+    return [...byId.values()];
+  }, [territory.removals, mine.removals]);
+  // Relógio de minuto: votação que vence com o painel aberto é apurada e some sem recarregar.
+  const [minute, setMinute] = useState(() => Math.floor(Date.now() / MINUTE));
+  useEffect(() => {
+    const interval = setInterval(() => setMinute(Math.floor(Date.now() / MINUTE)), MINUTE);
+    return () => clearInterval(interval);
+  }, []);
   const [names, setNames] = useState<Record<string, string>>({});
   const [openFormId, setOpenFormId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
@@ -55,16 +69,16 @@ export default function TribunoRemovalPanel({ countryCode, currentUid, polisList
       .catch((error) => console.error('Erro ao carregar nomes dos Tribunos:', error));
   }, []);
 
-  // Votações vencidas são apuradas pela API ao abrir o painel (lado com mais votos; empate mantém).
+  // Votações vencidas: a API apura sozinha a cada 15 min; o painel adianta ao abrir e a cada minuto.
   useEffect(() => {
     removals.forEach((removal) => {
       const closesAtMs = toMillis(removal.closesAt);
-      if (closesAtMs && Date.now() >= closesAtMs) {
+      if (closesAtMs && minute * MINUTE >= closesAtMs) {
         resolveTribunoRemovalIfDue(removal.id).catch((error) => console.error('Erro ao apurar votação vencida:', error));
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [removals.map((removal) => removal.id).join(',')]);
+  }, [removals.map((removal) => removal.id).join(','), minute]);
 
   const withTribuno = useMemo(
     () =>
@@ -82,7 +96,7 @@ export default function TribunoRemovalPanel({ countryCode, currentUid, polisList
     }
     setSubmitting(true);
     try {
-      const result = await proposeTribunoRemoval({ polisId: polis.id, reason: draft.reason.trim(), ground: draft.ground });
+      const result = await proposeTribunoRemoval({ polisId: polis.id, reason: draft.reason.trim(), ground: 'destituicao' });
       setOpenFormId(null);
       setDraft(EMPTY_DRAFT);
       showAlert(`Votação aberta para ${result.voters} Conselheiro(s). O Tribuno foi avisado.`, { type: 'success' });
@@ -128,8 +142,8 @@ export default function TribunoRemovalPanel({ countryCode, currentUid, polisList
       </h4>
       <p className="text-xs text-slate-500 mb-4">
         Qualquer Conselheiro do reino propõe, com justificativa. O Tribuno é avisado e o Conselho vota em cédula
-        secreta (remover, manter ou abster) por até 7 dias. Mais da metade num lado decide na hora; no prazo vence
-        o lado com mais votos e empate mantém o Tribuno. Sai só o cargo: o membro continua na TYTO, com patente e
+        secreta (remover, manter ou abster) por até 7 dias. Mais da metade num lado decide na hora; no prazo, ou quando
+        todos votarem, vence o lado com mais votos e empate mantém o Tribuno. Só o resultado é publicado, nunca a contagem. Sai só o cargo: o membro continua na TYTO, com patente e
         Dracmas.
       </p>
 
@@ -142,6 +156,8 @@ export default function TribunoRemovalPanel({ countryCode, currentUid, polisList
               <p className="text-[10px] uppercase font-bold tracking-widest text-rose-400">Votações abertas</p>
               {removals.map((removal) => {
                 const summary = tribunoRemovalSummary(removal, currentUid);
+                const closesAtMs = toMillis(removal.closesAt);
+                const expired = closesAtMs !== null && minute * MINUTE >= closesAtMs;
                 return (
                   <div key={removal.id} className="p-4 cmd-card flex flex-col gap-2">
                     <p className="text-sm font-bold text-white">
@@ -155,7 +171,9 @@ export default function TribunoRemovalPanel({ countryCode, currentUid, polisList
                     <p className="text-[10px] uppercase font-bold text-slate-400">
                       {summary.voted} de {summary.total} votaram · decide com {summary.majority} no mesmo lado
                     </p>
-                    {summary.isTarget ? (
+                    {expired ? (
+                      <p className="text-[11px] text-slate-500 font-mono">Prazo encerrado. Apurando o resultado...</p>
+                    ) : summary.isTarget ? (
                       <p className="text-[11px] text-slate-500 font-mono">Você é o Tribuno desta votação e não vota sobre si.</p>
                     ) : !summary.isEligible ? (
                       <p className="text-[11px] text-slate-500 font-mono">Você não integra o roster votante desta votação.</p>
@@ -213,19 +231,11 @@ export default function TribunoRemovalPanel({ countryCode, currentUid, polisList
                     </button>
                   ) : (
                     <div className="flex flex-col gap-3 mt-3">
-                      <label className="flex flex-col gap-1.5">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Fundamento</span>
-                        <select
-                          value={draft.ground}
-                          disabled={submitting}
-                          onChange={(e) => setDraft((prev) => ({ ...prev, ground: e.target.value as TribunoRemovalGround }))}
-                          className="bg-black/50 border border-white/10 rounded-lg text-sm text-white px-3 py-2 outline-none"
-                        >
-                          {(Object.keys(TRIBUNO_REMOVAL_GROUND_LABELS) as TribunoRemovalGround[]).map((ground) => (
-                            <option key={ground} value={ground}>{TRIBUNO_REMOVAL_GROUND_LABELS[ground]}</option>
-                          ))}
-                        </select>
-                      </label>
+                      {ownCountryCode !== countryCode && (
+                        <p className="text-[11px] text-amber-300/80">
+                          Esta Pólis é de outro país. Seu Conselho só decide aqui se for a Metrópole de uma Colônia sem Conselho próprio; senão a API recusa.
+                        </p>
+                      )}
                       <textarea
                         placeholder="Justificativa por escrito (vai para todos os Conselheiros e para o Tribuno)"
                         value={draft.reason}

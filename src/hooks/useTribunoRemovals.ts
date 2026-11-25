@@ -5,11 +5,12 @@ import type { TribunoRemoval } from '../types/tribunoRemoval';
 
 /**
  * Votações de destituição de Tribuno em aberto (`tribuno_removals`, gravadas só pela API), filtradas
- * pelo país da Pólis (painel do Conselho) ou por uma Pólis (painel do próprio Tribuno).
+ * pelo país da Pólis, pelo reino que decide (`realm`: a Metrópole vota pelas Colônias sem Conselho) ou
+ * por uma Pólis (painel do próprio Tribuno).
  */
-export function useOpenTribunoRemovals(filter: { countryCode?: string | null; polisId?: string | null }) {
-  const field = filter.polisId ? 'polisId' : 'countryCode';
-  const value = filter.polisId ?? filter.countryCode ?? null;
+export function useOpenTribunoRemovals(filter: { countryCode?: string | null; polisId?: string | null; realm?: string | null }) {
+  const field = filter.polisId ? 'polisId' : filter.realm ? 'realm' : 'countryCode';
+  const value = filter.polisId ?? filter.realm ?? filter.countryCode ?? null;
   const key = value ? `${field}:${value}` : null;
   // Guarda de qual filtro veio o resultado: trocar de reino mostra "carregando" sem setState no efeito.
   const [state, setState] = useState<{ key: string | null; removals: TribunoRemoval[] }>({ key: null, removals: [] });

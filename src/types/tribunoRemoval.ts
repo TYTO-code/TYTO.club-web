@@ -1,7 +1,7 @@
 /**
  * Destituição (ou não-renovação) do Tribuno pelo Conselho — `docs/TRIBUNO.md`, "Processo de
  * destituição". Espelha `tribuno_removals` da TYTO.club-API, que é quem grava. A cédula é secreta:
- * o documento só diz QUEM já votou (`votedUids`); a contagem (`tally`) só aparece depois de decidida.
+ * o documento só diz QUEM já votou (`votedUids`) e o resultado; a contagem nunca é publicada.
  */
 export type TribunoRemovalBallot = 'remover' | 'manter' | 'abster';
 export type TribunoRemovalGround = 'destituicao' | 'nao_renovacao';
@@ -26,6 +26,5 @@ export interface TribunoRemoval {
   proposedByName: string;
   createdAt?: unknown;
   closesAt?: unknown;
-  tally?: { remover: number; manter: number; abster: number };
   staleReason?: string;
 }

@@ -1,4 +1,4 @@
-import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { addDoc, collection, deleteField, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { openMandate } from './mandateService';
 import { isValidCoordinate } from '../utils/cities';
@@ -56,7 +56,8 @@ export async function assignTribuno(
   origin: MandateOrigin = 'eleicao',
   electionId?: string
 ): Promise<void> {
-  await updateDoc(doc(db, 'polis', polisId), { tribunoUid: uid });
+  // Posse nova apaga o motivo da vacância anterior (`tribunoVacancy`, gravado pela API).
+  await updateDoc(doc(db, 'polis', polisId), { tribunoUid: uid, tribunoVacancy: deleteField() });
   await openMandate({ role: 'tribuno', uid, name, countryCode, polisId, polisName, tierAtStart: tier, origin, electionId });
 }
 

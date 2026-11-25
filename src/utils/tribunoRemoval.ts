@@ -4,6 +4,7 @@ export const MIN_TRIBUNO_REMOVAL_REASON = 10;
 export const MAX_TRIBUNO_REMOVAL_REASON = 2000;
 export const MAX_RESIGNATION_MESSAGE = 1000;
 
+/** Hoje a API só aceita `destituicao`; a não-renovação (aplicada no aniversário do mandato) ainda não existe. */
 export const TRIBUNO_REMOVAL_GROUND_LABELS: Record<TribunoRemovalGround, string> = {
   destituicao: 'Destituição',
   nao_renovacao: 'Não-renovação do mandato',

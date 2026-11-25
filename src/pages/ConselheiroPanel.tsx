@@ -335,7 +335,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                   <Fragment key={activeCountryCode}>
                   <PolisManagementPanel countryCode={activeCountryCode} ownCountryCode={userData?.countryCode} isAdmin={userData?.admin === true} />
                   {activeCountryCode && uid && (
-                    <TribunoRemovalPanel countryCode={activeCountryCode} currentUid={uid} polisList={polisList} />
+                    <TribunoRemovalPanel countryCode={activeCountryCode} ownCountryCode={userData?.countryCode} currentUid={uid} polisList={polisList} />
                   )}
                   {activeCountryCode && (
                     <GuardaPretorianaPanel countryCode={activeCountryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} />
