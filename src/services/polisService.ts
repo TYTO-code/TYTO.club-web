@@ -43,9 +43,8 @@ export async function setPolisLocation(polisId: string, location: PolisLocation)
 
 /**
  * Aplica o vencedor de uma eleição de Tribuno (Carta Institucional, Art. V) — ver
- * `electionService.ts`. Abre o registro de mandato (`docs/REGISTRO_TRIBUNOS.md`) — v1: só abertura,
- * nenhum fluxo de destituição/renúncia de Tribuno existe ainda pra fechá-lo (limitação documentada
- * no checklist).
+ * `electionService.ts`. Abre o registro de mandato (`docs/REGISTRO_TRIBUNOS.md`). Quem fecha é a
+ * TYTO.club-API (`/api/tribuno`): destituição/não-renovação votada pelo Conselho ou renúncia.
  */
 export async function assignTribuno(
   polisId: string,

@@ -10,6 +10,14 @@ export interface Polis {
   name: string;
   countryCode: string;
   tribunoUid?: string | null;
+  /** Por que a Pólis ficou sem Tribuno (gravado pela TYTO.club-API na destituição, não-renovação ou renúncia). */
+  tribunoVacancy?: {
+    reason: 'destituicao' | 'nao_renovacao' | 'renuncia';
+    previousTribunoUid: string;
+    removalId?: string;
+    resignationId?: string;
+    at?: unknown;
+  };
   /** Cidade da Pólis e posição exata no mapa (graus), escolhidas pelo Conselheiro. Sem elas, o mapa usa o
    * centro do país (provisório) e a lista marca "sem localização exata". */
   cityName?: string;

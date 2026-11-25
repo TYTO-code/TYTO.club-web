@@ -25,6 +25,8 @@ const END_REASON_LABEL: Record<string, string> = {
   impeachment: 'Impeachment',
   exclusao: 'Exclusão por encolhimento do reino',
   renuncia: 'Renúncia',
+  destituicao: 'Destituição pelo Conselho',
+  nao_renovacao: 'Não-renovação pelo Conselho',
   fim_de_mandato: 'Encerrado',
 };
 

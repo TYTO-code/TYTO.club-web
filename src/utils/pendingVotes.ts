@@ -20,6 +20,7 @@ export const PENDING_VOTE_TARGETS: Record<PendingVoteKind, PendingVoteTarget> = 
   conselho_impeachment: { label: 'Impeachment de Conselheiro', href: '/conselho#conselho', action: 'Votar' },
   conselho_exclusion: { label: 'Exclusão de cadeira', href: '/conselho#conselho', action: 'Votar' },
   member_removal: { label: 'Remoção de membro', href: '/conselho#conselho', action: 'Votar' },
+  tribuno_removal: { label: 'Destituição de Tribuno', href: '/conselho#territorio', action: 'Votar' },
   challenge_approval: { label: 'Aprovação de desafio', href: '/desafios', action: 'Decidir' },
   challenge_contest: { label: 'Desafio contestado', href: '/desafios', action: 'Decidir' },
   eleicao_rex: { label: 'Eleição de Rex', href: '/eleicoes', action: 'Votar' },

@@ -276,6 +276,19 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Destituição/não-renovação do Tribuno e renúncia (docs/TRIBUNO.md): proposta, roster, quem já
+    // votou, resultado e renúncias são gravados só pela TYTO.club-API. Leitura aberta a autenticados
+    // (registro público do mandato, docs/REGISTRO_TRIBUNOS.md). As cédulas ficam em
+    // `tribuno_removal_ballots`, sem regra aqui = negado ao cliente (voto secreto).
+    match /tribuno_removals/{removalId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+    match /tribuno_resignations/{resignationId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
     // project_integrations, clickup_webhooks e clickup_events guardam token e
     // segredos do ClickUp cifrados: sem regra aqui = acesso negado ao cliente.
 
@@ -887,8 +900,10 @@ service cloud.firestore {
     // via admin (toda abertura/encerramento de mandato já passa por uma ação de admin no app).
     match /mandates/{mandateId} {
       allow read: if isAuthenticated();
+      // Tribuno também: `assignTribuno` (electionService, admin aplicando o vencedor) abre o mandato dele —
+      // sem 'tribuno' aqui a abertura era recusada e o mandato nunca existia para a API encerrar.
       allow create: if isAdmin() &&
-        request.resource.data.role in ['conselheiro', 'rex'] &&
+        request.resource.data.role in ['conselheiro', 'rex', 'tribuno'] &&
         request.resource.data.uid is string &&
         request.resource.data.countryCode is string;
       allow update: if isAdmin() &&

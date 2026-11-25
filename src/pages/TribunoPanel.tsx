@@ -24,6 +24,7 @@ import PolisProjectsPanel from '../components/tribuno/PolisProjectsPanel';
 import PolisFomentoPanel from '../components/tribuno/PolisFomentoPanel';
 import PolisReservaPanel from '../components/tribuno/PolisReservaPanel';
 import MandateHistoryPanel from '../components/council/MandateHistoryPanel';
+import TribunoMandateCard from '../components/tribuno/TribunoMandateCard';
 import PolisSemesterReportPanel from '../components/tribuno/PolisSemesterReportPanel';
 import CommunityEventPanel from '../components/CommunityEventPanel';
 
@@ -270,6 +271,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                     <h2 className="text-xl font-black text-white">{activePolis.name}</h2>
                     <p className="text-xs text-slate-500 font-mono mt-1">{countryLabel}</p>
                   </div>
+                  {uid && <TribunoMandateCard polis={activePolis} currentUid={uid} />}
                   <a
                     href="/polis-ranking"
                     className="hud-corners-amber bg-white/[0.03] border border-amber-500/15 hover:border-amber-500/40 p-6 flex items-center gap-3 transition-colors"

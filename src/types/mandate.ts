@@ -2,7 +2,8 @@ export type MandateRole = 'conselheiro' | 'rex' | 'tribuno';
 
 export type MandateOrigin = 'eleicao' | 'voto_popular' | 'concessao_administrativa';
 
-export type MandateEndReason = 'impeachment' | 'exclusao' | 'renuncia' | 'fim_de_mandato';
+/** `destituicao`/`nao_renovacao` são do Tribuno (gravados pela TYTO.club-API, `docs/TRIBUNO.md`). */
+export type MandateEndReason = 'impeachment' | 'exclusao' | 'renuncia' | 'fim_de_mandato' | 'destituicao' | 'nao_renovacao';
 
 /**
  * Registro histórico de um mandato — `docs/REGISTRO_CONSELHEIROS.md` /
