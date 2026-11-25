@@ -17,6 +17,7 @@ import CompanyAnalysisPanel from '../components/CompanyAnalysisPanel';
 import GuardaPretorianaPanel from '../components/council/GuardaPretorianaPanel';
 import ProjectClosurePanel from '../components/council/ProjectClosurePanel';
 import ProjectLeaderChangePanel from '../components/council/ProjectLeaderChangePanel';
+import TribunoRemovalPanel from '../components/council/TribunoRemovalPanel';
 import PolisConflictPanel from '../components/council/PolisConflictPanel';
 import ReservaDinheiroRealPanel from '../components/council/ReservaDinheiroRealPanel';
 import PolisManagementPanel from '../components/council/PolisManagementPanel';
@@ -333,6 +334,9 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                       irmãos faziam o React duplicar os painéis a cada atualização. */}
                   <Fragment key={activeCountryCode}>
                   <PolisManagementPanel countryCode={activeCountryCode} ownCountryCode={userData?.countryCode} isAdmin={userData?.admin === true} />
+                  {activeCountryCode && uid && (
+                    <TribunoRemovalPanel countryCode={activeCountryCode} ownCountryCode={userData?.countryCode} currentUid={uid} polisList={polisList} />
+                  )}
                   {activeCountryCode && (
                     <GuardaPretorianaPanel countryCode={activeCountryCode} currentUid={uid ?? ''} currentName={userData?.name ?? 'Conselheiro'} />
                   )}

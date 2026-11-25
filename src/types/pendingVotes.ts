@@ -11,6 +11,7 @@ export type PendingVoteKind =
   | 'conselho_impeachment'
   | 'conselho_exclusion'
   | 'member_removal'
+  | 'tribuno_removal'
   | 'challenge_approval'
   | 'challenge_contest'
   | 'eleicao_rex'
