@@ -8,7 +8,7 @@
 #     VITE_FIREBASE_APPCHECK_SITE_KEY, VITE_BRIDGE_URL (opcionais)
 #     HOSTINGER_FTP_DIR       (opcional, padrão "./": pasta do site vista pela conta FTP)
 #     HOSTINGER_FTP_PROTOCOL  (opcional, padrão "ftps"; "ftp" só se a Hostinger recusar TLS)
-#     HOSTINGER_AUTO_DEPLOY   ("true" = cada merge na main publica; sem isso, só pelo botão)
+#     HOSTINGER_AUTO_DEPLOY   (opcional; "false" = não publicar a cada merge, só pelo botão Run workflow)
 #   Secrets:
 #     HOSTINGER_FTP_HOST, HOSTINGER_FTP_USER, HOSTINGER_FTP_PASSWORD
 #     (conta FTP criada no hPanel só para a pasta public_html/club)
@@ -122,10 +122,10 @@ jobs:
           if [ "$TEM_FTP" != "true" ]; then
             echo "::warning::Sem HOSTINGER_FTP_HOST/USER/PASSWORD nos Secrets — só o build foi feito."
             echo "deploy=false" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ vars.HOSTINGER_AUTO_DEPLOY }}" = "true" ]; then
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ vars.HOSTINGER_AUTO_DEPLOY }}" != "false" ]; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::Build ok. Publicação automática desligada (HOSTINGER_AUTO_DEPLOY != true); use Run workflow."
+            echo "::notice::Build ok. Publicação automática desligada (HOSTINGER_AUTO_DEPLOY=false); use Run workflow."
             echo "deploy=false" >> "$GITHUB_OUTPUT"
           fi
 
