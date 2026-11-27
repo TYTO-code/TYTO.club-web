@@ -1,0 +1,165 @@
+# Build do site e envio para a Hostinger (club.tytocode.com.br).
+#
+# Valores ficam no GitHub (Settings → Secrets and variables → Actions):
+#   Variables (não são segredo: vão no bundle que o navegador baixa):
+#     VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID,
+#     VITE_FIREBASE_STORAGE_BUCKET, VITE_FIREBASE_MESSAGING_SENDER_ID, VITE_FIREBASE_APP_ID,
+#     VITE_API_URL                                   (obrigatórias)
+#     VITE_FIREBASE_APPCHECK_SITE_KEY, VITE_BRIDGE_URL (opcionais)
+#     HOSTINGER_FTP_DIR       (opcional, padrão "./": pasta do site vista pela conta FTP)
+#     HOSTINGER_FTP_PROTOCOL  (opcional, padrão "ftps"; "ftp" só se a Hostinger recusar TLS)
+#     HOSTINGER_AUTO_DEPLOY   (opcional; "false" = não publicar a cada merge, só pelo botão Run workflow)
+#   Secrets:
+#     HOSTINGER_FTP_HOST, HOSTINGER_FTP_USER, HOSTINGER_FTP_PASSWORD
+#     (conta FTP criada no hPanel só para a pasta public_html/club)
+#
+# Cada VITE_* também é aceita como Secret, se preferir guardar lá.
+# Ver docs/DEPLOY.md, "Passo 5 — Site".
+name: deploy-site
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['mobile/**', '.github/workflows/mobile.yml', '**/*.md']
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.decidir.outputs.deploy }}
+    env:
+      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY || secrets.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN || secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID || secrets.VITE_FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET || secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID || secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID || secrets.VITE_FIREBASE_APP_ID }}
+      VITE_API_URL: ${{ vars.VITE_API_URL || secrets.VITE_API_URL }}
+      VITE_FIREBASE_APPCHECK_SITE_KEY: ${{ vars.VITE_FIREBASE_APPCHECK_SITE_KEY || secrets.VITE_FIREBASE_APPCHECK_SITE_KEY }}
+      VITE_BRIDGE_URL: ${{ vars.VITE_BRIDGE_URL || secrets.VITE_BRIDGE_URL }}
+    steps:
+      - name: Conferir variáveis obrigatórias
+        id: vars
+        run: |
+          faltando=""
+          for v in VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID \
+                   VITE_FIREBASE_STORAGE_BUCKET VITE_FIREBASE_MESSAGING_SENDER_ID \
+                   VITE_FIREBASE_APP_ID VITE_API_URL; do
+            [ -z "${!v}" ] && faltando="$faltando $v"
+          done
+          if [ -n "$faltando" ]; then
+            msg="Faltam no GitHub (Settings → Secrets and variables → Actions → Variables):$faltando"
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              echo "::error::$msg"; exit 1
+            fi
+            echo "::warning::$msg — build e deploy pulados."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          case "$VITE_API_URL" in
+            https://*) ;;
+            *) echo "::error::VITE_API_URL precisa começar com https:// em produção"; exit 1 ;;
+          esac
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.vars.outputs.ok == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.vars.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        if: steps.vars.outputs.ok == 'true'
+        run: npm ci
+
+      - name: Testes
+        if: steps.vars.outputs.ok == 'true'
+        run: npm test
+
+      - name: Build (tsc -b && vite build)
+        if: steps.vars.outputs.ok == 'true'
+        run: npm run build
+
+      - name: Conferir o dist
+        if: steps.vars.outputs.ok == 'true'
+        run: |
+          test -f dist/index.html
+          test -f dist/.htaccess || { echo "::error::dist/.htaccess não foi gerado"; exit 1; }
+          grep -q "Content-Security-Policy" dist/.htaccess
+          origem=$(printf '%s' "$VITE_API_URL" | sed -E 's#^(https://[^/]+).*#\1#')
+          grep -rqF "$origem" dist/assets \
+            || { echo "::error::VITE_API_URL não entrou no bundle"; exit 1; }
+          grep -qF "$origem" dist/.htaccess \
+            || { echo "::error::VITE_API_URL não entrou na CSP"; exit 1; }
+
+      # Guarda cada build por 30 dias: para reverter, baixe o artefato de um run anterior
+      # e rode este workflow de novo a partir daquele commit (ou envie o artefato à mão).
+      - uses: actions/upload-artifact@v4
+        if: steps.vars.outputs.ok == 'true'
+        with:
+          name: site-dist-${{ github.sha }}
+          path: dist/
+          include-hidden-files: true
+          retention-days: 30
+
+      - name: Decidir se publica
+        id: decidir
+        if: steps.vars.outputs.ok == 'true'
+        env:
+          TEM_FTP: ${{ secrets.HOSTINGER_FTP_HOST != '' && secrets.HOSTINGER_FTP_USER != '' && secrets.HOSTINGER_FTP_PASSWORD != '' }}
+        run: |
+          if [ "$TEM_FTP" != "true" ]; then
+            echo "::warning::Sem HOSTINGER_FTP_HOST/USER/PASSWORD nos Secrets — só o build foi feito."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ vars.HOSTINGER_AUTO_DEPLOY }}" != "false" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Build ok. Publicação automática desligada (HOSTINGER_AUTO_DEPLOY=false); use Run workflow."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://club.tytocode.com.br
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-dist-${{ github.sha }}
+          path: dist
+
+      - name: Enviar para a Hostinger (FTP)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.HOSTINGER_FTP_HOST }}
+          username: ${{ secrets.HOSTINGER_FTP_USER }}
+          password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
+          protocol: ${{ vars.HOSTINGER_FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./dist/
+          server-dir: ${{ vars.HOSTINGER_FTP_DIR || './' }}
+
+      - name: Conferir o site no ar
+        run: |
+          sleep 5
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://club.tytocode.com.br/)
+          echo "HTTP $code"
+          [ "$code" = "200" ]
+          curl -sI https://club.tytocode.com.br/ | grep -qi '^content-security-policy:' \
+            || { echo "::error::sem CSP no ar: o .htaccess novo não subiu"; exit 1; }
+          rota=$(curl -s -o /dev/null -w '%{http_code}' https://club.tytocode.com.br/hierarquia)
+          echo "/hierarquia → HTTP $rota"
+          [ "$rota" = "200" ]
