@@ -140,6 +140,24 @@ site já libera `https://` e `wss://` dela). Conferir no primeiro uso que a call
 
 ## 8. Passo 5 — Site (Hostinger)
 
+**Caminho padrão: GitHub Actions** (`.github/workflows/deploy-site.yml`). Os valores ficam no GitHub, em
+*Settings → Secrets and variables → Actions*:
+
+- **Variables**: as 7 `VITE_*` obrigatórias (`VITE_FIREBASE_API_KEY`, `_AUTH_DOMAIN`, `_PROJECT_ID`,
+  `_STORAGE_BUCKET`, `_MESSAGING_SENDER_ID`, `_APP_ID`, `VITE_API_URL` com `https://`) e, se usar,
+  `VITE_FIREBASE_APPCHECK_SITE_KEY` e `VITE_BRIDGE_URL`. Não são segredo: vão no bundle.
+- **Secrets**: `HOSTINGER_FTP_HOST`, `HOSTINGER_FTP_USER`, `HOSTINGER_FTP_PASSWORD` — de uma conta FTP criada no
+  hPanel (*Arquivos → Contas FTP*) só para a pasta `public_html/club` (raiz de `club.tytocode.com.br`).
+- Opcionais: `HOSTINGER_FTP_DIR` (padrão `./`), `HOSTINGER_FTP_PROTOCOL` (padrão `ftps`) e
+  `HOSTINGER_AUTO_DEPLOY=true` para publicar a cada merge na `main`. Sem ele, publica só por
+  *Actions → deploy-site → Run workflow*.
+
+O workflow roda os testes, o build, confere que o `.htaccess` (CSP) saiu com a URL da API, guarda o `dist/` como
+artefato por 30 dias (para reverter) e envia por FTP; no fim confere o site no ar (200, CSP presente, rota interna).
+O envio só adiciona/atualiza arquivos e apaga os que ele mesmo subiu antes; arquivos antigos da pasta ficam.
+
+**Caminho manual** (sem GitHub):
+
 1. Crie o `.env` de produção a partir de `.env.example` com **todas** as URLs dos passos anteriores:
    `VITE_FIREBASE_*`, `VITE_API_URL`, `VITE_BRIDGE_URL` (opcional), `VITE_FIREBASE_APPCHECK_SITE_KEY` (opcional).
 2. Antes de compilar:
