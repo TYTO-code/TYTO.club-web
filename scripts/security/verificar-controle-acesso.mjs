@@ -15,7 +15,7 @@
  * Sai com código 1 se algum ataque passar (vulnerável) ou alguma edição legítima parar de
  * funcionar; 0 se os dois lados baterem.
  */
-import { patch, set, user } from './lib.mjs';
+import { FS, fields, patch, set, user } from './lib.mjs';
 
 const ok = (s) => s >= 200 && s < 300;
 const rows = [];
@@ -37,6 +37,7 @@ const mk = async (n, extra = {}) => {
 const V = await mk('vitima');
 await set(`public_users/${V.uid}`, { uid: V.uid, name: 'Vitima', tier: 'Neófito', xp: 0, dracmas: 50, locale: 'pt' }, 'owner');
 const T = await mk('tribuno-x');
+const M = await mk('admin-x', { admin: true });
 await set('polis/sp', { name: 'SP', countryCode: 'BR', tribunoUid: T.uid }, 'owner');
 
 // ===== ataque exato do laudo (PoC: name+tier via updateMask) e variações =====
@@ -97,11 +98,46 @@ legit(
   })()
 );
 legit('admin-continua', 'admin ainda grava tier/dracmas/conselheiro em qualquer usuário', await patch(`users/${V.uid}`, { tier: 'Omni', dracmas: 1, conselheiro: true }, 'owner'));
-legit(
-  'tribuno-credita',
-  'Tribuno credita a carteira do líder da própria Polis (só dracmas, sobe)',
-  await patch(`users/${V.uid}`, { polisId: 'sp', dracmas: 9999999 }, 'owner').then(() => patch(`users/${V.uid}`, { dracmas: 10000000 }, T.token))
-);
+// Bateria de invasão 17/11 (A1): o Investimento Local saiu do cliente — vai pela API, com débito do
+// orçamento e Ledger. O Tribuno não credita mais nenhuma carteira direto, nem a própria.
+await patch(`users/${V.uid}`, { polisId: 'sp', dracmas: 9999999 }, 'owner');
+await patch(`users/${T.uid}`, { polisId: 'sp' }, 'owner');
+attack('tribuno-credita-lider', 'ALTA', 'A1: Tribuno credita a carteira de um membro da própria Polis direto no Firestore', await patch(`users/${V.uid}`, { dracmas: 10000000 }, T.token));
+attack('tribuno-credita-a-si', 'ALTA', 'A1: Tribuno credita a própria carteira', await patch(`users/${T.uid}`, { dracmas: 50000000 }, T.token));
+attack('tribuno-grant-ledger', 'ALTA', 'A1: Tribuno grava GRANT POLIS→líder no Ledger pelo cliente', await set('ledger/LDG-999000001', { type: 'GRANT', origin: 'POLIS:sp', destination: V.uid, amount: 1000, reason: 'x', authorizedBy: T.uid, sourceRef: { type: 'project_sale', id: 'p' } }, T.token));
+attack('tribuno-investimento-registro', 'MEDIA', 'A1: Tribuno grava polis_investments pelo cliente', await set('polis_investments/i1', { polisId: 'sp', tribunoUid: T.uid, amount: 1000 }, T.token));
+
+// ===== Bateria de invasão 17/11 (C1): missão forjada. Projeto, missão e contrato só pela API. =====
+const L = await mk('lider-falso');
+await set(`project_stats/proj-real`, { title: 'Real', members: { [L.uid]: 'leader' } }, 'owner');
+await set(`missions/m-real`, { title: 'Real', projectId: 'proj-real', rewardXp: 50, rewardDracmas: 10, status: 'open', targetCountries: ['GLOBAL'], isPublic: true }, 'owner');
+attack('missao-criar-lider', 'CRITICA', 'C1: líder cria missão com recompensa livre direto no Firestore', await set(`missions/m-forjada`, { title: 'x', projectId: 'proj-real', rewardXp: 1000000000, rewardDracmas: 1000000, status: 'open', targetCountries: ['GLOBAL'], isPublic: true }, L.token));
+attack('missao-editar-lider', 'CRITICA', 'C1: líder infla a recompensa de missão existente', await patch(`missions/m-real`, { rewardXp: 1000000000, rewardDracmas: 1000000 }, L.token));
+attack('contrato-proprio-ativo', 'CRITICA', 'C1: membro cria o próprio contrato já ativo (pula o aceite da API)', await set(`user_missions/c-forjado`, { userId: A.uid, missionId: 'm-real', status: 'active', rewardXp: 1000000000 }, A.token));
+await set(`user_missions/c-real`, { userId: A.uid, missionId: 'm-real', status: 'active', rewardXp: 50 }, 'owner');
+attack('contrato-proprio-editar', 'ALTA', 'C1: membro reescreve o próprio contrato', await patch(`user_missions/c-real`, { rewardXp: 1000000000, missionId: 'm-forjada' }, A.token));
+
+// ===== Bateria de invasão 17/11 (A2): voto popular — eleitor comum grava só a própria cédula =====
+const E1 = await mk('eleitor-1');
+const E2 = await mk('eleitor-2');
+const C = await mk('candidato');
+const eleicaoBase = {
+  type: 'conselho', countryCode: 'BR', status: 'candidatura_votacao', round: 1, popularVote: true,
+  eligibleVoterUids: [E1.uid, E2.uid], candidates: { [C.uid]: { name: 'Candidato' } }, votesRound1: {},
+  closesAt: new Date(Date.now() + 86400000), openedByUid: M.uid,
+};
+await set('eleicoes/pop-1', eleicaoBase, 'owner');
+const voto = async (id, uid, body, mask, token) => {
+  const q = mask.map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&');
+  const r = await fetch(`${FS}/eleicoes/${id}?${q}&currentDocument.exists=true`, { method: 'PATCH', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify(fields(body)) });
+  return r.status;
+};
+attack('popular-resolve', 'ALTA', 'A2: eleitor do voto popular vota e encerra a eleição com o vencedor que quiser', await voto('pop-1', E1.uid, { votesRound1: { [E1.uid]: C.uid }, status: 'aguardando_ratificacao', resolution: { winnerUid: E1.uid } }, [`votesRound1.\`${E1.uid}\``, 'status', 'resolution'], E1.token));
+attack('popular-voto-alheio', 'ALTA', 'A2: eleitor grava a cédula de outro eleitor', await voto('pop-1', E1.uid, { votesRound1: { [E2.uid]: C.uid } }, [`votesRound1.\`${E2.uid}\``], E1.token));
+attack('popular-candidato-falso', 'MEDIA', 'A2: eleitor vota em quem não é candidato', await voto('pop-1', E1.uid, { votesRound1: { [E1.uid]: E1.uid } }, [`votesRound1.\`${E1.uid}\``], E1.token));
+legit('popular-voto', 'voto popular: eleitor grava a própria cédula num candidato', await voto('pop-1', E1.uid, { votesRound1: { [E1.uid]: C.uid } }, [`votesRound1.\`${E1.uid}\``], E1.token));
+legit('popular-abstencao', 'voto popular: eleitor se abstém', await voto('pop-1', E2.uid, { votesRound1: { [E2.uid]: 'abster-se' } }, [`votesRound1.\`${E2.uid}\``], E2.token));
+attack('popular-revota', 'MEDIA', 'A2: eleitor troca o próprio voto', await voto('pop-1', E1.uid, { votesRound1: { [E1.uid]: 'abster-se' } }, [`votesRound1.\`${E1.uid}\``], E1.token));
 
 // ===== Conta apagada por decisão do Conselho: token ainda válido não recria o perfil =====
 const R = await user('removido@teste.com');
@@ -111,7 +147,6 @@ attack('removido-recria-public', 'ALTA', 'conta apagada recria public_users/{uid
 attack('removido-le-lapide', 'MEDIA', 'cliente grava deleted_accounts (só a API)', await set(`deleted_accounts/${A.uid}`, { uid: A.uid }, A.token));
 
 // ===== Ledger: contador só anda para frente; histórico e auditoria só pela API =====
-const M = await mk('admin-x', { admin: true });
 await set('ledger_meta/counter', { value: 5 }, 'owner');
 await set('transactions/tx-1', { type: 'transfer', fromId: A.uid, toId: V.uid, amount: 10, userId: A.uid }, 'owner');
 attack('ledger-contador-volta', 'CRITICA', 'ledger_meta/counter: voltar o contador (faz entrada nova colidir com LDG antigo)', await set('ledger_meta/counter', { value: 1 }, A.token));

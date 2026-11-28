@@ -64,11 +64,6 @@ service cloud.firestore {
 
     // Campos da integração com o ClickUp e do pote dividido: só a TYTO.club-API
     // (Admin SDK) grava. Nem admin nem líder alteram pelo cliente.
-    function touchesServerOnlyMissionFields() {
-      return request.resource.data.diff(resource.data).affectedKeys()
-        .hasAny(['clickupTasks', 'clickupProgress', 'clickupFrozen', 'clickupPayouts', 'clickupSettledAt', 'editCount', 'lastEditedAt']);
-    }
-
     // BUG real encontrado ao testar o fechamento acima no emulador: `resource.data.suspended` sem
     // `.get(..., default)` lança erro de avaliação (CEL) quando o documento não tem o campo
     // `suspended` — e a maioria dos membros nunca foi suspensa. Isso derrubava QUALQUER
@@ -93,37 +88,20 @@ service cloud.firestore {
           )
         );
 
-      allow create: if !request.resource.data.keys().hasAny(['clickupTasks', 'clickupProgress', 'clickupFrozen', 'clickupPayouts', 'clickupSettledAt', 'editCount', 'lastEditedAt']) &&
-        (
-          isAdmin() ||
-          (
-            request.resource.data.projectId != null &&
-            getProjectRole(getProjectData(request.resource.data.projectId)) == 'leader'
-          )
-        );
-
-      allow update: if !touchesServerOnlyMissionFields() &&
-        (
-          isAdmin() ||
-          (
-            resource.data.projectId != null &&
-            getProjectRole(getProjectData(resource.data.projectId)) == 'leader'
-          )
-        );
-
-      allow delete: if isAdmin() ||
-        (
-          resource.data.projectId != null &&
-          getProjectRole(getProjectData(resource.data.projectId)) == 'leader'
-        );
+      // Criar, editar e cancelar missão só pela TYTO.club-API (`POST`/`PATCH /api/missions`), que
+      // confere o líder, debita o pool da carteira e grava no Ledger. Achado C1 da bateria de
+      // invasão (docs/seguranca): o líder (ou um `project_stats` forjado) criava missão com
+      // recompensa livre direto do navegador e a API pagava.
+      allow create, update: if false;
+      allow delete: if isAdmin();
     }
 
+    // Contrato de missão: aceite (`POST /api/missions/:id/accept`) e conclusão
+    // (`POST /api/missions/contracts/:id/complete`) só pela API. Antes o membro criava o próprio
+    // contrato já `active`, pulando o aceite (achado C1 da bateria de invasão).
     match /user_missions/{docId} {
       allow read: if isAuthenticated();
-      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
-      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid
-                    && request.resource.data.userId == request.auth.uid;
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow write: if false;
     }
 
     // Interessados numa missão: o cliente só consegue se ADICIONAR à lista (arrayUnion do próprio
@@ -140,16 +118,10 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Investimento Local (`docs/ADMINISTRACAO_POLIS.md` Art. 11º §2º) — o Tribuno credita a
-    // carteira do líder técnico de um Projeto atribuído à própria Polis (território derivado da
-    // Polis do líder, `docs/EMPRESAS.md` Art. 7º). Só a Tribuno da Polis do próprio líder-alvo,
-    // só aumentando `dracmas`, nunca mais nenhum campo.
-    function isTribunoCreditingOwnPolisLeader(userId) {
-      return isAuthenticated() &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dracmas']) &&
-        request.resource.data.dracmas > resource.data.dracmas &&
-        get(/databases/$(database)/documents/polis/$(resource.data.polisId)).data.tribunoUid == request.auth.uid;
-    }
+    // Investimento Local (`docs/ADMINISTRACAO_POLIS.md` Art. 11º §2º) não credita mais pelo cliente:
+    // a regra antiga só conferia que o saldo subia, e o Tribuno creditava qualquer valor a si mesmo,
+    // sem débito no orçamento nem Ledger (achado A1 da bateria de invasão). Agora é
+    // `POST /api/polis/:polisId/investments` na TYTO.club-API.
 
     // Dux Vecturium (Carta Institucional, Art. VI) — mudança institucional: antes qualquer admin
     // (Conselho Régio) concedia pelos cards de membros; agora só o Rex (Dominatium) do reino do
@@ -167,8 +139,7 @@ service cloud.firestore {
       allow update: if (isAdmin() && !touchesDuxField()) ||
         (touchesDuxField() && isDominatiumFor(resource.data.countryCode) &&
          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['duxVecturium'])) ||
-        (isAuthenticated() && request.auth.uid == userId && isOnlySelfEditableUserFields() && suspendedTransitionOk()) ||
-        isTribunoCreditingOwnPolisLeader(userId);
+        (isAuthenticated() && request.auth.uid == userId && isOnlySelfEditableUserFields() && suspendedTransitionOk());
       allow delete: if isAdmin();
     }
 
@@ -360,22 +331,12 @@ service cloud.firestore {
         request.resource.data.authorizedBy == request.auth.uid;
     }
 
-    // Investimento Local (`docs/ADMINISTRACAO_POLIS.md` Art. 11º §2º) — mesma ideia acima, mas
-    // GRANT direto na carteira do líder técnico do Projeto (Projetos não têm carteira própria),
-    // então valida que o destino é de fato o líder do Projeto referenciado em `sourceRef`.
-    function isTribunoInvestingOwnPolisLedgerEntry() {
-      return isAuthenticated() &&
-        request.resource.data.type == 'GRANT' &&
-        request.resource.data.origin.matches('^POLIS:.*') &&
-        get(/databases/$(database)/documents/polis/$(request.resource.data.origin.split(':')[1])).data.tribunoUid == request.auth.uid &&
-        request.resource.data.sourceRef.type == 'project_sale' &&
-        get(/databases/$(database)/documents/project_stats/$(request.resource.data.sourceRef.id)).data.members[request.resource.data.destination] == 'leader' &&
-        request.resource.data.authorizedBy == request.auth.uid;
-    }
+    // O GRANT do Investimento Local (POLIS → líder) é gravado só pela API, junto com o débito do
+    // orçamento e o crédito (achado A1 da bateria de invasão).
 
     match /ledger/{transactionId} {
       allow read: if isAuthenticated();
-      allow create: if (isAdmin() || isTribunoSpendingOwnPolisLedgerEntry() || isTribunoInvestingOwnPolisLedgerEntry()) &&
+      allow create: if (isAdmin() || isTribunoSpendingOwnPolisLedgerEntry()) &&
         request.resource.data.type in ['MINT', 'BURN', 'TRANSFER', 'REWARD', 'TAX', 'REFUND', 'GRANT'] &&
         request.resource.data.origin is string &&
         request.resource.data.destination is string &&
@@ -606,9 +567,7 @@ service cloud.firestore {
       // em vez disso, confia no ator autorizado (Conselheiro votante, sempre
       // admin nesta base — mesmo modelo já usado em `disputes` acima) pra só
       // gravar o que a transação realmente decidiu.
-      // Voto popular (Art. IV, vacância total): roster amplo, não só Conselheiros/admin — por
-      // definição o país não tem nenhum Conselheiro em exercício quando este caminho existe.
-      allow update: if (isAdmin() || resource.data.popularVote == true) &&
+      allow update: if isAdmin() &&
         request.auth.uid in resource.data.eligibleVoterUids &&
         !(request.auth.uid in resource.data.candidates) &&
         resource.data.status in ['candidatura_votacao', 'segundo_turno'] &&
@@ -621,6 +580,39 @@ service cloud.firestore {
           ['votesRound1', 'votesRound2', 'status', 'resolution', 'resolvedAt', 'resolvedByUid']
         );
 
+      // (2b) Voto popular (Art. IV, vacância total): roster amplo — por definição o país não tem
+      // Conselheiro em exercício. Aqui o eleitor é membro comum, então grava SÓ a própria cédula,
+      // com um candidato válido ou abstenção; nunca `status`/`resolution` (achado A2 da bateria de
+      // invasão: um voto bastava para encerrar a eleição com qualquer vencedor). A apuração fica
+      // para a resolução por prazo (3), só admin, e ainda passa pela ratificação do Dominatium (5).
+      allow update: if resource.data.popularVote == true &&
+        request.auth.uid in resource.data.eligibleVoterUids &&
+        !(request.auth.uid in resource.data.candidates) &&
+        resource.data.status in ['candidatura_votacao', 'segundo_turno'] &&
+        request.time < resource.data.closesAt &&
+        (
+          (
+            resource.data.round == 1 &&
+            !(request.auth.uid in resource.data.get('votesRound1', {})) &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votesRound1']) &&
+            request.resource.data.votesRound1.diff(resource.data.get('votesRound1', {})).affectedKeys().hasOnly([request.auth.uid]) &&
+            (
+              request.resource.data.votesRound1[request.auth.uid] == 'abster-se' ||
+              request.resource.data.votesRound1[request.auth.uid] in resource.data.candidates.keys()
+            )
+          ) ||
+          (
+            resource.data.round == 2 &&
+            !(request.auth.uid in resource.data.get('votesRound2', {})) &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votesRound2']) &&
+            request.resource.data.votesRound2.diff(resource.data.get('votesRound2', {})).affectedKeys().hasOnly([request.auth.uid]) &&
+            (
+              request.resource.data.votesRound2[request.auth.uid] == 'abster-se' ||
+              request.resource.data.votesRound2[request.auth.uid] in resource.data.get('round2CandidateUids', [])
+            )
+          )
+        );
+
       // (3) Resolução por prazo vencido / avanço de turno — só admin, só
       // depois de `closesAt` (tempo do servidor, não forjável pelo cliente).
       // A apuração em si não é re-validada aqui (ver comentário do match) —
@@ -628,7 +620,7 @@ service cloud.firestore {
       allow update: if isAdmin() &&
         resource.data.status in ['candidatura_votacao', 'segundo_turno'] &&
         request.time > resource.data.closesAt &&
-        request.resource.data.status in ['segundo_turno', 'resolvida', 'empate_pendente_sorteio'] &&
+        request.resource.data.status in ['segundo_turno', 'resolvida', 'empate_pendente_sorteio', 'aguardando_ratificacao'] &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(
           ['status', 'round', 'resolution', 'resolvedAt', 'resolvedByUid', 'closesAt', 'round2CandidateUids', 'votesRound2', 'tiedCandidateUids']
         );
@@ -1022,13 +1014,10 @@ service cloud.firestore {
     }
 
     // Fomento à Prosperidade Empresarial da Polis (`docs/ADMINISTRACAO_POLIS.md` Art. 11º).
+    // Investimento Local: gravado só pela API (`POST /api/polis/:polisId/investments`).
     match /polis_investments/{investmentId} {
       allow read: if isAuthenticated();
-      allow create: if isAuthenticated() &&
-        request.resource.data.tribunoUid == request.auth.uid &&
-        get(/databases/$(database)/documents/polis/$(request.resource.data.polisId)).data.tribunoUid == request.auth.uid &&
-        request.resource.data.amount is number && request.resource.data.amount > 0;
-      allow update, delete: if false;
+      allow write: if false;
     }
 
     match /destaques_locais/{destaqueId} {
