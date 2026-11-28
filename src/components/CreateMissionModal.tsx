@@ -3,6 +3,9 @@
 import AmountField from './dracmas/AmountField';
 import { useEffect, useState, type FormEvent, } from 'react';
 
+/** Teto de XP de missão sem projeto (docs/XP.md Art. 3º §2º-A); mesma regra na TYTO.club-API. */
+const NON_PROJECT_MISSION_XP_CAP = 75;
+
 import {
   X,
   Globe,
@@ -165,6 +168,15 @@ export default function CreateMissionModal({
     ) {
       setError(
         'A recompensa em XP deve ser um número inteiro válido.'
+      );
+      return;
+    }
+
+    // docs/XP.md Art. 3º §2º-A: missão sem projeto vale no máximo 75 XP (a API recusa acima disso).
+    // Missão de projeto paga o XP do Tier do projeto, seja qual for o valor digitado.
+    if (isPublic && rewardXp > NON_PROJECT_MISSION_XP_CAP) {
+      setError(
+        `Missão sem projeto vale no máximo ${NON_PROJECT_MISSION_XP_CAP} XP.`
       );
       return;
     }
@@ -450,6 +462,7 @@ export default function CreateMissionModal({
                 id="mission-xp"
                 type="number"
                 min="0"
+                max={isPublic ? NON_PROJECT_MISSION_XP_CAP : undefined}
                 step="1"
                 value={rewardXp}
                 onChange={(event) =>
