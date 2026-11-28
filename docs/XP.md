@@ -103,7 +103,7 @@ concedê-lo — nunca por autoavaliação:
 |---|---|
 | Conclusão de missão de projeto/empresa (ClickUp), pela equipe | Padronizado por Tier do projeto (§1º) |
 | Conclusão de missão pública de projeto/empresa, por qualquer membro | 60% do padronizado por Tier (§2º) |
-| Conclusão de missão (demais fontes) | Valor da missão (`rewardXp`) |
+| Conclusão de missão (demais fontes) | Valor da missão (`rewardXp`), até 75 XP (§2º-A) |
 | Desafio de programação no Discord | Variável por complexidade |
 | Code review de desafios | A definir (§3º) |
 | Feat em projeto | Variável por tier do projeto (§4º) |
@@ -146,6 +146,11 @@ projeto no momento da conclusão — proporcionalmente menor que a missão de eq
 pelo crivo de ingresso do Art. 5º §1º–§2º de `docs/EMPRESAS.md`. Este percentual é v1, mesmo status
 provisório dos demais valores deste Artigo. Os Dracmas seguem a mesma regra do §1º — variáveis,
 pagos da carteira de quem criou a missão.
+
+**§2º-A.** Missão sem projeto (demais fontes) concede o XP fixado por quem a cria, **limitado a 75 XP**
+— o valor de uma missão de Tier 2 do §1º. Sem o teto, quem tivesse uma segunda conta conseguiria
+comprar XP sem limite pagando 1 Dracma por missão (achado da bateria de invasão, decisão de
+28/11/2026). Quem cria a missão nunca a conclui (nunca por autoavaliação, caput deste Artigo).
 
 **§3º.** O code review de soluções enviadas aos desafios de programação do Discord também concede
 XP, reconhecendo o trabalho de revisão além do de resolução. O valor ainda não foi fixado; até que
