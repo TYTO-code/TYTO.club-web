@@ -30,6 +30,11 @@ export interface CreateMissionInput {
   projectId?: string;
   targetCountry?: string;
   targetCountries?: string[];
+  /**
+   * Missão da comunidade (docs/XP.md Art. 3º §2º-B): Tier 1–5. A API ignora o `rewardXp` e usa a
+   * tabela; só aceita de Conselheiro, Rex ou admin.
+   */
+  communityTier?: number;
 }
 
 export interface CreateMissionResult {
@@ -48,6 +53,9 @@ export interface UserMissionContract {
   rewardDracmas: number;
   status: 'active';
   acceptedAt?: unknown;
+  /** Missão da comunidade: conclusão enviada (aguarda confirmação) ou recusada (com motivo). */
+  reviewStatus?: 'pending' | 'rejected';
+  reviewNote?: string;
 }
 
 export type UserMission =
@@ -68,6 +76,21 @@ export interface CompleteContractResult {
   newTier: string;
   newLevel: number;
   leveledUp: boolean;
+  /** Missão da comunidade: nada foi pago ainda; um Conselheiro ou o Rex precisa confirmar. */
+  pendingReview?: boolean;
+}
+
+export interface CommunityReviewItem {
+  contractId: string;
+  missionId: string;
+  missionTitle: string;
+  communityTier: number;
+  rewardXp: number;
+  rewardDracmas: number;
+  completerUid: string;
+  completerName: string;
+  creatorUid: string | null;
+  requestedAt: string | null;
 }
 
 async function authenticatedRequest<T>(
@@ -208,6 +231,27 @@ export function completeContract(
     {
       method: 'POST',
     }
+  );
+}
+
+/** Conclusões de missão da comunidade aguardando confirmação (Conselheiro, Rex ou admin). */
+export function listCommunityReviews(): Promise<CommunityReviewItem[]> {
+  return authenticatedRequest<CommunityReviewItem[]>('/community/reviews');
+}
+
+/** Confirma a conclusão e paga quem concluiu. Nunca a própria (a API recusa). */
+export function approveCommunityContract(contractId: string): Promise<CompleteContractResult> {
+  return authenticatedRequest<CompleteContractResult>(
+    `/contracts/${encodeURIComponent(contractId)}/approve`,
+    { method: 'POST' }
+  );
+}
+
+/** Recusa a conclusão com motivo; o membro pode corrigir e reenviar. */
+export function rejectCommunityContract(contractId: string, reason: string): Promise<{ contractId: string }> {
+  return authenticatedRequest<{ contractId: string }>(
+    `/contracts/${encodeURIComponent(contractId)}/reject`,
+    { method: 'POST', body: JSON.stringify({ reason }) }
   );
 }
 

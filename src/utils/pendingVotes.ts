@@ -30,6 +30,7 @@ export const PENDING_VOTE_TARGETS: Record<PendingVoteKind, PendingVoteTarget> = 
   mint_request: { label: 'Emissão do Pote Nacional', href: '/dominatium#aprovacoes', action: 'Aprovar ou vetar' },
   loan_request: { label: 'Empréstimo a projeto', href: '/dominatium#aprovacoes', action: 'Aprovar ou vetar' },
   impeachment_abuse_flag: { label: 'Impeachment sinalizado por abuso', href: '/conselho#conselho', action: 'Decidir' },
+  community_mission_review: { label: 'Missão da comunidade concluída', href: '/missions#confirmar-missoes', action: 'Confirmar' },
 };
 
 export function pendingVoteTarget(kind: string): PendingVoteTarget {
