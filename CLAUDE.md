@@ -68,6 +68,16 @@ A generic registry pattern: the `DEV_TOOLS` array (id, name, description, icon, 
 
 A primeira seção de `/conselho` e de `/dominatium` é "Pendências" (`PendingVotesInbox`): tudo o que o usuário ainda precisa votar ou decidir, vindo de `GET /api/pending-votes` da `TYTO.club-API` (que decide o que entra: roster congelado, voto já dado, prazo, impedimento por participação no Projeto). A caixa não vota — cada item leva à seção onde o voto já acontece (`PENDING_VOTE_TARGETS` em `src/utils/pendingVotes.ts`). O menu mostra o contador (`usePendingVotes`, uma requisição compartilhada, atualiza a cada minuto e no foco). Fluxo de voto novo: some na API (`domain/pendingVotes.ts`) e no mapa de destinos aqui.
 
+### Missões da comunidade (Tiers de XP)
+
+`docs/XP.md` Art. 3º §2º-B: Conselheiro, Rex (`dominatium`) ou admin cria missão pública escolhendo um Tier
+(1.000 · 2.500 · 5.000 · 10.000 · 15.000 XP) em `CreateMissionModal` — o XP não é digitado e não se edita.
+Quem decide cargo e XP é a `TYTO.club-API` (`communityTier` no `POST /api/missions`); a tabela tem cópia em
+`src/constants/communityMissionTiers.ts` (teste confere com o XP.md). A conclusão não é autodeclarada: o membro
+envia (`ActiveContracts` mostra "aguardando confirmação"/motivo da recusa) e um Conselheiro/Rex/admin que não
+seja quem concluiu confirma ou recusa em `/missions#confirmar-missoes` (`CommunityMissionReviewPanel`), que
+também aparece em "Pendências".
+
 ### Remoção de conta (Rex propõe, Conselho decide)
 
 O Rex propõe em `MemberRemovalRequestPanel` (Dominatium), o Conselho vota em `MemberRemovalVotingPanel` (`src/services/memberRemovalService.ts`). Aprovada, a transação do voto suspende a conta e repassa o saldo ao Pote Régio pelo Ledger; em seguida o site chama `POST /api/member-removals/:id/purge` da `TYTO.club-API`, que **apaga de fato** login (Auth), `users`/`public_users` e dados pessoais e grava a lápide `deleted_accounts/{uid}` (as regras barram recriar o perfil). Ledger, transações e a decisão ficam (auditoria). Se a API falhar, a conta fica suspensa e `PendingPurgeList` mostra "Concluir remoção" (com simulação antes). Antes de 2026-11-22 a aprovação só suspendia; remoções antigas se limpam por esse botão ou pelo script `npm run limpar-contas-removidas` da API. Fluxo, falhas e o que fica: `docs/REMOCAO_DE_CONTA.md`; invariantes em `.claude/rules/remocao-de-conta.md`.

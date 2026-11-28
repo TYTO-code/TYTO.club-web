@@ -48,6 +48,8 @@ export interface Mission {
   status?: string;
   completedBy?: MissionCompletedBy;
   rewardXp?: number;
+  /** Missão da comunidade (docs/XP.md Art. 3º §2º-B): Tier 1–5, gravado só pela API. */
+  communityTier?: number;
   rewardDracmas?: number;
   minTier?: string;
   targetCountries?: string[];

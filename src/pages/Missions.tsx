@@ -19,6 +19,8 @@ import MissionBoard from '../components/MissionBoard'
 import Navbars from '../components/navbars'
 import MobileActionMenu from '../components/MobileActionMenu'
 import CreateMissionModal from '../components/CreateMissionModal'
+import CommunityMissionReviewPanel from '../components/missions/CommunityMissionReviewPanel'
+import { allowedCommunityTiers } from '../constants/communityMissionTiers'
 import { MISSION_CATEGORIES_LIST } from '../constants/registry'
 import { useTranslation } from '../hooks/useTranslation'
 
@@ -35,6 +37,10 @@ interface MissionsPageUser {
   role?: string
   isLeader?: boolean
   dracmas?: number
+  conselheiro?: boolean
+  dominatium?: boolean
+  admin?: boolean
+  suspended?: boolean
 }
 
 interface MissionsPageProps {
@@ -79,6 +85,10 @@ export default function MissionsPage({ user }: MissionsPageProps) {
     normalizedRole === 'lider' ||
     normalizedRole === 'leader' ||
     user?.isLeader === true
+
+  // Conselheiro, Rex e admin criam missão da comunidade (docs/XP.md Art. 3º §2º-B) mesmo sem projeto.
+  const canCreateCommunity = allowedCommunityTiers(user).length > 0
+  const canLaunchMission = isLeader || canCreateCommunity
 
   const categories = [{ id: 'All', label: t.missions.all }, ...MISSION_CATEGORIES_LIST]
   const activeSubcategories = MISSION_CATEGORIES_LIST.find(
@@ -134,7 +144,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
             <MobileActionMenu
               label={t.missions.title}
               actions={[
-                ...(isLeader
+                ...(canLaunchMission
                   ? [{ key: 'launch', label: t.missions.launchMission, icon: <Plus size={16} strokeWidth={3} />, onClick: () => setIsModalOpen(true) }]
                   : []),
                 { key: 'teams', label: t.missions.teams, href: '/teams', icon: <Trophy size={16} strokeWidth={3} /> },
@@ -142,7 +152,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
               ]}
             />
             <div className="flex items-stretch gap-3 flex-nowrap overflow-x-auto pb-1 -mb-1">
-              {isLeader && (
+              {canLaunchMission && (
                 <button
                   onClick={() => setIsModalOpen(true)}
                   className="hidden md:flex mech-button shrink-0 text-cyan-300 font-black text-xs uppercase tracking-wider py-4 px-6 flex items-center gap-2 transition-all whitespace-nowrap"
@@ -318,6 +328,14 @@ export default function MissionsPage({ user }: MissionsPageProps) {
             </div>
           )}
 
+          {/* Conclusões de missão da comunidade aguardando confirmação (Conselheiro, Rex, admin) */}
+          {canCreateCommunity && (
+            <CommunityMissionReviewPanel
+              userId={userId}
+              onReviewed={refreshMissions}
+            />
+          )}
+
           {/* Alerta */}
           <div className="mb-10 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center gap-4">
             <div className="bg-amber-500/20 p-2 rounded-lg text-amber-500">
@@ -350,12 +368,13 @@ export default function MissionsPage({ user }: MissionsPageProps) {
       </main>
 
       {/* Modal de Criação de Missão */}
-      {isLeader && (
+      {canLaunchMission && (
         <CreateMissionModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           leaderProjects={leaderProjectOptions}
           balance={user?.dracmas}
+          profile={user}
           onMissionCreated={refreshMissions}
         />
       )}

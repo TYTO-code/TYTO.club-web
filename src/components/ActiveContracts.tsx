@@ -85,6 +85,15 @@ export default function ActiveContracts({
 
       await refreshContracts?.();
 
+      // Missão da comunidade (docs/XP.md Art. 3º §2º-B): nada pago ainda, aguarda confirmação.
+      if (result.pendingReview) {
+        showAlert(
+          `Conclusão enviada! Um Conselheiro ou o Rex vai confirmar "${contract.title}" e aí você recebe ${result.rewardXp.toLocaleString("pt-BR")} XP e o pool.`,
+          { type: "success" }
+        );
+        return;
+      }
+
       try {
         const watchersSnap = await getDoc(
           doc(db, "missionWatchers", result.missionId)
@@ -167,6 +176,9 @@ export default function ActiveContracts({
               completingContractId ===
               contract.id;
 
+            const awaitingReview =
+              contract.reviewStatus === "pending";
+
             return (
               <div
                 key={contract.id}
@@ -188,6 +200,18 @@ export default function ActiveContracts({
                     <h3 className="text-lg font-black text-white">
                       {contract.title}
                     </h3>
+
+                    {awaitingReview && (
+                      <p className="mt-2 inline-flex rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-300">
+                        Aguardando confirmação de um Conselheiro ou do Rex
+                      </p>
+                    )}
+
+                    {contract.reviewStatus === "rejected" && contract.reviewNote && (
+                      <p className="mt-2 rounded-md border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] text-rose-200">
+                        <strong className="font-bold uppercase">Conclusão recusada:</strong> {contract.reviewNote}
+                      </p>
+                    )}
 
                     <div className="flex items-center gap-4 mt-3">
                       <div className="flex items-center gap-1.5 bg-black/50 px-2.5 py-1 rounded-md border border-white/5">
@@ -221,7 +245,8 @@ export default function ActiveContracts({
                       }}
                       disabled={
                         completingContractId !==
-                        null
+                        null ||
+                        awaitingReview
                       }
                       className="group flex items-center gap-2 px-5 py-2.5 bg-tyto-violet/10 hover:bg-tyto-violet hover:text-white text-tyto-violet border border-tyto-violet/50 rounded-lg transition-all font-bold uppercase tracking-widest text-xs disabled:cursor-not-allowed disabled:opacity-50"
                     >
@@ -229,7 +254,11 @@ export default function ActiveContracts({
 
                       {isCompleting
                         ? "Finalizando..."
-                        : "Finalizar"}
+                        : awaitingReview
+                          ? "Enviado"
+                          : contract.reviewStatus === "rejected"
+                            ? "Reenviar"
+                            : "Finalizar"}
                     </button>
                   </div>
                 </div>
