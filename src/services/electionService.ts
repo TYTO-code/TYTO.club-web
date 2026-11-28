@@ -284,11 +284,12 @@ export async function castVote(eleicaoId: string, voterUid: string, choice: stri
         ? evaluateConselhoRound1(candidatePool, updatedVotes, eleicao.eligibleVoterUids, false)
         : evaluateRound2(candidatePool, updatedVotes, eleicao.eligibleVoterUids, false);
 
-    if (outcome.kind === 'winner') {
+    // Voto popular (vacância total): o eleitor é membro comum e as regras só deixam gravar a própria
+    // cédula. A apuração fica para `resolveEleicaoIfDue` (admin, depois do prazo) e a ratificação.
+    if (outcome.kind === 'winner' && !eleicao.popularVote) {
       const winnerName = eleicao.candidates?.[outcome.winnerUid]?.name ?? 'Candidato';
       const resolution: EleicaoResolution = { winnerUid: outcome.winnerUid, winnerName, decidedBy: outcome.decidedBy };
-      // Vacância total (Art. IV): voto popular exige ratificação do Dominatium antes da posse — não toma posse sozinho.
-      update.status = eleicao.popularVote ? 'aguardando_ratificacao' : 'resolvida';
+      update.status = 'resolvida';
       update.resolution = resolution;
       update.resolvedAt = serverTimestamp();
       update.resolvedByUid = voterUid;
