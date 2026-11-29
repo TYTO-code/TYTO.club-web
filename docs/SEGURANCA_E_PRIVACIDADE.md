@@ -195,6 +195,12 @@ emitidos pelo backend. É possível, mas é uma mudança grande de login e da AP
   continuam sem `unsafe-inline`.
 
 ## 6. Decisões pendentes
+
+> **17/11/2026 — bateria de invasão**: a primeira execução do procedimento padrão
+> ([`seguranca/BATERIA_DE_INVASAO.md`](seguranca/BATERIA_DE_INVASAO.md)) mostrou que as pendências de
+> `project_stats`, `missions` e `user_missions` abaixo, encadeadas com `POST /api/missions/contracts/:id/complete`,
+> criam XP e Dracmas do nada (CRÍTICO), e achou outras novas (Tribuno emitindo Dracmas sem Ledger, voto
+> popular que grava o resultado…). Relatório: [`seguranca/relatorios/2026-11-17-site-e-api.md`](seguranca/relatorios/2026-11-17-site-e-api.md).
 - **Foto de perfil por URL externa**: o perfil aceita uma URL digitada pelo membro, e por isso a CSP libera
   `img-src https:`. Quem abre o perfil de outro membro faz o navegador buscar essa URL, e o dono do servidor vê o
   IP de quem viu o perfil (é assim que funciona um pixel de rastreamento). Aceitar só upload (já suportado, vira

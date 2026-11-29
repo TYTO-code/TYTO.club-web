@@ -1,0 +1,149 @@
+# Regras locais de revisão estática da bateria de invasão (sem registro online: rodam offline com
+# `semgrep --config semgrep-tyto.yml --metrics=off <repo>`). Cada achado é um PONTO PARA REVISAR, não
+# uma falha confirmada — o relatório separa o que foi confirmado por ataque.
+rules:
+  # ---------- JS / TS ----------
+  - id: tyto-valor-economico-vindo-do-cliente
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      Valor econômico (preço/recompensa/saldo/XP) lido do corpo da requisição. Na TYTO o servidor
+      decide quanto vale; o cliente só diz O QUÊ. Confirme que o valor é recalculado ou só usado
+      como teto conferido contra o banco.
+    patterns:
+      - pattern-either:
+          - pattern: $REQ.body.$F
+          - pattern: |
+              const { ..., $F, ... } = $REQ.body
+          - pattern: |
+              const { ..., $F, ... } = $REQ.body as $T
+      - metavariable-regex:
+          metavariable: $REQ
+          regex: ^_?(req|request)$
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(price|preco|reward\w*|dracmas|xp|amount|valor|balance|saldo|tier|level|admin|role|conselheiro|dominatium)$
+  - id: tyto-eval
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: eval/new Function executa texto como código.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+  - id: tyto-html-cru
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: HTML cru na página (XSS se o conteúdo vier de membro). Sanitize ou renderize como texto.
+    pattern-either:
+      - pattern: <$EL dangerouslySetInnerHTML={...} />
+      - pattern: $X.innerHTML = $Y
+      - pattern: $X.outerHTML = $Y
+      - pattern: document.write(...)
+  - id: tyto-shell-com-interpolacao
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Comando de shell montado com interpolação (injeção de comando). Use execFile com lista.
+    pattern-either:
+      - pattern: require('child_process').exec(`...${$X}...`, ...)
+      - pattern: exec(`...${$X}...`, ...)
+      - pattern: execSync(`...${$X}...`, ...)
+  - id: tyto-tls-desligado
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Verificação de certificado TLS desligada.
+    pattern-either:
+      - pattern: "{..., rejectUnauthorized: false, ...}"
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"
+  - id: tyto-aleatorio-fraco
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: Math.random() não serve para token, código de convite, sorteio público ou id secreto. Use crypto.randomUUID/randomBytes.
+    pattern: Math.random()
+  - id: tyto-cors-aberto
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: CORS aceitando qualquer origem.
+    pattern-either:
+      - pattern: cors()
+      - pattern: "cors({..., origin: '*', ...})"
+      - pattern: "cors({..., origin: true, ...})"
+  - id: tyto-trust-proxy-total
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      trust proxy = true confia em qualquer X-Forwarded-For: quem chama escolhe o próprio req.ip e
+      burla rate limit por IP. Use o número de saltos do proxy (ex.: 1) ou a lista de IPs dele.
+    pattern: $APP.set("trust proxy", true)
+  - id: tyto-segredo-em-log
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: Possível segredo/credencial indo para o log.
+    patterns:
+      - pattern-either:
+          - pattern: console.$LOG(..., $X, ...)
+          - pattern: "console.$LOG(..., {..., $K: $X, ...}, ...)"
+          - pattern: console.$LOG(..., `...${$X}...`, ...)
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?i)^[\w.]*(privatekey|private_key|secret|password|senha|apikey|api_key|idtoken|accesstoken|refreshtoken|servicekey)$
+  - id: tyto-erro-interno-para-cliente
+    languages: [typescript, javascript]
+    severity: INFO
+    message: Mensagem de erro interna devolvida ao cliente (pode vazar detalhe de infraestrutura).
+    pattern: "$RES.status(500).json({..., message: $E.message, ...})"
+
+  # ---------- Python ----------
+  - id: tyto-py-shell
+    languages: [python]
+    severity: ERROR
+    message: subprocess com shell=True.
+    pattern: subprocess.$F(..., shell=True, ...)
+  - id: tyto-py-yaml-inseguro
+    languages: [python]
+    severity: ERROR
+    message: yaml.load sem SafeLoader executa objetos arbitrários.
+    patterns:
+      - pattern: yaml.load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader)
+  - id: tyto-py-pickle
+    languages: [python]
+    severity: ERROR
+    message: pickle de dado não confiável executa código.
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+  - id: tyto-py-tls-desligado
+    languages: [python]
+    severity: ERROR
+    message: requests/httpx com verify=False.
+    pattern: $M.$F(..., verify=False, ...)
+  - id: tyto-py-sql-formatado
+    languages: [python]
+    severity: ERROR
+    message: SQL montado com f-string/format/% (injeção). Use parâmetros (%s) do psycopg/SQLAlchemy.
+    pattern-either:
+      - pattern: $C.execute(f"...", ...)
+      - pattern: $C.execute("..." % $X, ...)
+      - pattern: $C.execute("...".format(...), ...)
+
+  # ---------- Java ----------
+  - id: tyto-java-sql-concatenado
+    languages: [java]
+    severity: ERROR
+    message: Query montada por concatenação (injeção). Use parâmetros nomeados.
+    pattern-either:
+      - pattern: $EM.createQuery("..." + $X, ...)
+      - pattern: $EM.createNativeQuery("..." + $X, ...)
+      - pattern: $ST.executeQuery("..." + $X)
+  - id: tyto-java-cors-aberto
+    languages: [java]
+    severity: WARNING
+    message: CORS liberado para qualquer origem.
+    pattern-either:
+      - pattern: '@CrossOrigin("*")'
+      - pattern: '@CrossOrigin(origins = "*")'
+  - id: tyto-java-random-fraco
+    languages: [java]
+    severity: WARNING
+    message: java.util.Random não é criptográfico (sorteio público, token). Use SecureRandom.
+    pattern: new java.util.Random(...)
