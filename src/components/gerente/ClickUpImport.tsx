@@ -32,6 +32,10 @@ export default function ClickUpImport({
   onCancel: () => void;
 }) {
   const [url, setUrl] = useState('');
+  // Token do ClickUp só deste projeto (opcional, admin): o token pessoal enxerga um workspace só.
+  // Fica só neste estado; a API grava cifrado e nunca devolve.
+  const [showToken, setShowToken] = useState(false);
+  const [token, setToken] = useState('');
   const [preview, setPreview] = useState<ClickUpImportPreview | null>(null);
   const [choices, setChoices] = useState<ImportChoices>({});
   const [busy, setBusy] = useState(false);
@@ -53,13 +57,14 @@ export default function ClickUpImport({
 
   const loadPreview = () =>
     run(async () => {
-      const data = await previewClickUpImport(projectId, url.trim());
+      const data = await previewClickUpImport(projectId, url.trim(), token.trim() || undefined);
       setPreview(data);
       setChoices(initialChoices(data));
     });
 
   const links = preview ? toLinks(preview, choices) : [];
   const inputId = `clickup-import-${projectId}`;
+  const tokenId = `clickup-import-token-${projectId}`;
 
   return (
     <div className="space-y-3 border border-violet-500/30 bg-violet-500/[0.04] p-3">
@@ -93,6 +98,37 @@ export default function ClickUpImport({
         >
           {g.importPreview}
         </button>
+        <div className="basis-full space-y-1">
+          {!showToken ? (
+            <button
+              type="button"
+              onClick={() => setShowToken(true)}
+              className="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-violet-300"
+            >
+              {g.importTokenToggle}
+            </button>
+          ) : (
+            <>
+              <label htmlFor={tokenId} className="block text-[10px] font-black uppercase tracking-widest text-slate-400">
+                {g.importTokenLabel}
+              </label>
+              <input
+                id={tokenId}
+                type="password"
+                value={token}
+                onChange={(e) => {
+                  setToken(e.target.value);
+                  setPreview(null);
+                }}
+                maxLength={200}
+                autoComplete="off"
+                spellCheck={false}
+                className="w-full bg-black/40 border border-white/10 focus:border-violet-500/60 px-3 py-2 text-xs text-white font-mono outline-none"
+              />
+              <p className="text-[10px] text-slate-500">{g.importTokenHint}</p>
+            </>
+          )}
+        </div>
       </form>
 
       {preview && (
@@ -170,7 +206,7 @@ export default function ClickUpImport({
             disabled={busy}
             onClick={() =>
               void run(async () => {
-                const applied = await applyClickUpImport(projectId, url.trim(), links);
+                const applied = await applyClickUpImport(projectId, url.trim(), links, token.trim() || undefined);
                 if (applied.conexao?.mensagem) {
                   setResult(applied.conexao.mensagem);
                   return;
