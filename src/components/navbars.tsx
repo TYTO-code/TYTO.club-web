@@ -11,8 +11,6 @@ import {
   Menu,
   X,
   Landmark,
-  ShieldCheck,
-  Sparkles,
   Handshake,
   HandCoins,
   Vote,
@@ -255,7 +253,7 @@ const Navbars = () => {
         {(isMerchant || userData?.admin === true) && (
           <a href="/sales-hub" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
             <Briefcase size={16} />
-            <span className="sr-only min-[1800px]:not-sr-only">Sales</span>
+            <span className="sr-only min-[1800px]:not-sr-only">Sales Hub</span>
           </a>
         )}
 
@@ -289,7 +287,7 @@ const Navbars = () => {
 
         <a
           href="/app"
-          title="Baixar o app"
+          title={t.nav.app}
           className="p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
         >
           <Smartphone size={18} />
@@ -305,7 +303,7 @@ const Navbars = () => {
 
         <a
           href="/configuracoes"
-          title="Configurações"
+          title={t.nav.settings}
           className="p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
         >
           <Settings size={18} />
@@ -411,14 +409,14 @@ const Navbars = () => {
                   )}
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-white group-hover:text-violet-300 transition-colors">{userData?.name || 'Operador'}</p>
+                  <p className="text-sm font-bold text-white group-hover:text-violet-300 transition-colors">{userData?.name || t.nav.operator}</p>
                   <p className={`text-[10px] uppercase tracking-widest font-semibold ${currentRank.color}`}>
                     {currentRank.name}
                   </p>
                 </div>
               </div>
               <span className="text-[9px] uppercase tracking-wider text-slate-500 border border-slate-700/50 px-2 py-0.5 rounded-md group-hover:text-white group-hover:border-white/20 transition-all">
-                Editar
+                {t.nav.editProfile}
               </span>
             </div>
 
@@ -470,7 +468,7 @@ const Navbars = () => {
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="flex items-center gap-3 text-slate-300 hover:text-amber-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                 >
-                  <ShieldCheck size={16} />
+                  <HandCoins size={16} />
                   <span>{t.nav.carteira}</span>
                 </a>
                 <a
@@ -545,8 +543,8 @@ const Navbars = () => {
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 text-slate-300 hover:text-tyto-violet-hover py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
             >
-              <Briefcase size={16} />
-              <span>{t.nav.projects}</span>
+              <Handshake size={16} />
+              <span>{t.nav.marketplace}</span>
             </a>
             {(isMerchant || userData?.admin === true) && (
               <a
@@ -554,7 +552,7 @@ const Navbars = () => {
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
               >
-                <Sparkles size={16} />
+                <Briefcase size={16} />
                 <span>Sales Hub</span>
               </a>
             )}
@@ -585,7 +583,7 @@ const Navbars = () => {
               className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest mt-2"
             >
               <Smartphone size={16} />
-              <span>Baixar o app</span>
+              <span>{t.nav.app}</span>
             </a>
 
             <a
@@ -603,7 +601,7 @@ const Navbars = () => {
               className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest mt-2"
             >
               <Settings size={16} />
-              <span>Configurações</span>
+              <span>{t.nav.settings}</span>
             </a>
 
             <button
