@@ -65,10 +65,10 @@ export async function removeProjectClickUp(projectId: string): Promise<void> {
 }
 
 /** Prévia da importação por link: a API lê o link e o ClickUp e sugere vínculos. Não grava nada. */
-export async function previewClickUpImport(projectId: string, url: string): Promise<ClickUpImportPreview> {
+export async function previewClickUpImport(projectId: string, url: string, token?: string): Promise<ClickUpImportPreview> {
   const data = await request<ClickUpImportPreview>(`/projetos/${encodeURIComponent(projectId)}/clickup/importar`, {
     method: 'POST',
-    body: { url },
+    body: token ? { url, token } : { url },
   });
   if (!data) throw new Error('Prévia vazia.');
   return data;
@@ -78,11 +78,12 @@ export async function previewClickUpImport(projectId: string, url: string): Prom
 export async function applyClickUpImport(
   projectId: string,
   url: string,
-  vinculos: ClickUpImportLink[]
+  vinculos: ClickUpImportLink[],
+  token?: string
 ): Promise<{ conexao?: { mensagem: string } }> {
   const data = await request<{ conexao?: { mensagem: string } }>(`/projetos/${encodeURIComponent(projectId)}/clickup/importar/aplicar`, {
     method: 'POST',
-    body: { url, vinculos },
+    body: token ? { url, vinculos, token } : { url, vinculos },
   });
   return data ?? {};
 }
