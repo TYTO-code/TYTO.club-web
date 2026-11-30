@@ -95,7 +95,7 @@ Regra em `docs/TRIBUNO.md` ("Processo de destituição", "Renúncia"). Em `/cons
 ### Onboarding do membro novo
 
 Boas-vindas → duas perguntas → tour com spotlight (Driver.js) → checklist de ativação no Domus, mais dicas
-de primeira visita e o menu de ajuda "?" (Refazer tour, guia completo de `/configuracoes#tutorial`). Só para
+de primeira visita e o menu de ajuda "?" (Refazer tour, tutoriais em `/tutoriais`). Só para
 contas novas (a `TYTO.club-API` decide, `/api/onboarding`); ativação = perfil completo + primeira missão
 aceita, conferidas pela API. Textos em `src/content/onboarding.ts`, estrutura em `src/data/onboarding.ts`,
 regras puras em `src/utils/onboarding.ts`, telas em `src/components/onboarding/`, estado em
@@ -135,9 +135,19 @@ Efeitos sonoros sintetizados com a Web Audio API (sem arquivos). `soundManager.t
 
 `BackgroundPicker` deixa o membro escolher o fundo das páginas: galeria fixa (`src/data/backgrounds.ts`, miniaturas em `public/backgrounds/thumbs/`), cor sólida ou uma imagem do próprio aparelho, com "Escurecer" (véu 0–90%). A escolha vai para a conta pela `TYTO.club-API` (`PUT /api/users/me/background`, `src/services/userBackgroundService.ts`; a API valida e grava `users/{uid}.background`) e volta pelo `onSnapshot` de `App.tsx`, que aplica com `useUserBackground` (`data-user-bg` + `--user-bg-*` no `<html>`; CSS no fim de `src/styles/base.scss`, vale em `body` e `.bg-neon-abyss` e vence o salão do Tema Medieval). A imagem do aparelho **nunca sai do navegador**: é redimensionada/regravada em canvas e fica no IndexedDB (`src/services/deviceBackgroundStore.ts`); a conta guarda só `kind: 'device'`, e em outro aparelho sem a imagem vale o fundo do tema. Ids da galeria têm cópia na API (`src/domain/userBackground.ts`): id novo entra nos dois. Lógica pura e testada em `src/utils/userBackground.ts`.
 
-### Tutorial (`/configuracoes`)
+### Tutoriais e tours (`/tutoriais`)
 
-O botão "Ver tutorial" (primeira seção de `/configuracoes`, ou o link `/configuracoes#tutorial`) abre `TutorialModal`: guia passo a passo pelas áreas principais (Domus, perfil, missões, patentes, Dracmas, duelos/desafios, projetos, mapa, estudos). A ordem, o ícone e a tela de cada passo ficam em `src/data/tutorial.ts`; o texto, em `locales.ts` (`tutorial`, pt/en/es), e descreve só o que existe. Números da escala de patentes entram por `{count}`/`{first}`/`{last}`/`{multiplier}`, vindos de `CLAN_TIERS`. Não grava nada (sem "tutorial visto"). Passo novo = entrada em `TUTORIAL_STEPS` + texto nos três idiomas (`src/utils/tutorial.test.ts` confere).
+O botão "Ver tutoriais" de `/configuracoes` leva a `/tutoriais` (`src/pages/Tutoriais.tsx`): grade de cards, um por
+tutorial. O primeiro (`overview`) abre o guia geral de 11 passos (`TutorialModal`, `src/data/tutorial.ts`); os outros
+navegam para a tela da funcionalidade com `?tour=<id>` e o `TutorialTourRunner` (montado em `App.tsx`, Driver.js, o
+mesmo visual `tyto-tour` do onboarding) roda o tour e tira o parâmetro da URL. Estrutura em `src/data/tutorials.ts`
+(`TUTORIALS`: rota, passos, alvo `data-tutorial="..."` no elemento da tela), textos pt/en/es em
+`src/content/tutorials.ts`, regras puras em `src/utils/tutorials.ts`. `click: true` faz o "Próximo" clicar no alvo só
+para ABRIR formulário ou modal (nunca confirmar: o tour não envia Dracmas nem aceita missão); `action: 'open-profile'`
+abre o editor de perfil pelo `useOnboarding` (no celular a foto fica dentro do menu). Passo sem alvo visível aparece
+centralizado. Não grava nada (sem "tutorial visto"). Tutorial novo = entrada em `TUTORIALS` + `data-tutorial` nas telas
++ texto nos três idiomas (`src/utils/tutorials.test.ts` confere); mexeu numa tela com `data-tutorial`, mantenha o atributo.
+`/configuracoes#tutorial` (link antigo) redireciona para `/tutoriais`.
 
 ### Modais: rolagem e trava da página
 

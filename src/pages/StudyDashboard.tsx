@@ -367,7 +367,7 @@ export default function StudyDashboard() {
           </section>
 
           {/* COLUNA CENTRAL (5 COLS): CENTRAL DE NOTAS */}
-          <section className="lg:col-span-5 hud-panel-amber !bg-tyto-panel/80 p-6 flex flex-col h-[650px]">
+          <section data-tutorial="study-notes" className="lg:col-span-5 hud-panel-amber !bg-tyto-panel/80 p-6 flex flex-col h-[650px]">
             <h2 className="hud-label text-amber-400 mb-4">
               <FileText className="w-3.5 h-3.5" /> Central de Notas
             </h2>
@@ -452,7 +452,7 @@ export default function StudyDashboard() {
           </section>
 
           {/* COLUNA DIREITA (3 COLS): CODE SNIPPETS */}
-          <section className="lg:col-span-3 hud-panel-amber !bg-tyto-panel/80 p-6 flex flex-col h-[650px]">
+          <section data-tutorial="study-snippets" className="lg:col-span-3 hud-panel-amber !bg-tyto-panel/80 p-6 flex flex-col h-[650px]">
             <div className="flex justify-between items-center mb-4">
               <h2 className="hud-label text-amber-400">
                 <Code className="w-3.5 h-3.5" /> Code Snippets
@@ -560,7 +560,9 @@ export default function StudyDashboard() {
         </div>
 
         {/* LINKS DE NOTAS (GitHub, Notion, Obsidian…): salvos na conta, via TYTO.club-API */}
-        <StudyLinksPanel />
+        <div data-tutorial="study-links">
+          <StudyLinksPanel />
+        </div>
       </main>
     </div>
   );

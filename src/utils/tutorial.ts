@@ -20,7 +20,7 @@ export function stepProgress(index: number, total: number): number {
   return (clampStep(index, total) + 1) / total;
 }
 
-/** `/configuracoes#tutorial` abre o tutorial direto. */
+/** `/configuracoes#tutorial` (link antigo) leva à página de tutoriais. */
 export const TUTORIAL_HASH = '#tutorial';
 
 export function shouldOpenFromHash(hash: string): boolean {

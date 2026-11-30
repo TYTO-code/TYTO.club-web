@@ -2,8 +2,8 @@ export const translations = {
   pt: {
     tutorial: {
       sectionTitle: 'Tutorial',
-      sectionText: 'Um guia rápido, passo a passo, pelas áreas principais da plataforma: missões, Dracmas, duelos, mapa, perfil e estudos.',
-      openButton: 'Ver tutorial',
+      sectionText: 'Tutoriais com tour na própria tela: enviar Dracmas, aceitar missões, desafiar para um duelo, completar o perfil e mais.',
+      openButton: 'Ver tutoriais',
       label: 'Tutorial',
       progress: '{current} de {total}',
       progressAria: 'Progresso do tutorial',
@@ -776,8 +776,8 @@ export const translations = {
   en: {
     tutorial: {
       sectionTitle: 'Tutorial',
-      sectionText: 'A quick, step-by-step tour of the main areas of the platform: missions, Dracmas, duels, map, profile and study.',
-      openButton: 'Open tutorial',
+      sectionText: 'Tutorials with an on-screen tour: sending Dracmas, accepting missions, challenging to a duel, completing your profile and more.',
+      openButton: 'Open tutorials',
       label: 'Tutorial',
       progress: '{current} of {total}',
       progressAria: 'Tutorial progress',
@@ -1550,8 +1550,8 @@ export const translations = {
   es: {
     tutorial: {
       sectionTitle: 'Tutorial',
-      sectionText: 'Una guía rápida, paso a paso, por las áreas principales de la plataforma: misiones, Dracmas, duelos, mapa, perfil y estudios.',
-      openButton: 'Ver tutorial',
+      sectionText: 'Tutoriales con tour en la propia pantalla: enviar Dracmas, aceptar misiones, desafiar a un duelo, completar el perfil y más.',
+      openButton: 'Ver tutoriales',
       label: 'Tutorial',
       progress: '{current} de {total}',
       progressAria: 'Progreso del tutorial',

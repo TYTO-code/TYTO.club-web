@@ -324,6 +324,7 @@ const Navbars = () => {
           </div>
           
           <div
+            data-tutorial="profile-avatar"
             className="rivet-corners h-10 w-10 bg-tyto-violet/10 flex items-center justify-center border border-tyto-violet/30 cursor-pointer hover:border-tyto-violet-hover transition-colors overflow-hidden"
             onClick={() => setIsModalOpen(true)}
           >

@@ -169,7 +169,7 @@ export default function Dashboard({ userData }: DashboardProps) {
                />
             </section>
 
-            <section className="flex flex-col gap-4" data-onboarding="contracts">
+            <section className="flex flex-col gap-4" data-onboarding="contracts" data-tutorial="active-contracts">
               <ActiveContracts userId={userData?.uid} />
             </section>
 
