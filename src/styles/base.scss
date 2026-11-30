@@ -786,3 +786,126 @@ html, body { overflow-x: clip; }
     background-repeat: no-repeat;
   }
 }
+
+// ---------- Tour do onboarding (Driver.js) ----------
+// O balão do tour usa os tokens do tema (superfície, acento, fonte de título); no Medieval vira
+// pergaminho em moldura de madeira, como os cards. Botões grandes o bastante para o toque.
+.driver-popover.tyto-tour {
+  background: rgb(var(--color-surface) / 0.98);
+  color: rgb(var(--color-text-primary));
+  border: 1px solid rgb(var(--color-accent-secondary) / 0.45);
+  border-radius: 14px;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.6), inset 0 0 24px rgb(var(--color-accent) / 0.12);
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 18px;
+
+  .driver-popover-title {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: inherit;
+  }
+
+  .driver-popover-description {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: inherit;
+    opacity: 0.85;
+  }
+
+  .driver-popover-progress-text {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: inherit;
+    opacity: 0.6;
+  }
+
+  .driver-popover-close-btn {
+    color: inherit;
+    opacity: 0.6;
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+    }
+  }
+
+  .driver-popover-footer {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .driver-popover-navigation-btns {
+    gap: 6px;
+  }
+
+  .driver-popover-footer button {
+    min-height: 36px;
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-shadow: none;
+    border: 1px solid rgb(var(--color-text-primary) / 0.15);
+    background: transparent;
+    color: inherit;
+
+    &:focus-visible {
+      outline: 2px solid rgb(var(--color-accent-secondary));
+      outline-offset: 2px;
+    }
+  }
+
+  .driver-popover-footer .driver-popover-next-btn {
+    background: rgb(var(--color-accent));
+    border-color: rgb(var(--color-accent));
+    color: #fff;
+    &:hover {
+      background: rgb(var(--color-accent-secondary));
+    }
+  }
+
+  .driver-popover-footer .tyto-tour-skip {
+    margin-right: auto;
+    border-color: transparent !important;
+    opacity: 0.7;
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  .driver-popover-arrow-side-left.driver-popover-arrow { border-left-color: rgb(var(--color-surface)); }
+  .driver-popover-arrow-side-right.driver-popover-arrow { border-right-color: rgb(var(--color-surface)); }
+  .driver-popover-arrow-side-top.driver-popover-arrow { border-top-color: rgb(var(--color-surface)); }
+  .driver-popover-arrow-side-bottom.driver-popover-arrow { border-bottom-color: rgb(var(--color-surface)); }
+}
+
+:root[data-theme='medieval'] .driver-popover.tyto-tour {
+  color: #2a1a0e;
+  background: url('/themes/medieval/pergaminho.webp') center / cover;
+  border: 6px solid #5a2d0a;
+  border-image: url('/themes/medieval/madeira.webp') 80 / 6px stretch;
+  border-radius: 0;
+
+  .driver-popover-footer button {
+    border-color: #65310c;
+  }
+
+  .driver-popover-arrow {
+    display: none;
+  }
+}
+
+// Botão principal do onboarding sobre o pergaminho: o remapeamento de texto escuro do Medieval
+// deixaria o rótulo escuro sobre o vinho; aqui ele volta a ser claro (contraste AA).
+:root[data-theme='medieval'] .onboarding-primary,
+:root[data-theme='medieval'] .cmd-panel .onboarding-primary,
+:root[data-theme='medieval'] .cmd-card .onboarding-primary {
+  color: #fdf6e3;
+}

@@ -92,6 +92,15 @@ Regra em `docs/TRIBUNO.md` ("Processo de destituição", "Renúncia"). Em `/cons
 
 `/leads` (`src/pages/Leads.tsx`, `src/services/leadsService.ts`) fala só com a `TYTO.club-API`, que repassa ao serviço Mercúrio. A página mostra contatos mascarados (revelar é uma ação registrada e limitada no backend) e perfis de busca agnósticos de setor (`alvo` + `filtros`); líder escolhe do catálogo, Conselheiro/admin define. O front não decide acesso: a API e o Firestore decidem. A lista mostra a cidade do lead (filtro por cidade) e o perfil novo já vem com os sinais da Receita marcados (`suggestedSignals`, peso sugerido pelo Mercúrio), para a nota separar os leads.
 
+### Onboarding do membro novo
+
+Boas-vindas → duas perguntas → tour com spotlight (Driver.js) → checklist de ativação no Domus, mais dicas
+de primeira visita e o menu de ajuda "?" (Refazer tour, guia completo de `/configuracoes#tutorial`). Só para
+contas novas (a `TYTO.club-API` decide, `/api/onboarding`); ativação = perfil completo + primeira missão
+aceita, conferidas pela API. Textos em `src/content/onboarding.ts`, estrutura em `src/data/onboarding.ts`,
+regras puras em `src/utils/onboarding.ts`, telas em `src/components/onboarding/`, estado em
+`useOnboarding`. Alvo do tour = `data-onboarding="..."`. Fluxo, métricas e como resetar: `docs/ONBOARDING.md`.
+
 ### Links de notas (`/study`)
 
 O painel "Links de Notas" (`src/components/study/StudyLinksPanel.tsx`) guarda atalhos para notas do membro no GitHub, Notion, Obsidian (Publish ou `obsidian://` do cofre local), Google Docs etc., com tags no formato do Obsidian. Fica na conta, via `TYTO.club-API` (`/api/study-links`, `src/services/studyLinkService.ts`) — quem valida URL, deduz plataforma e decide privacidade é a API; `src/utils/studyLinks.ts` tem só a prévia da plataforma, a leitura de frontmatter/#tags de uma nota colada (nada é enviado), filtro e autocomplete. A "Central de Notas" e os snippets continuam só no `localStorage`.

@@ -41,6 +41,7 @@ import { useDiscordBridge } from '../hooks/useDiscordBridge';
 import { BRIDGE_ENABLED } from '../services/discordBridge/config';
 import ReportIncidentModal from './ReportIncidentModal';
 import SparkEffect from './SparkEffect';
+import HelpMenu from './onboarding/HelpMenu';
 
 const getDynamicProgress = (userXp: number, t: TranslationType, storedTier?: string) => {
   const withName = (tier: TierConfig) => ({ ...tier, name: t.hierarchyData.ranks[tier.id].name });
@@ -308,6 +309,8 @@ const Navbars = () => {
         >
           <Settings size={18} />
         </a>
+
+        {!isMerchant && <HelpMenu />}
 
         <div className="hidden xl:flex items-center gap-3 pl-4 min-[1800px]:pl-6 border-l border-white/10">
           <div 
