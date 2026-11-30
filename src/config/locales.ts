@@ -534,14 +534,14 @@ export const translations = {
         },
         invictus: {
           name: 'Invictus',
-          desc: 'Patamar do nível divino.',
-          longDesc: "O Invictus é um título do nível divino, entre o Kyrios e o Dominus.",
+          desc: 'Herói dentre os heróis.',
+          longDesc: 'Primeiro título do nível divino, acima do Kyrios. Quem chega aqui atravessou todos os patamares sem desistir, e agora abre caminho para outros: indica convidados para a comunidade e tem prioridade nas mentorias.',
           perks: ['Setup de trabalho de até R$10.000', 'Moldura de perfil exclusiva (aura)', 'Mentorias prioritárias: pode indicar convidados para a comunidade']
         },
         dominus: {
           name: 'Dominus',
-          desc: 'Patamar do nível divino.',
-          longDesc: "O Dominus é um título do nível divino, entre o Invictus e o Renovek.",
+          desc: 'O que governa.',
+          longDesc: 'Título do nível divino, entre o Invictus e o Renovek. O Dominus aconselha as decisões da Holding (com voz, sem voto) e ajuda a curar os regulamentos, revisando as propostas de norma antes da votação.',
           perks: ['Assento consultivo nas decisões da Holding', 'Viagem paga para evento ou competição (até R$3.000 por ano)', 'Participa da curadoria dos regulamentos: revisa propostas de norma antes da votação']
         },
         monarca: {
@@ -1319,14 +1319,14 @@ export const translations = {
         },
         invictus: {
           name: 'Invictus',
-          desc: 'A tier of the divine level.',
-          longDesc: "Invictus is a title of the divine level, between Kyrios and Dominus.",
+          desc: 'Hero among heroes.',
+          longDesc: 'The first title of the divine level, above Kyrios. Whoever gets here went through every tier without giving up, and now opens the way for others: invites guests to the community and gets priority in mentorships.',
           perks: ['Work setup worth up to R$10,000', 'Exclusive profile frame (aura)', 'Priority mentorship: may invite guests to the community']
         },
         dominus: {
           name: 'Dominus',
-          desc: 'A tier of the divine level.',
-          longDesc: "Dominus is a title of the divine level, between Invictus and Renovek.",
+          desc: 'The one who governs.',
+          longDesc: 'A title of the divine level, between Invictus and Renovek. The Dominus advises the Holding on its decisions (a voice, not a vote) and helps curate the regulations, reviewing proposed rules before they go to a vote.',
           perks: ['Advisory seat in the Holding\'s decisions', 'Paid trip to an event or competition (up to R$3,000 per year)', 'Takes part in curating the regulations: reviews rule proposals before the vote']
         },
         monarca: {
@@ -2104,14 +2104,14 @@ export const translations = {
         },
         invictus: {
           name: 'Invictus',
-          desc: 'Un rango del nivel divino.',
-          longDesc: "Invictus es un título del nivel divino, entre Kyrios y Dominus.",
+          desc: 'Héroe entre los héroes.',
+          longDesc: 'Primer título del nivel divino, por encima de Kyrios. Quien llega aquí atravesó todos los rangos sin rendirse, y ahora abre camino a otros: invita a nuevos miembros a la comunidad y tiene prioridad en las mentorías.',
           perks: ['Setup de trabajo de hasta R$10.000', 'Marco de perfil exclusivo (aura)', 'Mentorías prioritarias: puede invitar a personas a la comunidad']
         },
         dominus: {
           name: 'Dominus',
-          desc: 'Un rango del nivel divino.',
-          longDesc: "Dominus es un título del nivel divino, entre Invictus y Renovek.",
+          desc: 'El que gobierna.',
+          longDesc: 'Título del nivel divino, entre Invictus y Renovek. El Dominus asesora las decisiones de la Holding (con voz, sin voto) y ayuda a curar los reglamentos, revisando las propuestas de norma antes de la votación.',
           perks: ['Asiento consultivo en las decisiones de la Holding', 'Viaje pagado a un evento o competición (hasta R$3.000 por año)', 'Participa en la curaduría de los reglamentos: revisa propuestas de norma antes de la votación']
         },
         monarca: {
