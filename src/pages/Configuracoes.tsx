@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Settings, Check, FlaskConical, Palette, Languages, Loader2, Film, Volume2, VolumeX, Play } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Settings, Check, FlaskConical, Palette, Languages, Loader2, Film, Volume2, VolumeX, Play, GraduationCap } from 'lucide-react';
 import { doc, updateDoc } from 'firebase/firestore';
 import Navbars from '../components/navbars.tsx';
 import { useTheme } from '../hooks/useTheme';
@@ -7,6 +7,8 @@ import { useTranslation, type Locale } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
 import EmailPreferencesSection from '../components/EmailPreferencesSection';
 import BackgroundPicker from '../components/BackgroundPicker';
+import TutorialModal from '../components/TutorialModal';
+import { shouldOpenFromHash } from '../utils/tutorial';
 import { auth, db } from '../services/firebase';
 import { useSound } from '../hooks/useSound';
 import { SOUND_LABELS, SOUND_NAMES } from '../audio/types';
@@ -19,10 +21,19 @@ const LANGUAGES: { id: Locale; label: string }[] = [
 
 export default function ConfiguracoesPage({ userBackground }: { userBackground?: unknown }) {
   const { themeId, themes, setThemeId } = useTheme();
-  const { locale } = useTranslation();
+  const { locale, t } = useTranslation();
   const { showAlert } = useAlertModal();
   const sound = useSound();
   const [savingLocale, setSavingLocale] = useState<Locale | null>(null);
+  // /configuracoes#tutorial abre o tutorial direto (atalho para links de fora da página).
+  const [tutorialOpen, setTutorialOpen] = useState(() => shouldOpenFromHash(window.location.hash));
+  useEffect(() => {
+    const onHash = () => {
+      if (shouldOpenFromHash(window.location.hash)) setTutorialOpen(true);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   const changeLanguage = async (next: Locale) => {
     const uid = auth.currentUser?.uid;
@@ -52,6 +63,22 @@ export default function ConfiguracoesPage({ userBackground }: { userBackground?:
             </div>
             <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">Configurações</h1>
           </div>
+
+          <section className="cmd-panel p-6 mb-6">
+            <h2 className="cmd-label mb-4">
+              <GraduationCap className="w-3.5 h-3.5" /> {t.tutorial.sectionTitle}
+            </h2>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+              <p className="flex-1 text-sm text-slate-400 leading-relaxed">{t.tutorial.sectionText}</p>
+              <button
+                type="button"
+                onClick={() => setTutorialOpen(true)}
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-bold uppercase tracking-widest text-white transition-colors shrink-0"
+              >
+                <GraduationCap className="w-4 h-4" /> {t.tutorial.openButton}
+              </button>
+            </div>
+          </section>
 
           <section className="cmd-panel p-6">
             <h2 className="cmd-label mb-4">
@@ -250,6 +277,8 @@ export default function ConfiguracoesPage({ userBackground }: { userBackground?:
           </section>
         </div>
       </main>
+
+      {tutorialOpen && <TutorialModal onClose={() => setTutorialOpen(false)} />}
     </div>
   );
 }

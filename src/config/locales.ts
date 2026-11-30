@@ -1,5 +1,106 @@
 export const translations = {
   pt: {
+    tutorial: {
+      sectionTitle: 'Tutorial',
+      sectionText: 'Um guia rápido, passo a passo, pelas áreas principais da plataforma: missões, Dracmas, duelos, mapa, perfil e estudos.',
+      openButton: 'Ver tutorial',
+      label: 'Tutorial',
+      progress: '{current} de {total}',
+      progressAria: 'Progresso do tutorial',
+      back: 'Voltar',
+      next: 'Próximo',
+      done: 'Concluir',
+      close: 'Fechar o tutorial',
+      steps: {
+        welcome: {
+          title: 'Bem-vindo à TYTO.club',
+          body: [
+            'Aqui você ganha XP e Dracmas cumprindo missões, sobe de patente e participa dos projetos da comunidade.',
+            'Este guia mostra as áreas principais em poucos passos. Você pode reabri-lo quando quiser em Configurações.',
+          ],
+          link: '',
+        },
+        domus: {
+          title: 'Domus, a sua base',
+          body: [
+            'A página inicial reúne as missões que você aceitou, o seu saldo de Dracmas e as suas conquistas.',
+            'É também por ela que você envia Dracmas para outro membro.',
+          ],
+          link: 'Abrir o Domus',
+        },
+        profile: {
+          title: 'Seu perfil',
+          body: [
+            'Clique na sua foto, no menu do topo, para editar nome de exibição, disponibilidade, GitHub, LinkedIn, site e tech stack.',
+            'Com o GitHub preenchido, os seus commits e PRs na organização acendem a sua Pólis no mapa.',
+          ],
+          link: '',
+        },
+        missions: {
+          title: 'Missões',
+          body: [
+            'No quadro de missões você aceita uma missão, cumpre e envia a conclusão. A recompensa é XP e Dracmas.',
+            'Missões da comunidade só pagam depois que um Conselheiro ou o Rex confirma a entrega; até lá, aparecem como "aguardando confirmação".',
+          ],
+          link: 'Ver missões',
+        },
+        tiers: {
+          title: 'XP e patentes',
+          body: [
+            'O XP define a sua patente: são {count} patamares, de {first} a {last}, e cada um pede {multiplier} vezes o XP do anterior.',
+            'Patente conquistada não se perde. A tabela completa, com os benefícios de cada uma, está na Hierarquia.',
+          ],
+          link: 'Ver a hierarquia',
+        },
+        dracmas: {
+          title: 'Dracmas',
+          body: [
+            'Dracma é a moeda interna da TYTO. Na Carteira você vê o saldo, a projeção e o extrato de cada movimentação.',
+            'Toda entrada e saída fica registrada no Ledger, então o extrato sempre bate com o saldo.',
+          ],
+          link: 'Abrir a Carteira',
+        },
+        duels: {
+          title: 'Duelos e Desafios',
+          body: [
+            'Duelo é entre membros, com aposta em Dracmas: você desafia alguém pela página de Membros, a pessoa aceita, o resultado é reportado e confirmado. Se houver contestação, o Conselho arbitra.',
+            'Desafio é entre projetos: o líder propõe os termos (objetivo, janela e aposta), o outro líder aceita e o Conselho aprova antes de começar.',
+          ],
+          link: 'Ver meus duelos',
+        },
+        projects: {
+          title: 'Projetos',
+          body: [
+            'Os projetos da comunidade têm líder, sócios e colaboradores. No Dashboard de Projetos você acompanha os projetos de que participa.',
+            'Líderes e sócios também cadastram ali os produtos do projeto, que podem aparecer na página pública de Produtos.',
+          ],
+          link: 'Ver projetos',
+        },
+        map: {
+          title: 'Mapa das Pólis',
+          body: [
+            'Cada ponto do globo é uma Pólis, a cidade onde há membros. Selecione uma para ver o cartão dela e o que está acontecendo ali.',
+            'É pelo mapa que você doa Dracmas ao Pote Régio de um reino.',
+          ],
+          link: 'Abrir o mapa',
+        },
+        study: {
+          title: 'Estudos',
+          body: [
+            'Na área de estudos você guarda links para as suas notas (GitHub, Notion, Obsidian, Google Docs) com tags, e usa a Central de Notas e os snippets de código.',
+          ],
+          link: 'Abrir estudos',
+        },
+        settings: {
+          title: 'Deixe do seu jeito',
+          body: [
+            'Em Configurações você troca o tema, o plano de fundo, o idioma, os sons e as preferências de e-mail.',
+            'Pronto! Se esquecer alguma coisa, o botão do tutorial fica sempre aqui.',
+          ],
+          link: '',
+        },
+      },
+    },
     common: {
       loading: 'CARREGANDO...',
       empty: 'VAZIO',
@@ -673,6 +774,107 @@ export const translations = {
     }
   },
   en: {
+    tutorial: {
+      sectionTitle: 'Tutorial',
+      sectionText: 'A quick, step-by-step tour of the main areas of the platform: missions, Dracmas, duels, map, profile and study.',
+      openButton: 'Open tutorial',
+      label: 'Tutorial',
+      progress: '{current} of {total}',
+      progressAria: 'Tutorial progress',
+      back: 'Back',
+      next: 'Next',
+      done: 'Finish',
+      close: 'Close the tutorial',
+      steps: {
+        welcome: {
+          title: 'Welcome to TYTO.club',
+          body: [
+            'Here you earn XP and Dracmas by completing missions, rise through the ranks and take part in community projects.',
+            'This guide walks you through the main areas in a few steps. You can reopen it anytime from Settings.',
+          ],
+          link: '',
+        },
+        domus: {
+          title: 'Domus, your home base',
+          body: [
+            'The home page brings together the missions you accepted, your Dracma balance and your achievements.',
+            'It is also where you send Dracmas to another member.',
+          ],
+          link: 'Open Domus',
+        },
+        profile: {
+          title: 'Your profile',
+          body: [
+            'Click your photo in the top menu to edit your display name, availability, GitHub, LinkedIn, website and tech stack.',
+            'With your GitHub filled in, your commits and PRs in the organization light up your Polis on the map.',
+          ],
+          link: '',
+        },
+        missions: {
+          title: 'Missions',
+          body: [
+            'On the mission board you accept a mission, complete it and submit it. The reward is XP and Dracmas.',
+            'Community missions only pay out after a Councillor or the Rex confirms the delivery; until then they show as "awaiting confirmation".',
+          ],
+          link: 'See missions',
+        },
+        tiers: {
+          title: 'XP and ranks',
+          body: [
+            'Your XP sets your rank: there are {count} tiers, from {first} to {last}, and each one needs {multiplier} times the XP of the previous one.',
+            'A rank you earn is never lost. The full table, with the benefits of each rank, is in the Hierarchy.',
+          ],
+          link: 'See the hierarchy',
+        },
+        dracmas: {
+          title: 'Dracmas',
+          body: [
+            'The Dracma is TYTO’s internal currency. In the Wallet you see your balance, projection and a statement of every movement.',
+            'Every credit and debit is recorded in the Ledger, so the statement always matches the balance.',
+          ],
+          link: 'Open the Wallet',
+        },
+        duels: {
+          title: 'Duels and Challenges',
+          body: [
+            'A duel is between members, with a Dracma stake: you challenge someone from the Members page, they accept, the result is reported and confirmed. If it is disputed, the Council arbitrates.',
+            'A challenge is between projects: the leader proposes the terms (goal, window and stake), the other leader accepts and the Council approves before it starts.',
+          ],
+          link: 'See my duels',
+        },
+        projects: {
+          title: 'Projects',
+          body: [
+            'Community projects have a leader, partners and contributors. In the Projects Dashboard you follow the projects you are part of.',
+            'Leaders and partners also register the project’s products there, which can appear on the public Products page.',
+          ],
+          link: 'See projects',
+        },
+        map: {
+          title: 'Polis Map',
+          body: [
+            'Each dot on the globe is a Polis, a city where there are members. Select one to see its card and what is happening there.',
+            'The map is where you donate Dracmas to a kingdom’s Royal Pot.',
+          ],
+          link: 'Open the map',
+        },
+        study: {
+          title: 'Study',
+          body: [
+            'In the study area you keep links to your notes (GitHub, Notion, Obsidian, Google Docs) with tags, and use the Notes Hub and code snippets.',
+          ],
+          link: 'Open study',
+        },
+        settings: {
+          title: 'Make it yours',
+          body: [
+            'In Settings you change the theme, background, language, sounds and e-mail preferences.',
+            'All set! If you forget something, the tutorial button is always here.',
+          ],
+          link: '',
+        },
+      },
+    },
     common: {
       loading: 'LOADING...',
       empty: 'EMPTY',
@@ -1346,6 +1548,107 @@ export const translations = {
     }
   },
   es: {
+    tutorial: {
+      sectionTitle: 'Tutorial',
+      sectionText: 'Una guía rápida, paso a paso, por las áreas principales de la plataforma: misiones, Dracmas, duelos, mapa, perfil y estudios.',
+      openButton: 'Ver tutorial',
+      label: 'Tutorial',
+      progress: '{current} de {total}',
+      progressAria: 'Progreso del tutorial',
+      back: 'Volver',
+      next: 'Siguiente',
+      done: 'Terminar',
+      close: 'Cerrar el tutorial',
+      steps: {
+        welcome: {
+          title: 'Bienvenido a TYTO.club',
+          body: [
+            'Aquí ganas XP y Dracmas cumpliendo misiones, subes de rango y participas en los proyectos de la comunidad.',
+            'Esta guía muestra las áreas principales en pocos pasos. Puedes volver a abrirla cuando quieras en Configuración.',
+          ],
+          link: '',
+        },
+        domus: {
+          title: 'Domus, tu base',
+          body: [
+            'La página de inicio reúne las misiones que aceptaste, tu saldo de Dracmas y tus logros.',
+            'También es donde envías Dracmas a otro miembro.',
+          ],
+          link: 'Abrir el Domus',
+        },
+        profile: {
+          title: 'Tu perfil',
+          body: [
+            'Haz clic en tu foto, en el menú superior, para editar nombre visible, disponibilidad, GitHub, LinkedIn, sitio web y tech stack.',
+            'Con el GitHub completado, tus commits y PRs en la organización iluminan tu Polis en el mapa.',
+          ],
+          link: '',
+        },
+        missions: {
+          title: 'Misiones',
+          body: [
+            'En el tablero de misiones aceptas una misión, la cumples y envías la conclusión. La recompensa es XP y Dracmas.',
+            'Las misiones de la comunidad solo pagan después de que un Consejero o el Rex confirma la entrega; hasta entonces aparecen como "esperando confirmación".',
+          ],
+          link: 'Ver misiones',
+        },
+        tiers: {
+          title: 'XP y rangos',
+          body: [
+            'El XP define tu rango: son {count} niveles, de {first} a {last}, y cada uno pide {multiplier} veces el XP del anterior.',
+            'Un rango conquistado no se pierde. La tabla completa, con los beneficios de cada uno, está en la Jerarquía.',
+          ],
+          link: 'Ver la jerarquía',
+        },
+        dracmas: {
+          title: 'Dracmas',
+          body: [
+            'El Dracma es la moneda interna de TYTO. En la Cartera ves el saldo, la proyección y el extracto de cada movimiento.',
+            'Toda entrada y salida queda registrada en el Ledger, así que el extracto siempre coincide con el saldo.',
+          ],
+          link: 'Abrir la Cartera',
+        },
+        duels: {
+          title: 'Duelos y Desafíos',
+          body: [
+            'Un duelo es entre miembros, con apuesta en Dracmas: desafías a alguien desde la página de Miembros, la persona acepta, el resultado se reporta y se confirma. Si hay impugnación, el Consejo arbitra.',
+            'Un desafío es entre proyectos: el líder propone los términos (objetivo, ventana y apuesta), el otro líder acepta y el Consejo aprueba antes de empezar.',
+          ],
+          link: 'Ver mis duelos',
+        },
+        projects: {
+          title: 'Proyectos',
+          body: [
+            'Los proyectos de la comunidad tienen líder, socios y colaboradores. En el Dashboard de Proyectos sigues los proyectos en los que participas.',
+            'Líderes y socios también registran allí los productos del proyecto, que pueden aparecer en la página pública de Productos.',
+          ],
+          link: 'Ver proyectos',
+        },
+        map: {
+          title: 'Mapa de las Polis',
+          body: [
+            'Cada punto del globo es una Polis, la ciudad donde hay miembros. Selecciona una para ver su tarjeta y lo que está pasando allí.',
+            'Desde el mapa donas Dracmas al Bote Real de un reino.',
+          ],
+          link: 'Abrir el mapa',
+        },
+        study: {
+          title: 'Estudios',
+          body: [
+            'En el área de estudios guardas enlaces a tus notas (GitHub, Notion, Obsidian, Google Docs) con etiquetas, y usas la Central de Notas y los snippets de código.',
+          ],
+          link: 'Abrir estudios',
+        },
+        settings: {
+          title: 'A tu manera',
+          body: [
+            'En Configuración cambias el tema, el fondo, el idioma, los sonidos y las preferencias de correo.',
+            '¡Listo! Si olvidas algo, el botón del tutorial siempre está aquí.',
+          ],
+          link: '',
+        },
+      },
+    },
     common: {
       loading: 'CARGANDO...',
       empty: 'VACÍO',
