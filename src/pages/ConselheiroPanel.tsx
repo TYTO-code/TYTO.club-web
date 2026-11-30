@@ -402,7 +402,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                       currentName={userData?.name ?? 'Conselheiro'}
                     />
                   )}
-                  {uid && <VideoManagementPanel currentUid={uid} currentName={userData?.name ?? 'Conselheiro'} />}
+                  {uid && <VideoManagementPanel />}
                 </>
               ),
             },

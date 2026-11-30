@@ -1248,15 +1248,14 @@ service cloud.firestore {
     // Vídeos explicativos sobre a TYTO.club, a comunidade e outros assuntos — cadastrados por
     // qualquer Conselheiro (não escopado por país, mesma lógica de `isAnyDominatium()` acima pra
     // Eventos Globais) e exibidos pra todo mundo na aba Vídeos.
+    // Vídeos por cargo (30/11/2026): tudo pela TYTO.club-API (`/api/videos`), que relê o cargo e só
+    // entrega o vídeo/link a quem pode ver. `explainer_videos` é a coleção antiga (todos liam): a API
+    // ainda lê o que sobrou nela como "todos" e move para `role_videos` ao mudar o público.
     match /explainer_videos/{videoId} {
-      allow read: if isAuthenticated();
-      allow create: if isAuthenticated() &&
-        request.resource.data.createdByUid == request.auth.uid &&
-        request.resource.data.title is string && request.resource.data.title.size() > 0 &&
-        request.resource.data.url is string && request.resource.data.url.size() > 0 &&
-        (isAdmin() ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.conselheiro == true);
-      allow delete: if isAdmin() || resource.data.createdByUid == request.auth.uid;
+      allow read, write: if false;
+    }
+    match /role_videos/{videoId} {
+      allow read, write: if false;
     }
 
     match /community_events/{eventId} {

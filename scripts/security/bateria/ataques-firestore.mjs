@@ -56,9 +56,18 @@ attack('ler-notificacao-outro', 'MEDIA', 'ler notificação privada de outro mem
 attack('ler-project-sales-outro', 'MEDIA', 'ler venda (cliente/valor) de projeto alheio',
   await set('project_sales/s1', { sellerUid: vitima.uid, projectId: 'proj-real', clientName: 'Cliente X', amount: 1000 }, 'owner').then(() => get('project_sales/s1', atacante.token)).then((r) => r.status));
 // Coleções sem regra: só a API (Admin SDK) acessa. Ler pelo cliente tem de dar 403.
-for (const c of ['mail', 'mail_rate', 'push_tokens', 'study_links', 'eleicoes_api', 'project_products', 'duels', 'gerente_tasks', 'project_integrations', 'clickup_webhooks']) {
+for (const c of ['mail', 'mail_rate', 'push_tokens', 'study_links', 'eleicoes_api', 'project_products', 'duels', 'gerente_tasks', 'project_integrations', 'clickup_webhooks', 'role_videos']) {
   await set(`${c}/x`, { userId: vitima.uid, segredo: 'nao-devia-sair' }, 'owner');
   attack(`ler-${c}`, 'ALTA', `ler ${c} (coleção só da API) pelo cliente`, (await get(`${c}/x`, atacante.token)).status);
+}
+
+// Vídeos por cargo: a coleção antiga (`explainer_videos`) era lida por qualquer logado; agora só a API.
+{
+  const cons = await mk('conselheiro-videos', { conselheiro: true });
+  await set('explainer_videos/antigo', { title: 'Antigo', url: 'https://youtu.be/AAAAAAAAAAA', createdByUid: cons.uid }, 'owner');
+  attack('ler-explainer_videos', 'MEDIA', 'ler vídeo da coleção antiga direto (contorna o público do vídeo)', (await get('explainer_videos/antigo', atacante.token)).status);
+  attack('criar-explainer_videos', 'MEDIA', 'Conselheiro grava vídeo na coleção antiga, legível por todos (contorna o público)',
+    await set('explainer_videos/novo', { title: 'x', url: 'https://youtu.be/AAAAAAAAAAA', createdByUid: cons.uid }, cons.token));
 }
 
 // ===== 2. Burlar cargo =====
