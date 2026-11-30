@@ -101,6 +101,17 @@ aceita, conferidas pela API. Textos em `src/content/onboarding.ts`, estrutura em
 regras puras em `src/utils/onboarding.ts`, telas em `src/components/onboarding/`, estado em
 `useOnboarding`. Alvo do tour = `data-onboarding="..."`. Fluxo, métricas e como resetar: `docs/ONBOARDING.md`.
 
+### Vídeos por cargo (`/videos`)
+
+Cada vídeo (link YouTube/Vimeo, sem upload) tem um público: Todos, Tribunos, Conselheiros ou Rex, em **escada**
+(Rex vê o de Conselheiro, que vê o de Tribuno, que vê o de Todos; admin vê tudo — decisão de 30/11/2026). Só
+Conselheiros (Rex e admin inclusos) cadastram e definem o público, de qualquer vídeo que enxergam
+(`VideoManagementPanel`, `/conselho` → Comunidade). Tudo pela `TYTO.club-API` (`/api/videos`,
+`src/services/roleVideoService.ts`), que relê o cargo (`users/{uid}` e `polis.tribunoUid`) e nunca entrega vídeo nem
+link fora do alcance; `role_videos` e a antiga `explainer_videos` são fechadas ao cliente em `firestore.rules`.
+`src/utils/roleVideos.ts` só tem rótulos e leitura defensiva da resposta. Vídeo restrito deve ser "Não listado" no
+YouTube (quem vê pode repassar o link). Regressão: `npm run e2e:videos-bateria` na API e a bateria de regras.
+
 ### Links de notas (`/study`)
 
 O painel "Links de Notas" (`src/components/study/StudyLinksPanel.tsx`) guarda atalhos para notas do membro no GitHub, Notion, Obsidian (Publish ou `obsidian://` do cofre local), Google Docs etc., com tags no formato do Obsidian. Fica na conta, via `TYTO.club-API` (`/api/study-links`, `src/services/studyLinkService.ts`) — quem valida URL, deduz plataforma e decide privacidade é a API; `src/utils/studyLinks.ts` tem só a prévia da plataforma, a leitura de frontmatter/#tags de uma nota colada (nada é enviado), filtro e autocomplete. A "Central de Notas" e os snippets continuam só no `localStorage`.

@@ -69,8 +69,15 @@ export function contentSecurityPolicy(env: Env): string {
       appCheck ? "https://www.google.com" : null,
     ]),
     // O Firebase Auth usa um iframe em https://<authDomain>/__/auth/iframe.
-    // youtube.com: a página de Vídeos incorpora o player (explainerVideoService.getVideoEmbedUrl).
-    "frame-src": lista([authDomain ? `https://${authDomain}` : null, "https://www.youtube.com", ...recaptchaFrames]),
+    // Players da página de Vídeos (URL montada pela TYTO.club-API, `src/utils/roleVideos.ts`):
+    // youtube-nocookie (padrão), youtube.com (links antigos) e Vimeo.
+    "frame-src": lista([
+      authDomain ? `https://${authDomain}` : null,
+      "https://www.youtube.com",
+      "https://www.youtube-nocookie.com",
+      "https://player.vimeo.com",
+      ...recaptchaFrames,
+    ]),
     "object-src": "'none'",
     "base-uri": "'self'",
     "form-action": "'self'",
