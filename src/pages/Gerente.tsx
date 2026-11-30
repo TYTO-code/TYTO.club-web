@@ -10,6 +10,7 @@ import { EMPTY_FILTERS, filterPanel, formatDate, panelAsText, realmOptions, type
 import type { TranslationType } from '../config/locales';
 import ClickUpImport from '../components/gerente/ClickUpImport';
 import BulkConnect from '../components/gerente/BulkConnect';
+import ClickUpAccounts from '../components/gerente/ClickUpAccounts';
 import ClickUpTasks from '../components/gerente/ClickUpTasks';
 
 /*
@@ -413,6 +414,7 @@ export default function Gerente() {
       icon: FolderKanban,
       content:
         <>
+          {panel.scope.kind === 'global' && <ClickUpAccounts g={g} onAuthorized={reload} />}
           {panel.scope.kind === 'global' && <BulkConnect g={g} onDone={reload} />}
           {view.projetos.length === 0 ? (
             <Empty text={g.noProjects} />

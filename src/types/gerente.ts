@@ -150,3 +150,19 @@ export interface GerenteClickUpTasks {
   abertas: number;
   tasks: GerenteClickUpTask[];
 }
+
+/** Conta do ClickUp autorizada por OAuth (`GET /api/gerente/clickup/contas`, só admin). Nunca traz token. */
+export interface ClickUpAuthorizedAccount {
+  id: string;
+  username: string | null;
+  workspaces: Array<{ id: string; name: string }>;
+  authorizedAt: number;
+  authorizedByName: string | null;
+}
+
+export interface ClickUpAccountsOverview {
+  /** O servidor tem o app OAuth do ClickUp configurado. */
+  configurado: boolean;
+  contas: ClickUpAuthorizedAccount[];
+  workspaces: Array<{ id: string; name: string }>;
+}
