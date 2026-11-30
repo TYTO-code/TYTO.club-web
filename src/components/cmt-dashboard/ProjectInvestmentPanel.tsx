@@ -51,7 +51,7 @@ export default function ProjectInvestmentPanel({ totalApprovedNationalInvestment
       <div className="grid grid-cols-2 gap-3 mb-5">
         <div className="p-4 cmd-card">
           <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Investido via Pote Nacional (missões aprovadas)</p>
-          <p className="text-2xl font-black text-emerald-400 font-mono">{formatDracmas(totalApprovedNationalInvestment)}</p>
+          <p className="text-2xl font-black text-emerald-400 font-dracma">{formatDracmas(totalApprovedNationalInvestment)}</p>
         </div>
         <div className="p-4 cmd-card">
           <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">ARR agregado dos projetos</p>

@@ -78,6 +78,20 @@ type MapEffect =
   uma **faixa** do valor transferido, não o valor exato — o valor de uma transferência específica é dado
   individual demais pro mapa (ver §7). A faixa é calculada no servidor (`transferSizeTier`,
   `TYTO.club-API/src/domain/mapEvents.ts`) e viaja no próprio documento `map_transfers`.
+- **Commits e pull requests da org no GitHub** (`map_code_events`): o webhook da org (`push`, `pull_request`) chega
+  na `TYTO.club-API` (`POST /api/webhooks/github`), que acha a Pólis do autor pelo `githubUrl` do perfil e grava
+  **só** `polisId` + tipo (+ faixa de commits 1–4, ou `opened`/`merged` no PR) — nunca login, repositório, branch
+  ou mensagem. Um efeito por Pólis por push. **Commit** = "tique" ciano curto (quadradinho + um anel fino, 1,8 s);
+  **PR** = farol (feixe que sobe + losango girando, 5,2 s), violeta quando aberto e âmbar com losango duplo quando
+  integrado. Commits são os de menor prioridade no teto de efeitos (rajada de pushes não apaga missão nem PR).
+  Login reivindicado por dois perfis é ambíguo e não gera efeito. Outros sinais da org, cada um com forma
+  própria (`drawSignals.ts`; geometria pura em `mapFx.ts`): **review aprovado** = selo verde com ✓ na Pólis
+  do autor, e arco verde de quem revisou até quem escreveu quando são Pólis diferentes (`reviewLink`);
+  **issue resolvida** = faíscas; **release** = anel grande e lento; **sequência de commits** (4+ pushes em 1 h,
+  memória da API) = chama laranja; **CI quebrou** = tremor vermelho; **CI voltou a passar** = treme e assenta
+  em verde. **Dracmas emitidos** (`map_emissions`, a API observa o Ledger) = moedas douradas subindo, mais
+  moedas quanto maior a faixa do valor (nunca o valor). Configuração do webhook:
+  `TYTO.club-API/docs/MAPA_EVENTOS_DE_CODIGO.md`.
 
 ## 5. Camada de equipes (clientes por cidade)
 
@@ -135,6 +149,6 @@ resto atrás de uma função pura/constante fácil de trocar e perguntam.
 | Membros por Pólis | contagem agregada de `users.polisId` | `usePolisPresence` |
 | Posição | `lat`/`lng` da Pólis (exata). Sem elas, hoje: centro do país + deslocamento — **provisório** | remover o provisório quando todas tiverem cidade |
 | Continentes | `src/data/landMask.ts` (Natural Earth) | gerado por `scripts/gerar-mascara-terrestre.mjs` |
-| Eventos de efeito | `map_pulses` + `map_connections` | escrito pelo servidor; ver §4 |
+| Eventos de efeito | `map_pulses` + `map_connections` + `map_transfers` + `map_code_events` + `map_emissions` | escrito pelo servidor; ver §4 |
 | Clientes por equipe/cidade | `project.clients` + **cidade** (a criar) + consentimento | ver §5 e P2/P3 |
 | Cor da equipe | função pura do id da equipe | um único lugar |

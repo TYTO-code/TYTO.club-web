@@ -33,7 +33,9 @@ export interface LedgerSourceRef {
     | 'monthly_fee'
     | 'duel'
     | 'signup'
-    | 'community_migration';
+    | 'community_migration'
+    | 'pot_donation'
+    | 'polis_investment';
   id: string;
 }
 

@@ -10,7 +10,6 @@ import {
   GitBranch,
   Save
 } from 'lucide-react'
-import { Progress } from './ui/progress';
 import { getTierProgress } from '../constants/tiers';
 
 interface UserProfileProps {
@@ -29,7 +28,7 @@ interface UserProfileProps {
 export default function UserProfile({ user }: UserProfileProps) {
   // Estados para controlar as redes sociais
   const [githubUrl, setGithubUrl] = useState(user.githubUrl || '');
-  const [linkedinUrl, setLinkedinUrl] = useState(user.linkedinUrl || '');
+  const [linkedinUrl] = useState(user.linkedinUrl || '');
   const [isSaving, setIsSaving] = useState(false);
 
   // Verifica se o usuário alterou os links originais para mostrar o botão de salvar
@@ -83,7 +82,7 @@ export default function UserProfile({ user }: UserProfileProps) {
       <div className="grid grid-cols-2 gap-3 py-2">
         <div className="p-3 cmd-card">
           <span className="text-[10px] font-black uppercase text-slate-500">Saldo Atual</span>
-          <div className="flex items-center gap-2 text-lg font-black text-emerald-400">
+          <div className="flex items-center gap-2 text-lg font-black font-dracma text-emerald-400">
             <Coins size={16} />
             {user.dracmas.toLocaleString()} <span className="text-[10px]">Ð</span>
           </div>

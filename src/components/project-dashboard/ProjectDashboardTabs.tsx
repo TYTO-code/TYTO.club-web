@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Plus, Clock, Search, UserMinus, Trash2, Loader2 } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
 import ProjectSellersPanel from './ProjectSellersPanel';
+import ProjectProductsPanel from './ProjectProductsPanel';
 
 interface ProjectDashboardTabsProps {
   activeTab: string;
@@ -16,6 +17,8 @@ interface ProjectDashboardTabsProps {
   groupedMissions: any[];
   courses: any[];
   isProjectLeader: boolean;
+  /** Líder, sócio ou admin: cadastra produtos do projeto. */
+  canManageProducts: boolean;
   clients: Array<{
     name: string;
     description: string;
@@ -60,6 +63,7 @@ export default function ProjectDashboardTabs({
   courses,
   clients,
   isProjectLeader,
+  canManageProducts,
   clientForm,
   isSavingClient,
   handleCreateClient,
@@ -100,7 +104,7 @@ export default function ProjectDashboardTabs({
               <div key={col} className="p-4 rounded-xl bg-white/5 border border-white/10 min-w-[240px] flex flex-col gap-3">
                 <div className="flex justify-between items-center pb-2 border-b border-white/10 mb-1">
                   <span className="text-xs font-mono uppercase text-slate-300 tracking-wider font-bold">{col}</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#111113] text-slate-400 border border-white/10">{tasksInCol.length}</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-tyto-panel text-slate-400 border border-white/10">{tasksInCol.length}</span>
                 </div>
 
                 <div className="space-y-2 flex-1">
@@ -158,7 +162,7 @@ export default function ProjectDashboardTabs({
                 value={newMemberId}
                 onChange={(e) => setNewMemberId(e.target.value)}
                 disabled={isAddingMember || assignableUsers.length === 0}
-                className="flex-1 rounded-lg bg-[#111113] border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40 disabled:opacity-50"
+                className="flex-1 rounded-lg bg-tyto-panel border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40 disabled:opacity-50"
               >
                 <option value="">
                   {assignableUsers.length === 0 ? 'Nenhum usuário disponível' : 'Selecione um usuário'}
@@ -172,7 +176,7 @@ export default function ProjectDashboardTabs({
                 value={newMemberRole}
                 onChange={(e) => setNewMemberRole(e.target.value as 'partner' | 'contributor')}
                 disabled={isAddingMember}
-                className="rounded-lg bg-[#111113] border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40 disabled:opacity-50"
+                className="rounded-lg bg-tyto-panel border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40 disabled:opacity-50"
               >
                 <option value="contributor">Contributor</option>
                 <option value="partner">Partner</option>
@@ -265,7 +269,7 @@ export default function ProjectDashboardTabs({
                       <span className="text-slate-200 font-bold">{lead.name || 'Agente Anonimizado'}</span>
                     </div>
                     <div className="text-right">
-                      <p className="text-amber-400 font-bold">{lead.dracmas || 0} DRAC</p>
+                      <p className="text-amber-400 font-bold font-dracma">{lead.dracmas || 0} DRAC</p>
                       <span className="text-[9px] text-slate-500 uppercase">{lead.tier || 'Operador'}</span>
                     </div>
                   </div>
@@ -316,7 +320,7 @@ export default function ProjectDashboardTabs({
                     value={clientForm.name}
                     onChange={handleClientFormChange}
                     placeholder="Ex.: Nova Saúde"
-                    className="w-full rounded-lg bg-[#111113] border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
+                    className="w-full rounded-lg bg-tyto-panel border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
                     required
                   />
                 </div>
@@ -327,7 +331,7 @@ export default function ProjectDashboardTabs({
                     name="size"
                     value={clientForm.size}
                     onChange={handleClientFormChange}
-                    className="w-full rounded-lg bg-[#111113] border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
+                    className="w-full rounded-lg bg-tyto-panel border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
                   >
                     <option value="SMB">SMB</option>
                     <option value="Médio">Médio</option>
@@ -345,7 +349,7 @@ export default function ProjectDashboardTabs({
                   onChange={handleClientFormChange}
                   placeholder={t.projectDashboard.projectDescriptionPlaceholder}
                   rows={4}
-                  className="w-full rounded-lg bg-[#111113] border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
+                  className="w-full rounded-lg bg-tyto-panel border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
                   required
                 />
               </div>
@@ -358,7 +362,7 @@ export default function ProjectDashboardTabs({
                     value={clientForm.segment}
                     onChange={handleClientFormChange}
                     placeholder="Ex.: Saúde"
-                    className="w-full rounded-lg bg-[#111113] border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
+                    className="w-full rounded-lg bg-tyto-panel border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
                   />
                 </div>
 
@@ -371,7 +375,7 @@ export default function ProjectDashboardTabs({
                     value={clientForm.budget}
                     onChange={handleClientFormChange}
                     placeholder="Ex.: 15000"
-                    className="w-full rounded-lg bg-[#111113] border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
+                    className="w-full rounded-lg bg-tyto-panel border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
                     required
                   />
                 </div>
@@ -440,6 +444,12 @@ export default function ProjectDashboardTabs({
           </>
         )}
       </div>
+    );
+  }
+
+  if (activeTab === 'products') {
+    return (
+      <ProjectProductsPanel key={activeProjectId} projectId={activeProjectId} projectTitle={activeProjectTitle} canManage={canManageProducts} />
     );
   }
 
@@ -512,7 +522,7 @@ export default function ProjectDashboardTabs({
               <div key={idx} className="p-5 flex flex-col justify-between cmd-card">
                 <div>
                   <div className="flex justify-between items-center mb-3">
-                    <span className="text-[9px] font-mono bg-[#111113] border border-white/10 px-2 py-0.5 rounded text-slate-400 uppercase">{course.badge || 'Trilha'}</span>
+                    <span className="text-[9px] font-mono bg-tyto-panel border border-white/10 px-2 py-0.5 rounded text-slate-400 uppercase">{course.badge || 'Trilha'}</span>
                     <span className="text-xs font-mono text-slate-500">{course.tracks || 0} {t.common.modules ?? 'Modules'}</span>
                   </div>
                   <h4 className="text-sm font-bold text-slate-100 mb-4">{course.title}</h4>

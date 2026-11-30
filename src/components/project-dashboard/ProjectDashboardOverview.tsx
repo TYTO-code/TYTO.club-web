@@ -75,7 +75,6 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
     teamMembers,
     users,
     kanbanTasks,
-    missions,
     isProjectLeader = false,
     isEditingMetrics,
     onToggleEditMetrics,
@@ -107,7 +106,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
   return (
     <>
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="hud-panel-amber !bg-[#111113]/80 xl:col-span-1 p-6 flex flex-col justify-between relative overflow-hidden">
+        <div className="hud-panel-amber !bg-tyto-panel/80 xl:col-span-1 p-6 flex flex-col justify-between relative overflow-hidden">
           <div>
             <div className="flex justify-between items-center mb-4">
               <span className="hud-label text-amber-400">{t.projectDashboard.health} Operacional</span>
@@ -155,7 +154,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
       </div>
 
       {isProjectLeader && (
-        <div className="hud-panel-amber !bg-[#111113]/80 p-6">
+        <div className="hud-panel-amber !bg-tyto-panel/80 p-6">
           <div className="flex items-center justify-between mb-1">
             <h3 className="hud-label text-amber-400">
               <Pencil className="w-3.5 h-3.5" /> Métricas de Negócio
@@ -183,7 +182,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
                       value={metricsForm[field.key]}
                       onChange={(e) => onMetricsFormChange(field.key, e.target.value)}
                       disabled={isSavingMetrics}
-                      className="w-full border border-amber-500/15 bg-[#111113]/70 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500 disabled:opacity-50"
+                      className="w-full border border-amber-500/15 bg-tyto-panel/70 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500 disabled:opacity-50"
                     />
                   </div>
                 ))}
@@ -211,11 +210,12 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           projectId={activeProject.id}
           connected={Boolean(activeProject.clickupConnected)}
           listId={activeProject.clickupListId}
+          scopeKind={activeProject.clickupScopeKind}
           workspaceId={activeProject.clickupWorkspaceId}
         />
       )}
 
-      <div className="hud-panel-amber !bg-[#111113]/80 p-6">
+      <div className="hud-panel-amber !bg-tyto-panel/80 p-6">
         <ProjectLeaderPanels
           activeProject={activeProject}
           teamMembers={teamMembers}
@@ -224,7 +224,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <div className="hud-panel-amber !bg-[#111113]/80 p-6">
+        <div className="hud-panel-amber !bg-tyto-panel/80 p-6">
           <div className="flex justify-between items-center mb-6">
             <div className="flex items-center gap-2">
               <DollarSign className="w-4 h-4 text-amber-400" />
@@ -255,7 +255,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           </div>
         </div>
 
-        <div className="hud-panel-amber !bg-[#111113]/80 p-6">
+        <div className="hud-panel-amber !bg-tyto-panel/80 p-6">
           <div className="flex justify-between items-center mb-6">
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-amber-400" />
@@ -292,13 +292,13 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           />
         </div>
 
-        <div className="hud-panel-amber !bg-[#111113]/80 p-6 flex flex-col gap-4">
+        <div className="hud-panel-amber !bg-tyto-panel/80 p-6 flex flex-col gap-4">
           <div>
             <h3 className="hud-label text-amber-400 mb-3">
               <Kanban className="w-3.5 h-3.5" /> {en ? 'Project data' : 'Dados do projeto'}
             </h3>
             <div className="space-y-3">
-              <div className="p-3 bg-[#111113]/60 border border-amber-500/10">
+              <div className="p-3 bg-tyto-panel/60 border border-amber-500/10">
                 <p className="text-[9px] font-mono text-slate-500 uppercase">{t.projectDashboard.status}</p>
                 <p className={`text-sm font-bold mt-1 ${
                   activeProject.status === 'Active' ? 'text-amber-400' :
@@ -307,11 +307,11 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
                   'text-slate-400'
                 }`}>{activeProject.status || (en ? 'None' : 'Nenhum')}</p>
               </div>
-              <div className="p-3 bg-[#111113]/60 border border-amber-500/10">
+              <div className="p-3 bg-tyto-panel/60 border border-amber-500/10">
                 <p className="text-[9px] font-mono text-slate-500 uppercase">{t.projectDashboard.projectLead}</p>
                 <p className="text-sm font-bold text-white mt-1">{leaderDisplayName(teamMembers, activeProject.leader, en ? 'Not set' : 'Não informado')}</p>
               </div>
-              <div className="p-3 bg-[#111113]/60 border border-amber-500/10">
+              <div className="p-3 bg-tyto-panel/60 border border-amber-500/10">
                 <p className="text-[9px] font-mono text-slate-500 uppercase">{en ? 'ClickUp integration' : 'Integração com o ClickUp'}</p>
                 <p className={`text-sm font-bold mt-1 ${activeProject.clickupConnected ? 'text-amber-400' : 'text-slate-500'}`}>
                   {activeProject.clickupConnected ? (en ? '✓ Connected' : '✓ Conectado') : (en ? '✗ Not configured' : '✗ Não configurado')}

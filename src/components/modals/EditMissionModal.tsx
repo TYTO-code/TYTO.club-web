@@ -27,6 +27,7 @@ export default function EditMissionModal({ mission, onClose, onSaved }: EditMiss
   const [category, setCategory] = useState(mission.category ?? '');
   const [minTier, setMinTier] = useState(mission.minTier ?? CLAN_TIERS[0].label);
   const [rewardXp, setRewardXp] = useState(String(mission.rewardXp ?? 0));
+  const isCommunity = typeof mission.communityTier === 'number';
   const [countries, setCountries] = useState((mission.targetCountries ?? ['GLOBAL']).join(', '));
   const [saving, setSaving] = useState(false);
 
@@ -39,7 +40,8 @@ export default function EditMissionModal({ mission, onClose, onSaved }: EditMiss
       description: description.trim(),
       category,
       minTier,
-      rewardXp: Number(rewardXp),
+      // Missão da comunidade: o XP vem do Tier e não se edita (docs/XP.md Art. 3º §2º-B).
+      ...(isCommunity ? {} : { rewardXp: Number(rewardXp) }),
       targetCountries: countries
         .split(/[\s,;]+/)
         .map((code) => code.trim().toUpperCase())
@@ -78,7 +80,7 @@ export default function EditMissionModal({ mission, onClose, onSaved }: EditMiss
       onClick={saving ? undefined : onClose}
     >
       <div
-        className="relative w-full max-w-lg bg-[#0a0a0c] border border-cyan-500/20 rounded-2xl p-6 shadow-2xl"
+        className="relative w-full max-w-lg bg-slate-950 border border-cyan-500/20 rounded-2xl p-6 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <button
@@ -140,6 +142,8 @@ export default function EditMissionModal({ mission, onClose, onSaved }: EditMiss
                 type="number"
                 min={0}
                 className={inputClass}
+                disabled={isCommunity}
+                title={isCommunity ? 'Missão da comunidade: o XP vem do Tier escolhido na criação.' : undefined}
                 value={rewardXp}
                 onChange={(e) => setRewardXp(e.target.value)}
               />

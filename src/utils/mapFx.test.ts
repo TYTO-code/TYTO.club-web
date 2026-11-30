@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   activeEffects,
+  ciGreenMix,
+  coinRise,
+  emissionFromDoc,
+  flameFlicker,
+  shakeOffset,
+  SIGNAL_MS,
+  sparkRays,
+  codeEventFromDoc,
+  COMMIT_MS,
   CONNECTION_CLOSE_MS,
   CONNECTION_FADE_IN_MS,
   CONNECTION_MAX_AGE_MS,
@@ -11,15 +20,18 @@ import {
   IGNITE_MS,
   isExpired,
   MAX_ACTIVE_EFFECTS,
+  PULL_REQUEST_MS,
   PULSE_MS,
   pulseFromDoc,
   rgbTriplet,
   TRANSFER_MS,
   transferFromDoc,
   transferLineWidth,
+  type CommitEffect,
   type ConnectionEffect,
   type IgniteEffect,
   type MapEffect,
+  type PullRequestEffect,
   type PulseEffect,
   type TransferEffect,
 } from './mapFx';
@@ -195,5 +207,115 @@ describe('rgbTriplet', () => {
     expect(rgbTriplet('#FF8800')).toBe('255, 136, 0');
     expect(rgbTriplet('azul')).toBe('255, 190, 40');
     expect(rgbTriplet(undefined, '1, 2, 3')).toBe('1, 2, 3');
+  });
+});
+
+describe('commits e pull requests (map_code_events)', () => {
+  const polis = { natal: { point: P, cityName: 'Natal' } } as Record<string, { point: typeof P; cityName?: string }>;
+  const resolve = (id: string) => polis[id] ?? null;
+  const commit = (startedAt: number, over: Partial<CommitEffect> = {}): CommitEffect => ({ kind: 'commit', id: 'k', at: P, startedAt, ...over });
+  const pr = (startedAt: number, over: Partial<PullRequestEffect> = {}): PullRequestEffect => ({ kind: 'pullRequest', id: 'r', at: P, startedAt, action: 'opened', ...over });
+
+  it('lê commit e PR só com a Pólis; posição vem da lista de Pólis', () => {
+    expect(codeEventFromDoc('a', { kind: 'commit', polisId: 'natal', sizeTier: 3, startedAt: 10 }, resolve)).toEqual({
+      kind: 'commit', id: 'a', at: P, startedAt: 10, label: 'Natal', sizeTier: 3,
+    });
+    expect(codeEventFromDoc('b', { kind: 'pull_request', polisId: 'natal', action: 'merged', startedAt: 10 }, resolve)).toEqual({
+      kind: 'pullRequest', id: 'b', at: P, startedAt: 10, label: 'Natal', action: 'merged',
+    });
+  });
+  it('documento malformado, Pólis desconhecida ou ação estranha é ignorado', () => {
+    expect(codeEventFromDoc('a', { kind: 'commit', polisId: 'recife', startedAt: 10 }, resolve)).toBeNull();
+    expect(codeEventFromDoc('a', { kind: 'commit', polisId: 'natal' }, resolve)).toBeNull();
+    expect(codeEventFromDoc('a', { kind: 'pull_request', polisId: 'natal', action: 'closed', startedAt: 10 }, resolve)).toBeNull();
+    expect(codeEventFromDoc('a', { kind: 'outro', polisId: 'natal', startedAt: 10 }, resolve)).toBeNull();
+    expect(codeEventFromDoc('a', { kind: 'commit', polisId: 'natal', sizeTier: 99, startedAt: 10 }, resolve)).toMatchObject({ sizeTier: 1 });
+  });
+  it('commit é curto; PR dura mais — efeitos diferentes', () => {
+    expect(COMMIT_MS).toBeLessThan(PULSE_MS);
+    expect(PULL_REQUEST_MS).toBeGreaterThan(PULSE_MS);
+    expect(isExpired(commit(0), COMMIT_MS - 1)).toBe(false);
+    expect(isExpired(commit(0), COMMIT_MS)).toBe(true);
+    expect(isExpired(pr(0), PULL_REQUEST_MS - 1)).toBe(false);
+    expect(isExpired(pr(0), PULL_REQUEST_MS)).toBe(true);
+  });
+  it('estilo: commit some aos poucos; PR entra, fica e esmaece no fim', () => {
+    expect(effectStyle(commit(0), 0).alpha).toBe(1);
+    expect(effectStyle(commit(0), COMMIT_MS / 2).alpha).toBeCloseTo(0.5);
+    expect(effectStyle(pr(0), PULL_REQUEST_MS * 0.5).alpha).toBe(1);
+    expect(effectStyle(pr(0), PULL_REQUEST_MS * 0.5).scale).toBe(1);
+    expect(effectStyle(pr(0), PULL_REQUEST_MS).alpha).toBe(0);
+  });
+  it('rajada de commits não tira PR nem missão da tela', () => {
+    const many = Array.from({ length: MAX_ACTIVE_EFFECTS + 5 }, (_, i) => commit(100 + i, { id: `k${i}` }));
+    const kept = activeEffects([pr(0), pulse(0), ...many], 200);
+    expect(kept).toHaveLength(MAX_ACTIVE_EFFECTS);
+    expect(kept.some((e) => e.kind === 'pullRequest')).toBe(true);
+    expect(kept.some((e) => e.kind === 'pulse')).toBe(true);
+  });
+  it('descreve sem nome de pessoa nem repositório', () => {
+    expect(describeEffect(commit(0, { label: 'Natal' }))).toBe('Commit em Natal');
+    expect(describeEffect(commit(0, { label: 'Natal', sizeTier: 2 }))).toBe('Commits em Natal');
+    expect(describeEffect(pr(0, { label: 'Natal' }))).toBe('Pull request aberto em Natal');
+    expect(describeEffect(pr(0, { action: 'merged' }))).toBe('Pull request integrado numa Pólis');
+  });
+});
+
+describe('sinais de ponto (review, issue, release, chama, CI, Dracmas emitidos)', () => {
+  const polis = { natal: { point: P, cityName: 'Natal' }, lisboa: { point: Q, cityName: 'Lisboa' } } as Record<string, { point: typeof P; cityName?: string }>;
+  const resolve = (id: string) => polis[id] ?? null;
+
+  it('lê cada tipo gravado pela API; tipo desconhecido é ignorado', () => {
+    const kinds = { review_approved: 'reviewApproved', issue_closed: 'issueClosed', release: 'release', streak: 'streak', ci_failed: 'ciFailed', ci_fixed: 'ciFixed' };
+    for (const [stored, kind] of Object.entries(kinds)) {
+      expect(codeEventFromDoc('x', { kind: stored, polisId: 'natal', startedAt: 5 }, resolve)).toMatchObject({ kind, label: 'Natal', at: P });
+    }
+    expect(codeEventFromDoc('x', { kind: 'deploy', polisId: 'natal', startedAt: 5 }, resolve)).toBeNull();
+  });
+  it('review cruzado vira arco entre as duas Pólis; mesma Pólis ou desconhecida, nada', () => {
+    expect(codeEventFromDoc('x', { kind: 'review_link', polisId: 'natal', fromPolisId: 'lisboa', toPolisId: 'natal', startedAt: 5 }, resolve)).toMatchObject({
+      kind: 'reviewLink', from: Q, to: P, fromLabel: 'Lisboa', toLabel: 'Natal',
+    });
+    expect(codeEventFromDoc('x', { kind: 'review_link', polisId: 'natal', fromPolisId: 'natal', toPolisId: 'natal', startedAt: 5 }, resolve)).toBeNull();
+    expect(codeEventFromDoc('x', { kind: 'review_link', polisId: 'natal', fromPolisId: 'recife', toPolisId: 'natal', startedAt: 5 }, resolve)).toBeNull();
+  });
+  it('emissão: só polisId e faixa; faixa inválida cai em 1', () => {
+    expect(emissionFromDoc('m', { kind: 'dracmas_issued', polisId: 'natal', sizeTier: 3, startedAt: 5 }, resolve)).toMatchObject({ kind: 'dracmasIssued', sizeTier: 3 });
+    expect(emissionFromDoc('m', { kind: 'dracmas_issued', polisId: 'natal', sizeTier: 'x', startedAt: 5 }, resolve)).toMatchObject({ sizeTier: 1 });
+    expect(emissionFromDoc('m', { kind: 'outro', polisId: 'natal', startedAt: 5 }, resolve)).toBeNull();
+    expect(emissionFromDoc('m', { kind: 'dracmas_issued', polisId: 'recife', startedAt: 5 }, resolve)).toBeNull();
+  });
+  it('cada sinal expira na própria duração', () => {
+    for (const [kind, ms] of Object.entries(SIGNAL_MS)) {
+      const effect = { kind, id: 's', at: P, startedAt: 0 } as MapEffect;
+      expect(isExpired(effect, ms - 1)).toBe(false);
+      expect(isExpired(effect, ms)).toBe(true);
+    }
+  });
+  it('tremor do CI morre e o verde chega depois dele', () => {
+    expect(shakeOffset(0.7)).toBe(0);
+    expect(Math.abs(shakeOffset(0.03))).toBeGreaterThan(0);
+    expect(ciGreenMix(0.3)).toBe(0);
+    expect(ciGreenMix(1)).toBe(1);
+  });
+  it('faíscas saem do centro; moedas crescem com a faixa e sobem', () => {
+    expect(sparkRays(0)).toHaveLength(8);
+    expect(sparkRays(0.9)[0].inner).toBeGreaterThan(sparkRays(0.1)[0].inner);
+    expect(coinRise(0.5, 1)).toHaveLength(3);
+    expect(coinRise(0.5, 4)).toHaveLength(6);
+    expect(coinRise(0.9, 1)[0].rise).toBeGreaterThan(coinRise(0.2, 1)[0].rise);
+    expect(coinRise(0, 2).every((c) => c.alpha === 0)).toBe(true);
+  });
+  it('chama tremula de forma determinística entre 0,75 e 1', () => {
+    for (let p = 0; p <= 1; p += 0.05) {
+      expect(flameFlicker(p)).toBeGreaterThanOrEqual(0.75);
+      expect(flameFlicker(p)).toBeLessThanOrEqual(1);
+    }
+    expect(flameFlicker(0.33)).toBe(flameFlicker(0.33));
+  });
+  it('descreve sem nomes', () => {
+    expect(describeEffect({ kind: 'ciFixed', id: 's', at: P, startedAt: 0, label: 'Natal' })).toBe('CI voltou a passar em Natal');
+    expect(describeEffect({ kind: 'dracmasIssued', id: 's', at: P, startedAt: 0 })).toBe('Dracmas emitidos numa Pólis');
+    expect(describeEffect({ kind: 'reviewLink', id: 'r', from: Q, to: P, startedAt: 0, fromLabel: 'Lisboa', toLabel: 'Natal' })).toBe('Review aprovado de Lisboa para Natal');
   });
 });

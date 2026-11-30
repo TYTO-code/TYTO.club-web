@@ -455,7 +455,7 @@ export default function ProfileForm({
         <button type="submit" disabled={busy !== null} className="inline-flex items-center gap-2 border border-white/15 px-5 py-2 text-xs font-bold uppercase tracking-widest text-slate-200 hover:border-violet-400/50 disabled:opacity-50">
           {busy === 'preview' && <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" />} Pré-visualizar
         </button>
-        <button type="button" onClick={() => void run('send')} disabled={busy !== null || !preview} className="inline-flex items-center gap-2 bg-[#8C04EC] px-5 py-2 text-xs font-black uppercase tracking-widest text-white hover:bg-[#9F1FF2] disabled:opacity-40">
+        <button type="button" onClick={() => void run('send')} disabled={busy !== null || !preview} className="inline-flex items-center gap-2 bg-tyto-violet px-5 py-2 text-xs font-black uppercase tracking-widest text-white hover:bg-tyto-violet-hover disabled:opacity-40">
           {busy === 'send' && <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" />} Enviar para aprovação
         </button>
       </div>

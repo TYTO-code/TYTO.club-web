@@ -86,8 +86,9 @@ export default function TransferPanel({ currentUserId, currentUserName, currentB
     return (
       <button
         type="button"
+        data-tutorial="transfer-open"
         onClick={() => setStep('form')}
-        className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs font-black uppercase tracking-widest hover:bg-amber-500/20 transition-colors"
+        className="medieval-stone w-full h-11 inline-flex items-center justify-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs font-black uppercase tracking-widest hover:bg-amber-500/20 transition-colors"
       >
         <Send className="w-4 h-4" aria-hidden="true" /> Enviar Dracmas
       </button>
@@ -176,8 +177,12 @@ export default function TransferPanel({ currentUserId, currentUserName, currentB
 
   return (
     <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-4">
-      <MemberPicker label="Para quem" members={users} selectedUid={recipientUid} onSelect={setRecipientUid} loading={loadingUsers} />
-      <AmountField label="Quanto" value={amount} onChange={setAmount} balance={currentBalance} />
+      <div data-tutorial="transfer-recipient">
+        <MemberPicker label="Para quem" members={users} selectedUid={recipientUid} onSelect={setRecipientUid} loading={loadingUsers} />
+      </div>
+      <div data-tutorial="transfer-amount">
+        <AmountField label="Quanto" value={amount} onChange={setAmount} balance={currentBalance} />
+      </div>
 
       {error && (
         <p role="alert" className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
@@ -187,7 +192,7 @@ export default function TransferPanel({ currentUserId, currentUserName, currentB
 
       <div className="flex gap-2">
         <button type="button" onClick={reset} className={secondaryButton}>Cancelar</button>
-        <button type="button" onClick={() => setStep('review')} disabled={!canReview} className={primaryButton}>
+        <button type="button" data-tutorial="transfer-review" onClick={() => setStep('review')} disabled={!canReview} className={primaryButton}>
           Revisar <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>

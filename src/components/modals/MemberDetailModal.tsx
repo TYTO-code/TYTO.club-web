@@ -185,6 +185,7 @@ export default function MemberDetailModal({
         {canChallenge && onChallenge && (
           <button
             type="button"
+            data-tutorial="member-challenge"
             onClick={onChallenge}
             className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 mb-3 rounded-xl bg-gradient-to-r from-rose-500/20 to-violet-500/20 hover:from-rose-500/30 hover:to-violet-500/30 border border-rose-500/30 text-rose-200 text-xs font-bold uppercase tracking-widest transition-all"
           >

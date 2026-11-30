@@ -28,7 +28,7 @@ export default function SalesHubTopbar({
   const status = useSalesHubStatus();
 
   return (
-    <header className="flex flex-col border-b border-white/10 bg-[#0a0a0c]/80 backdrop-blur-md shrink-0">
+    <header className="flex flex-col border-b border-white/10 bg-slate-950/80 backdrop-blur-md shrink-0">
       <div className="h-16 sm:h-20 flex items-center gap-3 px-4 sm:px-6">
       <button
         type="button"

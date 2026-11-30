@@ -1,9 +1,8 @@
-import { formatDracmas } from '../utils/dracmas';
-import { addDoc, collection, doc, increment, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, doc, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
+import { API_URL } from './api';
 import { createNotificationsForUsers } from './notificationService';
-import { readLedgerMeta, writeLedgerEntry } from './ledgerService';
-import { polisAccountId } from '../types/ledger';
+import { waitForAuthUser } from '../utils/waitForUser';
 import type { ParceriaLocal } from '../types/fomentoLocal';
 
 // ---------- Investimento Local (§2º) ----------
@@ -11,68 +10,50 @@ import type { ParceriaLocal } from '../types/fomentoLocal';
 interface InvestLocalInput {
   polisId: string;
   projectId: string;
-  projectTitle: string;
-  leaderUid: string;
-  leaderName: string;
   amount: number;
   justification: string;
-  tribunoUid: string;
-  tribunoName: string;
 }
 
-/** Investimento Local — poder exclusivo do Tribuno dentro do orçamento já concedido (§2º), sem aprovação do Conselho. */
+interface InvestLocalResult {
+  investmentId: string;
+  duplicate: boolean;
+  amount: number;
+  leaderUid: string;
+  ledgerTransactionId: string;
+}
+
+/**
+ * Investimento Local — poder exclusivo do Tribuno dentro do orçamento já concedido (§2º), sem
+ * aprovação do Conselho. Quem grava é a TYTO.club-API (`POST /api/polis/:polisId/investments`): ela
+ * confere que quem chama é o Tribuno, deduz o líder do Projeto e a Pólis dele, e faz débito do
+ * orçamento, crédito, Ledger e aviso ao líder na mesma transação. `requestId` torna o clique
+ * idempotente (dois cliques = um investimento).
+ */
 export async function investLocal(input: InvestLocalInput): Promise<string> {
   if (!Number.isInteger(input.amount) || input.amount <= 0) throw new Error('O valor do investimento deve ser um inteiro maior que zero.');
   if (!input.justification.trim()) throw new Error('Todo investimento local exige justificativa.');
 
-  const polisPotRef = doc(db, 'polis_pots', input.polisId);
-  const recordRef = doc(collection(db, 'polis_investments'));
-
-  await runTransaction(db, async (transaction) => {
-    const potSnap = await transaction.get(polisPotRef);
-    const balance = (potSnap.data()?.balance as number | undefined) ?? 0;
-    const reserved = (potSnap.data()?.reserved as number | undefined) ?? 0;
-    const ledgerMeta = await readLedgerMeta(transaction);
-
-    if (balance - reserved < input.amount) {
-      throw new Error(`Saldo disponível insuficiente no orçamento da Polis (disponível: ${formatDracmas(balance - reserved)}).`);
-    }
-
-    writeLedgerEntry(transaction, ledgerMeta, {
-      type: 'GRANT',
-      origin: polisAccountId(input.polisId),
-      destination: input.leaderUid,
-      amount: input.amount,
-      reason: input.justification,
-      authorizedBy: input.tribunoUid,
-      sourceRef: { type: 'project_sale', id: input.projectId },
-    });
-
-    transaction.set(polisPotRef, { balance: increment(-input.amount) }, { merge: true });
-    transaction.update(doc(db, 'users', input.leaderUid), { dracmas: increment(input.amount) });
-
-    transaction.set(recordRef, {
-      polisId: input.polisId,
+  const user = await waitForAuthUser();
+  const response = await fetch(`${API_URL}/api/polis/${encodeURIComponent(input.polisId)}/investments`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` },
+    body: JSON.stringify({
       projectId: input.projectId,
-      projectTitle: input.projectTitle,
-      leaderUid: input.leaderUid,
-      leaderName: input.leaderName,
       amount: input.amount,
       justification: input.justification.trim(),
-      tribunoUid: input.tribunoUid,
-      tribunoName: input.tribunoName,
-      createdAt: serverTimestamp(),
-      ledgerTransactionId: `LDG-${String(ledgerMeta.nextSequence).padStart(9, '0')}`,
-    });
+      requestId: crypto.randomUUID(),
+    }),
   });
 
-  await createNotificationsForUsers([input.leaderUid], {
-    title: 'Investimento local recebido',
-    message: `O Tribuno investiu ${formatDracmas(input.amount)} em "${input.projectTitle}".`,
-    type: 'success',
-  });
-
-  return recordRef.id;
+  const text = await response.text();
+  let body: { success?: boolean; data?: InvestLocalResult; message?: string } | null = null;
+  try {
+    body = text ? JSON.parse(text) : null;
+  } catch {
+    throw new Error(`A API retornou uma resposta inválida (${response.status}).`);
+  }
+  if (!response.ok || !body?.data) throw new Error(body?.message ?? `Erro na requisição (${response.status}).`);
+  return body.data.investmentId;
 }
 
 // ---------- Destaque Local (§3º) ----------

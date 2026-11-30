@@ -7,16 +7,19 @@ import PolisLocation from './PolisLocation';
 import { openElection } from '../../services/eleicaoApiService';
 import { addDays } from '../../utils/loanEngine';
 import { useReinoStatus } from '../../hooks/useReinoStatus';
-import { COUNTRY_OPTIONS } from '../../constants/countries';
+import { useCountryOptions } from '../../hooks/useCountryOptions';
 import { useAlertModal } from '../AlertModalProvider';
 
 interface PolisManagementPanelProps {
   countryCode?: string;
   isAdmin?: boolean;
+  /** Reino do Conselheiro logado; habilita cadastrar país novo ao criar Pólis (só em reino pleno). */
+  ownCountryCode?: string;
 }
 
 /** Criação de Polis e abertura de eleição de Tribuno pra Polis vagas (Art. I / Art. V). */
-export default function PolisManagementPanel({ countryCode, isAdmin = false }: PolisManagementPanelProps) {
+export default function PolisManagementPanel({ countryCode, isAdmin = false, ownCountryCode }: PolisManagementPanelProps) {
+  const COUNTRY_OPTIONS = useCountryOptions();
   const { showAlert } = useAlertModal();
   const { polisList, loading: loadingPolis } = usePolisList();
   const { statuses: reinoStatuses } = useReinoStatus();
@@ -25,6 +28,7 @@ export default function PolisManagementPanel({ countryCode, isAdmin = false }: P
 
   const effectiveCountry = isAdmin ? newPolisCountry : countryCode ?? newPolisCountry;
   const targetReinoStatus = reinoStatuses[effectiveCountry];
+  const ownReinoIsColonia = ownCountryCode ? reinoStatuses[ownCountryCode]?.isColonia !== false : true;
 
   return (
     <div className="hud-corners-cyan bg-white/[0.03] border border-cyan-500/10 p-6">
@@ -47,7 +51,7 @@ export default function PolisManagementPanel({ countryCode, isAdmin = false }: P
         </p>
       )}
 
-      <PolisCreateForm isAdmin={isAdmin} fixedCountry={countryCode} defaultCountry={countryCode ?? 'BR'} onCountryChange={setNewPolisCountry} />
+      <PolisCreateForm isAdmin={isAdmin} fixedCountry={countryCode} foundingCountryCode={ownCountryCode && !ownReinoIsColonia ? ownCountryCode : undefined} defaultCountry={countryCode ?? 'BR'} onCountryChange={setNewPolisCountry} />
 
       {loadingPolis ? (
         <p className="text-sm text-slate-500 font-mono">Carregando...</p>

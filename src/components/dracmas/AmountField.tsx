@@ -40,7 +40,7 @@ export default function AmountField({ label, value, onChange, balance, hint, nou
           message ? 'border-rose-500/60 focus-within:ring-rose-500/30' : 'border-white/10 focus-within:border-amber-500/60 focus-within:ring-amber-500/20'
         } ${disabled ? 'opacity-50' : ''}`}
       >
-        <span aria-hidden="true" className="pl-3 pr-2 font-mono text-lg font-bold text-amber-400/80 select-none">
+        <span aria-hidden="true" className="pl-3 pr-2 font-dracma text-lg font-bold text-amber-400/80 select-none">
           {DRACMA_SYMBOL}
         </span>
         <input
@@ -55,7 +55,7 @@ export default function AmountField({ label, value, onChange, balance, hint, nou
           onChange={(event) => onChange(parseAmountInput(event.target.value))}
           aria-invalid={Boolean(message)}
           aria-describedby={hintId}
-          className="flex-1 min-w-0 h-full bg-transparent text-right font-mono text-lg font-bold tabular-nums text-white outline-none focus-visible:outline-none placeholder:text-slate-700 pr-2"
+          className="flex-1 min-w-0 h-full bg-transparent text-right font-dracma text-lg font-bold tabular-nums text-white outline-none focus-visible:outline-none placeholder:text-slate-700 pr-2"
         />
         {hasBalance ? (
           <button
@@ -83,7 +83,7 @@ export default function AmountField({ label, value, onChange, balance, hint, nou
               type="button"
               disabled={disabled}
               onClick={() => onChange(amount)}
-              className={`h-7 px-2.5 rounded-md border font-mono text-[11px] font-bold tabular-nums transition-colors ${
+              className={`h-7 px-2.5 rounded-md border font-dracma text-[11px] font-bold tabular-nums transition-colors ${
                 value === amount ? 'border-amber-500/60 bg-amber-500/15 text-amber-200' : 'border-white/10 text-slate-400 hover:text-white hover:border-white/25'
               }`}
             >

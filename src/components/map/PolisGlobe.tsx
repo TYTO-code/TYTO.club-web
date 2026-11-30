@@ -34,6 +34,8 @@ interface PolisGlobeProps {
   /** Pares de índices em `markers` — Pólis do mesmo reino (Colônia junto da Metrópole), ligadas por
    * uma linha estática (ver `reinoEdges`, `src/utils/globe.ts`). */
   reinoEdges?: Array<[number, number]>;
+  /** Giro lento automático (padrão: ligado). Desligado, o globo só se move por arrasto, inércia ou clique. */
+  autoRotate?: boolean;
 }
 
 const AMBER = '255, 190, 40';
@@ -44,10 +46,10 @@ const ZOOM_MAX = 4;
 
 /**
  * Globo de pontos (canvas 2D, sem biblioteca): continentes pontilhados, Pólis como pontos que pulsam.
- * Arrastar gira; solto, gira devagar sozinho (menos com `prefers-reduced-motion`); clicar numa Pólis
+ * Arrastar gira; solto, gira devagar sozinho (a menos que `autoRotate` seja falso ou com `prefers-reduced-motion`); clicar numa Pólis
  * centraliza nela.
  */
-export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, onSelect, ariaLabel, effects = [], teamCities, territory, clients, teamColors, reinoEdges }: PolisGlobeProps) {
+export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, onSelect, ariaLabel, effects = [], teamCities, territory, clients, teamColors, reinoEdges, autoRotate = true }: PolisGlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dots = useMemo(() => landDots(1.5), []);
   const vectors = useMemo(() => markers.map((m) => toVec(m.lat, m.lng)), [markers]);
@@ -67,11 +69,11 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
     pointers: new Map<number, { x: number; y: number }>(),
     pinch: null as null | { distance: number; zoom: number },
   });
-  const live = useRef({ markers, selectedId, hoveredId, vectors, effects, teamCities, territory, clients, teamColors, reinoEdges });
+  const live = useRef({ markers, selectedId, hoveredId, vectors, effects, teamCities, territory, clients, teamColors, reinoEdges, autoRotate });
 
   useEffect(() => {
-    live.current = { markers, selectedId, hoveredId, vectors, effects, teamCities, territory, clients, teamColors, reinoEdges };
-  }, [markers, selectedId, hoveredId, vectors, effects, teamCities, territory, clients, teamColors, reinoEdges]);
+    live.current = { markers, selectedId, hoveredId, vectors, effects, teamCities, territory, clients, teamColors, reinoEdges, autoRotate };
+  }, [markers, selectedId, hoveredId, vectors, effects, teamCities, territory, clients, teamColors, reinoEdges, autoRotate]);
 
   // Centraliza na Pólis selecionada.
   useEffect(() => {
@@ -105,7 +107,7 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
 
     const draw = (now: number) => {
       const s = state.current;
-      const { markers: ms, selectedId: sel, hoveredId: hov, vectors: vs, effects: fx, teamCities: teams, territory: manchas, clients: teamClients, teamColors: cores, reinoEdges: ligacoes } = live.current;
+      const { markers: ms, selectedId: sel, hoveredId: hov, vectors: vs, effects: fx, teamCities: teams, territory: manchas, clients: teamClients, teamColors: cores, reinoEdges: ligacoes, autoRotate: girar } = live.current;
 
       // Movimento: voo até a Pólis > arrasto > giro lento.
       if (s.fly) {
@@ -118,7 +120,7 @@ export default function PolisGlobe({ markers, selectedId, hoveredId, onHover, on
         if (Math.abs(s.velocity) > 0.001) {
           s.lng += s.velocity;
           s.velocity *= 0.95;
-        } else if (!reduced && !sel) {
+        } else if (!reduced && !sel && girar) {
           s.lng += 0.06;
         }
       }

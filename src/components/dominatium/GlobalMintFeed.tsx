@@ -2,7 +2,7 @@ import { formatDracmas } from '../../utils/dracmas';
 import { Globe2, Gavel, ScrollText } from 'lucide-react';
 import { useGlobalMintFeed } from '../../hooks/useGlobalMintFeed';
 import { extractPotCountryCode } from '../../services/economicDisputeService';
-import { COUNTRY_OPTIONS } from '../../constants/countries';
+import { useCountryOptions } from '../../hooks/useCountryOptions';
 import type { LedgerEntry } from '../../types/ledger';
 
 interface GlobalMintFeedProps {
@@ -12,6 +12,7 @@ interface GlobalMintFeedProps {
 }
 
 export default function GlobalMintFeed({ myCountryCode, onOpenDispute, onAuditLedger }: GlobalMintFeedProps) {
+  const COUNTRY_OPTIONS = useCountryOptions();
   const { entries, loading } = useGlobalMintFeed();
 
   return (
@@ -47,7 +48,7 @@ export default function GlobalMintFeed({ myCountryCode, onOpenDispute, onAuditLe
                   <p className="text-xs text-slate-500 truncate max-w-md">{entry.reason}</p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  <span className="font-mono font-bold text-emerald-400">{formatDracmas(entry.amount)}</span>
+                  <span className="font-dracma font-bold text-emerald-400">{formatDracmas(entry.amount)}</span>
                   <button
                     type="button"
                     onClick={() => onAuditLedger(entry.transactionId)}

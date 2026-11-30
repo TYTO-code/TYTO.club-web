@@ -96,8 +96,8 @@ export default function LoanApprovalQueue({ countryCode, representativeUid, onAu
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="font-mono font-black text-emerald-400">{formatDracmas(loan.principal)}</p>
-                  <p className="font-mono text-xs text-violet-400">+{formatDracmas(loan.interestAmount)} juros</p>
+                  <p className="font-dracma font-black text-emerald-400">{formatDracmas(loan.principal)}</p>
+                  <p className="font-dracma text-xs text-violet-400">+{formatDracmas(loan.interestAmount)} juros</p>
                 </div>
               </div>
 

@@ -66,7 +66,74 @@ export interface TransferEffect extends EffectBase {
   sizeTier?: 1 | 2 | 3 | 4;
 }
 
-export type MapEffect = PulseEffect | ConnectionEffect | IgniteEffect | TransferEffect;
+/**
+ * Alguém da Pólis fez commit num repositório da org (um efeito por Pólis por push): um sinal curto e
+ * seco, em ciano — "código entrou". Mais rápido e mais discreto que o pulso de missão, porque é frequente.
+ */
+export interface CommitEffect extends EffectBase {
+  kind: 'commit';
+  at: GeoPoint;
+  label?: string;
+  /** Faixa da quantidade de commits do push (1–4), nunca o número exato — ver `commitSizeTier` na API. */
+  sizeTier?: 1 | 2 | 3 | 4;
+}
+
+/**
+ * Pull request aberto (violeta) ou integrado (âmbar) por alguém da Pólis: um farol — feixe de luz que
+ * sobe do ponto e um losango que se abre girando. Mais raro e mais "cerimonial" que o commit, de propósito.
+ */
+export interface PullRequestEffect extends EffectBase {
+  kind: 'pullRequest';
+  at: GeoPoint;
+  label?: string;
+  action: 'opened' | 'merged';
+}
+
+/**
+ * Sinais de um ponto só (uma Pólis), cada um com forma própria — ver `src/components/map/fx/drawSignals.ts`:
+ * - `reviewApproved`: selo verde com ✓ (o PR de alguém da Pólis foi aprovado);
+ * - `issueClosed`: faíscas (issue resolvida);
+ * - `release`: anel grande que se abre devagar (release publicada);
+ * - `streak`: chama laranja (sequência de pushes da Pólis);
+ * - `ciFailed`: tremor vermelho (CI quebrou); `ciFixed`: treme vermelho e assenta em verde (voltou a passar);
+ * - `dracmasIssued`: moedas douradas subindo (Dracmas emitidos; `sizeTier` = faixa do valor, nunca o valor).
+ */
+export type SignalKind = 'reviewApproved' | 'issueClosed' | 'release' | 'streak' | 'ciFailed' | 'ciFixed' | 'dracmasIssued';
+
+type Signal<K extends SignalKind> = EffectBase & {
+  kind: K;
+  at: GeoPoint;
+  label?: string;
+  sizeTier?: 1 | 2 | 3 | 4;
+};
+
+export type SignalEffect =
+  | Signal<'reviewApproved'>
+  | Signal<'issueClosed'>
+  | Signal<'release'>
+  | Signal<'streak'>
+  | Signal<'ciFailed'>
+  | Signal<'ciFixed'>
+  | Signal<'dracmasIssued'>;
+
+/** Review aprovado entre Pólis diferentes: um arco de luz verde, uma vez, de quem revisou até quem escreveu. */
+export interface ReviewLinkEffect extends EffectBase {
+  kind: 'reviewLink';
+  from: GeoPoint;
+  to: GeoPoint;
+  fromLabel?: string;
+  toLabel?: string;
+}
+
+export type MapEffect =
+  | PulseEffect
+  | ConnectionEffect
+  | IgniteEffect
+  | TransferEffect
+  | CommitEffect
+  | PullRequestEffect
+  | SignalEffect
+  | ReviewLinkEffect;
 export type MapEffectKind = MapEffect['kind'];
 
 export const PULSE_MS = 4500;
@@ -75,6 +142,19 @@ export const CONNECTION_FADE_IN_MS = 600;
 export const CONNECTION_CLOSE_MS = 900;
 export const CONNECTION_SWEEP_MS = 2600;
 export const TRANSFER_MS = 2200;
+export const COMMIT_MS = 1800;
+export const PULL_REQUEST_MS = 5200;
+export const REVIEW_LINK_MS = 2800;
+/** Duração de cada sinal de ponto. */
+export const SIGNAL_MS: Record<SignalKind, number> = {
+  reviewApproved: 3200,
+  issueClosed: 1700,
+  release: 6000,
+  streak: 6500,
+  ciFailed: 2600,
+  ciFixed: 3400,
+  dracmasIssued: 3800,
+};
 /** Teto de efeitos desenhados ao mesmo tempo: o mapa nunca pesa por excesso de eventos. */
 export const MAX_ACTIVE_EFFECTS = 24;
 /** Segurança: uma conexão sem fim registrado some depois disso (evento perdido não fica para sempre). */
@@ -108,6 +188,14 @@ export function isExpired(effect: MapEffect, now: number): boolean {
       return now - effect.startedAt >= CONNECTION_MAX_AGE_MS;
     case 'transfer':
       return now - effect.startedAt >= TRANSFER_MS;
+    case 'commit':
+      return now - effect.startedAt >= COMMIT_MS;
+    case 'pullRequest':
+      return now - effect.startedAt >= PULL_REQUEST_MS;
+    case 'reviewLink':
+      return now - effect.startedAt >= REVIEW_LINK_MS;
+    default:
+      return now - effect.startedAt >= SIGNAL_MS[effect.kind];
   }
 }
 
@@ -151,23 +239,100 @@ export function effectStyle(effect: MapEffect, now: number): EffectStyle {
       const fadeOut = 1 - clamp01((progress - 0.7) / 0.3);
       return { progress, alpha: Math.min(fadeIn, fadeOut), scale: 1, lightT: progress, dashed: false, closing: false };
     }
+    case 'commit': {
+      const progress = clamp01(age / COMMIT_MS);
+      // Abre rápido (ease-out) e some linear: um "tique", não uma onda.
+      return { progress, alpha: 1 - progress, scale: 1 - Math.pow(1 - progress, 3), lightT: null, dashed: false, closing: false };
+    }
+    case 'pullRequest': {
+      const progress = clamp01(age / PULL_REQUEST_MS);
+      // O feixe sobe no primeiro quarto e fica; tudo esmaece no último terço.
+      const fadeOut = 1 - clamp01((progress - 0.65) / 0.35);
+      return { progress, alpha: Math.min(clamp01(age / 250), fadeOut), scale: 1 - Math.pow(1 - clamp01(progress / 0.25), 2), lightT: null, dashed: false, closing: false };
+    }
+    case 'reviewLink': {
+      const progress = clamp01(age / REVIEW_LINK_MS);
+      const fadeOut = 1 - clamp01((progress - 0.7) / 0.3);
+      return { progress, alpha: Math.min(clamp01(age / 300), fadeOut), scale: 1, lightT: progress, dashed: false, closing: false };
+    }
+    default: {
+      // Sinais de ponto: entram rápido, crescem com ease-out e somem no último terço. A forma de cada um
+      // vem das funções abaixo (`shakeOffset`, `sparkRays`, `coinRise`, `flameFlicker`, `ciGreenMix`).
+      const progress = clamp01(age / SIGNAL_MS[effect.kind]);
+      const fadeOut = 1 - clamp01((progress - 0.65) / 0.35);
+      return { progress, alpha: Math.min(clamp01(age / 150), fadeOut), scale: 1 - Math.pow(1 - progress, 3), lightT: null, dashed: false, closing: false };
+    }
   }
+}
+
+// -- Formas dos sinais (puras, testadas; o desenhista só aplica) --------------------------------
+
+/** Tremor do CI: deslocamento horizontal relativo (−1…1) que morre até ~60% da vida. */
+export function shakeOffset(progress: number): number {
+  const p = clamp01(progress);
+  if (p >= 0.6) return 0;
+  const decay = Math.pow(1 - p / 0.6, 1.5);
+  return Math.sin(p * Math.PI * 2 * 9) * decay;
+}
+
+/** CI consertado: 0 = vermelho, 1 = verde. Vira entre 40% e 70% da vida (depois do tremor). */
+export function ciGreenMix(progress: number): number {
+  return clamp01((clamp01(progress) - 0.4) / 0.3);
+}
+
+/** Faíscas: `count` raios saindo do ponto. `inner`/`outer` em fração do alcance (0–1). */
+export function sparkRays(progress: number, count = 8): Array<{ angle: number; inner: number; outer: number }> {
+  const p = clamp01(progress);
+  const travel = 1 - Math.pow(1 - p, 2);
+  const length = 0.35 * (1 - p);
+  return Array.from({ length: count }, (_, i) => ({
+    angle: (i / count) * Math.PI * 2 + (i % 2) * 0.2,
+    inner: travel,
+    outer: Math.min(1.2, travel + length),
+  }));
+}
+
+/**
+ * Moedas subindo: 2 + faixa moedas, em ondas. `rise` 0–1 (fração da altura), `alpha` 0–1, `x` deslocamento
+ * lateral (−1…1) e `spin` (0–1, largura aparente da moeda girando).
+ */
+export function coinRise(progress: number, sizeTier: 1 | 2 | 3 | 4 = 1): Array<{ rise: number; alpha: number; x: number; spin: number }> {
+  const count = 2 + sizeTier;
+  const p = clamp01(progress);
+  return Array.from({ length: count }, (_, i) => {
+    const start = (i / count) * 0.45;
+    const local = clamp01((p - start) / 0.55);
+    return {
+      rise: 1 - Math.pow(1 - local, 2),
+      alpha: local <= 0 ? 0 : local < 0.15 ? local / 0.15 : 1 - clamp01((local - 0.6) / 0.4),
+      x: ((i % 3) - 1) * 0.45 + Math.sin(i * 1.7) * 0.15,
+      spin: Math.abs(Math.cos(local * Math.PI * 3 + i)),
+    };
+  });
+}
+
+/** Chama: tremulação determinística (0.75–1) — o mesmo `progress` dá sempre a mesma altura. */
+export function flameFlicker(progress: number): number {
+  const p = clamp01(progress) * Math.PI * 2;
+  return 0.875 + 0.125 * Math.sin(p * 11) * Math.cos(p * 7);
 }
 
 /**
  * Efeitos que valem agora: descarta os que expiraram e, passando do teto, fica com os mais recentes.
- * Conexões em andamento têm prioridade sobre pulsos (a conexão é o que "dura").
+ * Conexões em andamento têm prioridade sobre pulsos (a conexão é o que "dura"); commits, que são os mais
+ * frequentes, ficam por último — uma rajada de pushes nunca apaga uma missão ou um PR.
  */
 export function activeEffects(effects: MapEffect[], now: number, cap = MAX_ACTIVE_EFFECTS): MapEffect[] {
   const live = effects.filter((effect) => effect.startedAt <= now + 1000 && !isExpired(effect, now));
   if (live.length <= cap) return live;
   const newestFirst = (a: MapEffect, b: MapEffect) => b.startedAt - a.startedAt;
   const connections = live.filter((effect) => effect.kind === 'connection').sort(newestFirst);
-  const others = live.filter((effect) => effect.kind !== 'connection').sort(newestFirst);
-  return [...connections, ...others].slice(0, cap);
+  const commits = live.filter((effect) => effect.kind === 'commit').sort(newestFirst);
+  const others = live.filter((effect) => effect.kind !== 'connection' && effect.kind !== 'commit').sort(newestFirst);
+  return [...connections, ...others, ...commits].slice(0, cap);
 }
 
-// -- Leitura dos documentos (map_pulses / map_connections) --------------------------------------
+// -- Leitura dos documentos (map_pulses / map_connections / map_transfers / map_code_events) --------------------------------------
 
 function toMillis(value: unknown): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
@@ -255,6 +420,66 @@ export function transferFromDoc(
   };
 }
 
+/**
+ * `map_code_events/{id}` → commit ou pull request. Como `map_transfers`, o documento só traz `polisId` (nunca
+ * login, repositório nem mensagem); a posição vem de `resolvePolis`, sem leitura nova.
+ */
+export function codeEventFromDoc(
+  id: string,
+  data: Record<string, unknown>,
+  resolvePolis: (polisId: string) => { point: GeoPoint; cityName?: string } | null
+): CommitEffect | PullRequestEffect | SignalEffect | ReviewLinkEffect | null {
+  const startedAt = toMillis(data.startedAt);
+  const polisId = typeof data.polisId === 'string' ? data.polisId : null;
+  if (startedAt === null || !polisId) return null;
+  const polis = resolvePolis(polisId);
+  if (!polis) return null;
+  const base = { id, at: polis.point, startedAt, label: text(polis.cityName) };
+
+  if (data.kind === 'commit') {
+    const raw = data.sizeTier;
+    const sizeTier = raw === 1 || raw === 2 || raw === 3 || raw === 4 ? raw : 1;
+    return { kind: 'commit', ...base, sizeTier };
+  }
+  if (data.kind === 'pull_request') {
+    if (data.action !== 'opened' && data.action !== 'merged') return null;
+    return { kind: 'pullRequest', ...base, action: data.action };
+  }
+  if (data.kind === 'review_link') {
+    const from = typeof data.fromPolisId === 'string' ? resolvePolis(data.fromPolisId) : null;
+    const to = typeof data.toPolisId === 'string' ? resolvePolis(data.toPolisId) : null;
+    if (!from || !to || data.fromPolisId === data.toPolisId) return null;
+    return { kind: 'reviewLink', id, startedAt, from: from.point, to: to.point, fromLabel: text(from.cityName), toLabel: text(to.cityName) };
+  }
+  const signal = typeof data.kind === 'string' ? CODE_SIGNAL_KINDS[data.kind] : undefined;
+  return signal ? ({ kind: signal, ...base } as SignalEffect) : null;
+}
+
+/** Tipos gravados pela API (`map_code_events.kind`) → sinal no mapa. */
+const CODE_SIGNAL_KINDS: Record<string, SignalKind> = {
+  review_approved: 'reviewApproved',
+  issue_closed: 'issueClosed',
+  release: 'release',
+  streak: 'streak',
+  ci_failed: 'ciFailed',
+  ci_fixed: 'ciFixed',
+};
+
+/** `map_emissions/{id}` → moedas subindo da Pólis. Só `polisId` e faixa do valor (nunca o valor). */
+export function emissionFromDoc(
+  id: string,
+  data: Record<string, unknown>,
+  resolvePolis: (polisId: string) => { point: GeoPoint; cityName?: string } | null
+): SignalEffect | null {
+  const startedAt = toMillis(data.startedAt);
+  if (startedAt === null || data.kind !== 'dracmas_issued' || typeof data.polisId !== 'string') return null;
+  const polis = resolvePolis(data.polisId);
+  if (!polis) return null;
+  const raw = data.sizeTier;
+  const sizeTier = raw === 1 || raw === 2 || raw === 3 || raw === 4 ? raw : 1;
+  return { kind: 'dracmasIssued', id, at: polis.point, startedAt, label: text(polis.cityName), sizeTier };
+}
+
 /** Espessura do traço (px) conforme a faixa de tamanho — quanto maior a transferência, mais grosso o sinal. */
 export function transferLineWidth(sizeTier: 1 | 2 | 3 | 4 | undefined): number {
   switch (sizeTier) {
@@ -283,10 +508,36 @@ export function describeEffect(effect: MapEffect): string | null {
       const route = effect.fromLabel && effect.toLabel ? `${effect.fromLabel} e ${effect.toLabel}` : 'duas Pólis';
       return `Dracmas enviados entre ${route}`;
     }
+    case 'commit': {
+      const what = (effect.sizeTier ?? 1) > 1 ? 'Commits' : 'Commit';
+      return effect.label ? `${what} em ${effect.label}` : `${what} numa Pólis`;
+    }
+    case 'pullRequest': {
+      const what = effect.action === 'merged' ? 'Pull request integrado' : 'Pull request aberto';
+      return effect.label ? `${what} em ${effect.label}` : `${what} numa Pólis`;
+    }
+    case 'reviewLink': {
+      const route = effect.fromLabel && effect.toLabel ? `de ${effect.fromLabel} para ${effect.toLabel}` : 'entre duas Pólis';
+      return `Review aprovado ${route}`;
+    }
     case 'ignite':
       return null;
+    default: {
+      const where = effect.label ? `em ${effect.label}` : 'numa Pólis';
+      return `${SIGNAL_TEXT[effect.kind]} ${where}`;
+    }
   }
 }
+
+const SIGNAL_TEXT: Record<SignalKind, string> = {
+  reviewApproved: 'Pull request aprovado',
+  issueClosed: 'Issue resolvida',
+  release: 'Release publicada',
+  streak: 'Sequência de commits',
+  ciFailed: 'CI quebrou',
+  ciFixed: 'CI voltou a passar',
+  dracmasIssued: 'Dracmas emitidos',
+};
 
 /** `#0af` / `#00aaff` → "0, 170, 255" (para `rgba(...)`). Cor inválida cai no `fallback`. */
 export function rgbTriplet(color: string | undefined, fallback = '255, 190, 40'): string {

@@ -421,7 +421,7 @@ export default function MembersPage() {
                 </div>
               </div>
 
-              <div className="relative w-full lg:w-full">
+              <div className="relative w-full lg:w-full" data-tutorial="members-search">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <input
                   type="text"
@@ -444,6 +444,7 @@ export default function MembersPage() {
               {filteredMembers.map((member) => (
                 <div
                   key={member.id}
+                  data-tutorial={member.id !== currentUserUid ? 'member-card' : undefined}
                   onClick={() => setDetailMember(member)}
                   className="hud-corners-cyan p-6 bg-slate-900/40 border border-white/5 transition-all duration-300 group flex flex-col relative overflow-hidden backdrop-blur-sm select-none cursor-pointer hover:border-cyan-500/30 hover:bg-slate-900/60"
                 >

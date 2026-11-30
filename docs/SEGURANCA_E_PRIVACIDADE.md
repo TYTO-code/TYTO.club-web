@@ -195,6 +195,12 @@ emitidos pelo backend. É possível, mas é uma mudança grande de login e da AP
   continuam sem `unsafe-inline`.
 
 ## 6. Decisões pendentes
+
+> **17/11/2026 — bateria de invasão**: a primeira execução do procedimento padrão
+> ([`seguranca/BATERIA_DE_INVASAO.md`](seguranca/BATERIA_DE_INVASAO.md)) mostrou que as pendências de
+> `project_stats`, `missions` e `user_missions` abaixo, encadeadas com `POST /api/missions/contracts/:id/complete`,
+> criam XP e Dracmas do nada (CRÍTICO), e achou outras novas (Tribuno emitindo Dracmas sem Ledger, voto
+> popular que grava o resultado…). Relatório: [`seguranca/relatorios/2026-11-17-site-e-api.md`](seguranca/relatorios/2026-11-17-site-e-api.md).
 - **Foto de perfil por URL externa**: o perfil aceita uma URL digitada pelo membro, e por isso a CSP libera
   `img-src https:`. Quem abre o perfil de outro membro faz o navegador buscar essa URL, e o dono do servidor vê o
   IP de quem viu o perfil (é assim que funciona um pixel de rastreamento). Aceitar só upload (já suportado, vira
@@ -231,6 +237,15 @@ emitidos pelo backend. É possível, mas é uma mudança grande de login e da AP
     de verdade no Firestore (hoje só existe em `src/config/projectCodex.ts`, um arquivo do bundle do cliente, sem
     valor de segurança) — não deu para resolver dentro desta mudança sem arriscar quebrar a criação tardia de
     `project_stats` dos projetos legítimos.
+    **Atualização 28/11/2026 (bateria de invasão, achado C1):** a criação de `project_stats` continua aberta, mas
+    deixou de pagar: `missions` e `user_missions` não aceitam mais escrita do cliente (só a API cria missão,
+    aceita e conclui contrato) e a API só paga missão com pool financiado no Ledger (`MISSION:{id}`), nunca o
+    criador e, em missão de projeto, o XP do Tier do projeto (que só admin grava). Um projeto forjado hoje só
+    permite gastar os próprios Dracmas num pool que outra pessoa conclui por 50 XP (Tier 1).
+  - **CORRIGIDO 28/11/2026 (bateria de invasão, A1 e A2):** o Tribuno não credita mais carteira pelo cliente
+    (Investimento Local é `POST /api/polis/:polisId/investments` na API, com débito do orçamento e Ledger), e no
+    voto popular o eleitor grava só a própria cédula (`status`/`resolution` só admin). Regressão em
+    `scripts/security/verificar-controle-acesso.mjs` e, na API, `npm run e2e:dracmas-bateria`.
   - **Menores, ainda pendentes**: `ledger_meta/counter` aceita escrita de qualquer usuário autenticado (só um
-    contador monotônico, comentário já assume o risco); `user_missions` e `marketplacePurchases` aceitam `create`
-    com `status` já `'completed'`/`'COMPLETED'` declarado pelo próprio cliente, sem checagem server-side.
+    contador monotônico, comentário já assume o risco); `marketplacePurchases` aceita `create`
+    com `status` já `'COMPLETED'` declarado pelo próprio cliente, sem checagem server-side.

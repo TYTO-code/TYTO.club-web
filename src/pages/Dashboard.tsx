@@ -17,6 +17,8 @@ import MissionDetailModal from "../components/MissionDetailModal";
 import MentoriasPanel from "../components/MentoriasPanel";
 import PaginationControls from "../components/PaginationControls";
 import { usePagination } from "../hooks/usePagination";
+import ActivationChecklist from "../components/onboarding/ActivationChecklist";
+import { useOnboarding } from "../hooks/useOnboarding";
 
 
 const COMPLETED_CONTRACTS_PAGE_SIZE = 9;
@@ -36,8 +38,8 @@ interface MissionDetails {
 
 export default function Dashboard({ userData }: DashboardProps) {
   const { t } = useTranslation();
+  const { content: onboardingContent } = useOnboarding();
   const isAdmin = userData?.admin === true;
-  const userId = userData?.uid || userData?.id;
 
   const [completedMissions, setCompletedMissions] = useState<MissionDetails[]>([]);
   const [loading, setLoading] = useState(true);
@@ -91,7 +93,7 @@ export default function Dashboard({ userData }: DashboardProps) {
   }, [userData?.completedMissions]);
 
   return (
-    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-[#8C04EC]/30">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-tyto-violet/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20"></div>
 
       <Navbars />
@@ -104,7 +106,9 @@ export default function Dashboard({ userData }: DashboardProps) {
           <div className="text-sm text-slate-400 font-mono flex items-center">
               {isAdmin && <AdminPanel />}
             </div>
-          <nav className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+          <ActivationChecklist />
+
+          <nav className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6" data-onboarding="shortcuts">
             <MobileActionMenu
               label="Atalhos do painel"
               actions={[
@@ -155,7 +159,7 @@ export default function Dashboard({ userData }: DashboardProps) {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
             
-            <section className="flex flex-col gap-4">
+            <section className="flex flex-col gap-4" data-onboarding="economy">
                <EconomyPanel
                   dracmas={userData?.dracmas ?? 0}
                   lastMonthlyFee={userData?.lastMonthlyFee}
@@ -164,7 +168,7 @@ export default function Dashboard({ userData }: DashboardProps) {
                />
             </section>
 
-            <section className="flex flex-col gap-4">
+            <section className="flex flex-col gap-4" data-onboarding="contracts" data-tutorial="active-contracts">
               <ActiveContracts userId={userData?.uid} />
             </section>
 
@@ -187,11 +191,17 @@ export default function Dashboard({ userData }: DashboardProps) {
 
             {loading ? (
               <div className="py-12 flex items-center justify-center text-slate-500 font-mono gap-2 text-xs uppercase tracking-widest">
-                <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none text-[#8C04EC]" /> {t.dashboard.loadingContracts}
+                <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none text-tyto-violet" /> {t.dashboard.loadingContracts}
               </div>
             ) : completedMissions.length === 0 ? (
-              <div className="p-12 border-dashed text-center text-slate-500 font-mono text-xs uppercase tracking-wider cmd-card">
-                {t.dashboard.noCompletedContracts}
+              <div className="p-12 border-dashed text-center cmd-card flex flex-col items-center gap-4">
+                <p className="text-slate-500 font-mono text-xs uppercase tracking-wider">{onboardingContent.empty.completedTitle}</p>
+                <a
+                  href="/missions"
+                  className="onboarding-primary inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-bold uppercase tracking-widest text-white transition-colors"
+                >
+                  {onboardingContent.empty.completedCta} <ArrowRight className="w-3.5 h-3.5" />
+                </a>
               </div>
             ) : (
               <>
@@ -243,7 +253,7 @@ export default function Dashboard({ userData }: DashboardProps) {
               <div>
                 <p className="text-sm font-bold text-white">Carteira de Dracmas</p>
                 <p className="text-xs text-slate-500">
-                  Saldo: <span className="neon-text-magenta font-mono font-bold">{formatDracmas(userData?.dracmas ?? 0)}</span>
+                  Saldo: <span className="neon-text-magenta font-dracma font-bold">{formatDracmas(userData?.dracmas ?? 0)}</span>
                   {' '}· extrato, propensão futura e crédito nacional
                 </p>
               </div>

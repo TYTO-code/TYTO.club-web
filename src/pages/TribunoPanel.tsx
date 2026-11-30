@@ -15,7 +15,7 @@ import { proposePolisBudgetRequest, resolvePolisBudgetRequestIfDue } from '../se
 import { resolvePolisCouncilRequestIfDue } from '../services/polisCouncilRequestService';
 import { createNotification } from '../services/notificationService';
 import { useAlertModal } from '../components/AlertModalProvider';
-import { COUNTRY_OPTIONS } from '../constants/countries';
+import { useCountryOptions } from '../hooks/useCountryOptions';
 import DisputeVotingQueue from '../components/council/DisputeVotingQueue';
 import PolisMediationPanel from '../components/tribuno/PolisMediationPanel';
 import PolisCouncilRequestsPanel from '../components/tribuno/PolisCouncilRequestsPanel';
@@ -24,6 +24,7 @@ import PolisProjectsPanel from '../components/tribuno/PolisProjectsPanel';
 import PolisFomentoPanel from '../components/tribuno/PolisFomentoPanel';
 import PolisReservaPanel from '../components/tribuno/PolisReservaPanel';
 import MandateHistoryPanel from '../components/council/MandateHistoryPanel';
+import TribunoMandateCard from '../components/tribuno/TribunoMandateCard';
 import PolisSemesterReportPanel from '../components/tribuno/PolisSemesterReportPanel';
 import CommunityEventPanel from '../components/CommunityEventPanel';
 
@@ -59,6 +60,7 @@ function formatTimeLeft(closesAtMs: number, nowMs: number): string {
 
 
 export default function TribunoPanel({ userData }: TribunoPanelProps) {
+  const COUNTRY_OPTIONS = useCountryOptions();
   const uid = userData?.uid || userData?.id;
   const isAdmin = userData?.admin === true;
   const { showAlert } = useAlertModal();
@@ -269,6 +271,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                     <h2 className="text-xl font-black text-white">{activePolis.name}</h2>
                     <p className="text-xs text-slate-500 font-mono mt-1">{countryLabel}</p>
                   </div>
+                  {uid && <TribunoMandateCard polis={activePolis} currentUid={uid} />}
                   <a
                     href="/polis-ranking"
                     className="hud-corners-amber bg-white/[0.03] border border-amber-500/15 hover:border-amber-500/40 p-6 flex items-center gap-3 transition-colors"
@@ -307,15 +310,15 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
                         <div className="p-3 cmd-card">
                           <p className="text-[10px] uppercase tracking-widest text-slate-500">Saldo</p>
-                          <p className="neon-text text-lg font-black font-mono">{formatDracmas(pot?.balance ?? 0)}</p>
+                          <p className="neon-text text-lg font-black font-dracma">{formatDracmas(pot?.balance ?? 0)}</p>
                         </div>
                         <div className="p-3 cmd-card">
                           <p className="text-[10px] uppercase tracking-widest text-slate-500">Reservado</p>
-                          <p className="text-lg font-black text-slate-300 font-mono">{formatDracmas(pot?.reserved ?? 0)}</p>
+                          <p className="text-lg font-black text-slate-300 font-dracma">{formatDracmas(pot?.reserved ?? 0)}</p>
                         </div>
                         <div className="relative overflow-hidden bg-black/30 border border-emerald-500/10 rounded-lg p-3">
                           <p className="text-[10px] uppercase tracking-widest text-emerald-400">Disponível</p>
-                          <p className="text-lg font-black text-emerald-300 font-mono">
+                          <p className="text-lg font-black text-emerald-300 font-dracma">
                             {formatDracmas(((pot?.balance ?? 0) - (pot?.reserved ?? 0)))}
                           </p>
                           <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-yellow-300 bg-[length:200%_100%] animate-[holo-shift_6s_linear_infinite]" />

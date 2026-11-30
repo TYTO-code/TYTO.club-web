@@ -1,5 +1,4 @@
 import { API_URL } from "./api";
-import { auth } from "./firebase";
 import { waitForAuthUser } from "../utils/waitForUser";
 
 
@@ -53,7 +52,8 @@ export interface EconomyTransaction {
     | "mission_reward"
     | "mission_reward_reversal"
     | "mission_pool"
-    | "duel_payout";
+    | "duel_payout"
+    | "pot_donation";
   fromId?: string;
   fromName?: string;
   toId?: string;
@@ -182,4 +182,44 @@ export async function transferDracmas(
   });
 
   return parseApiResponse<TransferResult>(response);
+}
+
+export interface PotDonationResult {
+  success: true;
+  /** A mesma doação já tinha sido registrada (clique duplo / nova tentativa): nada foi debitado de novo. */
+  duplicate: boolean;
+  countryCode: string;
+  amount: number;
+  donorBalance: number;
+  ledgerTransactionId: string;
+}
+
+export interface PotDonation {
+  id: string;
+  countryCode: string;
+  amount: number;
+  donorUid: string;
+  donorName: string;
+  createdAt: string | null;
+}
+
+/** Doa ao Pote Régio de um reino. `requestId` (gerado uma vez por doação) evita doar duas vezes ao repetir. */
+export async function donateToPot(countryCode: string, amount: number, requestId: string): Promise<PotDonationResult> {
+  const response = await fetch(`${ECONOMY_API}/pots/${encodeURIComponent(countryCode)}/donations`, {
+    method: "POST",
+    headers: await getAuthHeaders(),
+    body: JSON.stringify({ amount, requestId }),
+  });
+
+  return parseApiResponse<PotDonationResult>(response);
+}
+
+/** Últimas doações a um Pote, com o nome de quem doou (feed de transparência). */
+export async function listPotDonations(countryCode: string): Promise<PotDonation[]> {
+  const response = await fetch(`${ECONOMY_API}/pots/${encodeURIComponent(countryCode)}/donations`, {
+    method: "GET",
+    headers: await getAuthHeaders(),
+  });
+
+  return parseApiResponse<PotDonation[]>(response);
 }

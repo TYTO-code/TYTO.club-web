@@ -68,13 +68,8 @@ export default function PolisFomentoPanel({ polisId, currentUid, currentName }: 
       await investLocal({
         polisId,
         projectId: project.id,
-        projectTitle: project.title,
-        leaderUid: project.leaderUid,
-        leaderName: project.leaderName,
         amount,
         justification: investJustification,
-        tribunoUid: currentUid,
-        tribunoName: currentName,
       });
       setInvestProjectId('');
       setInvestAmount('');

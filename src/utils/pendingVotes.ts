@@ -20,6 +20,7 @@ export const PENDING_VOTE_TARGETS: Record<PendingVoteKind, PendingVoteTarget> = 
   conselho_impeachment: { label: 'Impeachment de Conselheiro', href: '/conselho#conselho', action: 'Votar' },
   conselho_exclusion: { label: 'Exclusão de cadeira', href: '/conselho#conselho', action: 'Votar' },
   member_removal: { label: 'Remoção de membro', href: '/conselho#conselho', action: 'Votar' },
+  tribuno_removal: { label: 'Destituição de Tribuno', href: '/conselho#territorio', action: 'Votar' },
   challenge_approval: { label: 'Aprovação de desafio', href: '/desafios', action: 'Decidir' },
   challenge_contest: { label: 'Desafio contestado', href: '/desafios', action: 'Decidir' },
   eleicao_rex: { label: 'Eleição de Rex', href: '/eleicoes', action: 'Votar' },
@@ -29,6 +30,7 @@ export const PENDING_VOTE_TARGETS: Record<PendingVoteKind, PendingVoteTarget> = 
   mint_request: { label: 'Emissão do Pote Nacional', href: '/dominatium#aprovacoes', action: 'Aprovar ou vetar' },
   loan_request: { label: 'Empréstimo a projeto', href: '/dominatium#aprovacoes', action: 'Aprovar ou vetar' },
   impeachment_abuse_flag: { label: 'Impeachment sinalizado por abuso', href: '/conselho#conselho', action: 'Decidir' },
+  community_mission_review: { label: 'Missão da comunidade concluída', href: '/missions#confirmar-missoes', action: 'Confirmar' },
 };
 
 export function pendingVoteTarget(kind: string): PendingVoteTarget {

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Globe2, Loader2, Maximize2, MapPin, Minimize2, Users } from 'lucide-react';
+import { Globe2, Loader2, Maximize2, MapPin, Minimize2, Pause, Play, Users } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import PolisGlobe, { type GlobeMarker } from '../components/map/PolisGlobe';
 import PolisCard from '../components/map/PolisCard';
+import PotDonationPanel from '../components/dracmas/PotDonationPanel';
 import { useUserData } from '../hooks/useUserData';
 import { usePolisPresence } from '../hooks/usePolisPresence';
 import { useMapEffects } from '../hooks/useMapEffects';
@@ -10,12 +11,13 @@ import { describeEffect } from '../utils/mapFx';
 import { useMapClients } from '../hooks/useMapClients';
 import { useProjectMapColors } from '../hooks/useProjectMapColors';
 import { cityTeamBreakdown, teamLegend, territoryBlobs } from '../utils/mapTeams';
-import { COUNTRY_OPTIONS } from '../constants/countries';
+import { useCountryOptions } from '../hooks/useCountryOptions';
+import type { CountryOption } from '../constants/countries';
 import { polisCoordinates, reinoEdges as computeReinoEdges } from '../utils/globe';
 import { useReinoStatus } from '../hooks/useReinoStatus';
 
-function countryName(code?: string): string {
-  const option = COUNTRY_OPTIONS.find((item) => item.code === code);
+function countryName(options: CountryOption[], code?: string): string {
+  const option = options.find((item) => item.code === code);
   // O rótulo traz bandeira e sigla ("🇧🇷 Brasil (BR)"): para o texto corrido, só o nome.
   return option ? option.label.replace(/^\S+\s/, '').replace(/\s\(\w+\)$/, '') : (code ?? '—');
 }
@@ -25,6 +27,7 @@ function countryName(code?: string): string {
  * caminho por teclado/leitor de tela e o único jeito de ler os dados no celular sem arrastar o globo.
  */
 export default function MapaPolisPage() {
+  const countryOptions = useCountryOptions();
   const { presence, loading, error } = usePolisPresence();
   const { userData } = useUserData();
   const polisList = useMemo(() => presence.map((row) => row.polis), [presence]);
@@ -50,6 +53,7 @@ export default function MapaPolisPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(true);
 
   useEffect(() => {
     if (!fullscreen) return;
@@ -171,6 +175,7 @@ export default function MapaPolisPage() {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
           <section
             aria-label="Globo"
+            data-tutorial="map-globe"
             className={
               fullscreen
                 ? 'fixed inset-0 z-50 rounded-none border-0 bg-black'
@@ -185,6 +190,15 @@ export default function MapaPolisPage() {
               className="absolute right-3 top-3 z-10 rounded-lg border border-white/10 bg-black/70 p-2 text-slate-300 backdrop-blur hover:border-amber-500/40 hover:text-amber-300"
             >
               {fullscreen ? <Minimize2 className="w-4 h-4" aria-hidden="true" /> : <Maximize2 className="w-4 h-4" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setAutoRotate((current) => !current)}
+              aria-pressed={!autoRotate}
+              aria-label={autoRotate ? 'Parar o giro do mapa' : 'Retomar o giro do mapa'}
+              className="absolute right-14 top-3 z-10 rounded-lg border border-white/10 bg-black/70 p-2 text-slate-300 backdrop-blur hover:border-amber-500/40 hover:text-amber-300"
+            >
+              {autoRotate ? <Pause className="w-4 h-4" aria-hidden="true" /> : <Play className="w-4 h-4" aria-hidden="true" />}
             </button>
             {loading ? (
               <div role="status" className="absolute inset-0 flex items-center justify-center gap-2 text-xs font-mono text-slate-400">
@@ -203,6 +217,7 @@ export default function MapaPolisPage() {
                 clients={mapClients}
                 teamColors={teamColors}
                 reinoEdges={showPolis ? reinoEdges : undefined}
+                autoRotate={autoRotate}
                 ariaLabel={`Globo com ${located.length} Pólis com membros, em ${countries} países. Use a lista ao lado para navegar.`}
               />
             )}
@@ -211,7 +226,7 @@ export default function MapaPolisPage() {
               <div role="status" className="absolute left-3 bottom-3 max-w-[16rem] rounded-lg border border-amber-500/30 bg-black/80 backdrop-blur px-3 py-2 pointer-events-none">
                 <p className="text-sm font-black text-white truncate">{focus.polis.name}</p>
                 <p className="font-mono text-[11px] text-slate-400">
-                  {countryName(focus.polis.countryCode)} · {focus.members} {focus.members === 1 ? 'membro' : 'membros'}
+                  {countryName(countryOptions, focus.polis.countryCode)} · {focus.members} {focus.members === 1 ? 'membro' : 'membros'}
                 </p>
               </div>
             )}
@@ -219,14 +234,23 @@ export default function MapaPolisPage() {
 
           <aside aria-label="Pólis com membros" className="rounded-xl border border-white/10 bg-white/[0.03] flex flex-col lg:h-[calc(100vh-14rem)]">
             {selected && (
-              <PolisCard
-                polis={selected.polis}
-                members={selected.members}
-                countryName={countryName(selected.polis.countryCode)}
-                mine={userData?.polisId === selected.polis.id}
-                approximate={selected.coords?.approximate}
-                onClose={() => setSelectedId(null)}
-              />
+              <div data-tutorial="map-card">
+                <PolisCard
+                  polis={selected.polis}
+                  members={selected.members}
+                  countryName={countryName(countryOptions, selected.polis.countryCode)}
+                  mine={userData?.polisId === selected.polis.id}
+                  approximate={selected.coords?.approximate}
+                  onClose={() => setSelectedId(null)}
+                />
+                <PotDonationPanel
+                  key={selected.polis.countryCode}
+                  countryCode={selected.polis.countryCode}
+                  countryName={countryName(countryOptions, selected.polis.countryCode)}
+                  currentBalance={userData?.dracmas ?? 0}
+                  ownCountryCode={userData?.countryCode}
+                />
+              </div>
             )}
             {activity.length > 0 && (
               // Só para teclado/leitor de tela: o canvas é uma imagem, então é o único jeito de quem
@@ -270,13 +294,14 @@ export default function MapaPolisPage() {
             {!loading && located.length === 0 && !error && (
               <p className="px-4 pb-4 text-sm text-slate-500">Nenhuma Pólis com membros ainda.</p>
             )}
-            <ul className="flex-1 overflow-y-auto px-2 pb-2 space-y-1 max-h-72 lg:max-h-none">
+            <ul data-tutorial="map-list" className="flex-1 overflow-y-auto px-2 pb-2 space-y-1 max-h-72 lg:max-h-none">
               {located.map((row) => {
                 const active = row.polis.id === selectedId;
                 return (
                   <li key={row.polis.id}>
                     <button
                       type="button"
+                      data-tutorial={row.coords ? 'map-polis-item' : undefined}
                       onClick={() => setSelectedId(row.polis.id)}
                       onMouseEnter={() => setHoveredId(row.polis.id)}
                       onMouseLeave={() => setHoveredId(null)}
@@ -290,7 +315,7 @@ export default function MapaPolisPage() {
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-bold text-white">{row.polis.name}</span>
                         <span className="block truncate text-[11px] text-slate-500">
-                          {countryName(row.polis.countryCode)}
+                          {countryName(countryOptions, row.polis.countryCode)}
                           {!row.coords && ' · sem localização'}
                           {row.coords?.approximate && ' · posição aproximada'}
                         </span>

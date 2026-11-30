@@ -63,7 +63,7 @@ export default function HierarquiaPage() {
 
           <button
             onClick={() => navigate('/login')}
-            className='flex items-center gap-2 text-sm text-slate-400 hover:text-[#a855f7] transition-colors group'
+            className='flex items-center gap-2 text-sm text-slate-400 hover:text-cyan-500 transition-colors group'
           >
             <User className='h-4 w-4 group-hover:scale-110 transition-transform' />
             {t.hierarchy.goToLogin}
@@ -113,7 +113,7 @@ export default function HierarquiaPage() {
                           className="w-full flex flex-wrap items-center justify-between gap-3 sm:gap-4 p-4 sm:p-5 transition-all hover:bg-white/[0.07] text-left group"
                         >
                           <div className="flex items-center gap-3 sm:gap-5 min-w-[11rem] flex-1">
-                            <div className={`flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl bg-[#0a0a0c]/80 ring-1 ring-white/20 ${rank.color} group-hover:scale-110 transition-transform shadow-inner`}>
+                            <div className={`flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl bg-slate-950/80 ring-1 ring-white/20 ${rank.color} group-hover:scale-110 transition-transform shadow-inner`}>
                               <rank.icon className="h-6 w-6" />
                             </div>
                             <div className="min-w-0">

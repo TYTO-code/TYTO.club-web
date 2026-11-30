@@ -11,6 +11,7 @@ export type PendingVoteKind =
   | 'conselho_impeachment'
   | 'conselho_exclusion'
   | 'member_removal'
+  | 'tribuno_removal'
   | 'challenge_approval'
   | 'challenge_contest'
   | 'eleicao_rex'
@@ -19,7 +20,8 @@ export type PendingVoteKind =
   | 'economic_dispute'
   | 'mint_request'
   | 'loan_request'
-  | 'impeachment_abuse_flag';
+  | 'impeachment_abuse_flag'
+  | 'community_mission_review';
 
 export interface PendingVote {
   kind: PendingVoteKind;

@@ -4,10 +4,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   signInWithEmailAndPassword,
-  signInWithPopup,
-  GoogleAuthProvider,
 } from 'firebase/auth';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
 import {
   Eye,
   EyeOff,
@@ -20,7 +17,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 
-import { auth, db } from '../services/firebase';
+import { auth } from '../services/firebase';
 import { bootstrapUser } from '../services/userService';
 import { useTranslation } from '../hooks/useTranslation';
 import { useDiscordInviteLink } from '../hooks/useDiscordInviteLink';
@@ -31,12 +28,11 @@ import ForgotPasswordForm from '../components/ForgotPasswordForm';
 
 export default function Login() {
   const navigate = useNavigate();
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const discordInviteLink = useDiscordInviteLink();
 
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [error, setError] = useState('');
   const [isResettingPassword, setIsResettingPassword] = useState(false);
 
@@ -76,50 +72,6 @@ export default function Login() {
     return t.login.requestError || 'Erro ao processar solicitação.';
   };
 
-  const handleGoogleLogin = async () => {
-    setIsGoogleLoading(true);
-    setError('');
-    const provider = new GoogleAuthProvider();
-
-    try {
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-
-      const userDocRef = doc(db, 'users', user.uid);
-      const userDoc = await getDoc(userDocRef);
-
-      if (!userDoc.exists()) {
-        await setDoc(userDocRef, {
-          uid: user.uid,
-          name: user.displayName || 'Membro TYTO',
-          email: user.email,
-          xp: 0,
-          tier: 'Neófito',
-          dracmas: 50,
-          locale,
-          createdAt: new Date().toISOString(),
-        });
-
-        await setDoc(doc(db, 'public_users', user.uid), {
-          uid: user.uid,
-          name: user.displayName || 'Membro TYTO',
-          tier: 'Neófito',
-          dracmas: 50,
-          locale,
-        });
-      }
-
-      await bootstrapUser(user.displayName || undefined);
-      playSound('boot');
-      navigate('/dashboard');
-    } catch (err) {
-      console.error('Erro no login do Google:', err);
-      setError(t.login.googleError || 'Erro ao autenticar com o Google.');
-    } finally {
-      setIsGoogleLoading(false);
-    }
-  };
-
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsLoading(true);
@@ -144,7 +96,7 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0b0d] flex flex-col relative overflow-hidden font-sans text-slate-200">
+    <div className="min-h-screen bg-tyto-bg flex flex-col relative overflow-hidden font-sans text-slate-200">
       {/* Imagem de fundo (varia conforme a estação do ano atual) */}
       <div
         className="absolute inset-0 bg-cover bg-center scale-110 pointer-events-none blur-sm brightness-[0.4]"
@@ -176,7 +128,7 @@ export default function Login() {
             onClick={() => {
               window.location.href = 'https://tytocode.com.br';
             }}
-            className="flex items-center gap-2 text-sm text-slate-400 hover:text-[#9F1FF2] transition-colors motion-reduce:transition-none group"
+            className="flex items-center gap-2 text-sm text-slate-400 hover:text-tyto-violet-hover transition-colors motion-reduce:transition-none group"
           >
             <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 motion-reduce:group-hover:translate-x-0 transition-transform" />
             TYTO.code
@@ -187,7 +139,7 @@ export default function Login() {
           <button
             type="button"
             onClick={() => navigate('/hierarquia')}
-            className="flex items-center gap-2 text-sm text-slate-400 hover:text-[#9F1FF2] transition-colors motion-reduce:transition-none group"
+            className="flex items-center gap-2 text-sm text-slate-400 hover:text-tyto-violet-hover transition-colors motion-reduce:transition-none group"
           >
             <Users className="h-4 w-4 group-hover:scale-110 motion-reduce:group-hover:scale-100 transition-transform" />
             {t.login.viewHierarchy}
@@ -202,9 +154,9 @@ export default function Login() {
           {/* Logo e título */}
           <div className="text-center mb-8">
             <div className="relative mx-auto w-24 h-24 mb-4">
-              <div className="absolute inset-0 rounded-full bg-[#8C04EC]/25 blur-xl motion-safe:animate-pulse" />
-              <div className="relative z-10 w-full h-full rounded-full border-2 border-[#8C04EC]/40 p-1 bg-slate-900">
-                <div className="w-full h-full rounded-full bg-[#0b0b0d] flex items-center justify-center overflow-hidden relative">
+              <div className="absolute inset-0 rounded-full bg-tyto-violet/25 blur-xl motion-safe:animate-pulse" />
+              <div className="relative z-10 w-full h-full rounded-full border-2 border-tyto-violet/40 p-1 bg-slate-900">
+                <div className="w-full h-full rounded-full bg-tyto-bg flex items-center justify-center overflow-hidden relative">
                   <img
                     src="/simbolo.webp"
                     alt="TYTO"
@@ -222,7 +174,7 @@ export default function Login() {
 
             <h1 className="text-3xl font-black text-white tracking-tighter uppercase">
               {t.login.memberArea || 'Área do '}{' '}
-              <span className="text-[#8C04EC]">
+              <span className="text-tyto-violet">
                 {t.login.memberLabel || ' Membro'}
               </span>
             </h1>
@@ -230,7 +182,7 @@ export default function Login() {
 
           {/* Card de autenticação */}
           <div className="relative group">
-            <div className="absolute -inset-0.5 rounded-lg bg-[#8C04EC]/25 opacity-30 blur" />
+            <div className="absolute -inset-0.5 rounded-lg bg-tyto-violet/25 opacity-30 blur" />
 
             <div className="cmd-panel backdrop-blur-md p-8">
               {isResettingPassword ? (
@@ -271,9 +223,9 @@ export default function Login() {
                         setFormData({ ...formData, email: e.target.value })
                       }
                       autoComplete="email"
-                      disabled={isLoading || isGoogleLoading}
+                      disabled={isLoading}
                       required
-                      className="w-full bg-black/40 border border-white/5 focus:border-[#8C04EC]/60 rounded text-white h-12 pl-10 pr-3 outline-none transition-all motion-reduce:transition-none disabled:opacity-50"
+                      className="w-full bg-black/40 border border-white/5 focus:border-tyto-violet/60 rounded text-white h-12 pl-10 pr-3 outline-none transition-all motion-reduce:transition-none disabled:opacity-50"
                     />
                   </div>
                 </div>
@@ -300,18 +252,18 @@ export default function Login() {
                       }
                       autoComplete="current-password"
                       minLength={6}
-                      disabled={isLoading || isGoogleLoading}
+                      disabled={isLoading}
                       required
-                      className="w-full bg-black/40 border border-white/5 focus:border-[#8C04EC]/60 rounded text-white h-12 pl-10 pr-10 outline-none transition-all motion-reduce:transition-none disabled:opacity-50"
+                      className="w-full bg-black/40 border border-white/5 focus:border-tyto-violet/60 rounded text-white h-12 pl-10 pr-10 outline-none transition-all motion-reduce:transition-none disabled:opacity-50"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      disabled={isLoading || isGoogleLoading}
+                      disabled={isLoading}
                       aria-label={
                         showPassword ? t.login.hidePassword : t.login.showPassword
                       }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-[#9F1FF2] transition-colors motion-reduce:transition-none disabled:opacity-50"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-tyto-violet-hover transition-colors motion-reduce:transition-none disabled:opacity-50"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" />
@@ -324,7 +276,7 @@ export default function Login() {
                     <button
                       type="button"
                       onClick={() => setIsResettingPassword(true)}
-                      disabled={isLoading || isGoogleLoading}
+                      disabled={isLoading}
                       className="text-[11px] text-slate-500 hover:text-purple-400 transition-colors disabled:opacity-50"
                     >
                       {t.login.forgotPassword || 'Esqueci minha senha'}
@@ -335,9 +287,9 @@ export default function Login() {
                 {/* Submeter */}
                 <button
                   type="submit"
-                  disabled={isLoading || isGoogleLoading}
+                  disabled={isLoading}
                   style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px))" }}
-                  className="w-full h-12 bg-[#8C04EC] hover:bg-[#9F1FF2] text-white font-black uppercase tracking-widest transition-colors motion-reduce:transition-none flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0B429]"
+                  className="w-full h-12 bg-tyto-violet hover:bg-tyto-violet-hover text-white font-black uppercase tracking-widest transition-colors motion-reduce:transition-none flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0B429]"
                 >
                   {isLoading ? (
                     <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" />
@@ -361,7 +313,7 @@ export default function Login() {
                       href={discordInviteLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-slate-400 hover:text-[#9F1FF2] transition-colors"
+                      className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-slate-400 hover:text-tyto-violet-hover transition-colors"
                     >
                       <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" /> {t.login.joinDiscord}
                     </a>

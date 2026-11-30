@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['mobile/**', '.github/workflows/mobile.yml']
+  pull_request:
+    paths-ignore: ['mobile/**', '.github/workflows/mobile.yml']
+
+# Token somente leitura: um PR de fork nunca recebe permissão de escrita nem segredos.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testes (Vitest)
+        run: npm test
+
+      # `npm run build` = `tsc -b` (typecheck) + `vite build` (gera também dist/.htaccess).
+      # Sem as VITE_* o build sai com os padrões (API em localhost) — basta para checar que compila.
+      - name: Typecheck + build
+        run: npm run build
+
+  # Bloqueia em erro; os avisos (any, regras do React Compiler) aparecem no log sem barrar.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint

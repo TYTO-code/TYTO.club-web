@@ -177,7 +177,7 @@ export default function InvestorModePanel({ uid, name, countryCode, xp, tier, is
 
         <div className="p-4 mb-5 cmd-card">
           <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Limite de crédito calculado</p>
-          <p className="text-2xl font-black text-emerald-400 font-mono">{formatDracmas(limit)}</p>
+          <p className="text-2xl font-black text-emerald-400 font-dracma">{formatDracmas(limit)}</p>
           <p className="text-[11px] text-slate-500 font-mono mt-1">
             Juros: {interestRate}% {isConselheiro && <span className="text-violet-400">(condição de Conselheiro)</span>} · Capado pelo saldo disponível do Pote ({formatDracmas(potAvailable)})
           </p>
@@ -225,7 +225,7 @@ export default function InvestorModePanel({ uid, name, countryCode, xp, tier, is
               {installments.map((installment) => (
                 <div key={installment.installmentNumber} className="p-2 text-center cmd-card">
                   <p className="text-[10px] text-slate-500">Parcela {installment.installmentNumber}</p>
-                  <p className="text-xs font-mono text-slate-200">{formatDracmas(installment.amount)}</p>
+                  <p className="text-xs font-dracma text-slate-200">{formatDracmas(installment.amount)}</p>
                 </div>
               ))}
             </div>

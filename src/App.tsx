@@ -48,6 +48,8 @@ import EleicoesPage from './pages/Eleicoes';
 import CarteiraDracmasPage from './pages/CarteiraDracmas';
 import SalesHub from './pages/SalesHub';
 import Leads from './pages/Leads';
+import Gerente from './pages/Gerente';
+import MeuGemeo from './pages/MeuGemeo';
 import ResearchLab from './pages/ResearchLab';
 import CandidaturaPage from './pages/Candidatura';
 import HalftoneLab from './pages/HalftoneLab';
@@ -55,9 +57,16 @@ import MedievalLab from './pages/MedievalLab';
 import DuelosPage from './pages/Duelos';
 import DesafiosPage from './pages/Desafios';
 import ConfiguracoesPage from './pages/Configuracoes';
+import TutoriaisPage from './pages/Tutoriais';
+import { useUserBackground } from './hooks/useUserBackground';
 import VideosPage from './pages/Videos';
 import SkillsPage from './pages/Skills';
 import CommunityPage from './pages/Comunidade';
+import ProdutosPage from './pages/Produtos';
+import AppDownloadPage from './pages/AppDownload';
+import { OnboardingProvider } from './hooks/useOnboarding';
+import OnboardingLayer from './components/onboarding/OnboardingLayer';
+import TutorialTourRunner from './components/tutorials/TutorialTourRunner';
 
 
 /**
@@ -173,6 +182,7 @@ const App = () => {
     };
   }, []);
 
+  useUserBackground(user ? userData?.background : null);
   useAchievementEngine(user, userData);
   useMerchantAchievementEngine(user, userData);
   useDuxMentorshipPayout(userData);
@@ -203,6 +213,9 @@ const App = () => {
           },
         }}
       />
+      <OnboardingProvider enabled={!!user && !!userData && userData.accountType !== 'merchant'}>
+      {user && userData && <OnboardingLayer userData={userData} />}
+      {user && <TutorialTourRunner />}
       <RouteTransition>
       <Routes>
         {/* --- ROTAS PÚBLICAS --- */}
@@ -214,6 +227,7 @@ const App = () => {
         <Route path="/medieval-lab" element={<MedievalLab />} />
         <Route path="/skills" element={<SkillsPage />} />
         <Route path="/comunidade" element={<CommunityPage />} />
+        <Route path="/produtos" element={<ProdutosPage />} />
 
         {/* --- ROTAS PRIVADAS --- */}
         <Route
@@ -416,17 +430,22 @@ const App = () => {
             )
           }
         />
-        <Route path="/configuracoes" element={user ? <ConfiguracoesPage /> : <Navigate to="/login" />} />
+        <Route path="/tutoriais" element={user ? <TutoriaisPage /> : <Navigate to="/login" />} />
+        <Route path="/configuracoes" element={user ? <ConfiguracoesPage userBackground={userData?.background} /> : <Navigate to="/login" />} />
+        <Route path="/app" element={user ? <AppDownloadPage /> : <Navigate to="/login" />} />
         <Route path="/study" element={user ? <StudyDashboard /> : <Navigate to="/login" />} />
         <Route path="/dev-tools" element={user ? <DeveloperTools /> : <Navigate to="/login" />} />
         <Route path="/sales-hub" element={user ? <SalesHub userData={userData} /> : <Navigate to="/login" />} />
         <Route path="/leads" element={user ? <Leads /> : <Navigate to="/login" />} />
+        <Route path="/meu-gemeo" element={user ? <MeuGemeo /> : <Navigate to="/login" />} />
+        <Route path="/gerente" element={user ? <Gerente /> : <Navigate to="/login" />} />
         <Route path="/research-lab" element={user ? <ResearchLab userData={userData} /> : <Navigate to="/login" />} />
         <Route path="/videos" element={user ? <VideosPage /> : <Navigate to="/login" />} />
 
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>
       </RouteTransition>
+      </OnboardingProvider>
     </>
   );
 };

@@ -3,11 +3,15 @@
 import AmountField from './dracmas/AmountField';
 import { useEffect, useState, type FormEvent, } from 'react';
 
+/** Teto de XP de missão sem projeto (docs/XP.md Art. 3º §2º-A); mesma regra na TYTO.club-API. */
+const NON_PROJECT_MISSION_XP_CAP = 75;
+
 import {
   X,
   Globe,
   Lock,
   Loader2,
+  Users,
 } from 'lucide-react';
 
 import {
@@ -16,6 +20,10 @@ import {
 } from '../services/missionService';
 import { MISSION_CATEGORIES_LIST } from '../constants/registry';
 import { CLAN_TIERS } from '../constants/tiers';
+import {
+  allowedCommunityTiers,
+  type CommunityProfile,
+} from '../constants/communityMissionTiers';
 import { useAlertModal } from './AlertModalProvider';
 
 interface LeaderProject {
@@ -29,6 +37,8 @@ interface CreateMissionModalProps {
   leaderProjects: LeaderProject[];
   /** Saldo de quem cria: o pool sai da carteira dele, então o campo avisa se não cobrir. */
   balance?: number;
+  /** Cargo de quem cria (`users/{uid}`): Conselheiro, Rex ou admin veem os Tiers de comunidade. */
+  profile?: CommunityProfile | null;
   onMissionCreated?: () => void | Promise<void>;
 }
 
@@ -37,9 +47,20 @@ export default function CreateMissionModal({
   onClose,
   leaderProjects,
   balance,
+  profile,
   onMissionCreated,
 }: CreateMissionModalProps) {
   const { showAlert } = useAlertModal();
+
+  // Só o formulário: quem decide se o cargo pode usar o Tier (e o XP) é a TYTO.club-API.
+  const communityTiers =
+    allowedCommunityTiers(profile);
+
+  const canCreateCommunity =
+    communityTiers.length > 0;
+
+  const [communityTier, setCommunityTier] =
+    useState<number | null>(null);
 
   const [title, setTitle] =
     useState('');
@@ -69,7 +90,7 @@ export default function CreateMissionModal({
     setRewardDracmas,
   ] = useState(50);
 
-  const [targetCountry, setTargetCountry] = useState('BR');
+  const [targetCountry] = useState('BR');
 
   const [minTier, setMinTier] =
     useState('Neófito');
@@ -121,6 +142,7 @@ export default function CreateMissionModal({
     setRewardXp(50);
     setRewardDracmas(50);
     setMinTier('Neófito');
+    setCommunityTier(null);
     setError(null);
   };
 
@@ -169,6 +191,19 @@ export default function CreateMissionModal({
       return;
     }
 
+    const isCommunity =
+      isPublic && communityTier !== null;
+
+    // docs/XP.md Art. 3º §2º-A: missão sem projeto vale no máximo 75 XP (a API recusa acima disso).
+    // Missão de projeto paga o XP do Tier do projeto, seja qual for o valor digitado.
+    // Missão da comunidade (§2º-B): o XP vem do Tier escolhido, não deste campo.
+    if (!isCommunity && isPublic && rewardXp > NON_PROJECT_MISSION_XP_CAP) {
+      setError(
+        `Missão sem projeto vale no máximo ${NON_PROJECT_MISSION_XP_CAP} XP.`
+      );
+      return;
+    }
+
     if (
       !Number.isInteger(
         rewardDracmas
@@ -196,10 +231,16 @@ export default function CreateMissionModal({
       description: normalizedDescription,
       category,
       ...(subcategory ? { subcategory } : {}),
-      rewardXp,
+      rewardXp: isCommunity
+        ? 0
+        : rewardXp,
       rewardDracmas,
       minTier,
       scope: isPublic ? 'public' : 'project',
+
+      ...(isCommunity && communityTier !== null
+        ? { communityTier }
+        : {}),
 
       targetCountry,
       targetCountries:
@@ -224,7 +265,9 @@ export default function CreateMissionModal({
       await onMissionCreated?.();
 
       showAlert(
-        'Missão criada com sucesso! Os Dracmas foram reservados no pool de recompensa.',
+        isCommunity
+          ? 'Missão da comunidade criada! Os Dracmas foram reservados e o XP vem do Tier escolhido.'
+          : 'Missão criada com sucesso! Os Dracmas foram reservados no pool de recompensa.',
         { type: 'success' }
       );
 
@@ -253,6 +296,14 @@ export default function CreateMissionModal({
 
   const hasLeaderProjects =
     leaderProjects.length > 0;
+
+  const isCommunityMission =
+    isPublic && communityTier !== null;
+
+  const selectedCommunityTier =
+    communityTiers.find(
+      (tier) => tier.tier === communityTier
+    ) ?? null;
 
   const activeCategorySubcategories =
     MISSION_CATEGORIES_LIST.find(
@@ -437,7 +488,111 @@ export default function CreateMissionModal({
             </div>
           </div>
 
+          {isPublic && canCreateCommunity && (
+            <fieldset className="space-y-3">
+              <legend className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                Tipo de missão
+              </legend>
+
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setCommunityTier(null)}
+                  disabled={submitting}
+                  aria-pressed={communityTier === null}
+                  className={`rounded-xl border p-3 text-left text-xs transition-all ${
+                    communityTier === null
+                      ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300'
+                      : 'border-white/10 bg-black/20 text-slate-500 hover:text-slate-300'
+                  }`}
+                >
+                  <span className="block font-bold uppercase">Comum</span>
+                  <span className="mt-1 block text-[11px] opacity-80">Até {NON_PROJECT_MISSION_XP_CAP} XP</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setCommunityTier((current) => current ?? communityTiers[0]?.tier ?? null)}
+                  disabled={submitting}
+                  aria-pressed={communityTier !== null}
+                  className={`rounded-xl border p-3 text-left text-xs transition-all ${
+                    communityTier !== null
+                      ? 'border-violet-500/40 bg-violet-500/10 text-violet-300'
+                      : 'border-white/10 bg-black/20 text-slate-500 hover:text-slate-300'
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5 font-bold uppercase">
+                    <Users size={14} />
+                    Da comunidade
+                  </span>
+                  <span className="mt-1 block text-[11px] opacity-80">XP pelo Tier escolhido</span>
+                </button>
+              </div>
+
+              {communityTier !== null && (
+                <div className="space-y-2">
+                  <div
+                    role="radiogroup"
+                    aria-label="Tier da missão da comunidade"
+                    className="grid grid-cols-1 gap-2 sm:grid-cols-5"
+                  >
+                    {communityTiers.map((tier) => {
+                      const selected = tier.tier === communityTier;
+                      return (
+                        <button
+                          key={tier.tier}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          onClick={() => setCommunityTier(tier.tier)}
+                          disabled={submitting}
+                          className={`flex items-center justify-between gap-2 rounded-lg border p-2.5 text-left transition-all sm:flex-col sm:items-start ${
+                            selected
+                              ? 'border-violet-500/50 bg-violet-500/15 text-white'
+                              : 'border-white/10 bg-black/20 text-slate-400 hover:text-slate-200'
+                          }`}
+                        >
+                          <span className="flex flex-col text-[10px] font-bold uppercase tracking-wider">
+                            <span className="whitespace-nowrap">{tier.label}</span>
+                            <span className="font-normal normal-case text-slate-400">{tier.name}</span>
+                          </span>
+                          <span className="text-sm font-black text-violet-300">
+                            {tier.xp.toLocaleString('pt-BR')} XP
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <p className="text-[11px] leading-relaxed text-slate-400">
+                    Aberta a toda a comunidade. Quem concluir envia para confirmação, e um Conselheiro ou o Rex
+                    (nunca quem concluiu) confirma antes do pagamento.
+                  </p>
+                </div>
+              )}
+            </fieldset>
+          )}
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {isCommunityMission && selectedCommunityTier ? (
+              <div className="space-y-2">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                  Recompensa em XP
+                </span>
+
+                <div
+                  aria-live="polite"
+                  className="flex w-full items-baseline justify-between rounded-lg border border-violet-500/30 bg-violet-500/10 p-3"
+                >
+                  <span className="text-sm font-black text-white">
+                    {selectedCommunityTier.xp.toLocaleString('pt-BR')} XP
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-violet-300">
+                    {selectedCommunityTier.label}
+                  </span>
+                </div>
+              </div>
+            ) : (
             <div className="space-y-2">
               <label
                 htmlFor="mission-xp"
@@ -450,6 +605,7 @@ export default function CreateMissionModal({
                 id="mission-xp"
                 type="number"
                 min="0"
+                max={isPublic ? NON_PROJECT_MISSION_XP_CAP : undefined}
                 step="1"
                 value={rewardXp}
                 onChange={(event) =>
@@ -463,6 +619,7 @@ export default function CreateMissionModal({
                 className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50"
               />
             </div>
+            )}
 
             <AmountField
               label="Pool de Dracmas"

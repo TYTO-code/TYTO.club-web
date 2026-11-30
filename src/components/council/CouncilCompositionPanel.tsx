@@ -9,11 +9,12 @@ import { calculateCouncilSeats } from '../../utils/councilFormulas';
 import { openElection } from '../../services/eleicaoApiService';
 import { addDays } from '../../utils/loanEngine';
 import { openConselhoExclusionVote } from '../../services/conselhoExclusionService';
-import { COUNTRY_OPTIONS } from '../../constants/countries';
+import { useCountryOptions } from '../../hooks/useCountryOptions';
 import { useAlertModal } from '../AlertModalProvider';
 
 /** Composição do Conselho Nacional (Art. III) — assentos calculados vs. sentados, com abertura de eleição ou votação de exclusão conforme o reino cresce ou encolhe (Art. IV). */
 export default function CouncilCompositionPanel() {
+  const COUNTRY_OPTIONS = useCountryOptions();
   const { showAlert } = useAlertModal();
   const { counts: countryMemberCounts, loading: loadingCountryCounts } = useCountryMemberCounts();
   const { counts: conselheiroCounts } = useConselheiroCountsByCountry();

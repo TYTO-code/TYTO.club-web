@@ -18,6 +18,10 @@ describe('pendingVoteTarget', () => {
     for (const { href } of Object.values(PENDING_VOTE_TARGETS)) {
       const [page, hash] = href.split('#');
       if (!hash) continue;
+      if (page === '/missions') {
+        expect(hash).toBe('confirmar-missoes'); // id de CommunityMissionReviewPanel
+        continue;
+      }
       expect(page === '/conselho' ? conselho : dominatium).toContain(hash);
     }
   });
