@@ -260,7 +260,7 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // project_integrations, clickup_webhooks e clickup_events guardam token e
+    // project_integrations, clickup_webhooks, clickup_events e clickup_authorizations guardam token e
     // segredos do ClickUp cifrados: sem regra aqui = acesso negado ao cliente.
 
     // gerente_* (tasks do ClickUp em cache, fila de mensagens da Atena, relatório

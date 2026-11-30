@@ -1,6 +1,6 @@
 import { API_URL } from './api';
 import { auth } from './firebase';
-import type { ClickUpImportLink, ClickUpImportPreview, ClickUpRefKind, GerenteClickUpTasks, GerentePanel } from '../types/gerente';
+import type { ClickUpAccountsOverview, ClickUpImportLink, ClickUpImportPreview, ClickUpRefKind, GerenteClickUpTasks, GerentePanel } from '../types/gerente';
 
 /*
  * Painel do gerente dos projetos (`/gerente`). Tudo vem da TYTO.club-API (`/api/gerente`), que lê
@@ -110,4 +110,24 @@ export async function connectRegisteredProjects(aplicar: boolean): Promise<{ sim
 export async function getProjectClickUpTasks(projectId: string): Promise<GerenteClickUpTasks> {
   const data = await request<GerenteClickUpTasks>(`/projetos/${encodeURIComponent(projectId)}/clickup/tasks`);
   return data ?? { conectado: false, escopo: null, total: 0, abertas: 0, tasks: [] };
+}
+
+/** Admin: contas do ClickUp autorizadas por OAuth e os workspaces que elas liberam. */
+export async function getClickUpAccounts(): Promise<ClickUpAccountsOverview> {
+  const data = await request<ClickUpAccountsOverview>('/clickup/contas');
+  return data ?? { configurado: false, contas: [], workspaces: [] };
+}
+
+/** Admin: URL de autorização do ClickUp (o navegador navega até lá; a volta é no `/gerente`). */
+export async function startClickUpAccountAuthorization(): Promise<string> {
+  const data = await request<{ authorizeUrl: string }>('/clickup/contas/conectar', { method: 'POST' });
+  if (!data?.authorizeUrl || !data.authorizeUrl.startsWith('https://app.clickup.com/')) {
+    throw new Error('A API não devolveu um endereço de autorização do ClickUp.');
+  }
+  return data.authorizeUrl;
+}
+
+/** Admin: esquece uma conta autorizada (conexões de projeto já feitas continuam). */
+export async function removeClickUpAccount(id: string): Promise<void> {
+  await request(`/clickup/contas/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }
