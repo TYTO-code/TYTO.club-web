@@ -155,7 +155,8 @@ jobs:
           local-dir: ./dist/
           server-dir: ${{ vars.HOSTINGER_FTP_DIR || './' }}
 
-      # Diagnóstico: mostra onde a conta FTP "enxerga" a pasta do site (sem senha no log).
+      # Diagnóstico: lista as pastas da conta FTP com a mesma biblioteca (e a mesma checagem de TLS)
+      # que o envio usa. Não imprime usuário nem senha.
       - name: Onde o FTP entrou (diagnóstico)
         if: always()
         continue-on-error: true
@@ -163,17 +164,29 @@ jobs:
           H: ${{ secrets.HOSTINGER_FTP_HOST }}
           U: ${{ secrets.HOSTINGER_FTP_USER }}
           P: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
+          PROTO: ${{ vars.HOSTINGER_FTP_PROTOCOL || 'ftps' }}
           DIR: ${{ vars.HOSTINGER_FTP_DIR || './' }}
         run: |
-          echo "server-dir pedido: $DIR"
-          echo "--- marcador (esperado: ${{ github.sha }}):"
-          echo "club:   $(curl -s https://club.tytocode.com.br/deploy-marker.txt | head -c 60 | tr -d '\n')"
-          echo "raiz:   $(curl -s https://tytocode.com.br/deploy-marker.txt | head -c 60 | tr -d '\n')"
-          echo "--- index.html da raiz tytocode.com.br:"
-          curl -s https://tytocode.com.br/ | grep -oE 'assets/[^"]+\.(js|css)|<title>[^<]*' | sort -u | head
-          echo "--- index.html no ar:"
-          curl -s https://club.tytocode.com.br/ | grep -oE 'assets/[^"]+\.(js|css)' | sort -u
-          curl -sI https://club.tytocode.com.br/ | grep -iE '^(server|cf-|x-hcdn|x-litespeed|cache|age|last-modified)' | head
+          mkdir -p /tmp/diag && cd /tmp/diag && npm init -y >/dev/null && npm i basic-ftp@5 >/dev/null 2>&1
+          cat > diag.mjs <<'JS'
+          import { Client } from "basic-ftp";
+          const c = new Client(20000);
+          try {
+            await c.access({ host: process.env.H, user: process.env.U, password: process.env.P, secure: process.env.PROTO === "ftps" });
+            console.log("pwd inicial:", await c.pwd());
+            const ls = async (d) => { try { return (await c.list(d)).map(f => (f.isDirectory ? f.name + "/" : f.name)).slice(0, 40).join("  "); } catch (e) { return "(erro: " + e.message + ")"; } };
+            console.log("ls ./              :", await ls("."));
+            console.log("ls ./domains       :", await ls("domains"));
+            console.log("ls public_html     :", await ls("public_html"));
+            console.log("ls public_html/club:", await ls("public_html/club"));
+            console.log("ls ./deploy-marker.txt existe aqui?:", (await ls(".")).includes("deploy-marker.txt"));
+          } catch (e) { console.log("falha:", e.message); }
+          c.close();
+          JS
+          node diag.mjs
+          echo "--- marcador pelos domínios (esperado: ${{ github.sha }}):"
+          echo "club: $(curl -s https://club.tytocode.com.br/deploy-marker.txt | head -c 45 | tr -d '\n')"
+          echo "raiz: $(curl -s https://tytocode.com.br/deploy-marker.txt | head -c 45 | tr -d '\n')"
 
       - name: Conferir o site no ar (é o build novo?)
         run: |
