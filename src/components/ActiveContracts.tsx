@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Zap,
+  ArrowRight,
 } from "lucide-react";
 
 import { doc, getDoc } from "firebase/firestore";
@@ -25,6 +26,7 @@ import { useAlertModal } from "./AlertModalProvider";
 
 import LevelUpModal from "./LevelUpModal";
 import MissionDetailModal from "./MissionDetailModal";
+import { useOnboarding } from "../hooks/useOnboarding";
 
 interface ActiveContractsProps {
   userId: string;
@@ -33,6 +35,7 @@ interface ActiveContractsProps {
 export default function ActiveContracts({
   userId,
 }: ActiveContractsProps) {
+  const { content: onboardingContent } = useOnboarding();
   const {
     activeContracts,
     loading,
@@ -157,12 +160,19 @@ export default function ActiveContracts({
         <AlertCircle className="w-8 h-8 text-slate-600 mb-3" />
 
         <h3 className="text-slate-400 font-bold uppercase tracking-widest text-sm mb-1">
-          Sem contratos ativos
+          {onboardingContent.empty.activeContractsTitle}
         </h3>
 
-        <p className="text-xs text-slate-500">
-          Você está livre para acessar novas missões. Divirta-se!
+        <p className="text-xs text-slate-500 mb-4">
+          {onboardingContent.empty.activeContractsText}
         </p>
+
+        <a
+          href="/missions"
+          className="onboarding-primary inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-bold uppercase tracking-widest text-white transition-colors"
+        >
+          {onboardingContent.empty.activeContractsCta} <ArrowRight className="w-3.5 h-3.5" />
+        </a>
       </div>
     );
   }

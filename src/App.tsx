@@ -63,6 +63,8 @@ import SkillsPage from './pages/Skills';
 import CommunityPage from './pages/Comunidade';
 import ProdutosPage from './pages/Produtos';
 import AppDownloadPage from './pages/AppDownload';
+import { OnboardingProvider } from './hooks/useOnboarding';
+import OnboardingLayer from './components/onboarding/OnboardingLayer';
 
 
 /**
@@ -209,6 +211,8 @@ const App = () => {
           },
         }}
       />
+      <OnboardingProvider enabled={!!user && !!userData && userData.accountType !== 'merchant'}>
+      {user && userData && <OnboardingLayer userData={userData} />}
       <RouteTransition>
       <Routes>
         {/* --- ROTAS PÚBLICAS --- */}
@@ -437,6 +441,7 @@ const App = () => {
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>
       </RouteTransition>
+      </OnboardingProvider>
     </>
   );
 };

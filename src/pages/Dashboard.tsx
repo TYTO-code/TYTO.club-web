@@ -17,6 +17,8 @@ import MissionDetailModal from "../components/MissionDetailModal";
 import MentoriasPanel from "../components/MentoriasPanel";
 import PaginationControls from "../components/PaginationControls";
 import { usePagination } from "../hooks/usePagination";
+import ActivationChecklist from "../components/onboarding/ActivationChecklist";
+import { useOnboarding } from "../hooks/useOnboarding";
 
 
 const COMPLETED_CONTRACTS_PAGE_SIZE = 9;
@@ -36,6 +38,7 @@ interface MissionDetails {
 
 export default function Dashboard({ userData }: DashboardProps) {
   const { t } = useTranslation();
+  const { content: onboardingContent } = useOnboarding();
   const isAdmin = userData?.admin === true;
   const userId = userData?.uid || userData?.id;
 
@@ -104,7 +107,9 @@ export default function Dashboard({ userData }: DashboardProps) {
           <div className="text-sm text-slate-400 font-mono flex items-center">
               {isAdmin && <AdminPanel />}
             </div>
-          <nav className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+          <ActivationChecklist />
+
+          <nav className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6" data-onboarding="shortcuts">
             <MobileActionMenu
               label="Atalhos do painel"
               actions={[
@@ -155,7 +160,7 @@ export default function Dashboard({ userData }: DashboardProps) {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
             
-            <section className="flex flex-col gap-4">
+            <section className="flex flex-col gap-4" data-onboarding="economy">
                <EconomyPanel
                   dracmas={userData?.dracmas ?? 0}
                   lastMonthlyFee={userData?.lastMonthlyFee}
@@ -164,7 +169,7 @@ export default function Dashboard({ userData }: DashboardProps) {
                />
             </section>
 
-            <section className="flex flex-col gap-4">
+            <section className="flex flex-col gap-4" data-onboarding="contracts">
               <ActiveContracts userId={userData?.uid} />
             </section>
 
@@ -190,8 +195,14 @@ export default function Dashboard({ userData }: DashboardProps) {
                 <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none text-tyto-violet" /> {t.dashboard.loadingContracts}
               </div>
             ) : completedMissions.length === 0 ? (
-              <div className="p-12 border-dashed text-center text-slate-500 font-mono text-xs uppercase tracking-wider cmd-card">
-                {t.dashboard.noCompletedContracts}
+              <div className="p-12 border-dashed text-center cmd-card flex flex-col items-center gap-4">
+                <p className="text-slate-500 font-mono text-xs uppercase tracking-wider">{onboardingContent.empty.completedTitle}</p>
+                <a
+                  href="/missions"
+                  className="onboarding-primary inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-bold uppercase tracking-widest text-white transition-colors"
+                >
+                  {onboardingContent.empty.completedCta} <ArrowRight className="w-3.5 h-3.5" />
+                </a>
               </div>
             ) : (
               <>
