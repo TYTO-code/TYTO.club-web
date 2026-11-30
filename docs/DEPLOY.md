@@ -148,7 +148,7 @@ site já libera `https://` e `wss://` dela). Conferir no primeiro uso que a call
   `VITE_FIREBASE_APPCHECK_SITE_KEY` e `VITE_BRIDGE_URL`. Não são segredo: vão no bundle.
 - **Secrets**: `HOSTINGER_FTP_HOST`, `HOSTINGER_FTP_USER`, `HOSTINGER_FTP_PASSWORD` — de uma conta FTP criada no
   hPanel (*Arquivos → Contas FTP*) só para a pasta `public_html/club` (raiz de `club.tytocode.com.br`).
-- Opcionais: `HOSTINGER_FTP_DIR` (padrão `./`), `HOSTINGER_FTP_PROTOCOL` (padrão `ftps`) e
+- Opcionais: `HOSTINGER_FTP_DIR` (padrão `domains/tytocode.com.br/public_html/club/`, a pasta do site vista da raiz da conta FTP), `HOSTINGER_FTP_PROTOCOL` (padrão `ftps`) e
   `HOSTINGER_AUTO_DEPLOY=false` para **não** publicar a cada merge (aí só por *Actions → deploy-site → Run
   workflow*). Com as variáveis e os segredos cadastrados, todo merge na `main` publica sozinho.
 
