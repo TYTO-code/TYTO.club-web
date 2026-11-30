@@ -6,7 +6,7 @@
 #     VITE_FIREBASE_STORAGE_BUCKET, VITE_FIREBASE_MESSAGING_SENDER_ID, VITE_FIREBASE_APP_ID,
 #     VITE_API_URL                                   (obrigatórias)
 #     VITE_FIREBASE_APPCHECK_SITE_KEY, VITE_BRIDGE_URL (opcionais)
-#     HOSTINGER_FTP_DIR       (opcional, padrão "./": pasta do site vista pela conta FTP)
+#     HOSTINGER_FTP_DIR       (opcional, padrão "domains/tytocode.com.br/public_html/club/": pasta do site a partir da raiz da conta FTP)
 #     HOSTINGER_FTP_PROTOCOL  (opcional, padrão "ftps"; "ftp" só se a Hostinger recusar TLS)
 #     HOSTINGER_AUTO_DEPLOY   (opcional; "false" = não publicar a cada merge, só pelo botão Run workflow)
 #   Secrets:
@@ -158,14 +158,14 @@ jobs:
           password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
           protocol: ${{ vars.HOSTINGER_FTP_PROTOCOL || 'ftps' }}
           local-dir: ./dist/
-          server-dir: ${{ inputs.server_dir || vars.HOSTINGER_FTP_DIR || './' }}
+          server-dir: ${{ inputs.server_dir || vars.HOSTINGER_FTP_DIR || 'domains/tytocode.com.br/public_html/club/' }}
 
       # Diagnóstico: o arquivo-marcador enviado tem de aparecer no domínio do site.
       - name: Onde o envio caiu (diagnóstico)
         if: always()
         continue-on-error: true
         run: |
-          echo "server-dir usado: ${{ inputs.server_dir || vars.HOSTINGER_FTP_DIR || './' }}"
+          echo "server-dir usado: ${{ inputs.server_dir || vars.HOSTINGER_FTP_DIR || 'domains/tytocode.com.br/public_html/club/' }}"
           echo "marcador esperado: ${{ github.sha }}"
           echo "club: $(curl -s https://club.tytocode.com.br/deploy-marker.txt | head -c 45 | tr -d '\n')"
           echo "raiz: $(curl -s https://tytocode.com.br/deploy-marker.txt | head -c 45 | tr -d '\n')"
