@@ -19,6 +19,11 @@ name: deploy-site
 
 on:
   workflow_dispatch:
+    inputs:
+      server_dir:
+        description: 'Pasta de destino no FTP (vazio = HOSTINGER_FTP_DIR ou ./). Ex.: domains/tytocode.com.br/public_html/club/'
+        required: false
+        default: ''
   push:
     branches: [main]
     paths-ignore: ['mobile/**', '.github/workflows/mobile.yml', '**/*.md']
@@ -153,38 +158,15 @@ jobs:
           password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
           protocol: ${{ vars.HOSTINGER_FTP_PROTOCOL || 'ftps' }}
           local-dir: ./dist/
-          server-dir: ${{ vars.HOSTINGER_FTP_DIR || './' }}
+          server-dir: ${{ inputs.server_dir || vars.HOSTINGER_FTP_DIR || './' }}
 
-      # Diagnóstico: lista as pastas da conta FTP com a mesma biblioteca (e a mesma checagem de TLS)
-      # que o envio usa. Não imprime usuário nem senha.
-      - name: Onde o FTP entrou (diagnóstico)
+      # Diagnóstico: o arquivo-marcador enviado tem de aparecer no domínio do site.
+      - name: Onde o envio caiu (diagnóstico)
         if: always()
         continue-on-error: true
-        env:
-          H: ${{ secrets.HOSTINGER_FTP_HOST }}
-          U: ${{ secrets.HOSTINGER_FTP_USER }}
-          P: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
-          PROTO: ${{ vars.HOSTINGER_FTP_PROTOCOL || 'ftps' }}
-          DIR: ${{ vars.HOSTINGER_FTP_DIR || './' }}
         run: |
-          mkdir -p /tmp/diag && cd /tmp/diag && npm init -y >/dev/null && npm i basic-ftp@5 >/dev/null 2>&1
-          cat > diag.mjs <<'JS'
-          import { Client } from "basic-ftp";
-          const c = new Client(20000);
-          try {
-            await c.access({ host: process.env.H, user: process.env.U, password: process.env.P, secure: process.env.PROTO === "ftps" });
-            console.log("pwd inicial:", await c.pwd());
-            const ls = async (d) => { try { return (await c.list(d)).map(f => (f.isDirectory ? f.name + "/" : f.name)).slice(0, 40).join("  "); } catch (e) { return "(erro: " + e.message + ")"; } };
-            console.log("ls ./              :", await ls("."));
-            console.log("ls ./domains       :", await ls("domains"));
-            console.log("ls public_html     :", await ls("public_html"));
-            console.log("ls public_html/club:", await ls("public_html/club"));
-            console.log("ls ./deploy-marker.txt existe aqui?:", (await ls(".")).includes("deploy-marker.txt"));
-          } catch (e) { console.log("falha:", e.message); }
-          c.close();
-          JS
-          node diag.mjs
-          echo "--- marcador pelos domínios (esperado: ${{ github.sha }}):"
+          echo "server-dir usado: ${{ inputs.server_dir || vars.HOSTINGER_FTP_DIR || './' }}"
+          echo "marcador esperado: ${{ github.sha }}"
           echo "club: $(curl -s https://club.tytocode.com.br/deploy-marker.txt | head -c 45 | tr -d '\n')"
           echo "raiz: $(curl -s https://tytocode.com.br/deploy-marker.txt | head -c 45 | tr -d '\n')"
 
