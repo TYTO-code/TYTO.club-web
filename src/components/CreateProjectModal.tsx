@@ -49,16 +49,6 @@ interface ConnectedMember {
   role: ConnectedMemberRole;
 }
 
-const generateSlug = (text: string): string => {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, '-')
-    .replace(/[^\w-]/g, '')
-    .replace(/-+/g, '-')
-    .replace(/^-+|-+$/g, '');
-};
-
 export default function CreateProjectModal({
   isOpen,
   onClose,

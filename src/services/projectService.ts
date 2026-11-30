@@ -2,8 +2,6 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 
 import { auth, db } from "./firebase";
 
-import type { ProjectStats } from "../config/projectCodex";
-
 import { API_URL } from "./api";
 
 export interface ProjectFinancials {

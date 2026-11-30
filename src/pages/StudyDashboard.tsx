@@ -144,10 +144,10 @@ export default function StudyDashboard() {
     if (!video || !canvas) return;
 
     try {
-      const stream = (canvas as any).captureStream(10);
+      const stream = canvas.captureStream(10);
       video.srcObject = stream;
       await video.play();
-      await (video as any).requestPictureInPicture();
+      await video.requestPictureInPicture();
     } catch (error) {
       console.error("Falha ao iniciar o modo sobreposição PiP:", error);
     }

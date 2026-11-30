@@ -75,7 +75,6 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
     teamMembers,
     users,
     kanbanTasks,
-    missions,
     isProjectLeader = false,
     isEditingMetrics,
     onToggleEditMetrics,

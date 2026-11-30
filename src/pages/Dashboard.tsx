@@ -40,7 +40,6 @@ export default function Dashboard({ userData }: DashboardProps) {
   const { t } = useTranslation();
   const { content: onboardingContent } = useOnboarding();
   const isAdmin = userData?.admin === true;
-  const userId = userData?.uid || userData?.id;
 
   const [completedMissions, setCompletedMissions] = useState<MissionDetails[]>([]);
   const [loading, setLoading] = useState(true);

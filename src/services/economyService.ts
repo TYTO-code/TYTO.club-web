@@ -1,5 +1,4 @@
 import { API_URL } from "./api";
-import { auth } from "./firebase";
 import { waitForAuthUser } from "../utils/waitForUser";
 
 

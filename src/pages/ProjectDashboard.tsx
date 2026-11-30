@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useMemo, useState, useEffect } from 'react';
-import { ShieldAlert } from 'lucide-react';
 import { doc, setDoc, arrayUnion, deleteField, onSnapshot } from 'firebase/firestore';
 import { useUserProfile } from '../hooks/useUserProfile';
 import { useUsers } from '../hooks/useUsers';

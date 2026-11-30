@@ -24,12 +24,6 @@ import { allowedCommunityTiers } from '../constants/communityMissionTiers'
 import { MISSION_CATEGORIES_LIST } from '../constants/registry'
 import { useTranslation } from '../hooks/useTranslation'
 
-interface Project {
-  id: string
-  title: string
-  [key: string]: any
-}
-
 interface MissionsPageUser {
   uid?: string
   id?: string

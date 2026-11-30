@@ -90,7 +90,7 @@ export default function CreateMissionModal({
     setRewardDracmas,
   ] = useState(50);
 
-  const [targetCountry, setTargetCountry] = useState('BR');
+  const [targetCountry] = useState('BR');
 
   const [minTier, setMinTier] =
     useState('Neófito');

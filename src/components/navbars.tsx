@@ -35,7 +35,6 @@ import { signOut } from 'firebase/auth';
 import { auth } from '../services/firebase';
 import { getTierProgress, type TierConfig } from '../constants/tiers';
 import EditProfileModal from './EditProfileModal';
-import NotificationsPanel from './NotificationsPanel';
 import DiscordBridgeModal from './DiscordBridgeModal';
 import { useDiscordBridge } from '../hooks/useDiscordBridge';
 import { BRIDGE_ENABLED } from '../services/discordBridge/config';
@@ -61,7 +60,6 @@ const Navbars = () => {
   const stripRef = useRef<HTMLDivElement>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   // Ponte com o Discord: o hook vive aqui para a call continuar com o modal fechado.
   const bridge = useDiscordBridge();
   const [isBridgeOpen, setIsBridgeOpen] = useState(false);
@@ -72,7 +70,8 @@ const Navbars = () => {
     setIsMobileMenuOpen(false);
   };
   const [isReportIncidentOpen, setIsReportIncidentOpen] = useState(false);
-  const { notifications, markAllAsRead, clearNotification, removeNotification } = useNotifications(userData?.uid);
+  // Só pelos efeitos (toast + som de notificação nova); o painel saiu da navbar.
+  useNotifications(userData?.uid);
   const hasActionableEleicoes = useHasActionableEleicoes(userData);
   const { myPolis: myTribunoPolis } = useMyPolis(userData?.uid);
   // Só Tribunos de fato — sem bypass de dev/admin, por pedido explícito: o botão só aparece pra
