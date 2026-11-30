@@ -142,6 +142,9 @@ jobs:
           name: site-dist-${{ github.sha }}
           path: dist
 
+      - name: Marcador do deploy
+        run: echo "${{ github.sha }}" > dist/deploy-marker.txt
+
       - name: Enviar para a Hostinger (FTP)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -163,15 +166,14 @@ jobs:
           DIR: ${{ vars.HOSTINGER_FTP_DIR || './' }}
         run: |
           echo "server-dir pedido: $DIR"
-          echo "--- raiz da conta FTP:"
-          curl -sS --ssl-reqd --max-time 30 --user "$U:$P" "ftp://$H/" 2>&1 | awk '{print $NF}' | head -40
-          echo "--- o arquivo de estado do envio aparece pelo domínio? (200 = pasta certa; 404 = pasta errada)"
-          curl -s -o /dev/null -w 'HTTP %{http_code}\n' https://club.tytocode.com.br/.ftp-deploy-sync-state.json
+          echo "--- marcador (esperado: ${{ github.sha }}):"
+          echo "club:   $(curl -s https://club.tytocode.com.br/deploy-marker.txt | head -c 60 | tr -d '\n')"
+          echo "raiz:   $(curl -s https://tytocode.com.br/deploy-marker.txt | head -c 60 | tr -d '\n')"
+          echo "--- index.html da raiz tytocode.com.br:"
+          curl -s https://tytocode.com.br/ | grep -oE 'assets/[^"]+\.(js|css)|<title>[^<]*' | sort -u | head
           echo "--- index.html no ar:"
           curl -s https://club.tytocode.com.br/ | grep -oE 'assets/[^"]+\.(js|css)' | sort -u
           curl -sI https://club.tytocode.com.br/ | grep -iE '^(server|cf-|x-hcdn|x-litespeed|cache|age|last-modified)' | head
-          echo "--- pasta do deploy ($DIR):"
-          curl -sS --ssl-reqd --max-time 30 --user "$U:$P" "ftp://$H/$DIR" 2>&1 | awk '{print $NF}' | head -40
 
       - name: Conferir o site no ar (é o build novo?)
         run: |
