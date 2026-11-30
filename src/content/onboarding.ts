@@ -185,7 +185,7 @@ const pt: OnboardingContent = {
   help: {
     button: 'Ajuda',
     replayTour: 'Refazer tour',
-    fullGuide: 'Guia completo da plataforma',
+    fullGuide: 'Tutoriais da plataforma',
     showChecklist: 'Mostrar primeiros passos',
     restart: 'Recomeçar boas-vindas',
     restartDone: 'Boas-vindas reiniciadas.',
@@ -320,7 +320,7 @@ const en: OnboardingContent = {
   help: {
     button: 'Help',
     replayTour: 'Replay tour',
-    fullGuide: 'Full platform guide',
+    fullGuide: 'Platform tutorials',
     showChecklist: 'Show first steps',
     restart: 'Restart welcome',
     restartDone: 'Welcome restarted.',
@@ -455,7 +455,7 @@ const es: OnboardingContent = {
   help: {
     button: 'Ayuda',
     replayTour: 'Repetir tour',
-    fullGuide: 'Guía completa de la plataforma',
+    fullGuide: 'Tutoriales de la plataforma',
     showChecklist: 'Mostrar primeros pasos',
     restart: 'Reiniciar bienvenida',
     restartDone: 'Bienvenida reiniciada.',

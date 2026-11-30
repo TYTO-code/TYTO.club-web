@@ -24,8 +24,8 @@ Os dois itens são conferidos pela `TYTO.club-API` a cada leitura; o site não c
 6. **Dica de primeira visita** (`FirstVisitTip`): uma vez por funcionalidade (missões, mapa, carteira,
    projetos, duelos, estudos), gravada na conta.
 
-Menu de ajuda (`HelpMenu`, ícone "?" na barra): Refazer tour, Guia completo (tutorial de 11 passos em
-`/configuracoes#tutorial`), Mostrar primeiros passos e Recomeçar boas-vindas.
+Menu de ajuda (`HelpMenu`, ícone "?" na barra): Refazer tour, Tutoriais (página `/tutoriais`, com
+tours por funcionalidade), Mostrar primeiros passos e Recomeçar boas-vindas.
 
 ## Quem vê
 

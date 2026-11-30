@@ -57,6 +57,7 @@ import MedievalLab from './pages/MedievalLab';
 import DuelosPage from './pages/Duelos';
 import DesafiosPage from './pages/Desafios';
 import ConfiguracoesPage from './pages/Configuracoes';
+import TutoriaisPage from './pages/Tutoriais';
 import { useUserBackground } from './hooks/useUserBackground';
 import VideosPage from './pages/Videos';
 import SkillsPage from './pages/Skills';
@@ -65,6 +66,7 @@ import ProdutosPage from './pages/Produtos';
 import AppDownloadPage from './pages/AppDownload';
 import { OnboardingProvider } from './hooks/useOnboarding';
 import OnboardingLayer from './components/onboarding/OnboardingLayer';
+import TutorialTourRunner from './components/tutorials/TutorialTourRunner';
 
 
 /**
@@ -213,6 +215,7 @@ const App = () => {
       />
       <OnboardingProvider enabled={!!user && !!userData && userData.accountType !== 'merchant'}>
       {user && userData && <OnboardingLayer userData={userData} />}
+      {user && <TutorialTourRunner />}
       <RouteTransition>
       <Routes>
         {/* --- ROTAS PÚBLICAS --- */}
@@ -427,6 +430,7 @@ const App = () => {
             )
           }
         />
+        <Route path="/tutoriais" element={user ? <TutoriaisPage /> : <Navigate to="/login" />} />
         <Route path="/configuracoes" element={user ? <ConfiguracoesPage userBackground={userData?.background} /> : <Navigate to="/login" />} />
         <Route path="/app" element={user ? <AppDownloadPage /> : <Navigate to="/login" />} />
         <Route path="/study" element={user ? <StudyDashboard /> : <Navigate to="/login" />} />

@@ -247,6 +247,7 @@ export default function ActiveContracts({
                   <div className="flex items-center gap-3 shrink-0 mt-4 md:mt-0">
                     <button
                       type="button"
+                      data-tutorial="contract-finish"
                       onClick={(event) => {
                         event.stopPropagation();
                         void handleComplete(

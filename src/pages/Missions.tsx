@@ -200,7 +200,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
 
           {/* Filtros: Separação de Missões Públicas / Projetos */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div className="bg-white/5 border border-white/10 p-2 rounded-xl flex gap-2">
+            <div className="bg-white/5 border border-white/10 p-2 rounded-xl flex gap-2" data-tutorial="mission-scope">
               <button
                 onClick={() => {
                   setMissionScope('all')
@@ -278,7 +278,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
 
           {/* Busca por Texto e Categorias */}
           <div className="flex flex-col lg:flex-row gap-4 mb-8">
-            <div className="relative flex-1">
+            <div className="relative flex-1" data-tutorial="mission-search">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
               <input
                 type="text"

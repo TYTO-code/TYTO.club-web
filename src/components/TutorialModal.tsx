@@ -40,7 +40,7 @@ interface TutorialModalProps {
 }
 
 /**
- * Guia passo a passo da plataforma, aberto pelo botão em /configuracoes (ou por /configuracoes#tutorial).
+ * Guia geral da plataforma (11 passos), aberto pelo primeiro card de /tutoriais.
  * Estrutura em `src/data/tutorial.ts`, texto em `locales.ts` (`tutorial`), navegação pura em `src/utils/tutorial.ts`.
  * Os números da escala de patentes vêm de `CLAN_TIERS`/`TIER_MULTIPLIER`, nunca do texto.
  * Overlay `fixed inset-0`: a rolagem e a trava da página vêm de base.scss/ModalScrollLock.

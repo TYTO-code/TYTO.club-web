@@ -352,7 +352,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
 
         <div className="space-y-4">
           {/* Nome */}
-          <div>
+          <div data-tutorial="profile-name">
             <label className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block mb-1 ml-0.5">Nome de Exibição</label>
             <input 
               type="text"
@@ -485,7 +485,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
           </div>
 
           {/* Tech Stack */}
-          <div>
+          <div data-tutorial="profile-stack">
             <label className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block mb-1 ml-0.5">Tech Stack</label>
             <div className="relative flex items-center gap-2">
               <div className="relative flex-1">
@@ -540,6 +540,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
 
         <button
           type="submit"
+          data-tutorial="profile-save"
           disabled={loading || !name.trim()}
           className="mt-6 w-full py-3 bg-gradient-to-r from-purple-600 to-cyan-500 hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg font-black uppercase tracking-widest text-xs shadow-[0_0_15px_rgba(147,51,234,0.3)] transition-all duration-300"
         >

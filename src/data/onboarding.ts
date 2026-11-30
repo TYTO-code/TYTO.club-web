@@ -65,5 +65,5 @@ export const FIRST_VISIT_TIPS = [
 ] as const;
 export type FirstVisitTipId = (typeof FIRST_VISIT_TIPS)[number]['id'];
 
-/** Atalho do guia completo (tutorial de 11 passos em /configuracoes). */
-export const FULL_GUIDE_HREF = '/configuracoes#tutorial';
+/** Atalho do guia completo (página de tutoriais, /tutoriais). */
+export const FULL_GUIDE_HREF = '/tutoriais';

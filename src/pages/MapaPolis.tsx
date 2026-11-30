@@ -175,6 +175,7 @@ export default function MapaPolisPage() {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
           <section
             aria-label="Globo"
+            data-tutorial="map-globe"
             className={
               fullscreen
                 ? 'fixed inset-0 z-50 rounded-none border-0 bg-black'
@@ -233,23 +234,23 @@ export default function MapaPolisPage() {
 
           <aside aria-label="Pólis com membros" className="rounded-xl border border-white/10 bg-white/[0.03] flex flex-col lg:h-[calc(100vh-14rem)]">
             {selected && (
-              <PolisCard
-                polis={selected.polis}
-                members={selected.members}
-                countryName={countryName(countryOptions, selected.polis.countryCode)}
-                mine={userData?.polisId === selected.polis.id}
-                approximate={selected.coords?.approximate}
-                onClose={() => setSelectedId(null)}
-              />
-            )}
-            {selected && (
-              <PotDonationPanel
-                key={selected.polis.countryCode}
-                countryCode={selected.polis.countryCode}
-                countryName={countryName(countryOptions, selected.polis.countryCode)}
-                currentBalance={userData?.dracmas ?? 0}
-                ownCountryCode={userData?.countryCode}
-              />
+              <div data-tutorial="map-card">
+                <PolisCard
+                  polis={selected.polis}
+                  members={selected.members}
+                  countryName={countryName(countryOptions, selected.polis.countryCode)}
+                  mine={userData?.polisId === selected.polis.id}
+                  approximate={selected.coords?.approximate}
+                  onClose={() => setSelectedId(null)}
+                />
+                <PotDonationPanel
+                  key={selected.polis.countryCode}
+                  countryCode={selected.polis.countryCode}
+                  countryName={countryName(countryOptions, selected.polis.countryCode)}
+                  currentBalance={userData?.dracmas ?? 0}
+                  ownCountryCode={userData?.countryCode}
+                />
+              </div>
             )}
             {activity.length > 0 && (
               // Só para teclado/leitor de tela: o canvas é uma imagem, então é o único jeito de quem
@@ -293,13 +294,14 @@ export default function MapaPolisPage() {
             {!loading && located.length === 0 && !error && (
               <p className="px-4 pb-4 text-sm text-slate-500">Nenhuma Pólis com membros ainda.</p>
             )}
-            <ul className="flex-1 overflow-y-auto px-2 pb-2 space-y-1 max-h-72 lg:max-h-none">
+            <ul data-tutorial="map-list" className="flex-1 overflow-y-auto px-2 pb-2 space-y-1 max-h-72 lg:max-h-none">
               {located.map((row) => {
                 const active = row.polis.id === selectedId;
                 return (
                   <li key={row.polis.id}>
                     <button
                       type="button"
+                      data-tutorial={row.coords ? 'map-polis-item' : undefined}
                       onClick={() => setSelectedId(row.polis.id)}
                       onMouseEnter={() => setHoveredId(row.polis.id)}
                       onMouseLeave={() => setHoveredId(null)}
