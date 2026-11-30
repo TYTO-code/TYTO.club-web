@@ -3,7 +3,7 @@ import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { useCountryMemberCounts } from './useCountryMemberCounts';
 import { isColoniaStatus } from '../utils/coloniaStatus';
-import { COUNTRY_OPTIONS } from '../constants/countries';
+import { useCountryOptions } from './useCountryOptions';
 import type { Reino } from '../types/reino';
 
 export interface ReinoStatus {
@@ -26,6 +26,7 @@ export interface ReinoStatuses {
  * (`docs/COLONIAS_E_METROPOLES.md` Art. 1º §3º).
  */
 export function useReinoStatus(): ReinoStatuses {
+  const COUNTRY_OPTIONS = useCountryOptions();
   const { counts, loading: loadingCounts } = useCountryMemberCounts();
   const [reinos, setReinos] = useState<Record<string, Reino>>({});
   const [loadingReinos, setLoadingReinos] = useState(true);

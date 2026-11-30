@@ -60,7 +60,7 @@ export default function EconomyPanel({
       </div>
 
       <div className="shrink-0 space-y-4">
-        <div>
+        <div data-tutorial="wallet-balance">
           <p className="text-xs text-slate-400 uppercase tracking-widest">
             Saldo Atual
           </p>
@@ -74,6 +74,7 @@ export default function EconomyPanel({
           currentBalance={dracmas}
           onTransferred={refreshTransactions}
         />
+
 
         <div className="border-t border-white/5 pt-4 space-y-2.5 text-sm">
           <div className="flex justify-between items-center">
@@ -99,7 +100,7 @@ export default function EconomyPanel({
 
           <div className="flex justify-between items-center">
             <span className="text-xs uppercase tracking-wide text-slate-400">Tempo Restante</span>
-            <span className="font-bold text-[#8C04EC]">{daysRemaining} dias</span>
+            <span className="font-bold text-tyto-violet">{daysRemaining} dias</span>
           </div>
         </div>
       </div>

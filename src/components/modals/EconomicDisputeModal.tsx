@@ -73,7 +73,7 @@ export default function EconomicDisputeModal({ targetEntry, raisedBy, onClose, o
         <div className="p-4 bg-white/5 rounded-xl border border-white/5 mb-4 text-sm">
           <p className="text-slate-300">
             Contra a emissão de <span className="font-bold text-white">{targetCountryCode}</span> -{' '}
-            <span className="font-mono text-emerald-400">{formatDracmas(targetEntry.amount)}</span>
+            <span className="font-dracma text-emerald-400">{formatDracmas(targetEntry.amount)}</span>
           </p>
           <p className="text-xs text-slate-500 mt-1 italic">"{targetEntry.reason}"</p>
         </div>

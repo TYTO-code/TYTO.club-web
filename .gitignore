@@ -47,3 +47,5 @@ serviceAccountKey.json
 # Python (hooks do .claude)
 __pycache__/
 *.pyc
+relatorio-bateria/
+bateria-*.json

@@ -1,4 +1,4 @@
-import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { addDoc, collection, deleteField, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { openMandate } from './mandateService';
 import { isValidCoordinate } from '../utils/cities';
@@ -43,9 +43,8 @@ export async function setPolisLocation(polisId: string, location: PolisLocation)
 
 /**
  * Aplica o vencedor de uma eleição de Tribuno (Carta Institucional, Art. V) — ver
- * `electionService.ts`. Abre o registro de mandato (`docs/REGISTRO_TRIBUNOS.md`) — v1: só abertura,
- * nenhum fluxo de destituição/renúncia de Tribuno existe ainda pra fechá-lo (limitação documentada
- * no checklist).
+ * `electionService.ts`. Abre o registro de mandato (`docs/REGISTRO_TRIBUNOS.md`). Quem fecha é a
+ * TYTO.club-API (`/api/tribuno`): destituição/não-renovação votada pelo Conselho ou renúncia.
  */
 export async function assignTribuno(
   polisId: string,
@@ -57,7 +56,8 @@ export async function assignTribuno(
   origin: MandateOrigin = 'eleicao',
   electionId?: string
 ): Promise<void> {
-  await updateDoc(doc(db, 'polis', polisId), { tribunoUid: uid });
+  // Posse nova apaga o motivo da vacância anterior (`tribunoVacancy`, gravado pela API).
+  await updateDoc(doc(db, 'polis', polisId), { tribunoUid: uid, tribunoVacancy: deleteField() });
   await openMandate({ role: 'tribuno', uid, name, countryCode, polisId, polisName, tierAtStart: tier, origin, electionId });
 }
 

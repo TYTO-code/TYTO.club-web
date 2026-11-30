@@ -27,9 +27,11 @@
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-heading: 'Chakra Petch', var(--font-sans);
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-dracma: 'Oxanium', var(--font-mono);
 
   --pattern-background-image: none;
   --pattern-background-size: auto;
+  --pattern-background-position: 0 0;
   --pattern-opacity: 0;
 }
 
@@ -41,6 +43,7 @@
 .theme-pattern {
   background-image: var(--pattern-background-image);
   background-size: var(--pattern-background-size);
+  background-position: var(--pattern-background-position);
   opacity: var(--pattern-opacity);
 }
 
@@ -168,4 +171,176 @@
 .halftone-btn-solid:hover,
 .halftone-btn-solid:focus-visible {
   color: rgb(var(--color-text-primary));
+}
+
+/**
+ * Tema Medieval — botão de pedra (ver src/components/medieval/MedievalButton.tsx).
+ * Cores próprias (pedra, bronze, vinho) em vez dos tokens do tema ativo: é um
+ * componente do tema Medieval e precisa ter a mesma cara em qualquer prévia.
+ * Camadas: gradiente de pedra + veios (repeating-linear-gradient) + friso de
+ * bronze (borda + inset) + quatro cravos (::before) + brilho de tocha (::after).
+ */
+.medieval-btn,
+:root[data-theme='medieval'] a.bg-tyto-violet, :root[data-theme='medieval'] button.bg-tyto-violet, :root[data-theme='medieval'] .medieval-stone {
+  --mb-stone-top: #6b625a;
+  --mb-stone-bottom: #3b342e;
+  --mb-trim: #b8863b;
+  --mb-trim-dark: #6e4a1c;
+  --mb-text: #f3e6cf;
+  --mb-glow: 255 170 70;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.9rem;
+  font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mb-text);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.85), 0 -1px 0 rgb(255 255 255 / 0.08);
+  background-color: var(--mb-stone-bottom);
+  background-image:
+    repeating-linear-gradient(115deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(25deg, rgb(0 0 0 / 0.08) 0 1px, transparent 1px 13px),
+    linear-gradient(180deg, var(--mb-stone-top), var(--mb-stone-bottom));
+  border: 2px solid var(--mb-trim-dark);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px var(--mb-trim),
+    inset 0 2px 0 1px rgb(255 255 255 / 0.12),
+    inset 0 -3px 6px rgb(0 0 0 / 0.45),
+    0 4px 0 #1c1712,
+    0 8px 18px rgb(0 0 0 / 0.55);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.medieval-btn-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Cravos de bronze nos quatro cantos. */
+.medieval-btn::before,
+:root[data-theme='medieval'] a.bg-tyto-violet::before, :root[data-theme='medieval'] button.bg-tyto-violet::before, :root[data-theme='medieval'] .medieval-stone::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 3px 3px, #f0c675 0 1px, var(--mb-trim) 1.6px, #3a260c 2.6px, transparent 3px) top left / 6px 6px no-repeat,
+    radial-gradient(circle at 3px 3px, #f0c675 0 1px, var(--mb-trim) 1.6px, #3a260c 2.6px, transparent 3px) top right / 6px 6px no-repeat,
+    radial-gradient(circle at 3px 3px, #f0c675 0 1px, var(--mb-trim) 1.6px, #3a260c 2.6px, transparent 3px) bottom left / 6px 6px no-repeat,
+    radial-gradient(circle at 3px 3px, #f0c675 0 1px, var(--mb-trim) 1.6px, #3a260c 2.6px, transparent 3px) bottom right / 6px 6px no-repeat;
+}
+
+/* Brilho de tocha — sobe de baixo no hover, acende no clique. */
+.medieval-btn::after,
+:root[data-theme='medieval'] a.bg-tyto-violet::after, :root[data-theme='medieval'] button.bg-tyto-violet::after, :root[data-theme='medieval'] .medieval-stone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 120%, rgb(var(--mb-glow) / 0.35), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.medieval-btn:hover,
+.medieval-btn:focus-visible,
+:root[data-theme='medieval'] a.bg-tyto-violet:hover, :root[data-theme='medieval'] button.bg-tyto-violet:hover, :root[data-theme='medieval'] .medieval-stone:hover,
+:root[data-theme='medieval'] a.bg-tyto-violet:focus-visible, :root[data-theme='medieval'] button.bg-tyto-violet:focus-visible, :root[data-theme='medieval'] .medieval-stone:focus-visible {
+  filter: brightness(1.12);
+  outline: none;
+}
+
+.medieval-btn:hover::after,
+.medieval-btn:focus-visible::after,
+:root[data-theme='medieval'] a.bg-tyto-violet:hover::after, :root[data-theme='medieval'] button.bg-tyto-violet:hover::after, :root[data-theme='medieval'] .medieval-stone:hover::after,
+:root[data-theme='medieval'] a.bg-tyto-violet:focus-visible::after, :root[data-theme='medieval'] button.bg-tyto-violet:focus-visible::after, :root[data-theme='medieval'] .medieval-stone:focus-visible::after {
+  opacity: 1;
+}
+
+.medieval-btn:focus-visible,
+:root[data-theme='medieval'] a.bg-tyto-violet:focus-visible, :root[data-theme='medieval'] button.bg-tyto-violet:focus-visible, :root[data-theme='medieval'] .medieval-stone:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px var(--mb-trim),
+    inset 0 2px 0 1px rgb(255 255 255 / 0.12),
+    inset 0 -3px 6px rgb(0 0 0 / 0.45),
+    0 4px 0 #1c1712,
+    0 0 0 3px rgb(var(--mb-glow) / 0.55);
+}
+
+.medieval-btn:active,
+:root[data-theme='medieval'] a.bg-tyto-violet:active, :root[data-theme='medieval'] button.bg-tyto-violet:active, :root[data-theme='medieval'] .medieval-stone:active {
+  transform: translateY(3px) scale(0.98);
+  box-shadow:
+    inset 0 0 0 1px var(--mb-trim),
+    inset 0 3px 8px rgb(0 0 0 / 0.55),
+    0 1px 0 #1c1712,
+    0 0 22px rgb(var(--mb-glow) / 0.5),
+    0 0 44px rgb(var(--mb-glow) / 0.25);
+}
+
+.medieval-btn:disabled,
+.medieval-btn[aria-disabled='true'],
+:root[data-theme='medieval'] a.bg-tyto-violet:disabled, :root[data-theme='medieval'] button.bg-tyto-violet:disabled, :root[data-theme='medieval'] .medieval-stone:disabled,
+:root[data-theme='medieval'] a.bg-tyto-violet[aria-disabled='true'], :root[data-theme='medieval'] button.bg-tyto-violet, :root[data-theme='medieval'] .medieval-stone[aria-disabled='true'] {
+  cursor: not-allowed;
+  filter: grayscale(0.6) brightness(0.7);
+  transform: none;
+}
+
+/* Principal: bronze batido, texto gravado escuro. */
+.medieval-btn-bronze {
+  --mb-stone-top: #d9a85a;
+  --mb-stone-bottom: #8a5a22;
+  --mb-trim: #f5d08a;
+  --mb-trim-dark: #4a2f0e;
+  --mb-text: #2a1a08;
+  text-shadow: 0 1px 0 rgb(255 225 160 / 0.6);
+}
+
+/* Risco/destrutivo: estandarte vinho. */
+.medieval-btn-wine {
+  --mb-stone-top: #8e2a2a;
+  --mb-stone-bottom: #4d1414;
+  --mb-trim: #c8913f;
+  --mb-trim-dark: #2e0a0a;
+  --mb-glow: 255 110 70;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .medieval-btn,
+  .medieval-btn::after {
+    transition: none;
+  }
+}
+
+/* Botões primários do app (bg-tyto-violet) e os marcados com .medieval-stone viram pedra com friso de bronze no tema Medieval. */
+:root[data-theme='medieval'] a.bg-tyto-violet,
+:root[data-theme='medieval'] button.bg-tyto-violet, :root[data-theme='medieval'] .medieval-stone {
+  font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+  color: var(--mb-text);
+  border-radius: 6px;
+  overflow: visible;
+}
+
+/* Dentro do pergaminho o texto escuro é remapeado; o botão de pedra mantém o texto claro. */
+:root[data-theme='medieval'] .medieval-stone,
+:root[data-theme='medieval'] .medieval-stone *,
+:root[data-theme='medieval'] a.bg-tyto-violet,
+:root[data-theme='medieval'] a.bg-tyto-violet *,
+:root[data-theme='medieval'] button.bg-tyto-violet,
+:root[data-theme='medieval'] button.bg-tyto-violet * {
+  color: var(--mb-text) !important;
 }

@@ -43,12 +43,12 @@ export default function CarteiraDracmasPage({ userData }: CarteiraDracmasPagePro
             </p>
           </div>
 
-          <div className="armored-panel p-5 sm:p-6">
+          <div className="armored-panel p-5 sm:p-6" data-tutorial="wallet-page-balance">
             <p className="text-xs text-slate-400 uppercase tracking-widest mb-1">Saldo Atual</p>
-            <p className="neon-text-magenta neon-flicker text-4xl font-black">{formatDracmas(dracmas)}</p>
+            <p className="neon-text-magenta neon-flicker text-4xl font-black font-dracma">{formatDracmas(dracmas)}</p>
           </div>
 
-          <section className="hud-corners-cyan p-5 sm:p-6 bg-white/[0.03] border border-cyan-500/10">
+          <section data-tutorial="wallet-page-forecast" className="hud-corners-cyan p-5 sm:p-6 bg-white/[0.03] border border-cyan-500/10">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <LineChartIcon className="w-4 h-4 text-amber-400" /> Propensão Futura
@@ -69,7 +69,7 @@ export default function CarteiraDracmasPage({ userData }: CarteiraDracmasPagePro
                 {forecast.projections.map((proj) => (
                   <div key={proj.daysFromNow} className="text-center p-3 cmd-card">
                     <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Em {proj.daysFromNow} dias</p>
-                    <p className={`text-sm font-black font-mono ${proj.projectedBalance < 0 ? 'text-rose-400' : 'text-slate-200'}`}>
+                    <p className={`text-sm font-black font-dracma ${proj.projectedBalance < 0 ? 'text-rose-400' : 'text-slate-200'}`}>
                       {formatDracmas(proj.projectedBalance)}
                     </p>
                   </div>
@@ -104,7 +104,9 @@ export default function CarteiraDracmasPage({ userData }: CarteiraDracmasPagePro
             </p>
           </section>
 
-          <StatementPanel uid={uid} dracmas={dracmas} suspended={userData?.suspended} />
+          <div data-tutorial="wallet-page-statement">
+            <StatementPanel uid={uid} dracmas={dracmas} suspended={userData?.suspended} />
+          </div>
         </div>
       </main>
     </div>

@@ -114,15 +114,15 @@ export default function CheckoutModal({
             <div className="p-4 bg-white/5 rounded-xl border border-white/5 mb-4 space-y-2 text-sm">
               <div className="flex justify-between text-slate-300">
                 <span>Subtotal</span>
-                <span className="font-mono">{formatDracmas(amount)}</span>
+                <span className="font-dracma">{formatDracmas(amount)}</span>
               </div>
               <div className="flex justify-between text-slate-400">
                 <span>Taxa da CMT ({MARKETPLACE_FEE_PERCENT}%)</span>
-                <span className="font-mono">{formatDracmas(fee)}</span>
+                <span className="font-dracma">{formatDracmas(fee)}</span>
               </div>
               <div className="flex justify-between text-white font-bold border-t border-white/10 pt-2">
                 <span>Total</span>
-                <span className="font-mono">{formatDracmas(total)}</span>
+                <span className="font-dracma">{formatDracmas(total)}</span>
               </div>
               <p className="text-[11px] text-slate-500 font-mono pt-1">{BILLING_CADENCE_LABEL[billingCadence]}</p>
             </div>
@@ -200,7 +200,7 @@ export default function CheckoutModal({
               </div>
               <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Valor</p>
-                <p className="font-bold text-emerald-400 font-mono">{formatDracmas(receipt.amount)}</p>
+                <p className="font-bold text-emerald-400 font-dracma">{formatDracmas(receipt.amount)}</p>
               </div>
               <div className="p-3 cmd-card">
                 <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Data</p>

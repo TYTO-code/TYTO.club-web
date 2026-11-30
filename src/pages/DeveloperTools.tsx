@@ -17,6 +17,7 @@ import {
   Database,
   Palette,
   Dot,
+  Castle,
 } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import JsonFormatterTool from '../components/dev-tools/JsonFormatterTool';
@@ -29,6 +30,7 @@ import FakeDataGeneratorTool from '../components/dev-tools/FakeDataGeneratorTool
 import SqlValidatorTool from '../components/dev-tools/SqlValidatorTool';
 import ThemeSwitcherTool from '../components/dev-tools/ThemeSwitcherTool';
 import HalftoneLabLauncherTool from '../components/dev-tools/HalftoneLabLauncherTool';
+import MedievalLabLauncherTool from '../components/dev-tools/MedievalLabLauncherTool';
 
 interface DevToolDefinition {
   id: string;
@@ -109,6 +111,13 @@ const DEV_TOOLS: DevToolDefinition[] = [
     icon: Dot,
     Component: HalftoneLabLauncherTool,
   },
+  {
+    id: 'medieval-lab',
+    name: 'Medieval Lab',
+    description: 'Vitrine do tema Medieval: papel de parede do castelo e botões de pedra com friso de bronze.',
+    icon: Castle,
+    Component: MedievalLabLauncherTool,
+  },
 ];
 
 export default function DeveloperTools() {
@@ -134,7 +143,7 @@ export default function DeveloperTools() {
 
       <Navbars />
 
-      <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-violet-900/20 via-[#0a0a0c] to-[#0a0a0c] pt-24 pb-16 px-6">
+      <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-violet-900/20 via-slate-950 to-slate-950 pt-24 pb-16 px-6">
         <div className="mx-auto max-w-7xl space-y-8">
           <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>

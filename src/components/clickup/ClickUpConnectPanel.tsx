@@ -1,12 +1,21 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, Link2, Loader2, Unlink } from "lucide-react";
-import { connectClickUp, disconnectClickUp, startClickUpOAuth } from "../../services/clickupService";
+import {
+  connectClickUp,
+  disconnectClickUp,
+  getClickUpSuggestion,
+  startClickUpOAuth,
+  type ClickUpConnectSuggestion,
+} from "../../services/clickupService";
+import { connectTarget, prefillFromSuggestion, suggestionNotice } from "../../utils/clickupConnect";
 import { useAlertModal } from "../AlertModalProvider";
 
 interface Props {
   projectId: string;
   connected: boolean;
   listId?: string;
+  /** Nível conectado (pasta, space ou workspace quando a importação do /gerente conectou mais que uma lista). */
+  scopeKind?: string;
   workspaceId?: string;
 }
 
@@ -46,7 +55,9 @@ function useOAuthRedirectResult(onResult: (result: OAuthRedirectResult) => void)
  * - **OAuth** (recomendado): o líder aprova numa tela do próprio ClickUp, sem ver nem colar nada.
  * - **Manual** (alternativa, ex.: antes de configurar o app OAuth): cola um Token Pessoal (`pk_…`).
  */
-export default function ClickUpConnectPanel({ projectId, connected, listId, workspaceId }: Props) {
+const SCOPE_LABEL: Record<string, string> = { list: "lista", folder: "pasta", space: "space", workspace: "workspace" };
+
+export default function ClickUpConnectPanel({ projectId, connected, listId, scopeKind, workspaceId }: Props) {
   const { showAlert, showConfirm } = useAlertModal();
   const [editing, setEditing] = useState(!connected);
   const [manualMode, setManualMode] = useState(false);
@@ -54,10 +65,30 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, work
   const [list, setList] = useState(listId ?? "");
   const [workspace, setWorkspace] = useState(workspaceId ?? "");
   const [busy, setBusy] = useState(false);
+  const [suggestion, setSuggestion] = useState<ClickUpConnectSuggestion | null>(null);
+
+  // O ID cadastrado no /gerente pré-preenche a conexão (só enquanto não conectado). Se a consulta
+  // falhar, o formulário segue como sempre.
+  useEffect(() => {
+    if (connected) return;
+    let active = true;
+    getClickUpSuggestion(projectId)
+      .then((found) => {
+        if (!active || !found) return;
+        setSuggestion(found);
+        const filled = prefillFromSuggestion({ list: "", workspace: "" }, found);
+        setList((current) => current.trim() ? current : filled.list);
+        setWorkspace((current) => current.trim() ? current : filled.workspace);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [projectId, connected]);
 
   useOAuthRedirectResult((result: OAuthRedirectResult) => {
     if (result.ok) {
-      showAlert("Projeto conectado ao ClickUp. O webhook da lista foi registrado.", { type: "success" });
+      showAlert("Projeto conectado ao ClickUp. Todas as tasks do nível do link ficam disponíveis para as missões.", { type: "success" });
       setEditing(false);
     } else {
       showAlert(result.message || "Não foi possível concluir a conexão com o ClickUp.", { type: "error" });
@@ -66,13 +97,13 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, work
 
   async function connectWithOAuth() {
     if (!list.trim()) {
-      showAlert("Informe o ID da lista do ClickUp antes de conectar.", { type: "warning" });
+      showAlert("Cole o link do ClickUp do projeto (ou o ID da lista) antes de conectar.", { type: "warning" });
       return;
     }
     setBusy(true);
     try {
       const { authorizeUrl } = await startClickUpOAuth(projectId, {
-        listId: list.trim(),
+        ...connectTarget(list),
         ...(workspace.trim() ? { workspaceId: workspace.trim() } : {}),
       });
       // Navegação de página de verdade — precisa ser o navegador indo até o ClickUp, não um fetch.
@@ -89,12 +120,12 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, work
     try {
       await connectClickUp(projectId, {
         token: token.trim(),
-        listId: list.trim(),
+        ...connectTarget(list),
         ...(workspace.trim() ? { workspaceId: workspace.trim() } : {}),
       });
       setToken("");
       setEditing(false);
-      showAlert("Projeto conectado ao ClickUp. O webhook da lista foi registrado.", { type: "success" });
+      showAlert("Projeto conectado ao ClickUp. Todas as tasks do nível do link ficam disponíveis para as missões.", { type: "success" });
     } catch (error) {
       showAlert(error instanceof Error ? error.message : "Erro ao conectar.", { type: "error" });
     } finally {
@@ -103,7 +134,7 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, work
   }
 
   async function disconnect() {
-    const confirmed = await showConfirm("Desconectar o projeto do ClickUp? O webhook da lista será removido.", {
+    const confirmed = await showConfirm("Desconectar o projeto do ClickUp? O webhook do projeto será removido.", {
       tone: "danger",
     });
     if (!confirmed) return;
@@ -126,7 +157,7 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, work
           <Link2 className="w-4 h-4 text-cyan-400" aria-hidden="true" /> Integração com o ClickUp
         </h3>
         {connected && !editing && (
-          <span className="text-[10px] font-mono text-emerald-400">✓ conectado · lista {listId}</span>
+          <span className="text-[10px] font-mono text-emerald-400">✓ conectado · {SCOPE_LABEL[scopeKind ?? "list"] ?? "lista"}{listId ? ` ${listId}` : ""}</span>
         )}
       </div>
 
@@ -137,7 +168,7 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, work
             onClick={() => setEditing(true)}
             className="px-3 py-1.5 text-xs font-bold rounded-lg border border-white/10 text-slate-300 hover:text-white"
           >
-            Trocar token ou lista
+            Trocar token ou link
           </button>
           <button
             type="button"
@@ -150,12 +181,18 @@ export default function ClickUpConnectPanel({ projectId, connected, listId, work
         </div>
       ) : (
         <div className="space-y-4">
+          {suggestion && !connected && (
+            <p className="text-[11px] text-cyan-200 border border-cyan-500/30 bg-cyan-500/[0.06] px-3 py-2">
+              {suggestionNotice(suggestion)}
+            </p>
+          )}
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <label className="block">
-              <span className="text-[10px] uppercase font-bold text-slate-400">ID da lista</span>
+              <span className="text-[10px] uppercase font-bold text-slate-400">Link do ClickUp ou ID da lista</span>
               <input
                 required
                 value={list}
+                placeholder="https://app.clickup.com/…"
                 onChange={(event) => setList(event.target.value)}
                 disabled={busy}
                 className={inputClass}

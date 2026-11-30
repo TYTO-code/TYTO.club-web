@@ -409,6 +409,7 @@ export default function MissionBoard({
               return (
                 <div
                   key={mission.id}
+                  data-tutorial="mission-card"
                   onClick={() =>
                     setSelectedMission(
                       mission
@@ -488,7 +489,7 @@ export default function MissionBoard({
           }
         >
           <div
-            className="relative w-full max-w-lg bg-[#0a0a0c] border border-white/10 rounded-2xl p-8 shadow-2xl"
+            className="relative w-full max-w-lg bg-slate-950 border border-white/10 rounded-2xl p-8 shadow-2xl"
             onClick={(event) =>
               event.stopPropagation()
             }
@@ -703,6 +704,7 @@ export default function MissionBoard({
             ) : selectedMissionUnlocked ? (
               <button
                 type="button"
+                data-tutorial="mission-accept"
                 onClick={() =>
                   void handleAcceptMission(
                     selectedMission
@@ -720,7 +722,7 @@ export default function MissionBoard({
                   : "ASSINAR CONTRATO"}
               </button>
             ) : (
-              <div className="w-full py-4 bg-white/5 text-slate-500 font-bold text-center rounded-xl border border-dashed border-white/10 uppercase text-xs">
+              <div data-tutorial="mission-accept" className="w-full py-4 bg-white/5 text-slate-500 font-bold text-center rounded-xl border border-dashed border-white/10 uppercase text-xs">
                 Acesso restrito: requer patente{" "}
                 {selectedMission.minTier}
               </div>

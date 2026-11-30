@@ -83,6 +83,9 @@ describe('describeTransaction', () => {
     expect(describeTransaction(tx({ fromId: 'me', toName: 'Ana' }), 'me')).toMatchObject({ label: 'Enviado para Ana', direction: 'out' });
     expect(describeTransaction(tx({ fromId: 'x', fromName: 'Bia' }), 'me')).toMatchObject({ label: 'Recebido de Bia', direction: 'in' });
   });
+  it('doação ao Pote Régio sai, com o nome do Pote', () => {
+    expect(describeTransaction(tx({ type: 'pot_donation', fromId: 'me', toName: 'Pote Régio (BR)' }), 'me')).toMatchObject({ label: 'Doação ao Pote Régio (BR)', direction: 'out' });
+  });
   it('taxa mensal sempre sai', () => {
     expect(describeTransaction(tx({ type: 'maintenance_fee', fromId: 'me' }), 'me')).toMatchObject({ label: 'Taxa mensal', direction: 'out', icon: 'fee' });
   });

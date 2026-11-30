@@ -3,7 +3,7 @@ import { Scale, Loader2 } from 'lucide-react';
 import { auth } from '../../services/firebase';
 import { useOpenConselhoExclusionVotes } from '../../hooks/useConselhoExclusionVotes';
 import { castExclusionVote, resolveConselhoExclusionVoteIfDue } from '../../services/conselhoExclusionService';
-import { COUNTRY_OPTIONS } from '../../constants/countries';
+import { useCountryOptions } from '../../hooks/useCountryOptions';
 import { useAlertModal } from '../AlertModalProvider';
 
 function toMillis(value: unknown): number | null {
@@ -18,6 +18,7 @@ function toMillis(value: unknown): number | null {
  * Conselheiro vota em qual colega deixa a cadeira, nunca em si mesmo.
  */
 export default function ExclusionVotingPanel() {
+  const COUNTRY_OPTIONS = useCountryOptions();
   const { showAlert } = useAlertModal();
   const { votes, loading } = useOpenConselhoExclusionVotes();
   const [castingVoteId, setCastingVoteId] = useState<string | null>(null);

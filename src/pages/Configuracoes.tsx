@@ -1,11 +1,15 @@
 import { useState } from 'react';
-import { Settings, Check, FlaskConical, Palette, Languages, Loader2, Film, Volume2, VolumeX, Play } from 'lucide-react';
+import { Navigate } from 'react-router-dom';
+import { Settings, Check, FlaskConical, Palette, Languages, Loader2, Film, Volume2, VolumeX, Play, GraduationCap } from 'lucide-react';
 import { doc, updateDoc } from 'firebase/firestore';
 import Navbars from '../components/navbars.tsx';
 import { useTheme } from '../hooks/useTheme';
 import { useTranslation, type Locale } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
 import EmailPreferencesSection from '../components/EmailPreferencesSection';
+import BackgroundPicker from '../components/BackgroundPicker';
+import { shouldOpenFromHash } from '../utils/tutorial';
+import { TUTORIALS_HREF } from '../data/tutorials';
 import { auth, db } from '../services/firebase';
 import { useSound } from '../hooks/useSound';
 import { SOUND_LABELS, SOUND_NAMES } from '../audio/types';
@@ -16,9 +20,9 @@ const LANGUAGES: { id: Locale; label: string }[] = [
   { id: 'es', label: 'Español' },
 ];
 
-export default function ConfiguracoesPage() {
+export default function ConfiguracoesPage({ userBackground }: { userBackground?: unknown }) {
   const { themeId, themes, setThemeId } = useTheme();
-  const { locale } = useTranslation();
+  const { locale, t } = useTranslation();
   const { showAlert } = useAlertModal();
   const sound = useSound();
   const [savingLocale, setSavingLocale] = useState<Locale | null>(null);
@@ -37,8 +41,11 @@ export default function ConfiguracoesPage() {
     }
   };
 
+  // Links antigos (/configuracoes#tutorial, do menu de ajuda) levam à página de tutoriais.
+  if (shouldOpenFromHash(window.location.hash)) return <Navigate to={TUTORIALS_HREF} replace />;
+
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-slate-200 font-sans selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-cyan-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20" />
 
       <Navbars />
@@ -52,7 +59,22 @@ export default function ConfiguracoesPage() {
             <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">Configurações</h1>
           </div>
 
-          <section className="cmd-panel p-6">
+          <section className="cmd-panel p-6 mb-6">
+            <h2 className="cmd-label mb-4">
+              <GraduationCap className="w-3.5 h-3.5" /> {t.tutorial.sectionTitle}
+            </h2>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+              <p className="flex-1 text-sm text-slate-400 leading-relaxed">{t.tutorial.sectionText}</p>
+              <a
+                href={TUTORIALS_HREF}
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-bold uppercase tracking-widest text-white transition-colors shrink-0"
+              >
+                <GraduationCap className="w-4 h-4" /> {t.tutorial.openButton}
+              </a>
+            </div>
+          </section>
+
+          <section data-tutorial="settings-theme" className="cmd-panel p-6">
             <h2 className="cmd-label mb-4">
               <Palette className="w-3.5 h-3.5" /> Tema
             </h2>
@@ -102,7 +124,11 @@ export default function ConfiguracoesPage() {
             </p>
           </section>
 
-          <section className="cmd-panel p-6 mt-6">
+          <section data-tutorial="settings-background" className="cmd-panel p-6 mt-6">
+            <BackgroundPicker saved={userBackground} />
+          </section>
+
+          <section data-tutorial="settings-language" className="cmd-panel p-6 mt-6">
             <h2 className="cmd-label mb-4">
               <Languages className="w-3.5 h-3.5" /> Idioma
             </h2>
@@ -136,7 +162,7 @@ export default function ConfiguracoesPage() {
             </p>
           </section>
 
-          <section className="cmd-panel p-6 mt-6">
+          <section data-tutorial="settings-sounds" className="cmd-panel p-6 mt-6">
             <h2 className="cmd-label mb-4">
               {sound.settings.enabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />} Sons
             </h2>
@@ -227,7 +253,7 @@ export default function ConfiguracoesPage() {
             </p>
           </section>
 
-          <section className="cmd-panel p-6 mt-6">
+          <section data-tutorial="settings-email" className="cmd-panel p-6 mt-6">
             <EmailPreferencesSection />
           </section>
 
@@ -245,6 +271,7 @@ export default function ConfiguracoesPage() {
           </section>
         </div>
       </main>
+
     </div>
   );
 }

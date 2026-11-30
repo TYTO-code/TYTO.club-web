@@ -103,7 +103,8 @@ concedê-lo — nunca por autoavaliação:
 |---|---|
 | Conclusão de missão de projeto/empresa (ClickUp), pela equipe | Padronizado por Tier do projeto (§1º) |
 | Conclusão de missão pública de projeto/empresa, por qualquer membro | 60% do padronizado por Tier (§2º) |
-| Conclusão de missão (demais fontes) | Valor da missão (`rewardXp`) |
+| Conclusão de missão (demais fontes) | Valor da missão (`rewardXp`), até 75 XP (§2º-A) |
+| Conclusão de missão da comunidade (criada por Conselheiro ou Rex) | Padronizado por Tier da missão: 1.000 a 15.000 (§2º-B) |
 | Desafio de programação no Discord | Variável por complexidade |
 | Code review de desafios | A definir (§3º) |
 | Feat em projeto | Variável por tier do projeto (§4º) |
@@ -146,6 +147,39 @@ projeto no momento da conclusão — proporcionalmente menor que a missão de eq
 pelo crivo de ingresso do Art. 5º §1º–§2º de `docs/EMPRESAS.md`. Este percentual é v1, mesmo status
 provisório dos demais valores deste Artigo. Os Dracmas seguem a mesma regra do §1º — variáveis,
 pagos da carteira de quem criou a missão.
+
+**§2º-A.** Missão sem projeto (demais fontes) concede o XP fixado por quem a cria, **limitado a 75 XP**
+— o valor de uma missão de Tier 2 do §1º. Sem o teto, quem tivesse uma segunda conta conseguiria
+comprar XP sem limite pagando 1 Dracma por missão (achado da bateria de invasão, decisão de
+28/11/2026). Quem cria a missão nunca a conclui (nunca por autoavaliação, caput deste Artigo).
+
+**§2º-B.** Missão da comunidade é a missão aberta a toda a comunidade, criada por Conselheiro em
+exercício, pelo Rex (Dominatium) ou por administrador. Quem a cria não digita o XP: escolhe o Tier da
+missão, e o sistema atribui o valor da tabela abaixo — mesmo princípio do §1º (XP padronizado, não
+arbitrado). Vale mais que a missão comum porque mobiliza a comunidade inteira e porque é criada por
+quem responde institucionalmente por ela:
+
+| Tier da missão | XP |
+|---|---|
+| Tier I — Chamado | 1.000 |
+| Tier II — Convocação | 2.500 |
+| Tier III — Campanha | 5.000 |
+| Tier IV — Cruzada | 10.000 |
+| Tier V — Épico | 15.000 |
+
+I — o Tier é escolhido na criação e não muda depois; o XP pago é sempre o da tabela, nunca um valor
+gravado na missão. Os Dracmas seguem variáveis, pagos da carteira de quem criou (`docs/DRACMAS.md`).
+
+II — a conclusão nunca é autodeclarada (caput deste Artigo): o membro envia a conclusão e um
+Conselheiro, o Rex ou um administrador — que não seja quem concluiu — confirma ou recusa, com motivo.
+Só a confirmação paga. Quem criou a missão continua sem poder concluí-la.
+
+III — o teto do §2º-A não se aplica à missão da comunidade; continua valendo para toda missão sem
+projeto criada por qualquer outro membro, e o Tier de comunidade não pode ser usado por quem não tem
+um dos cargos acima.
+
+IV — valores v1 (decisão de 28/11/2026), mesmo status provisório dos demais valores deste Artigo,
+vigentes até revisão do Conselho ou do Dominatium.
 
 **§3º.** O code review de soluções enviadas aos desafios de programação do Discord também concede
 XP, reconhecendo o trabalho de revisão além do de resolução. O valor ainda não foi fixado; até que

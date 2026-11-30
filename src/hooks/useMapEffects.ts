@@ -3,6 +3,8 @@ import { collection, limit, onSnapshot, orderBy, query, where } from 'firebase/f
 import { db } from '../services/firebase';
 import { polisCoordinates } from '../utils/globe';
 import {
+  codeEventFromDoc,
+  emissionFromDoc,
   connectionFromDoc,
   pulseFromDoc,
   transferFromDoc,
@@ -16,10 +18,13 @@ import type { Polis } from '../types/polis';
 
 const PULSE_LIMIT = 30;
 const TRANSFER_LIMIT = 30;
+const CODE_EVENT_LIMIT = 30;
+const EMISSION_LIMIT = 15;
 
 /**
  * Efeitos vivos do mapa, lidos de `map_pulses` (missões concluídas), `map_connections` (desafios em curso) e
- * `map_transfers` (Dracmas entre Pólis). Só leitura: quem escreve é o servidor (API de missões/economia,
+ * `map_transfers` (Dracmas entre Pólis) `map_code_events` (atividade da org no GitHub: commits, PRs, reviews, issues, releases, CI) e
+ * `map_emissions` (Dracmas emitidos). Só leitura: quem escreve é o servidor (API de missões/economia,
  * serviço de Duelos). Falha de leitura não derruba o mapa — fica sem efeitos.
  *
  * `map_transfers` não traz lat/lng (ao contrário de `map_pulses`/`map_connections`): para não custar nenhuma
@@ -30,6 +35,8 @@ export function useMapEffects(polisList: Polis[] = []): MapEffect[] {
   const [pulses, setPulses] = useState<PulseEffect[]>([]);
   const [connections, setConnections] = useState<ConnectionEffect[]>([]);
   const [transfers, setTransfers] = useState<TransferEffect[]>([]);
+  const [codeEvents, setCodeEvents] = useState<MapEffect[]>([]);
+  const [emissions, setEmissions] = useState<MapEffect[]>([]);
 
   const resolvePolis = useMemo(() => {
     const byId = new Map(polisList.map((polis) => [polis.id, polis]));
@@ -58,12 +65,32 @@ export function useMapEffects(polisList: Polis[] = []): MapEffect[] {
       (snapshot) => setTransfers(snapshot.docs.map((d) => transferFromDoc(d.id, d.data(), resolvePolis)).filter((e): e is TransferEffect => e !== null)),
       (failure) => console.error('Erro ao ler transferências do mapa:', failure)
     );
+    const stopCodeEvents = onSnapshot(
+      query(collection(db, 'map_code_events'), orderBy('startedAt', 'desc'), limit(CODE_EVENT_LIMIT)),
+      (snapshot) =>
+        setCodeEvents(
+          snapshot.docs
+            .map((d) => codeEventFromDoc(d.id, d.data(), resolvePolis))
+            .filter((e): e is NonNullable<typeof e> => e !== null)
+        ),
+      (failure) => console.error('Erro ao ler atividade da org no mapa:', failure)
+    );
+    const stopEmissions = onSnapshot(
+      query(collection(db, 'map_emissions'), orderBy('startedAt', 'desc'), limit(EMISSION_LIMIT)),
+      (snapshot) =>
+        setEmissions(
+          snapshot.docs.map((d) => emissionFromDoc(d.id, d.data(), resolvePolis)).filter((e): e is NonNullable<typeof e> => e !== null)
+        ),
+      (failure) => console.error('Erro ao ler emissões do mapa:', failure)
+    );
     return () => {
       stopPulses();
+      stopCodeEvents();
+      stopEmissions();
       stopConnections();
       stopTransfers();
     };
   }, [resolvePolis]);
 
-  return useMemo(() => [...connections, ...pulses, ...transfers], [connections, pulses, transfers]);
+  return useMemo(() => [...connections, ...pulses, ...transfers, ...emissions, ...codeEvents], [connections, pulses, transfers, emissions, codeEvents]);
 }

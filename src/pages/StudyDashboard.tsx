@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import { loadSnippets, saveSnippets, type Snippet } from '../utils/studySnippets';
+import StudyLinksPanel from '../components/study/StudyLinksPanel';
 
 // Interfaces
 interface Note {
@@ -123,7 +124,7 @@ export default function StudyDashboard() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#0b0b0d';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.fillStyle = isBreak ? '#10b981' : '#f43f5e';
@@ -227,10 +228,10 @@ export default function StudyDashboard() {
       <canvas ref={canvasRef} width={250} height={150} className="hidden" />
       <video ref={videoRef} className="hidden" muted playsInline />
 
-      <header className="h-20 bg-[#040817]/90 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-20 relative">
+      <header className="h-20 bg-tyto-bg/90 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-20 relative">
         <div className="holo-divider absolute bottom-0 left-0 right-0 opacity-70" />
         <div className="flex items-center gap-4">
-          <div className="hud-corners-amber flex items-center gap-3 px-4 py-2 bg-slate-950 border border-amber-500/15">
+          <div className="hud-corners-amber flex items-center gap-3 px-4 py-2 bg-tyto-panel border border-amber-500/15">
             <BookOpen className="w-5 h-5 text-amber-400 shrink-0" />
             <div>
               <h1
@@ -240,7 +241,7 @@ export default function StudyDashboard() {
                 Workspace de Estudos
               </h1>
               <p className="text-[10px] font-mono text-slate-400 text-left mt-1">
-                Terminal de foco e documentação ativa - só neste dispositivo.
+                Terminal de foco e documentação ativa. Notas e snippets ficam neste dispositivo; links de notas, na sua conta.
               </p>
             </div>
           </div>
@@ -254,7 +255,7 @@ export default function StudyDashboard() {
 
           {/* COLUNA ESQUERDA (4 COLS): POMODORO */}
           <section className="lg:col-span-4 flex flex-col gap-6">
-            <div className="hud-panel-amber p-6 relative overflow-hidden">
+            <div className="hud-panel-amber !bg-tyto-panel/80 p-6 relative overflow-hidden">
               <div className={`absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 transition-colors duration-500 ${isBreak ? 'bg-emerald-500' : 'bg-rose-500'}`} />
 
               <div className="flex items-center justify-between mb-4">
@@ -348,7 +349,7 @@ export default function StudyDashboard() {
               {/* Botão de Sobreposição (PiP) */}
               <button
                 onClick={handleEnablePiP}
-                className="mech-button w-full mt-4 py-2.5 text-slate-300 text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2"
+                className="mech-button !bg-[linear-gradient(180deg,#2a2a2d,#141416)] w-full mt-4 py-2.5 text-slate-300 text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2"
               >
                 <Tv className="w-4 h-4 text-amber-400" /> Ativar monitor flutuante
               </button>
@@ -366,7 +367,7 @@ export default function StudyDashboard() {
           </section>
 
           {/* COLUNA CENTRAL (5 COLS): CENTRAL DE NOTAS */}
-          <section className="lg:col-span-5 hud-panel-amber p-6 flex flex-col h-[650px]">
+          <section data-tutorial="study-notes" className="lg:col-span-5 hud-panel-amber !bg-tyto-panel/80 p-6 flex flex-col h-[650px]">
             <h2 className="hud-label text-amber-400 mb-4">
               <FileText className="w-3.5 h-3.5" /> Central de Notas
             </h2>
@@ -451,7 +452,7 @@ export default function StudyDashboard() {
           </section>
 
           {/* COLUNA DIREITA (3 COLS): CODE SNIPPETS */}
-          <section className="lg:col-span-3 hud-panel-amber p-6 flex flex-col h-[650px]">
+          <section data-tutorial="study-snippets" className="lg:col-span-3 hud-panel-amber !bg-tyto-panel/80 p-6 flex flex-col h-[650px]">
             <div className="flex justify-between items-center mb-4">
               <h2 className="hud-label text-amber-400">
                 <Code className="w-3.5 h-3.5" /> Code Snippets
@@ -556,6 +557,11 @@ export default function StudyDashboard() {
             </div>
           </section>
 
+        </div>
+
+        {/* LINKS DE NOTAS (GitHub, Notion, Obsidian…): salvos na conta, via TYTO.club-API */}
+        <div data-tutorial="study-links">
+          <StudyLinksPanel />
         </div>
       </main>
     </div>

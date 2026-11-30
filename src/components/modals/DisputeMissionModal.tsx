@@ -34,7 +34,7 @@ export default function DisputeMissionModal({ mission, isSubmitting, onClose, on
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md bg-[#0a0a0c] border border-rose-500/20 rounded-2xl p-6 shadow-2xl"
+        className="relative w-full max-w-md bg-slate-950 border border-rose-500/20 rounded-2xl p-6 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <button

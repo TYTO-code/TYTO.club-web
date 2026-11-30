@@ -31,12 +31,16 @@ export interface ThemeFontTokens {
   sans: string;
   heading: string;
   mono: string;
+  /** Valores em Dracmas (saldo, Ð, Pote, extrato): fonte display com algarismos de largura fixa. */
+  dracma: string;
 }
 
 /** Textura/padrão de fundo do tema — `backgroundImage: 'none'` pra um tema sem padrão. */
 export interface ThemePatternTokens {
   backgroundImage: string;
   backgroundSize: string;
+  /** Opcional — padrão `0 0`. Papéis de parede (`cover`) usam `center`. */
+  backgroundPosition?: string;
   opacity: string;
 }
 
@@ -58,6 +62,8 @@ const SANS_STACK =
   "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 const MONO_STACK =
   "'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace";
+/** Oxanium: futurista, algarismos já de largura fixa e com o glifo Ð (Orbitron não tem). */
+const DRACMA_STACK = "'Oxanium', " + MONO_STACK;
 
 const NO_PATTERN: ThemePatternTokens = {
   backgroundImage: 'none',
@@ -94,6 +100,7 @@ const COMMAND: ThemeDefinition = {
     sans: SANS_STACK,
     heading: "'Chakra Petch', " + SANS_STACK,
     mono: MONO_STACK,
+    dracma: DRACMA_STACK,
   },
   pattern: NO_PATTERN,
 };
@@ -129,6 +136,7 @@ const CYBERPUNK: ThemeDefinition = {
     sans: SANS_STACK,
     heading: SANS_STACK,
     mono: MONO_STACK,
+    dracma: DRACMA_STACK,
   },
   pattern: NO_PATTERN,
 };
@@ -171,6 +179,7 @@ const HALFTONE_DOTS: ThemeDefinition = {
     sans: SANS_STACK,
     heading: SANS_STACK,
     mono: MONO_STACK,
+    dracma: DRACMA_STACK,
   },
   pattern: {
     backgroundImage: 'radial-gradient(rgb(255 255 255 / 1) 1.5px, transparent 1.5px)',
@@ -179,11 +188,22 @@ const HALFTONE_DOTS: ThemeDefinition = {
   },
 };
 
+/**
+ * Medieval — arte vinda do projeto Castle Collis Angelus (do próprio Dayvid):
+ * papel de parede do salão do castelo à luz de tochas e botões de pedra com
+ * friso de bronze (src/components/medieval/, CSS .medieval-btn* em index.css).
+ * A imagem é escurecida por um gradiente no próprio `pattern` para o texto
+ * continuar legível por cima. Nas telas, a paleta do Tailwind (slate, cyan, violet,
+ * white...) vira madeira/pergaminho/bronze/vinho pelas variáveis de
+ * src/config/themePalettes.ts, e o salão do castelo + títulos em Cinzel entram
+ * pelo bloco "Tema Medieval nas telas" de src/styles/base.scss. Vitrine dos
+ * componentes próprios (botão de pedra): /medieval-lab.
+ */
 const MEDIEVAL: ThemeDefinition = {
   id: 'medieval',
   name: 'Medieval',
-  description: 'Rascunho — paleta quente (âmbar/bronze sobre marrom escuro), clima de pergaminho e forja.',
-  status: 'draft',
+  description: 'Salão de castelo à luz de tochas, botões de pedra com friso de bronze, títulos em Cinzel.',
+  status: 'ready',
   colors: {
     background: '23 16 11', // marrom quase-preto
     surface: '41 29 20',
@@ -203,8 +223,16 @@ const MEDIEVAL: ThemeDefinition = {
     sans: SANS_STACK,
     heading: "'Cinzel', Georgia, 'Times New Roman', serif",
     mono: MONO_STACK,
+    // No salão do castelo o valor vira moeda cunhada, não painel de nave.
+    dracma: "'Cinzel', Georgia, 'Times New Roman', serif",
   },
-  pattern: NO_PATTERN,
+  pattern: {
+    backgroundImage:
+      "linear-gradient(rgb(23 16 11 / 0.35), rgb(23 16 11 / 0.85)), url('/themes/medieval/salao-do-castelo.webp')",
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+    opacity: '1',
+  },
 };
 
 const SPACE: ThemeDefinition = {
@@ -231,6 +259,7 @@ const SPACE: ThemeDefinition = {
     sans: SANS_STACK,
     heading: SANS_STACK,
     mono: MONO_STACK,
+    dracma: DRACMA_STACK,
   },
   pattern: {
     backgroundImage: "url('/grid.svg')",

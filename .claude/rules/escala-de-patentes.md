@@ -17,6 +17,7 @@ Você está mexendo na **escala de patentes**. Ela vive em quatro lugares e **nu
 | Backend | `TYTO.club-API/src/constants/tiers.ts` — as mesmas constantes |
 | Bot Atena | `Athena-Oracle-Bot/src/oraculo/domain/hierarchy.py` — `XP_BASE`, `XP_MULTIPLICADOR` |
 | Elegibilidade | `Elections-Services/.../MembroDocumentRules.java` — só nomes e ordem (`PATENTES`) |
+| App mobile | `TYTO.mobile/lib/core/tiers.dart` — `tierBaseXp`, `tierMultiplier`, `tierLabels` |
 
 **A regra:** Neófito começa em 0 XP; Escudeiro exige 400; cada patamar seguinte exige exatamente
 4× o anterior — `minXp(n) = 400 × 4^(n−2)`, n ≥ 2. Nunca escreva um limiar como número solto: derive
@@ -55,7 +56,7 @@ grave uma patente menor que a registrada, nem que desconte XP.
 **Nesta cópia (site):** `src/constants/tiers.ts` é a fonte única no front — `TIER_BASE_XP`, `TIER_MULTIPLIER`, `tierMinXp`; o resto (`CLAN_TIERS`, `getUserTier`, página de hierarquia) deriva dela. O teste `tiers.docs.test.ts` compara a tabela de `docs/XP.md` com `CLAN_TIERS`: se ele falha, os dois lados divergiram. Os textos de cada patente ficam em `locales.ts` (`hierarchyData.ranks.<id>`).
 
 **Conferência automática:** `node scripts/checar-patentes.mjs` (com os repositórios lado a lado) compara
-`docs/XP.md` com a API, o bot Atena, o Elections-Services e as listas de elegibilidade do `firestore.rules`
+`docs/XP.md` com a API, o bot Atena, o Elections-Services, o app mobile (`tiers.dart`) e as listas de elegibilidade do `firestore.rules`
 (Veterano+, Tribuno, Conselho). Rode antes de publicar qualquer cópia. `src/constants/tiers.coerencia.test.ts`
 barra uma "segunda escala" escondida no site (já houve: `registry.ts` e `roles.ts`). Telas que listam patentes
 usam `CLAN_TIERS` — nunca uma lista própria. Nas regras do Firestore, uma lista "N ou acima" tem de incluir

@@ -8,6 +8,7 @@ import {
   Kanban,
   Search,
   ShoppingCart,
+  Package,
 } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
 
@@ -26,6 +27,7 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange, userNa
     { id: 'projects', label: t.common.projects, icon: Kanban },
     { id: 'team', label: t.common.team, icon: Users },
     { id: 'business', label: t.projectDashboard.businessAndClients, icon: Briefcase },
+    { id: 'products', label: 'Produtos', icon: Package },
     { id: 'sellers', label: 'Vendedores', icon: ShoppingCart },
     { id: 'missions', label: t.common.missions, icon: Award },
   ] as const;
@@ -34,7 +36,7 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange, userNa
   const ACTIVE_ICON_CLASSES = 'text-amber-400';
 
   return (
-    <aside className="w-64 bg-[#111113] flex flex-col justify-between hidden lg:flex relative">
+    <aside className="w-64 bg-tyto-panel flex flex-col justify-between hidden lg:flex relative">
       <div className="hud-divider absolute top-0 bottom-0 right-0 w-px h-full" />
       <div>
         <nav className="p-4 space-y-1.5">
@@ -67,10 +69,10 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange, userNa
         </nav>
       </div>
 
-      <div className="p-4 bg-slate-950/40 relative">
+      <div className="p-4 bg-tyto-panel/40 relative">
         <div className="hud-divider absolute top-0 left-0 right-0" />
         <div className="flex items-center gap-3">
-          <div className="hud-corners-amber w-9 h-9 bg-slate-900 border border-amber-500/30 overflow-hidden flex items-center justify-center text-xs font-bold font-mono text-amber-400">
+          <div className="hud-corners-amber w-9 h-9 bg-[#1a1a1d] border border-amber-500/30 overflow-hidden flex items-center justify-center text-xs font-bold font-mono text-amber-400">
             {(userName ?? '?').trim().slice(0, 2).toUpperCase()}
           </div>
           <div className="flex-1 min-w-0">

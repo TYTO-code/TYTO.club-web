@@ -48,9 +48,11 @@ function applyThemeToDocument(theme: ThemeDefinition): void {
   root.style.setProperty('--font-sans', theme.fonts.sans);
   root.style.setProperty('--font-heading', theme.fonts.heading);
   root.style.setProperty('--font-mono', theme.fonts.mono);
+  root.style.setProperty('--font-dracma', theme.fonts.dracma);
 
   root.style.setProperty('--pattern-background-image', theme.pattern.backgroundImage);
   root.style.setProperty('--pattern-background-size', theme.pattern.backgroundSize);
+  root.style.setProperty('--pattern-background-position', theme.pattern.backgroundPosition ?? '0 0');
   root.style.setProperty('--pattern-opacity', theme.pattern.opacity);
 }
 

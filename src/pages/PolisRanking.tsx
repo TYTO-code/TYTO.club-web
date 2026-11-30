@@ -4,9 +4,10 @@ import { usePolisIPPRanking } from '../hooks/usePolisIPPRanking';
 import { useReinoIPR } from '../hooks/useReinoIPR';
 import { useReinoStatus } from '../hooks/useReinoStatus';
 import { useCompanyTierRatification } from '../hooks/useCompanyTierRatification';
-import { COUNTRY_OPTIONS } from '../constants/countries';
+import { useCountryOptions } from '../hooks/useCountryOptions';
 
 export default function PolisRankingPage() {
+  const COUNTRY_OPTIONS = useCountryOptions();
   const { rankings, loading } = usePolisIPPRanking();
   const coveredWeight = rankings[0]?.ipp.coveredWeight ?? 0;
   const { entries: iprEntries, loading: loadingIpr } = useReinoIPR();

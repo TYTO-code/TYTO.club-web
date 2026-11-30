@@ -19,7 +19,7 @@ const STATUS_LABELS: Record<DuxMentoriaStatus, string> = {
 
 const STATUS_COLORS: Record<DuxMentoriaStatus, string> = {
   pendente_confirmacao: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
-  confirmada: 'text-[#8C04EC] bg-[#8C04EC]/10 border-[#8C04EC]/20',
+  confirmada: 'text-tyto-violet bg-tyto-violet/10 border-tyto-violet/20',
   concluida_pendente_pagamento: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
   concluida: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
   cancelada: 'text-slate-500 bg-slate-500/10 border-slate-500/20',
@@ -61,7 +61,7 @@ export default function MentoriasPanel({ userId }: MentoriasPanelProps) {
   return (
     <div className="w-full pt-8 border-t border-white/5">
       <div className="flex items-center gap-2 mb-6">
-        <GraduationCap className="w-5 h-5 text-[#8C04EC]" />
+        <GraduationCap className="w-5 h-5 text-tyto-violet" />
         <h2 className="text-xl font-black uppercase tracking-tight text-white">Mentorias (Dux Vecturium)</h2>
       </div>
 
@@ -125,7 +125,7 @@ export default function MentoriasPanel({ userId }: MentoriasPanelProps) {
                 {isDuxRole && (
                   <div className="flex items-center gap-3 mt-2 text-[11px] font-mono text-slate-500">
                     <span className="flex items-center gap-1">
-                      <Star className="w-3 h-3 text-[#8C04EC]" /> +{Math.round((mentoria.rewardXp ?? 0) * 0.4)} XP
+                      <Star className="w-3 h-3 text-tyto-violet" /> +{Math.round((mentoria.rewardXp ?? 0) * 0.4)} XP
                     </span>
                     <span className="flex items-center gap-1">
                       <Coins className="w-3 h-3 text-emerald-400" /> +{Math.round((mentoria.rewardDracmas ?? 0) * 0.4)} Ð

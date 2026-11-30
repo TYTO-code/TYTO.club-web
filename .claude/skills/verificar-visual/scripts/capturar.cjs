@@ -20,7 +20,7 @@ fs.mkdirSync(out, { recursive: true });
 // O backend responde { success, data }; o mock pode ser só o `data`.
 const envelope = (v) => (v && typeof v === 'object' && 'success' in v ? v : { success: true, data: v });
 const SITE = 'http://localhost:5199';
-const exe = execSync('ls -d /opt/pw-browsers/chromium*/chrome-linux/chrome | head -1').toString().trim();
+const exe = execSync('ls -d /opt/pw-browsers/chromium-*/chrome-linux*/chrome | head -1').toString().trim();
 
 (async () => {
   const b = await chromium.launch({ executablePath: exe });

@@ -11,8 +11,6 @@ import {
   Menu,
   X,
   Landmark,
-  ShieldCheck,
-  Sparkles,
   Handshake,
   HandCoins,
   Vote,
@@ -20,12 +18,17 @@ import {
   Headphones,
   Building2,
   AlertTriangle,
-  Settings
+  Settings,
+  ClipboardList,
+  Activity,
+  Smartphone,
 } from 'lucide-react';
 import { useUserData } from '../hooks/useUserData';
 import { useNotifications } from '../hooks/useNotifications';
 import { useHasActionableEleicoes } from '../hooks/useHasActionableEleicoes';
 import { useMyPolis } from '../hooks/useMyPolis';
+import { usePendingVotes } from '../hooks/usePendingVotes';
+import { badgeText } from '../utils/pendingVotes';
 import { useTranslation } from '../hooks/useTranslation';
 import type { TranslationType } from '../config/locales';
 import { signOut } from 'firebase/auth';
@@ -37,6 +40,7 @@ import { useDiscordBridge } from '../hooks/useDiscordBridge';
 import { BRIDGE_ENABLED } from '../services/discordBridge/config';
 import ReportIncidentModal from './ReportIncidentModal';
 import SparkEffect from './SparkEffect';
+import HelpMenu from './onboarding/HelpMenu';
 
 const getDynamicProgress = (userXp: number, t: TranslationType, storedTier?: string) => {
   const withName = (tier: TierConfig) => ({ ...tier, name: t.hierarchyData.ranks[tier.id].name });
@@ -80,10 +84,15 @@ const Navbars = () => {
   // bypass de dev, mesmo princípio de `isTribuno`/`isConselheiro` acima, por
   // pedido explícito: o link não deve aparecer pra quem não tem nada pra fazer.
   const showEleicoesLink = hasActionableEleicoes;
+  // Contador de votos pendentes (caixa única em /conselho e /dominatium, seção "Pendências").
+  const isRexUser = userData?.dominatium === true;
+  const { data: pendingVotes } = usePendingVotes(isConselheiro || isRexUser);
+  const conselhoBadge = isConselheiro ? badgeText(pendingVotes?.conselho.length ?? 0) : null;
+  const rexBadge = isRexUser ? badgeText(pendingVotes?.rex.length ?? 0) : null;
 
   if (loading) {
     return (
-      <nav className="w-full bg-[#0a0a0c]/80 backdrop-blur-md border-b border-[#34343a] p-4 flex items-center justify-between">
+      <nav className="w-full bg-slate-950/80 backdrop-blur-md border-b border-tyto-border p-4 flex items-center justify-between">
         <div className="h-8 w-48 bg-white/5 rounded animate-pulse" />
         <div className="h-8 w-32 bg-white/5 rounded animate-pulse" />
       </nav>
@@ -105,7 +114,7 @@ const Navbars = () => {
     : 'https://github.com';
 
   return (
-    <nav className="relative w-full bg-[#0a0a0c]/90 backdrop-blur-md px-6 py-3 flex items-center justify-between z-50">
+    <nav className="relative w-full bg-slate-950/90 backdrop-blur-md px-6 py-3 flex items-center justify-between z-50">
       <div ref={stripRef} className="hazard-stripes absolute bottom-0 left-0 right-0 h-[3px]" />
       <SparkEffect stripRef={stripRef} />
 
@@ -126,7 +135,7 @@ const Navbars = () => {
 
       {/* MODIFICADO: Container contendo apenas a logo redonda e a barra de progresso */}
       <div className="flex items-center gap-6 flex-1 min-w-0">
-        <a href="/" className="rivet-corners flex items-center shrink-0 group bg-slate-950 border border-[#8C04EC]/25 p-1">
+        <a href="/" className="rivet-corners flex items-center shrink-0 group bg-slate-950 border border-tyto-violet/25 p-1">
           <img
             src="/simbolo.webp"
             alt="Logo"
@@ -151,20 +160,20 @@ const Navbars = () => {
       
         
       <div className="hidden xl:flex items-center justify-center gap-4 min-[1800px]:gap-6 shrink-0 px-4">
-        <a href="/" className="flex items-center gap-2 text-slate-400 hover:text-[#9F1FF2] transition-colors text-xs font-bold uppercase tracking-widest">
+        <a href="/" className="flex items-center gap-2 text-slate-400 hover:text-tyto-violet-hover transition-colors text-xs font-bold uppercase tracking-widest">
           <Home size={16} />
           <span className="sr-only min-[1800px]:not-sr-only">{t.nav.domus}</span>
         </a>
         {!isMerchant && (
           <>
             <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-              <a href="/members" className="flex items-center gap-2 text-slate-400 hover:text-[#9F1FF2] transition-colors text-xs font-bold uppercase tracking-widest">
+              <a href="/members" className="flex items-center gap-2 text-slate-400 hover:text-tyto-violet-hover transition-colors text-xs font-bold uppercase tracking-widest">
                 <Users size={16} />
                 <span className="sr-only min-[1800px]:not-sr-only">{t.nav.members}</span>
               </a>
             </button>
             <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-              <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-[#9F1FF2] transition-colors text-xs font-bold uppercase tracking-widest">
+              <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-tyto-violet-hover transition-colors text-xs font-bold uppercase tracking-widest">
                 <Target size={16} />
                 <span className="sr-only min-[1800px]:not-sr-only">{t.nav.missions}</span>
               </a>
@@ -173,6 +182,11 @@ const Navbars = () => {
             <a href="/carteira" className="flex items-center gap-2 text-slate-400 hover:text-amber-400 transition-colors text-xs font-bold uppercase tracking-widest">
               <HandCoins size={16} />
               <span className="sr-only min-[1800px]:not-sr-only">{t.nav.carteira}</span>
+            </a>
+
+            <a href="/gerente" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
+              <ClipboardList size={16} />
+              <span className="sr-only min-[1800px]:not-sr-only">{t.nav.gerente}</span>
             </a>
 
 
@@ -205,9 +219,10 @@ const Navbars = () => {
             )}
 
             {userData?.dominatium === true && (
-              <a href="/dominatium" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
+              <a href={rexBadge ? '/dominatium#pendencias' : '/dominatium'} className="relative flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
                 <Landmark size={16} />
                 <span className="sr-only min-[1800px]:not-sr-only">{t.nav.dominatium}</span>
+                {rexBadge && <PendingBadge text={rexBadge} tone="violet" />}
               </a>
             )}
 
@@ -219,16 +234,17 @@ const Navbars = () => {
             )}
 
             {isConselheiro && (
-              <a href="/conselho" className="flex items-center gap-2 text-slate-400 hover:text-red-400 transition-colors text-xs font-bold uppercase tracking-widest">
+              <a href={conselhoBadge ? '/conselho#pendencias' : '/conselho'} className="relative flex items-center gap-2 text-slate-400 hover:text-red-400 transition-colors text-xs font-bold uppercase tracking-widest">
                 <Building2 size={16} />
                 <span className="sr-only min-[1800px]:not-sr-only">{t.nav.conselho}</span>
+                {conselhoBadge && <PendingBadge text={conselhoBadge} tone="red" />}
               </a>
             )}
           </>
         )}
 
         <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-          <a href="/marketplace" className="flex items-center gap-2 text-slate-400 hover:text-[#9F1FF2] transition-colors text-xs font-bold uppercase tracking-widest">
+          <a href="/marketplace" className="flex items-center gap-2 text-slate-400 hover:text-tyto-violet-hover transition-colors text-xs font-bold uppercase tracking-widest">
             <Handshake size={16} />
             <span className="sr-only min-[1800px]:not-sr-only">{t.nav.marketplace}</span>
           </a>
@@ -237,7 +253,7 @@ const Navbars = () => {
         {(isMerchant || userData?.admin === true) && (
           <a href="/sales-hub" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
             <Briefcase size={16} />
-            <span className="sr-only min-[1800px]:not-sr-only">Sales</span>
+            <span className="sr-only min-[1800px]:not-sr-only">Sales Hub</span>
           </a>
         )}
 
@@ -270,12 +286,30 @@ const Navbars = () => {
         </button>
 
         <a
+          href="/app"
+          title={t.nav.app}
+          className="p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
+        >
+          <Smartphone size={18} />
+        </a>
+
+        <a
+          href="/meu-gemeo"
+          title={t.gemeo.menu}
+          className="p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
+        >
+          <Activity size={18} />
+        </a>
+
+        <a
           href="/configuracoes"
-          title="Configurações"
-          className="p-2 text-slate-400 hover:text-[#9F1FF2] transition-colors"
+          title={t.nav.settings}
+          className="p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
         >
           <Settings size={18} />
         </a>
+
+        {!isMerchant && <HelpMenu />}
 
         <div className="hidden xl:flex items-center gap-3 pl-4 min-[1800px]:pl-6 border-l border-white/10">
           <div 
@@ -289,7 +323,8 @@ const Navbars = () => {
           </div>
           
           <div
-            className="rivet-corners h-10 w-10 bg-[#8C04EC]/10 flex items-center justify-center border border-[#8C04EC]/30 cursor-pointer hover:border-[#9F1FF2] transition-colors overflow-hidden"
+            data-tutorial="profile-avatar"
+            className="rivet-corners h-10 w-10 bg-tyto-violet/10 flex items-center justify-center border border-tyto-violet/30 cursor-pointer hover:border-tyto-violet-hover transition-colors overflow-hidden"
             onClick={() => setIsModalOpen(true)}
           >
             {userData?.photoUrl ? (
@@ -299,7 +334,7 @@ const Navbars = () => {
                 className="w-full h-full object-cover"
               />
             ) : (
-              <User className="h-5 w-5 text-[#8C04EC]" />
+              <User className="h-5 w-5 text-tyto-violet" />
             )}
           </div>
 
@@ -344,15 +379,15 @@ const Navbars = () => {
       </div>
 
       {isMobileMenuOpen && (
-        <div data-scroll-lock className="mobile-menu-panel absolute top-full left-0 w-full bg-[#0a0a0c] p-5 flex flex-col gap-4 xl:hidden z-50 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
+        <div data-scroll-lock className="mobile-menu-panel absolute top-full left-0 w-full bg-slate-950 p-5 flex flex-col gap-4 xl:hidden z-50 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="hazard-stripes absolute top-0 left-0 right-0 h-[2px] opacity-60" />
 
           <div
-            className="absolute top-0 left-1/2 bg-gradient-to-b from-[#8C04EC]/30 via-[#9F1FF2]/5 to-transparent w-3/4 h-32 rounded-full pointer-events-none mix-blend-screen"
+            className="absolute top-0 left-1/2 bg-gradient-to-b from-tyto-violet/30 via-tyto-violet-hover/5 to-transparent w-3/4 h-32 rounded-full pointer-events-none mix-blend-screen"
             style={{ animation: 'aurora-drift 5s ease-in-out infinite' }}
           />
           <div
-            className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-gradient-to-r from-transparent via-[#8C04EC] to-transparent pointer-events-none"
+            className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-gradient-to-r from-transparent via-tyto-violet to-transparent pointer-events-none"
             style={{ animation: 'pulse-line 3s ease-in-out infinite' }}
           />
 
@@ -361,11 +396,11 @@ const Navbars = () => {
               setIsModalOpen(true);
               setIsMobileMenuOpen(false);
             }}
-            className="hud-corners-violet bg-white/[0.02] border border-[#8C04EC]/10 backdrop-blur-md p-4 flex flex-col gap-4 cursor-pointer hover:bg-white/5 transition-colors group relative z-10"
+            className="hud-corners-violet bg-white/[0.02] border border-tyto-violet/10 backdrop-blur-md p-4 flex flex-col gap-4 cursor-pointer hover:bg-white/5 transition-colors group relative z-10"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="rivet-corners h-10 w-10 bg-[#8C04EC]/10 flex items-center justify-center border border-[#8C04EC]/30 group-hover:border-[#9F1FF2] transition-colors overflow-hidden">
+                <div className="rivet-corners h-10 w-10 bg-tyto-violet/10 flex items-center justify-center border border-tyto-violet/30 group-hover:border-tyto-violet-hover transition-colors overflow-hidden">
                   {userData?.photoUrl ? (
                     <img
                       src={userData.photoUrl}
@@ -373,18 +408,18 @@ const Navbars = () => {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <User className="h-5 w-5 text-[#8C04EC]" />
+                    <User className="h-5 w-5 text-tyto-violet" />
                   )}
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-white group-hover:text-violet-300 transition-colors">{userData?.name || 'Operador'}</p>
+                  <p className="text-sm font-bold text-white group-hover:text-violet-300 transition-colors">{userData?.name || t.nav.operator}</p>
                   <p className={`text-[10px] uppercase tracking-widest font-semibold ${currentRank.color}`}>
                     {currentRank.name}
                   </p>
                 </div>
               </div>
               <span className="text-[9px] uppercase tracking-wider text-slate-500 border border-slate-700/50 px-2 py-0.5 rounded-md group-hover:text-white group-hover:border-white/20 transition-all">
-                Editar
+                {t.nav.editProfile}
               </span>
             </div>
 
@@ -408,7 +443,7 @@ const Navbars = () => {
             <a 
               href="/" 
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 text-slate-300 hover:text-[#9F1FF2] py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+              className="flex items-center gap-3 text-slate-300 hover:text-tyto-violet-hover py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
             >
               <Home size={16} />
               <span>{t.nav.domus}</span>
@@ -418,7 +453,7 @@ const Navbars = () => {
                 <a
                   href="/members"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3 text-slate-300 hover:text-[#9F1FF2] py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                  className="flex items-center gap-3 text-slate-300 hover:text-tyto-violet-hover py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                 >
                   <Users size={16} />
                   <span>{t.nav.members}</span>
@@ -426,7 +461,7 @@ const Navbars = () => {
                 <a
                   href="/missions"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3 text-slate-300 hover:text-[#9F1FF2] py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                  className="flex items-center gap-3 text-slate-300 hover:text-tyto-violet-hover py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                 >
                   <Target size={16} />
                   <span>{t.nav.missions}</span>
@@ -436,8 +471,16 @@ const Navbars = () => {
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="flex items-center gap-3 text-slate-300 hover:text-amber-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                 >
-                  <ShieldCheck size={16} />
+                  <HandCoins size={16} />
                   <span>{t.nav.carteira}</span>
+                </a>
+                <a
+                  href="/gerente"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                >
+                  <ClipboardList size={16} />
+                  <span>{t.nav.gerente}</span>
                 </a>
                 {BRIDGE_ENABLED && (
                   <button
@@ -465,12 +508,13 @@ const Navbars = () => {
                 )}
                 {userData?.dominatium === true && (
                   <a
-                    href="/dominatium"
+                    href={rexBadge ? '/dominatium#pendencias' : '/dominatium'}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                   >
                     <Landmark size={16} />
                     <span>{t.nav.dominatium}</span>
+                    {rexBadge && <PendingBadge text={rexBadge} tone="violet" inline />}
                   </a>
                 )}
                 {isTribuno && (
@@ -485,12 +529,13 @@ const Navbars = () => {
                 )}
                 {isConselheiro && (
                   <a
-                    href="/conselho"
+                    href={conselhoBadge ? '/conselho#pendencias' : '/conselho'}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="flex items-center gap-3 text-slate-300 hover:text-red-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                   >
                     <Building2 size={16} />
                     <span>{t.nav.conselho}</span>
+                    {conselhoBadge && <PendingBadge text={conselhoBadge} tone="red" inline />}
                   </a>
                 )}
               </>
@@ -499,10 +544,10 @@ const Navbars = () => {
             <a
               href="/marketplace"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 text-slate-300 hover:text-[#9F1FF2] py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+              className="flex items-center gap-3 text-slate-300 hover:text-tyto-violet-hover py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
             >
-              <Briefcase size={16} />
-              <span>{t.nav.projects}</span>
+              <Handshake size={16} />
+              <span>{t.nav.marketplace}</span>
             </a>
             {(isMerchant || userData?.admin === true) && (
               <a
@@ -510,7 +555,7 @@ const Navbars = () => {
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
               >
-                <Sparkles size={16} />
+                <Briefcase size={16} />
                 <span>Sales Hub</span>
               </a>
             )}
@@ -536,12 +581,30 @@ const Navbars = () => {
             </a>
             
             <a
+              href="/app"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest mt-2"
+            >
+              <Smartphone size={16} />
+              <span>{t.nav.app}</span>
+            </a>
+
+            <a
+              href="/meu-gemeo"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest mt-2"
+            >
+              <Activity size={16} />
+              <span>{t.gemeo.menu}</span>
+            </a>
+
+            <a
               href="/configuracoes"
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest mt-2"
             >
               <Settings size={16} />
-              <span>Configurações</span>
+              <span>{t.nav.settings}</span>
             </a>
 
             <button
@@ -562,3 +625,17 @@ const Navbars = () => {
 };
 
 export default Navbars;
+
+/** Contador de votos pendentes ao lado do link do painel (Conselho em vermelho, Rex em violeta). */
+function PendingBadge({ text, tone, inline = false }: { text: string; tone: 'red' | 'violet'; inline?: boolean }) {
+  const color = tone === 'red' ? 'bg-red-500 text-white' : 'bg-violet-500 text-white';
+  const position = inline ? 'ml-auto' : 'absolute -top-2 -right-3 min-[1800px]:static';
+  return (
+    <span
+      className={`${position} ${color} min-w-[1.1rem] h-[1.1rem] px-1 rounded-full text-[10px] leading-[1.1rem] font-mono font-bold text-center tracking-normal`}
+      aria-label={`${text} votos pendentes`}
+    >
+      {text}
+    </span>
+  );
+}

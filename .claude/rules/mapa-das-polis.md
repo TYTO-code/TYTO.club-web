@@ -36,7 +36,7 @@ Invariantes:
 - **Privacidade:** nenhum dado individual (nome, foto, contato, saldo) no mapa público nem em pulso. Contagem
   vem agregada (`usePolisPresence`), nunca baixando perfis. A versão pública só com agregados e limite mínimo,
   aplicado **no servidor** (endpoint agregado na API), não no navegador. Ver §5 do documento.
-- **`src/data/landMask.ts` e `src/data/cities.ts` são gerados.** Não edite; refaça com
+- **`src/data/landMask.ts`, `src/data/cities.ts` e `src/data/worldCities.ts` são gerados** (o último por `scripts/gerar-cidades-mundo.mjs`, junto com a cópia do app). Não edite; refaça com
   `scripts/gerar-mascara-terrestre.mjs` / `scripts/gerar-cidades.mjs`. Ao incluir um país em `COUNTRY_OPTIONS`,
   inclua-o em `gerar-cidades.mjs` (o teste `cities.test.ts` falha se faltar). Crédito GeoNames (CC BY 4.0) fica
   visível no seletor de cidade.
@@ -51,7 +51,7 @@ Invariantes:
   pura de `(efeito, agora)` em `src/utils/mapFx.ts` (testada); o canvas só aplica. Efeito novo = tipo + estilo +
   desenhista, **sem mexer no laço principal**. Teto de efeitos simultâneos. A `connection` fica ativa até o fim
   do evento; com `prefers-reduced-motion` vira linha estática. O motor deve poder ser usado fora do mapa.
-- **Eventos vêm de um lugar só** (`map_pulses` e `map_connections`, escritos pelo servidor; `firestore.rules` bloqueia escrita do cliente) e **nunca** com nome de pessoa ou de
+- **Eventos vêm de um lugar só** (`map_pulses`, `map_connections`, `map_transfers`, `map_code_events` e `map_emissions`, escritos pelo servidor; `firestore.rules` bloqueia escrita do cliente) e **nunca** com nome de pessoa ou de
   cliente.
 - **Camada de equipes** (§5): ponto repartido por cores via funções puras (`cityTeamBreakdown`, `pieSegments`);
   cor da equipe é função do id, num lugar só; nunca só cor (legenda/lista dizem o mesmo). **Cidade de cliente só
