@@ -770,6 +770,47 @@ html, body { overflow-x: clip; }
   .page-enter { animation: none; }
 }
 
+/* Avatar em repouso: respiração leve (AvatarImage `animated`). */
+.avatar-idle {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: avatar-breathe 4.5s ease-in-out infinite;
+}
+
+/* Cenário do avatar (AvatarScene): pétalas caindo e uma nave cruzando o céu. */
+.avatar-petal {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: avatar-petal-fall 12s linear infinite;
+}
+
+@keyframes avatar-petal-fall {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: 1; }
+  100% { transform: translate(-60px, 820px) rotate(540deg); opacity: 0.6; }
+}
+
+.avatar-ship {
+  animation: avatar-ship-pass 38s linear infinite;
+}
+
+@keyframes avatar-ship-pass {
+  0% { transform: translate(-90px, 175px); }
+  100% { transform: translate(470px, 140px); }
+}
+
+@keyframes avatar-breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.008) translateY(-0.5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-idle,
+  .avatar-petal,
+  .avatar-ship { animation: none; }
+  .avatar-petal { display: none; }
+  .avatar-ship { transform: translate(250px, 150px); }
+}
 
 // ---------- Plano de fundo escolhido pelo membro ----------
 // `data-user-bg` no <html> (useUserBackground, a partir de `users/{uid}.background`) troca o fundo

@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import MemberAvatar from './avatar/MemberAvatar';
 import {
   User,
   Users,
@@ -327,15 +328,13 @@ const Navbars = () => {
             className="rivet-corners h-10 w-10 bg-tyto-violet/10 flex items-center justify-center border border-tyto-violet/30 cursor-pointer hover:border-tyto-violet-hover transition-colors overflow-hidden"
             onClick={() => setIsModalOpen(true)}
           >
-            {userData?.photoUrl ? (
-              <img
-                src={userData.photoUrl}
-                alt={userData?.name || 'Membro'}
-                className="w-full h-full object-cover"
+            <MemberAvatar
+                uid={userData?.uid ?? auth.currentUser?.uid}
+                name={userData?.name || 'Membro'}
+                photoUrl={userData?.photoUrl}
+                className="w-full h-full"
+                fallback={<User className="h-5 w-5 text-tyto-violet" />}
               />
-            ) : (
-              <User className="h-5 w-5 text-tyto-violet" />
-            )}
           </div>
 
           <button
@@ -401,15 +400,13 @@ const Navbars = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="rivet-corners h-10 w-10 bg-tyto-violet/10 flex items-center justify-center border border-tyto-violet/30 group-hover:border-tyto-violet-hover transition-colors overflow-hidden">
-                  {userData?.photoUrl ? (
-                    <img
-                      src={userData.photoUrl}
-                      alt={userData?.name || 'Membro'}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <User className="h-5 w-5 text-tyto-violet" />
-                  )}
+                  <MemberAvatar
+                uid={userData?.uid ?? auth.currentUser?.uid}
+                name={userData?.name || 'Membro'}
+                photoUrl={userData?.photoUrl}
+                className="w-full h-full"
+                fallback={<User className="h-5 w-5 text-tyto-violet" />}
+              />
                 </div>
                 <div>
                   <p className="text-sm font-bold text-white group-hover:text-violet-300 transition-colors">{userData?.name || t.nav.operator}</p>

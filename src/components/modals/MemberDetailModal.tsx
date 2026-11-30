@@ -1,4 +1,7 @@
 import { X, User, Shield, Zap, Globe, Briefcase, Code2, GitBranch, Network, Settings, FlaskConical, Swords } from 'lucide-react';
+import MemberAvatar from '../avatar/MemberAvatar';
+import AvatarImage from '../avatar/AvatarImage';
+import { useMemberAvatar } from '../../hooks/useMemberAvatars';
 import { getResearchField } from '../../config/researchFields';
 
 interface DetailMember {
@@ -46,6 +49,7 @@ export default function MemberDetailModal({
   getWebsiteHref,
 }: MemberDetailModalProps) {
   const researchField = getResearchField(member.researchField);
+  const avatar = useMemberAvatar(member.id);
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onClick={onClose}>
@@ -66,17 +70,25 @@ export default function MemberDetailModal({
 
         <div className="flex items-center gap-4 mb-5">
           <div className="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center border border-white/10 shrink-0 overflow-hidden">
-            {member.photoUrl ? (
-              <img src={member.photoUrl} alt={member.name} className="w-full h-full object-cover rounded-full" />
-            ) : (
-              <User className="w-7 h-7 text-purple-400" />
-            )}
+            <MemberAvatar
+              uid={member.id}
+              name={member.name}
+              photoUrl={member.photoUrl}
+              className="w-full h-full rounded-full"
+              fallback={<User className="w-7 h-7 text-purple-400" />}
+            />
           </div>
           <div className="min-w-0">
             <h3 className="text-lg font-black text-white truncate">{member.name}</h3>
             <p className="text-xs font-mono text-cyan-500/80 mt-0.5 truncate">{member.role}</p>
           </div>
         </div>
+
+        {avatar && (
+          <div className="flex justify-center mb-5">
+            <AvatarImage config={avatar} animated scene title={member.name} className="h-64 w-32 rounded-2xl border border-white/10" />
+          </div>
+        )}
 
         {researchField ? (
           <div className={`flex items-center gap-3 rounded-xl border p-3 mb-5 ${researchField.badgeClass}`}>

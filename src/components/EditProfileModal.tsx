@@ -10,9 +10,11 @@ import {
   updatePassword,
 } from 'firebase/auth';
 import { auth, db } from '../services/firebase';
-import { X, GitBranch, Camera, Link2, Upload, Activity, Globe, Code2, Plus, Kanban, Mail, KeyRound, ShieldCheck, Lock, MessageCircle, Phone } from 'lucide-react'; // Importado o Globe
+import { X, GitBranch, Camera, Link2, Upload, Activity, Globe, Code2, Plus, Kanban, Mail, KeyRound, ShieldCheck, Lock, MessageCircle, Phone, Sparkles } from 'lucide-react'; // Importado o Globe
 import { useAlertModal } from './AlertModalProvider';
 import { normalizarWhatsapp } from '../utils/whatsapp';
+import AvatarEditorModal from './avatar/AvatarEditorModal';
+import MemberAvatar from './avatar/MemberAvatar';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -58,6 +60,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
   const [techStack, setTechStack] = useState<string[]>(userData?.techStack || []);
   const [techInput, setTechInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [isAvatarEditorOpen, setIsAvatarEditorOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [showUrlInput, setShowUrlInput] = useState(false);
 
@@ -289,16 +292,12 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
           <div className="relative w-24 h-24 mb-3 group/avatar">
             <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-purple-600 to-cyan-500 opacity-40 blur animate-pulse" />
             <div className="relative w-full h-full rounded-full border-2 border-purple-500/40 bg-slate-900 overflow-hidden flex items-center justify-center">
-              {photoUrl ? (
-                <img 
-                  src={photoUrl} 
-                  alt="Preview" 
-                  className="w-full h-full object-cover rounded-full"
-                  onError={() => setPhotoUrl('')} 
-                />
-              ) : (
-                <span className="text-2xl font-black text-slate-500 uppercase">{name?.substring(0, 2) || 'TY'}</span>
-              )}
+              <MemberAvatar
+                uid={userId}
+                name={name}
+                photoUrl={photoUrl}
+                className="w-full h-full rounded-full text-2xl"
+              />
               
               <button
                 type="button"
@@ -335,7 +334,17 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
             >
               <Link2 size={12} /> Inserir URL
             </button>
+            <span className="text-slate-600">|</span>
+            <button
+              type="button"
+              onClick={() => setIsAvatarEditorOpen(true)}
+              className="flex items-center gap-1.5 text-slate-400 hover:text-cyan-400 transition-colors"
+            >
+              <Sparkles size={12} /> Montar avatar
+            </button>
           </div>
+          <p className="mt-2 text-[10px] text-slate-500 text-center">Com avatar montado, ele aparece no lugar da foto.</p>
+          {isAvatarEditorOpen && <AvatarEditorModal onClose={() => setIsAvatarEditorOpen(false)} name={name} />}
 
           {showUrlInput && (
             <div className="w-full mt-3 animate-fadeIn">
