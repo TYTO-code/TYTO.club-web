@@ -150,8 +150,19 @@ jobs:
       - name: Marcador do deploy
         run: echo "${{ github.sha }}" > dist/deploy-marker.txt
 
-      - name: Enviar para a Hostinger (FTP)
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      # Defesa em profundidade: além do `exclude` do envio, o deploy para se o build trouxer
+      # sourcemap, .env ou pasta .git (nada disso deve ir para a Hostinger).
+      - name: Conferir que o dist não tem arquivo sensível
+        run: |
+          achados=$(find dist \( -name '*.map' -o -name '.env*' -o -name '.git*' -o -name 'node_modules' \) -print)
+          if [ -n "$achados" ]; then
+            echo "::error::arquivos que não podem ir para produção no dist:"; echo "$achados"; exit 1
+          fi
+
+      # Credenciais só por Secrets; protocolo padrão ftps (TLS).
+      # `exclude` substitui a lista padrão da action, por isso repete .git* e node_modules.
+      - name: Enviar para a Hostinger (FTPS)
+        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65 # v4.3.5
         with:
           server: ${{ secrets.HOSTINGER_FTP_HOST }}
           username: ${{ secrets.HOSTINGER_FTP_USER }}
@@ -159,6 +170,12 @@ jobs:
           protocol: ${{ vars.HOSTINGER_FTP_PROTOCOL || 'ftps' }}
           local-dir: ./dist/
           server-dir: ${{ inputs.server_dir || vars.HOSTINGER_FTP_DIR || 'domains/tytocode.com.br/public_html/club/' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.env*
+            **/*.map
+            **/node_modules/**
 
       # Diagnóstico: o arquivo-marcador enviado tem de aparecer no domínio do site.
       - name: Onde o envio caiu (diagnóstico)
