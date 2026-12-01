@@ -32,10 +32,11 @@ serviceAccountKey.json
 # Environment Variables (CRITICAL)
 /env
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
+
+# Sourcemaps (não versionar nem publicar)
+*.map
 
 # TypeScript
 *.tsbuildinfo
