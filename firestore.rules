@@ -843,13 +843,8 @@ service cloud.firestore {
     // real — mesmo padrão de `polis_budget_requests`/`polis_council_requests` acima.
     match /conselho_exclusion_votes/{voteId} {
       allow read: if isAuthenticated() && (isAdmin() || request.auth.uid in resource.data.eligibleVoterUids);
-      allow create: if isAdmin() &&
-        request.resource.data.countryCode is string &&
-        request.resource.data.eligibleVoterUids is list &&
-        request.resource.data.eligibleVoterUids.size() >= 2 &&
-        request.resource.data.status == 'voting';
-      allow update: if isAdmin();
-      allow delete: if false;
+      // Abrir, votar e apurar passam pela TYTO.club-API (`/api/conselho/exclusions`), que monta o roster e aplica a remoção.
+      allow create, update, delete: if false;
     }
 
     // Encerramento de Projeto por decisão do Conselho (`docs/EMPRESAS.md` Art. 11º §1º-b) — exige
@@ -907,15 +902,12 @@ service cloud.firestore {
     // Mesma simplificação de `conselho_exclusion_votes`: todo Conselheiro já é admin.
     match /conselho_impeachments/{impeachmentId} {
       allow read: if isAuthenticated();
-      allow create: if isAdmin() &&
-        request.resource.data.targetUid is string &&
-        request.resource.data.countryCode is string &&
-        request.resource.data.eligibleVoterUids is list &&
-        request.resource.data.justification is string &&
-        request.resource.data.justification.size() > 0 &&
-        request.resource.data.status == 'voting';
-      allow update: if isAdmin();
-      allow delete: if false;
+      // Abrir, votar e apurar passam pela TYTO.club-API (`/api/conselho/impeachments`). O cliente só grava a
+      // decisão do Rex sobre a sinalização de abuso (`abuseResolution*`), nunca votos, roster, alvo ou prazo.
+      allow create, delete: if false;
+      allow update: if isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+          ['abuseResolution', 'abuseResolvedByUid', 'abuseResolvedAt', 'abuseResolutionNote']);
     }
 
     // Remoção de conta proposta pelo Rex, decidida por maioria do Conselho (mesmo padrão de
