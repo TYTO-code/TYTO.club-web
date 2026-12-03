@@ -73,7 +73,6 @@ export default function AppDownloadPage() {
                   </p>
                 </div>
               </div>
-              {state.release.notes && <p className="mt-4 whitespace-pre-line text-sm text-slate-400">{state.release.notes}</p>}
               <button
                 type="button"
                 onClick={download}

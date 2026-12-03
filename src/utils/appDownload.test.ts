@@ -4,7 +4,7 @@ import { detectPlatform, formatSize, isSafeDownloadUrl, parseAppRelease } from '
 describe('parseAppRelease', () => {
   it('lê a versão publicada', () => {
     expect(parseAppRelease({ versionName: '0.1.0', versionCode: 7, notes: 'x', sizeBytes: 1048576 })).toEqual({
-      versionName: '0.1.0', versionCode: 7, notes: 'x', sizeBytes: 1048576,
+      versionName: '0.1.0', versionCode: 7, sizeBytes: 1048576,
     });
   });
   it('sem versão ou malformada vira null', () => {

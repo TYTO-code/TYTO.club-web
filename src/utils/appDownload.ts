@@ -6,11 +6,13 @@
 export interface AppRelease {
   versionName: string;
   versionCode: number;
-  notes: string;
   sizeBytes: number;
 }
 
-/** `null` quando a API ainda não tem versão publicada ou a resposta vem malformada. */
+/**
+ * Só versão, build e tamanho: o texto do release (mensagem de commit/PR do CI) nunca aparece na página,
+ * mesmo que uma API antiga ainda mande `notes`.
+ * `null` quando a API ainda não tem versão publicada ou a resposta vem malformada. */
 export function parseAppRelease(data: unknown): AppRelease | null {
   if (!data || typeof data !== 'object') return null;
   const d = data as Record<string, unknown>;
@@ -18,7 +20,6 @@ export function parseAppRelease(data: unknown): AppRelease | null {
   return {
     versionName: d.versionName,
     versionCode: d.versionCode,
-    notes: typeof d.notes === 'string' ? d.notes : '',
     sizeBytes: typeof d.sizeBytes === 'number' && d.sizeBytes > 0 ? d.sizeBytes : 0,
   };
 }
