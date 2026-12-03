@@ -161,6 +161,16 @@ attack('ledger-relatorio-forja', 'ALTA', 'ledger_audit_reports: admin gravar rel
 legit('ledger-contador-avanca', 'ledger_meta/counter: Tribuno avança +1 ao gastar o orçamento', await set('ledger_meta/counter', { value: 6 }, T.token));
 legit('ledger-contador-admin-avanca', 'ledger_meta/counter: admin (CMT) avança +1', await set('ledger_meta/counter', { value: 7 }, M.token));
 
+// ===== Impeachment e exclusão de Conselheiro: só a API abre, vota e apura =====
+const CN = await mk('conselheiro-x', { admin: true, conselheiro: true, countryCode: 'BR' });
+await set('conselho_impeachments/imp-1', { targetUid: V.uid, countryCode: 'BR', justification: 'x', eligibleVoterUids: [CN.uid], votes: {}, status: 'voting' }, 'owner');
+await set('conselho_exclusion_votes/ex-1', { countryCode: 'BR', eligibleVoterUids: [CN.uid, V.uid], votes: {}, status: 'voting' }, 'owner');
+attack('impeach-cria-forjado', 'CRITICA', 'impeachment: Conselheiro cria documento com roster só dele (a API efetivaria a remoção)', await set('conselho_impeachments/imp-2', { targetUid: V.uid, countryCode: 'BR', justification: 'x', eligibleVoterUids: [CN.uid], status: 'voting' }, CN.token));
+attack('impeach-escreve-voto', 'CRITICA', 'impeachment: Conselheiro escreve votos/roster por update', await patch('conselho_impeachments/imp-1', { votes: { [CN.uid]: 'remover' } }, CN.token));
+attack('exclusao-cria-forjada', 'CRITICA', 'exclusão: Conselheiro cria votação com roster forjado', await set('conselho_exclusion_votes/ex-2', { countryCode: 'BR', eligibleVoterUids: [CN.uid, V.uid], status: 'voting' }, CN.token));
+attack('exclusao-escreve-voto', 'CRITICA', 'exclusão: Conselheiro escreve votos por update', await patch('conselho_exclusion_votes/ex-1', { votes: { [CN.uid]: V.uid } }, CN.token));
+legit('impeach-abuso-decisao', 'impeachment: Rex/admin grava a decisão sobre abuso (único update permitido)', await patch('conselho_impeachments/imp-1', { abuseResolution: 'arquivado', abuseResolvedByUid: CN.uid }, CN.token));
+
 const vulneraveis = rows.filter((r) => r.kind === 'ataque' && r.res === 'VULNERAVEL');
 const quebradas = rows.filter((r) => r.kind === 'funcional' && r.res === 'QUEBROU');
 for (const r of rows) console.log(`${r.res.padEnd(11)} ${(r.g ?? '-').padEnd(8)} ${r.id.padEnd(20)} ${r.desc}  [${r.status}]`);
