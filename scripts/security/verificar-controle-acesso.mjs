@@ -186,6 +186,12 @@ attack('encerramento-escreve-voto', 'CRITICA', 'project_closure_votes: Conselhei
 attack('remocao-cria-forjada', 'CRITICA', 'member_removal_requests: Conselheiro cria remoção com roster só dele', await set('member_removal_requests/mr-2', { targetUid: V.uid, countryCode: 'BR', reason: 'x', eligibleVoterUids: [CN.uid], status: 'voting' }, CN.token));
 attack('remocao-escreve-voto', 'CRITICA', 'member_removal_requests: Conselheiro resolve a remoção por update', await patch('member_removal_requests/mr-1', { status: 'resolved', resolution: 'removido' }, CN.token));
 
+// ===== Orçamento da Pólis: só a API propõe e decide (move Dracmas do Pote) =====
+await set('polis_budget_requests/pb-1', { polisId: 'p1', countryCode: 'BR', amount: 10, justification: 'x', proposedByUid: T.uid, status: 'pending_approval' }, 'owner');
+attack('orcamento-cria-forjado', 'CRITICA', 'polis_budget_requests: Tribuno cria pedido com prazo vencido e valor alto (aprovaria por silêncio)', await set('polis_budget_requests/pb-2', { polisId: 'p1', countryCode: 'BR', amount: 9999999, justification: 'x', proposedByUid: T.uid, status: 'pending_approval', closesAt: new Date(0) }, T.token));
+attack('orcamento-admin-cria', 'CRITICA', 'polis_budget_requests: admin cria pedido direto', await set('polis_budget_requests/pb-3', { polisId: 'p1', countryCode: 'BR', amount: 5, justification: 'x', proposedByUid: M.uid, status: 'pending_approval' }, M.token));
+attack('orcamento-admin-aprova', 'CRITICA', 'polis_budget_requests: admin marca o pedido como aprovado por update', await patch('polis_budget_requests/pb-1', { status: 'approved' }, M.token));
+
 const vulneraveis = rows.filter((r) => r.kind === 'ataque' && r.res === 'VULNERAVEL');
 const quebradas = rows.filter((r) => r.kind === 'funcional' && r.res === 'QUEBROU');
 for (const r of rows) console.log(`${r.res.padEnd(11)} ${(r.g ?? '-').padEnd(8)} ${r.id.padEnd(20)} ${r.desc}  [${r.status}]`);

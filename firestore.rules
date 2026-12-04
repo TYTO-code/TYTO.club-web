@@ -767,19 +767,9 @@ service cloud.firestore {
     // mesmo padrão de `national_loans` (proposta) + `national_mint_requests` (decisão).
     match /polis_budget_requests/{requestId} {
       allow read: if isAuthenticated();
-      allow create: if isAuthenticated() &&
-        request.resource.data.proposedByUid == request.auth.uid &&
-        (isAdmin() ||
-         get(/databases/$(database)/documents/polis/$(request.resource.data.polisId)).data.tribunoUid == request.auth.uid) &&
-        request.resource.data.polisId is string &&
-        request.resource.data.countryCode is string &&
-        request.resource.data.amount is number &&
-        request.resource.data.amount > 0 &&
-        request.resource.data.justification is string &&
-        request.resource.data.justification.size() > 0 &&
-        request.resource.data.status == 'pending_approval';
-      allow update: if isAdmin();
-      allow delete: if false;
+      // Propor, aprovar, vetar e aprovar por silêncio só pela TYTO.club-API (`/api/polis/budget-requests`): ela move
+      // Dracmas do Pote para a Pólis pelo Ledger e relê reino, Tribuno e cargo de quem decide.
+      allow create, update, delete: if false;
     }
 
     // Registro de mediação de conflito interno da Polis (`docs/ADMINISTRACAO_POLIS.md`
