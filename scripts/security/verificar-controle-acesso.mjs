@@ -199,6 +199,15 @@ attack('mint-rex-aprova', 'CRITICA', 'national_mint_requests: Rex marca a solici
 attack('mint-admin-edita-valor', 'CRITICA', 'national_mint_requests: admin troca o valor reservado de uma solicitação', await patch('national_mint_requests/nm-1', { rewardDracmas: 1 }, M.token));
 legit('mint-leitura', 'national_mint_requests: membro logado ainda lê a fila (transparência)', (await get('national_mint_requests/nm-1', V.token)).status);
 
+// ===== Empréstimos do Pote: só a API pede, aprova e veta =====
+await set('national_loans/nl-1', { kind: 'project', countryCode: 'BR', borrowerUid: V.uid, principal: 10, interestRatePercent: 1, totalDue: 11, justification: 'x', status: 'pending_approval' }, 'owner');
+await set('national_loans/nl-2', { kind: 'project', countryCode: 'BR', borrowerUid: V.uid, principal: 10, interestRatePercent: 1, totalDue: 11, justification: 'x', status: 'active' }, 'owner');
+attack('emprestimo-cria-forjado', 'CRITICA', 'national_loans: membro cria pedido com juros 0 e valor alto direto no Firestore', await set('national_loans/nl-3', { kind: 'project', countryCode: 'BR', borrowerUid: V.uid, principal: 9999999, interestRatePercent: 0, totalDue: 9999999, justification: 'x', status: 'pending_approval' }, V.token));
+attack('emprestimo-admin-aprova', 'CRITICA', 'national_loans: admin marca o pedido como ativo por update (sem Rex nem Ledger)', await patch('national_loans/nl-1', { status: 'active' }, M.token));
+attack('emprestimo-admin-edita-valor', 'CRITICA', 'national_loans: admin troca o valor de um empréstimo ativo', await patch('national_loans/nl-2', { principal: 1, totalDue: 1 }, M.token));
+attack('emprestimo-tomador-quita', 'CRITICA', 'national_loans: tomador marca o próprio empréstimo como quitado', await patch('national_loans/nl-2', { status: 'repaid' }, V.token));
+legit('emprestimo-leitura', 'national_loans: membro logado ainda lê (transparência)', (await get('national_loans/nl-1', V.token)).status);
+
 const vulneraveis = rows.filter((r) => r.kind === 'ataque' && r.res === 'VULNERAVEL');
 const quebradas = rows.filter((r) => r.kind === 'funcional' && r.res === 'QUEBROU');
 for (const r of rows) console.log(`${r.res.padEnd(11)} ${(r.g ?? '-').padEnd(8)} ${r.id.padEnd(20)} ${r.desc}  [${r.status}]`);
