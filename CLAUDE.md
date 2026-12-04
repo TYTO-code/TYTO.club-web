@@ -142,6 +142,10 @@ Globo de pontos em canvas 2D, sem biblioteca (`src/components/map/PolisGlobe.tsx
 
 Página pública (sem login) com o catálogo dos produtos da TYTO, no visual das páginas públicas (`SiteNav`, tokens `tyto-*`). A lista é estática em `src/data/products.ts` (texto para quem está de fora: sem nome de repositório nem detalhe de infraestrutura); agrupamento, contagem e validação de link são puros em `src/utils/products.ts`. Produto novo = uma entrada em `PRODUCTS`. Abaixo do catálogo fixo vem "Feito pelos projetos": produtos que o líder de cada projeto cadastra na aba **Produtos** do Dashboard de projetos (`ProjectProductsPanel`, `src/services/projectProductService.ts`) e marca como públicos; a página lê `GET /api/public/produtos` (sem login) e, se a API falhar, só essa seção some. Quem pode cadastrar (líder, sócio ou admin; o card mostra quem cadastrou e quem editou) e o que vira público decide a `TYTO.club-API` (`project_products`); `src/utils/projectProducts.ts` só converte o formulário e lê a resposta.
 
+### O que é a TYTO (`/sobre`)
+
+Página pública (sem login) que explica a TYTO para quem chega: missões, XP e patentes, Dracmas, projetos, Pólis/reinos e governo eleito, para quem é, o que não é e como entrar (`/candidatura`). Quem abre `/` sem conta cai aqui (antes ia direto ao `/login`, que agora tem o botão "O que é a TYTO?"); está também no `SiteNav`. Textos pt/en/es em `src/content/about.ts` (idioma do navegador), sem número cravado: quantidade e nomes das patentes vêm de `CLAN_TIERS` (`src/utils/about.ts`, testado).
+
 ### App mobile (`/app`)
 
 Página de download do app Android, só para quem está logado (`src/pages/AppDownload.tsx`). A versão vem de `GET /api/app/update` e o arquivo de `GET /api/app/update/apk-link` (link assinado, pedido na hora do clique) da `TYTO.club-API` — o repositório do app é privado e o token fica no servidor; o site nunca guarda o link. Leitura da resposta e checagem do link (`https` apenas) são puras em `src/utils/appDownload.ts`.

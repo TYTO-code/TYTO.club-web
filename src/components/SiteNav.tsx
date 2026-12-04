@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-export type SiteNavActive = "comunidade" | "skills" | "produtos" | null;
+export type SiteNavActive = "sobre" | "comunidade" | "skills" | "produtos" | null;
 
 interface SiteNavProps {
   active: SiteNavActive;
@@ -19,7 +19,7 @@ const SiteNav: React.FC<SiteNavProps> = ({ active, brand = "code" }) => {
   return (
     <nav className="border-b border-tyto-border">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-4">
-        <Link to={brand === "tyto" ? "/produtos" : "/comunidade"} className={`flex items-center gap-2 rounded ${focusRing}`}>
+        <Link to={brand === "tyto" ? "/sobre" : "/comunidade"} className={`flex items-center gap-2 rounded ${focusRing}`}>
           <img src="/simbolo.webp" alt="" className="h-6 w-6" />
           <span className="font-heading text-base font-bold tracking-tight">
             <span className="text-tyto-text">TYTO</span>
@@ -28,6 +28,13 @@ const SiteNav: React.FC<SiteNavProps> = ({ active, brand = "code" }) => {
         </Link>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 font-heading text-sm font-medium">
+          <Link
+            to="/sobre"
+            aria-current={active === "sobre" ? "page" : undefined}
+            className={active === "sobre" ? linkActive : linkBase}
+          >
+            O que é a TYTO
+          </Link>
           <Link
             to="/comunidade"
             aria-current={active === "comunidade" ? "page" : undefined}
