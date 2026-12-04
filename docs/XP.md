@@ -109,7 +109,7 @@ concedê-lo — nunca por autoavaliação:
 | Code review de desafios | A definir (§3º) |
 | Feat em projeto | Variável por tier do projeto (§4º) |
 | Bônus mensal de liderança de projeto | 800 XP/mês |
-| Override de liderança sobre missão da equipe | 20% do XP da missão, sujeito ao Art. 4 |
+| Override de liderança sobre missão da equipe | 50% do XP da missão, sujeito ao Art. 4 |
 | Mentoria como Dux Vecturium | +40% do XP da missão mentorada (`CARTA_INSTITUCIONAL.md` Art. VI) |
 | Participação em evento/competição representando a TYTO | 800 XP |
 | Pódio em competição | 1º lugar 13.400 · 2º lugar 5.700 · 3º lugar 2.200 (somado à participação) |
@@ -233,13 +233,13 @@ concede XP nos termos deste artigo.
 papel.
 
 **§2º.** Ao ser concluída, uma missão executada por um membro da equipe concede ao líder do
-projeto, adicionalmente, 20% do XP daquela missão — cheio para o executante, adicional para o
+projeto, adicionalmente, 50% do XP daquela missão (decisão de 04/12/2026; antes 20%) — cheio para o executante, adicional para o
 líder, nunca descontado de quem executou.
 
 **§3º.** Contenção de abuso. Para impedir que a liderança crie missões triviais em série com o
 único propósito de coletar o override do §2º, aplicam-se as seguintes regras, cumulativas:
 
-1. **Limite semanal.** A soma do bônus mensal (rateado) com todo o override de 20% recebido pelo
+1. **Limite semanal.** A soma do bônus mensal (rateado) com todo o override de 50% recebido pelo
    líder trava em 10.000 XP por semana. Esgotado o limite, missões adicionais concluídas pela
    equipe naquela semana continuam concedendo o XP cheio ao executante, mas não geram mais override
    para o líder.
