@@ -854,19 +854,11 @@ service cloud.firestore {
 
     // Encerramento de Projeto por decisão do Conselho (`docs/EMPRESAS.md` Art. 11º §1º-b) — exige
     // unanimidade (não maioria); roster já vem sem quem tem participação pessoal no Projeto, filtrado
-    // no momento da abertura (não há Cloud Functions neste repo, mesmo padrão de `conselho_exclusion_votes`).
+    // no momento da abertura, agora pela API.
     match /project_closure_votes/{voteId} {
       allow read: if isAuthenticated() && (isAdmin() || request.auth.uid in resource.data.eligibleVoterUids);
-      allow create: if isAdmin() &&
-        request.resource.data.projectId is string &&
-        request.resource.data.countryCode is string &&
-        request.resource.data.reason is string &&
-        request.resource.data.reason.size() > 0 &&
-        request.resource.data.eligibleVoterUids is list &&
-        request.resource.data.eligibleVoterUids.size() >= 1 &&
-        request.resource.data.status == 'voting';
-      allow update: if isAdmin();
-      allow delete: if false;
+      // Abrir, votar e apurar só pela TYTO.club-API (`/api/projects/closure-votes`).
+      allow create, update, delete: if false;
     }
 
     // Prestação de contas semestral do Tribuno (`docs/ADMINISTRACAO_POLIS.md` Art. 7º) — só guarda
@@ -1175,31 +1167,18 @@ service cloud.firestore {
         (isAdmin() ||
          resource.data.raisedByUid == request.auth.uid ||
          request.auth.uid in resource.data.notifiedRepresentativeUids);
-      allow create: if isAuthenticated() &&
-        request.resource.data.raisedByUid == request.auth.uid &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.dominatium == true &&
-        request.resource.data.status == 'pending' &&
-        request.resource.data.targetCountryCode is string &&
-        request.resource.data.notifiedRepresentativeUids is list;
-      allow update: if isAdmin() && request.auth.uid in resource.data.notifiedRepresentativeUids;
-      allow delete: if false;
+      // Abrir e votar só pela TYTO.club-API (Admin SDK): ela relê o cargo, o Ledger e recalcula roster e pesos.
+      allow create, update, delete: if false;
     }
 
     // Voto plenário do Dominatium — Emenda Constitucional e Avocação de casos (`CARTA_INSTITUCIONAL.md`
-    // Art. II). Mesmo padrão de `economic_disputes` acima.
+    // Art. II). Mesmo padrão de `economic_disputes` acima: o cliente só lê.
     match /dominatium_cases/{caseId} {
       allow read: if isAuthenticated() &&
         (isAdmin() ||
          resource.data.proposedByUid == request.auth.uid ||
          request.auth.uid in resource.data.eligibleVoterUids);
-      allow create: if isAuthenticated() &&
-        request.resource.data.proposedByUid == request.auth.uid &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.dominatium == true &&
-        request.resource.data.kind in ['constitutional_amendment', 'case'] &&
-        request.resource.data.status == 'voting' &&
-        request.resource.data.eligibleVoterUids is list;
-      allow update: if isAdmin() && request.auth.uid in resource.data.eligibleVoterUids;
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
 
     // Efeito estrutural de um `dominatium_cases` aprovado (hoje só ratificação da escala de Tier,
