@@ -15,6 +15,7 @@ import {
   Users,
   Globe2,
   MessageCircle,
+  Info,
 } from 'lucide-react';
 
 import { auth } from '../services/firebase';
@@ -121,7 +122,7 @@ export default function Login() {
       <SeasonEffect />
 
       {/* Cabeçalho */}
-      <header className="relative z-10 flex items-center justify-between px-6 py-6">
+      <header className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-6 py-6">
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -139,12 +140,21 @@ export default function Login() {
           <button
             type="button"
             onClick={() => navigate('/hierarquia')}
-            className="flex items-center gap-2 text-sm text-slate-400 hover:text-tyto-violet-hover transition-colors motion-reduce:transition-none group"
+            className="flex items-center gap-2 whitespace-nowrap text-sm text-slate-400 hover:text-tyto-violet-hover transition-colors motion-reduce:transition-none group"
           >
             <Users className="h-4 w-4 group-hover:scale-110 motion-reduce:group-hover:scale-100 transition-transform" />
             {t.login.viewHierarchy}
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => navigate('/sobre')}
+          className="flex items-center gap-2 whitespace-nowrap rounded border border-tyto-violet/40 bg-tyto-violet/10 px-3 py-1.5 text-sm font-semibold text-slate-200 hover:border-tyto-violet hover:text-white transition-colors motion-reduce:transition-none"
+        >
+          <Info className="h-4 w-4" aria-hidden="true" />
+          {t.login.whatIsTyto}
+        </button>
 
       </header>
 

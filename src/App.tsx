@@ -63,6 +63,7 @@ import VideosPage from './pages/Videos';
 import SkillsPage from './pages/Skills';
 import CommunityPage from './pages/Comunidade';
 import ProdutosPage from './pages/Produtos';
+import SobrePage from './pages/Sobre';
 import AppDownloadPage from './pages/AppDownload';
 import { OnboardingProvider } from './hooks/useOnboarding';
 import OnboardingLayer from './components/onboarding/OnboardingLayer';
@@ -228,6 +229,7 @@ const App = () => {
         <Route path="/skills" element={<SkillsPage />} />
         <Route path="/comunidade" element={<CommunityPage />} />
         <Route path="/produtos" element={<ProdutosPage />} />
+        <Route path="/sobre" element={<SobrePage />} />
 
         {/* --- ROTAS PRIVADAS --- */}
         <Route
@@ -240,7 +242,8 @@ const App = () => {
                 <Dashboard userData={userData} />
               )
             ) : (
-              <Navigate to="/login" />
+              // Quem chega sem conta vê primeiro o que é a TYTO (de lá, "Já sou membro" leva ao login).
+              <Navigate to="/sobre" replace />
             )
           }
         />
