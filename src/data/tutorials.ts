@@ -11,7 +11,7 @@
  * (`src/utils/tutorials.test.ts` confere ids, textos e rotas).
  */
 
-export const TUTORIAL_GROUPS = ['dracmas', 'missions', 'community', 'account'] as const;
+export const TUTORIAL_GROUPS = ['dracmas', 'missions', 'community', 'leadership', 'account'] as const;
 export type TutorialGroup = (typeof TUTORIAL_GROUPS)[number];
 
 export type TutorialIconName =
@@ -24,7 +24,10 @@ export type TutorialIconName =
   | 'map'
   | 'notes'
   | 'profile'
-  | 'palette';
+  | 'palette'
+  | 'project'
+  | 'launch'
+  | 'manager';
 
 export interface TourStep {
   /** Chave do texto do passo em `content.tutorials[id].steps`. */
@@ -128,6 +131,53 @@ export const TUTORIALS = [
       { id: 'links', target: 'study-links' },
       { id: 'notes', target: 'study-notes' },
       { id: 'snippets', target: 'study-snippets' },
+    ],
+  },
+  {
+    id: 'lead-project-panel',
+    group: 'leadership',
+    icon: 'project',
+    path: '/project-dashboard',
+    steps: [
+      { id: 'project', target: 'project-select' },
+      { id: 'ipt', target: 'project-ipt' },
+      { id: 'metrics', target: 'project-metrics' },
+      { id: 'clickup', target: 'project-clickup' },
+      { id: 'team', target: 'project-tab-team', click: true },
+      { id: 'members', target: 'project-team-manage' },
+      { id: 'business', target: 'project-tab-business', click: true },
+      { id: 'clients', target: 'project-clients' },
+      { id: 'products', target: 'project-tab-products', click: true },
+      { id: 'productsPanel', target: 'project-products' },
+      { id: 'sellers', target: 'project-tab-sellers', click: true },
+      { id: 'sellersPanel', target: 'project-sellers' },
+    ],
+  },
+  {
+    id: 'lead-create-mission',
+    group: 'leadership',
+    icon: 'launch',
+    path: '/missions',
+    steps: [
+      { id: 'launch', target: 'mission-launch', click: true },
+      { id: 'visibility', target: 'mission-visibility' },
+      { id: 'xp', target: 'mission-xp' },
+      { id: 'pool', target: 'mission-pool' },
+      { id: 'tasks' },
+      { id: 'override' },
+    ],
+  },
+  {
+    id: 'lead-gerente',
+    group: 'leadership',
+    icon: 'manager',
+    path: '/gerente',
+    steps: [
+      { id: 'scope', target: 'gerente-scope' },
+      { id: 'sections', target: 'gerente-sections' },
+      { id: 'project', target: 'gerente-project' },
+      { id: 'clickup', target: 'gerente-clickup' },
+      { id: 'links' },
     ],
   },
   {

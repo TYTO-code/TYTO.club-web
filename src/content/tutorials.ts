@@ -37,7 +37,7 @@ const pt: TutorialsContent = {
     navHint: 'Setas do teclado avançam e voltam; Esc fecha o tour.',
   },
   ui: { next: 'Próximo', back: 'Voltar', done: 'Concluir', skip: 'Pular', progress: '{current} de {total}' },
-  groups: { dracmas: 'Dracmas', missions: 'Missões', community: 'Comunidade', account: 'Sua conta' },
+  groups: { dracmas: 'Dracmas', missions: 'Missões', community: 'Comunidade', account: 'Sua conta', leadership: 'Liderança' },
   tutorials: {
     overview: {
       title: 'Visão geral da plataforma',
@@ -190,6 +190,116 @@ const pt: TutorialsContent = {
         },
       },
     },
+    'lead-project-panel': {
+      title: 'Painel do seu projeto',
+      summary: 'O que o líder controla no Dashboard de projetos: IPT, métricas, ClickUp, equipe, clientes, produtos e vendedores.',
+      steps: {
+        project: {
+          title: 'Escolha o projeto',
+          text: 'Se você participa de mais de um projeto, troque aqui. As ferramentas de líder (métricas, ClickUp, equipe, clientes e vendedores) só aparecem no projeto que você lidera.',
+        },
+        ipt: {
+          title: 'IPT e Tier',
+          text: 'O IPT mede o desempenho do projeto e define o Tier dele, de Oficina a Império. É o Tier que fixa o XP de cada missão do projeto: quanto melhor o projeto, mais XP a equipe ganha por missão.',
+        },
+        metrics: {
+          title: 'Métricas de negócio',
+          text: '"Editar" abre MRR, ARR, crescimento, retenção, ROI, CAC, LTV, burn rate e runway. São esses números que entram no IPT e no ranking de empresas, e o Conselho e o Tribuno também os veem.',
+        },
+        clickup: {
+          title: 'Conectar o ClickUp',
+          text: 'Ligue o projeto à lista (ou pasta, ou space) do ClickUp, de preferência pelo OAuth, sem colar token. Com o ClickUp conectado, você vincula tasks às missões e elas pagam quem concluiu. O token nunca volta ao navegador.',
+        },
+        team: {
+          title: 'Equipe',
+          text: 'A aba Equipe mostra o desempenho de cada membro do projeto. Toque em Próximo e eu abro para você.',
+        },
+        members: {
+          title: 'Gerenciar membros',
+          text: 'Adicione membros como sócio (partner) ou contribuidor e remova quem saiu. Só o líder gerencia a equipe, e o líder não pode remover a si mesmo.',
+        },
+        business: {
+          title: 'Negócios e clientes',
+          text: 'Toque em Próximo e eu abro a aba de negócios.',
+        },
+        clients: {
+          title: 'Clientes e mapa',
+          text: 'Cadastre clientes com porte, segmento e orçamento. Mais abaixo você escolhe, cidade a cidade, onde o projeto tem clientes no Mapa das Pólis, sem o nome do cliente: nada vai ao mapa sem você adicionar. O atalho para Leads (Mercúrio) também fica aqui.',
+        },
+        products: {
+          title: 'Produtos',
+          text: 'Toque em Próximo e eu abro a aba de produtos.',
+        },
+        productsPanel: {
+          title: 'Produtos do projeto',
+          text: 'Cadastre o que o projeto entrega. Você e os sócios cadastram e editam, com registro de quem fez; só o que estiver marcado como público aparece na página /produtos.',
+        },
+        sellers: {
+          title: 'Vendedores',
+          text: 'Toque em Próximo e eu abro a aba de vendedores.',
+        },
+        sellersPanel: {
+          title: 'Quem vende o projeto',
+          text: 'Membros pedem para vender o seu projeto e você aprova ou recusa esses pedidos aqui. As vendas, que creditam Dracmas, são confirmadas por um admin.',
+        },
+      },
+    },
+    'lead-create-mission': {
+      title: 'Criar missão e pagar a equipe',
+      summary: 'Lançar uma missão do seu projeto, de onde vêm o XP e os Dracmas, tasks do ClickUp e o seu XP de líder.',
+      steps: {
+        launch: {
+          title: 'Lançar missão',
+          text: '"Lançar missão" aparece para líderes de projeto (e para Conselheiros, Rex e admins). Toque em Próximo e eu abro o formulário; nada é criado sem você confirmar.',
+        },
+        visibility: {
+          title: 'Do projeto ou pública',
+          text: 'Escolha "Projeto" para uma missão da sua equipe e selecione o projeto logo abaixo. "Pública" fica aberta a qualquer membro.',
+        },
+        xp: {
+          title: 'O XP é do Tier',
+          text: 'Na missão de projeto, o XP não é decidido por quem cria: a plataforma paga o XP do Tier do projeto (de 50 na Oficina a 500 no Império), seja qual for o número aqui. Missão pública sem projeto vale no máximo 75 XP.',
+        },
+        pool: {
+          title: 'Dracmas do seu bolso',
+          text: 'O pool de Dracmas sai da sua carteira quando você cria a missão e fica reservado até alguém concluir. O campo avisa se o saldo não cobre. Você não pode aceitar nem concluir uma missão que criou.',
+        },
+        tasks: {
+          title: 'Tasks do ClickUp',
+          text: 'Depois de criada, abra a missão no mural: com o ClickUp conectado, vincule até 50 tasks, pelo seletor ou colando os links. Cada task tem um peso (1, 2, 3, 5 ou 8, pelos Sprint Points) e o pool é dividido entre quem concluiu cada task, na proporção do peso. Se o ClickUp não disser quem concluiu, você atribui a task a um membro.',
+        },
+        override: {
+          title: 'Seu XP de líder',
+          text: 'Quando alguém da equipe conclui uma missão do projeto, você ganha mais 50% do XP dela, sem tirar nada de quem fez (vale para o projeto com um único líder). O teto é de 10.000 XP por semana. Missão da comunidade, missão sem projeto ou feita por quem não é da equipe não geram esse bônus.',
+        },
+      },
+    },
+    'lead-gerente': {
+      title: 'Acompanhar o projeto no Gerente',
+      summary: 'Prazos, carga da equipe, missões paradas e o ClickUp do seu projeto, no limite do que o seu cargo vê.',
+      steps: {
+        scope: {
+          title: 'O que você vê',
+          text: 'O Gerente mostra só o que o seu cargo permite. Como líder, você vê os projetos que lidera.',
+        },
+        sections: {
+          title: 'Seções',
+          text: 'Projetos, Missões (abertas há tempo demais sem ninguém), Minhas tasks, Vínculos e Boas-vindas.',
+        },
+        project: {
+          title: 'Cartão do projeto',
+          text: 'Tasks abertas, atrasadas e concluídas na semana, o próximo prazo e a carga de cada membro. O painel mede o trabalho, nunca aponta quem está parado.',
+        },
+        clickup: {
+          title: 'ID do ClickUp',
+          text: 'Mostra a que lista, pasta ou space do ClickUp o projeto está ligado, e "Ver tasks" lista o que está disponível para as missões. Trocar o ID por aqui é do Conselho do reino ou de um admin; a sua conexão fica no Dashboard de projetos.',
+        },
+        links: {
+          title: 'Vínculos e boas-vindas',
+          text: 'Vínculos lista responsáveis no ClickUp que não batem com ninguém do site: peça para preencherem o ID do ClickUp no perfil, senão a task fica esperando você atribuir. Em Boas-vindas você escreve o texto que a Atena manda por DM a quem entra no projeto.',
+        },
+      },
+    },
     'edit-profile': {
       title: 'Completar o seu perfil',
       summary: 'Foto, tecnologias e links: o que falta para o perfil contar como completo.',
@@ -252,7 +362,7 @@ const en: TutorialsContent = {
     navHint: 'Arrow keys move forward and back; Esc closes the tour.',
   },
   ui: { next: 'Next', back: 'Back', done: 'Finish', skip: 'Skip', progress: '{current} of {total}' },
-  groups: { dracmas: 'Dracmas', missions: 'Missions', community: 'Community', account: 'Your account' },
+  groups: { dracmas: 'Dracmas', missions: 'Missions', community: 'Community', account: 'Your account', leadership: 'Leadership' },
   tutorials: {
     overview: {
       title: 'Platform overview',
@@ -405,6 +515,116 @@ const en: TutorialsContent = {
         },
       },
     },
+    'lead-project-panel': {
+      title: 'Your project panel',
+      summary: 'What a leader controls in the Project Dashboard: IPT, metrics, ClickUp, team, clients, products and sellers.',
+      steps: {
+        project: {
+          title: 'Pick the project',
+          text: 'If you are in more than one project, switch here. Leader tools (metrics, ClickUp, team, clients and sellers) only show on the project you lead.',
+        },
+        ipt: {
+          title: 'IPT and Tier',
+          text: 'IPT measures how the project is doing and sets its Tier, from Oficina to Império. The Tier fixes the XP of every project mission: the better the project, the more XP the team earns per mission.',
+        },
+        metrics: {
+          title: 'Business metrics',
+          text: '"Edit" opens MRR, ARR, growth, retention, ROI, CAC, LTV, burn rate and runway. These numbers feed the IPT and the company ranking, and the Council and the Tribune can see them.',
+        },
+        clickup: {
+          title: 'Connect ClickUp',
+          text: 'Link the project to its ClickUp list (or folder, or space), preferably through OAuth, with no token to paste. Once connected, you link tasks to missions and they pay whoever finished them. The token never comes back to the browser.',
+        },
+        team: {
+          title: 'Team',
+          text: 'The Team tab shows how each project member is doing. Press Next and I will open it for you.',
+        },
+        members: {
+          title: 'Manage members',
+          text: 'Add members as partner or contributor and remove whoever left. Only the leader manages the team, and the leader cannot remove themselves.',
+        },
+        business: {
+          title: 'Business and clients',
+          text: 'Press Next and I will open the business tab.',
+        },
+        clients: {
+          title: 'Clients and map',
+          text: 'Register clients with size, segment and budget. Further down you choose, city by city, where the project has clients on the Polis Map, without the client name: nothing goes on the map unless you add it. The shortcut to Leads (Mercúrio) is here too.',
+        },
+        products: {
+          title: 'Products',
+          text: 'Press Next and I will open the products tab.',
+        },
+        productsPanel: {
+          title: 'Project products',
+          text: 'Register what the project delivers. You and the partners add and edit, with a record of who did it; only what is marked public shows on the /produtos page.',
+        },
+        sellers: {
+          title: 'Sellers',
+          text: 'Press Next and I will open the sellers tab.',
+        },
+        sellersPanel: {
+          title: 'Who sells the project',
+          text: 'Members ask to sell your project and you approve or decline those requests here. Sales, which credit Dracmas, are confirmed by an admin.',
+        },
+      },
+    },
+    'lead-create-mission': {
+      title: 'Create a mission and pay the team',
+      summary: 'Launch a mission for your project, where XP and Dracmas come from, ClickUp tasks and your leader XP.',
+      steps: {
+        launch: {
+          title: 'Launch mission',
+          text: '"Launch mission" shows for project leaders (and for Councillors, Rex and admins). Press Next and I will open the form; nothing is created until you confirm.',
+        },
+        visibility: {
+          title: 'Project or public',
+          text: 'Pick "Project" for a mission for your team and choose the project right below. "Public" is open to any member.',
+        },
+        xp: {
+          title: 'XP comes from the Tier',
+          text: 'In a project mission the creator does not set the XP: the platform pays the project Tier XP (from 50 at Oficina to 500 at Império), whatever number is here. A public mission with no project is worth at most 75 XP.',
+        },
+        pool: {
+          title: 'Dracmas from your pocket',
+          text: 'The Dracma pool leaves your wallet when you create the mission and stays reserved until someone finishes it. The field warns you if your balance does not cover it. You cannot accept or finish a mission you created.',
+        },
+        tasks: {
+          title: 'ClickUp tasks',
+          text: 'After creating it, open the mission on the board: with ClickUp connected, link up to 50 tasks, from the picker or by pasting links. Each task has a weight (1, 2, 3, 5 or 8, from Sprint Points) and the pool is split among whoever finished each task, by weight. If ClickUp does not say who finished it, you assign the task to a member.',
+        },
+        override: {
+          title: 'Your leader XP',
+          text: 'When a team member finishes a project mission, you get an extra 50% of its XP, taking nothing from whoever did it (for a project with a single leader). The cap is 10,000 XP per week. Community missions, missions with no project, or missions done by someone outside the team do not count.',
+        },
+      },
+    },
+    'lead-gerente': {
+      title: 'Follow the project in the Manager',
+      summary: 'Deadlines, team load, stalled missions and your project ClickUp, within what your role can see.',
+      steps: {
+        scope: {
+          title: 'What you see',
+          text: 'The Manager only shows what your role allows. As a leader, you see the projects you lead.',
+        },
+        sections: {
+          title: 'Sections',
+          text: 'Projects, Missions (open too long with nobody), My tasks, Links and Welcome.',
+        },
+        project: {
+          title: 'Project card',
+          text: 'Open, overdue and done-this-week tasks, the next deadline and each member\'s load. The panel measures work and never points at who is idle.',
+        },
+        clickup: {
+          title: 'ClickUp ID',
+          text: 'Shows which ClickUp list, folder or space the project is linked to, and "View tasks" lists what is available for missions. Changing the ID here is for the realm Council or an admin; your connection lives in the Project Dashboard.',
+        },
+        links: {
+          title: 'Links and welcome',
+          text: 'Links lists ClickUp assignees that match nobody on the site: ask them to fill in their ClickUp ID on their profile, or the task waits for you to assign it. In Welcome you write the text Atena sends by DM to whoever joins the project.',
+        },
+      },
+    },
     'edit-profile': {
       title: 'Complete your profile',
       summary: 'Photo, technologies and links: what a complete profile needs.',
@@ -467,7 +687,7 @@ const es: TutorialsContent = {
     navHint: 'Las flechas del teclado avanzan y retroceden; Esc cierra el tour.',
   },
   ui: { next: 'Siguiente', back: 'Volver', done: 'Terminar', skip: 'Omitir', progress: '{current} de {total}' },
-  groups: { dracmas: 'Dracmas', missions: 'Misiones', community: 'Comunidad', account: 'Tu cuenta' },
+  groups: { dracmas: 'Dracmas', missions: 'Misiones', community: 'Comunidad', account: 'Tu cuenta', leadership: 'Liderazgo' },
   tutorials: {
     overview: {
       title: 'Visión general de la plataforma',
@@ -617,6 +837,116 @@ const es: TutorialsContent = {
         snippets: {
           title: 'Code Snippets',
           text: 'Fragmentos de código que quieres reutilizar. Igual que la Central de Notas, quedan solo en este navegador.',
+        },
+      },
+    },
+    'lead-project-panel': {
+      title: 'Panel de tu proyecto',
+      summary: 'Lo que el líder controla en el Dashboard de proyectos: IPT, métricas, ClickUp, equipo, clientes, productos y vendedores.',
+      steps: {
+        project: {
+          title: 'Elige el proyecto',
+          text: 'Si participas en más de un proyecto, cámbialo aquí. Las herramientas de líder (métricas, ClickUp, equipo, clientes y vendedores) solo aparecen en el proyecto que lideras.',
+        },
+        ipt: {
+          title: 'IPT y Tier',
+          text: 'El IPT mide el desempeño del proyecto y define su Tier, de Oficina a Império. El Tier fija el XP de cada misión del proyecto: cuanto mejor el proyecto, más XP gana el equipo por misión.',
+        },
+        metrics: {
+          title: 'Métricas de negocio',
+          text: '"Editar" abre MRR, ARR, crecimiento, retención, ROI, CAC, LTV, burn rate y runway. Estos números entran en el IPT y en el ranking de empresas, y el Consejo y el Tribuno también los ven.',
+        },
+        clickup: {
+          title: 'Conectar ClickUp',
+          text: 'Vincula el proyecto a su lista (o carpeta, o space) de ClickUp, mejor por OAuth, sin pegar token. Con ClickUp conectado, vinculas tareas a las misiones y pagan a quien las terminó. El token nunca vuelve al navegador.',
+        },
+        team: {
+          title: 'Equipo',
+          text: 'La pestaña Equipo muestra el desempeño de cada miembro del proyecto. Pulsa Siguiente y la abro por ti.',
+        },
+        members: {
+          title: 'Gestionar miembros',
+          text: 'Añade miembros como socio (partner) o colaborador y quita a quien salió. Solo el líder gestiona el equipo, y el líder no puede quitarse a sí mismo.',
+        },
+        business: {
+          title: 'Negocios y clientes',
+          text: 'Pulsa Siguiente y abro la pestaña de negocios.',
+        },
+        clients: {
+          title: 'Clientes y mapa',
+          text: 'Registra clientes con tamaño, segmento y presupuesto. Más abajo eliges, ciudad por ciudad, dónde el proyecto tiene clientes en el Mapa de las Pólis, sin el nombre del cliente: nada va al mapa si no lo añades. El acceso a Leads (Mercúrio) también está aquí.',
+        },
+        products: {
+          title: 'Productos',
+          text: 'Pulsa Siguiente y abro la pestaña de productos.',
+        },
+        productsPanel: {
+          title: 'Productos del proyecto',
+          text: 'Registra lo que el proyecto entrega. Tú y los socios registran y editan, con registro de quién lo hizo; solo lo marcado como público aparece en la página /produtos.',
+        },
+        sellers: {
+          title: 'Vendedores',
+          text: 'Pulsa Siguiente y abro la pestaña de vendedores.',
+        },
+        sellersPanel: {
+          title: 'Quién vende el proyecto',
+          text: 'Los miembros piden vender tu proyecto y aquí apruebas o rechazas esas solicitudes. Las ventas, que acreditan Dracmas, las confirma un admin.',
+        },
+      },
+    },
+    'lead-create-mission': {
+      title: 'Crear misión y pagar al equipo',
+      summary: 'Lanzar una misión de tu proyecto, de dónde salen el XP y los Dracmas, tareas de ClickUp y tu XP de líder.',
+      steps: {
+        launch: {
+          title: 'Lanzar misión',
+          text: '"Lanzar misión" aparece para líderes de proyecto (y para Consejeros, Rex y admins). Pulsa Siguiente y abro el formulario; no se crea nada sin que confirmes.',
+        },
+        visibility: {
+          title: 'Del proyecto o pública',
+          text: 'Elige "Proyecto" para una misión de tu equipo y selecciona el proyecto justo debajo. "Pública" queda abierta a cualquier miembro.',
+        },
+        xp: {
+          title: 'El XP viene del Tier',
+          text: 'En la misión de proyecto, el XP no lo decide quien la crea: la plataforma paga el XP del Tier del proyecto (de 50 en Oficina a 500 en Império), sea cual sea el número aquí. Una misión pública sin proyecto vale como máximo 75 XP.',
+        },
+        pool: {
+          title: 'Dracmas de tu bolsillo',
+          text: 'El pool de Dracmas sale de tu cartera al crear la misión y queda reservado hasta que alguien la termine. El campo avisa si tu saldo no alcanza. No puedes aceptar ni terminar una misión que creaste.',
+        },
+        tasks: {
+          title: 'Tareas de ClickUp',
+          text: 'Después de crearla, abre la misión en el mural: con ClickUp conectado, vincula hasta 50 tareas, con el selector o pegando los enlaces. Cada tarea tiene un peso (1, 2, 3, 5 u 8, por los Sprint Points) y el pool se reparte entre quienes terminaron cada tarea, según el peso. Si ClickUp no dice quién la terminó, tú asignas la tarea a un miembro.',
+        },
+        override: {
+          title: 'Tu XP de líder',
+          text: 'Cuando alguien del equipo termina una misión del proyecto, ganas un 50% más de su XP, sin quitarle nada a quien la hizo (para el proyecto con un único líder). El tope es de 10.000 XP por semana. Las misiones de la comunidad, sin proyecto o hechas por alguien fuera del equipo no cuentan.',
+        },
+      },
+    },
+    'lead-gerente': {
+      title: 'Seguir el proyecto en el Gerente',
+      summary: 'Plazos, carga del equipo, misiones paradas y el ClickUp de tu proyecto, dentro de lo que tu cargo ve.',
+      steps: {
+        scope: {
+          title: 'Lo que ves',
+          text: 'El Gerente solo muestra lo que tu cargo permite. Como líder, ves los proyectos que lideras.',
+        },
+        sections: {
+          title: 'Secciones',
+          text: 'Proyectos, Misiones (abiertas demasiado tiempo sin nadie), Mis tareas, Vínculos y Bienvenida.',
+        },
+        project: {
+          title: 'Tarjeta del proyecto',
+          text: 'Tareas abiertas, atrasadas y terminadas en la semana, el próximo plazo y la carga de cada miembro. El panel mide el trabajo, nunca señala a quién está parado.',
+        },
+        clickup: {
+          title: 'ID de ClickUp',
+          text: 'Muestra a qué lista, carpeta o space de ClickUp está vinculado el proyecto, y "Ver tareas" lista lo disponible para las misiones. Cambiar el ID aquí es del Consejo del reino o de un admin; tu conexión está en el Dashboard de proyectos.',
+        },
+        links: {
+          title: 'Vínculos y bienvenida',
+          text: 'Vínculos lista responsables de ClickUp que no coinciden con nadie del sitio: pídeles que completen su ID de ClickUp en el perfil, o la tarea queda esperando que la asignes. En Bienvenida escribes el texto que Atena envía por DM a quien entra al proyecto.',
         },
       },
     },

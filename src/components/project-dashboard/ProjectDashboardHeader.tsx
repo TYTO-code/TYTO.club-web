@@ -44,6 +44,7 @@ export default function ProjectDashboardHeader({
       <div className="flex items-center gap-4">
         <div className="relative">
           <button
+            data-tutorial="project-select"
             onClick={() => setIsProjectDropdownOpen(!isProjectDropdownOpen)}
             className="hud-corners-amber flex items-center gap-3 px-4 py-2 bg-tyto-panel border border-amber-500/15 hover:border-amber-500/40 hover:bg-[#1a1a1d] transition-all group"
           >
@@ -111,7 +112,7 @@ export default function ProjectDashboardHeader({
           />
         </div>
 
-        <div className="hud-corners-amber rivet-corners px-3 py-1.5 bg-tyto-panel border border-amber-500/25 border-b-2 border-b-orange-500/70 text-amber-300 font-mono text-xs flex items-center gap-2">
+        <div data-tutorial="project-ipt" className="hud-corners-amber rivet-corners px-3 py-1.5 bg-tyto-panel border border-amber-500/25 border-b-2 border-b-orange-500/70 text-amber-300 font-mono text-xs flex items-center gap-2">
           <Flame className="w-3.5 h-3.5 animate-pulse text-amber-400" /> IPT: <span className="neon-text-magenta neon-flicker font-bold">{projectIpt !== null ? projectIpt : '-'}</span>
         </div>
       </div>

@@ -33,10 +33,13 @@ export default function PanelSections({
   sections,
   accent = 'cyan',
   label = 'Seções do painel',
+  tutorialTarget,
 }: {
   sections: PanelSection[];
   accent?: Accent;
   label?: string;
+  /** `data-tutorial` da barra de botões, para um tour destacar só ela. */
+  tutorialTarget?: string;
 }) {
   const ids = sections.map((s) => s.id);
   const idsKey = ids.join('|');
@@ -71,7 +74,7 @@ export default function PanelSections({
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="tablist" aria-label={label} className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+      <div role="tablist" aria-label={label} data-tutorial={tutorialTarget} className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
         {sections.map((s, index) => {
           const on = s.id === current;
           const Icon = s.icon;
