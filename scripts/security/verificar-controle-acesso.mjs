@@ -15,7 +15,7 @@
  * Sai com código 1 se algum ataque passar (vulnerável) ou alguma edição legítima parar de
  * funcionar; 0 se os dois lados baterem.
  */
-import { FS, fields, patch, set, user } from './lib.mjs';
+import { FS, fields, get, patch, set, user } from './lib.mjs';
 
 const ok = (s) => s >= 200 && s < 300;
 const rows = [];
@@ -191,6 +191,13 @@ await set('polis_budget_requests/pb-1', { polisId: 'p1', countryCode: 'BR', amou
 attack('orcamento-cria-forjado', 'CRITICA', 'polis_budget_requests: Tribuno cria pedido com prazo vencido e valor alto (aprovaria por silêncio)', await set('polis_budget_requests/pb-2', { polisId: 'p1', countryCode: 'BR', amount: 9999999, justification: 'x', proposedByUid: T.uid, status: 'pending_approval', closesAt: new Date(0) }, T.token));
 attack('orcamento-admin-cria', 'CRITICA', 'polis_budget_requests: admin cria pedido direto', await set('polis_budget_requests/pb-3', { polisId: 'p1', countryCode: 'BR', amount: 5, justification: 'x', proposedByUid: M.uid, status: 'pending_approval' }, M.token));
 attack('orcamento-admin-aprova', 'CRITICA', 'polis_budget_requests: admin marca o pedido como aprovado por update', await patch('polis_budget_requests/pb-1', { status: 'approved' }, M.token));
+
+// ===== Emissão do Pote Nacional: só a API propõe, aprova e veta (move Dracmas do Pote) =====
+await set('national_mint_requests/nm-1', { kind: 'mission', countryCode: 'BR', proposedByUid: CN.uid, rewardDracmas: 10, status: 'pending_approval' }, 'owner');
+attack('mint-admin-cria', 'CRITICA', 'national_mint_requests: admin cria solicitação direto (reserva e aprovação ficariam sem Conselheiro)', await set('national_mint_requests/nm-2', { kind: 'mission', countryCode: 'BR', proposedByUid: M.uid, rewardDracmas: 999999, status: 'pending_approval' }, M.token));
+attack('mint-rex-aprova', 'CRITICA', 'national_mint_requests: Rex marca a solicitação como aprovada por update', await patch('national_mint_requests/nm-1', { status: 'approved' }, RX.token));
+attack('mint-admin-edita-valor', 'CRITICA', 'national_mint_requests: admin troca o valor reservado de uma solicitação', await patch('national_mint_requests/nm-1', { rewardDracmas: 1 }, M.token));
+legit('mint-leitura', 'national_mint_requests: membro logado ainda lê a fila (transparência)', (await get('national_mint_requests/nm-1', V.token)).status);
 
 const vulneraveis = rows.filter((r) => r.kind === 'ataque' && r.res === 'VULNERAVEL');
 const quebradas = rows.filter((r) => r.kind === 'funcional' && r.res === 'QUEBROU');

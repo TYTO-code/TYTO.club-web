@@ -439,17 +439,12 @@ service cloud.firestore {
       allow write: if isAdmin() || isDominatiumFor(countryCode);
     }
 
-    // Solicitações de Mint Nacional propostas por um Conselheiro (hoje só
-    // acessível via CMT, portanto admin) e decididas pelo Representante do
-    // Dominatium do mesmo país (ver `MintApprovalQueue.tsx`) — ou por admin.
+    // Solicitações de Mint Nacional (missão ou compra do Marketplace paga pelo Pote). Propor, aprovar e
+    // vetar passam pela TYTO.club-API (`/api/national-mint`): ela relê cargo e reino, reserva a verba,
+    // move o Dracma pelo Ledger e cria a missão. O cliente só lê (fila do Rex, dashboard da CMT).
     match /national_mint_requests/{requestId} {
       allow read: if isAuthenticated();
-      allow create: if isAdmin() &&
-        request.resource.data.proposedByUid == request.auth.uid &&
-        request.resource.data.countryCode is string &&
-        request.resource.data.status == 'pending_approval';
-      allow update: if isAdmin() || isDominatiumFor(resource.data.countryCode);
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
 
     // Simulador de Crédito Nacional — o Pote Nacional como credor exclusivo
