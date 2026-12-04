@@ -3,12 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
+  Briefcase,
   CheckCircle2,
+  ClipboardList,
   Coins,
   FileText,
   GraduationCap,
   Globe2,
   Palette,
+  Rocket,
   Send,
   Swords,
   Target,
@@ -33,6 +36,9 @@ const ICONS: Record<TutorialIconName, ComponentType<{ className?: string }>> = {
   notes: FileText,
   profile: UserRound,
   palette: Palette,
+  project: Briefcase,
+  launch: Rocket,
+  manager: ClipboardList,
 };
 
 /**

@@ -148,6 +148,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
             <div className="flex items-stretch gap-3 flex-nowrap overflow-x-auto pb-1 -mb-1">
               {canLaunchMission && (
                 <button
+                  data-tutorial="mission-launch"
                   onClick={() => setIsModalOpen(true)}
                   className="hidden md:flex mech-button shrink-0 text-cyan-300 font-black text-xs uppercase tracking-wider py-4 px-6 flex items-center gap-2 transition-all whitespace-nowrap"
                 >

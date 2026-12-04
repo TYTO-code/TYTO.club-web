@@ -46,6 +46,7 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange, userNa
             return (
               <button
                 key={item.id}
+                data-tutorial={`project-tab-${item.id}`}
                 onClick={() => onTabChange(item.id)}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 text-xs font-mono tracking-wide uppercase transition-all ${
                   isActive ? ACTIVE_CLASSES : 'text-slate-400 hover:text-slate-100 hover:bg-white/5 border border-transparent'

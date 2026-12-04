@@ -154,7 +154,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
       </div>
 
       {isProjectLeader && (
-        <div className="hud-panel-amber !bg-tyto-panel/80 p-6">
+        <div data-tutorial="project-metrics" className="hud-panel-amber !bg-tyto-panel/80 p-6">
           <div className="flex items-center justify-between mb-1">
             <h3 className="hud-label text-amber-400">
               <Pencil className="w-3.5 h-3.5" /> Métricas de Negócio
@@ -206,6 +206,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
 
       {/* RENDERIZAÇÃO DO PAINEL DO LÍDER E SQUAD COM DADOS REAIS */}
       {isProjectLeader && activeProject?.id && (
+        <div data-tutorial="project-clickup">
         <ClickUpConnectPanel
           projectId={activeProject.id}
           connected={Boolean(activeProject.clickupConnected)}
@@ -213,6 +214,7 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
           scopeKind={activeProject.clickupScopeKind}
           workspaceId={activeProject.clickupWorkspaceId}
         />
+        </div>
       )}
 
       <div className="hud-panel-amber !bg-tyto-panel/80 p-6">

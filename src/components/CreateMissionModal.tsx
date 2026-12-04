@@ -593,7 +593,7 @@ export default function CreateMissionModal({
                 </div>
               </div>
             ) : (
-            <div className="space-y-2">
+            <div data-tutorial="mission-xp" className="space-y-2">
               <label
                 htmlFor="mission-xp"
                 className="text-[10px] font-bold uppercase tracking-widest text-slate-400"
@@ -621,17 +621,19 @@ export default function CreateMissionModal({
             </div>
             )}
 
-            <AmountField
-              label="Pool de Dracmas"
-              value={rewardDracmas}
-              onChange={setRewardDracmas}
-              balance={balance}
-              hint="Sai da sua carteira agora e é pago a quem concluir a missão."
-              disabled={submitting}
-            />
+            <div data-tutorial="mission-pool">
+              <AmountField
+                label="Pool de Dracmas"
+                value={rewardDracmas}
+                onChange={setRewardDracmas}
+                balance={balance}
+                hint="Sai da sua carteira agora e é pago a quem concluir a missão."
+                disabled={submitting}
+              />
+            </div>
           </div>
 
-          <div className="space-y-3">
+          <div data-tutorial="mission-visibility" className="space-y-3">
             <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Visibilidade
             </span>

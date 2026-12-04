@@ -98,7 +98,7 @@ function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; 
 
   const inputId = `clickup-${card.projectId}`;
   return (
-    <div className="border-t border-white/10 pt-3 space-y-2">
+    <div data-tutorial="gerente-clickup" className="border-t border-white/10 pt-3 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[10px] font-black uppercase tracking-widest text-violet-300">{g.clickupTitle}</p>
         {!editing && !importing && (
@@ -228,7 +228,7 @@ function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; 
 function ProjectCardView({ card, g, onChanged }: { card: GerenteProjectCard; g: G; onChanged: () => Promise<void> }) {
   const h = card.health;
   return (
-    <article className="cmd-card p-5 space-y-3">
+    <article data-tutorial="gerente-project" className="cmd-card p-5 space-y-3">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-base font-black text-white">{card.title}</h3>
@@ -564,7 +564,7 @@ export default function Gerente() {
           </div>
           {panel && (
             <div className="sm:text-right space-y-1">
-              <p className="text-[10px] font-black uppercase tracking-widest text-violet-300">{scopeText(panel.scope, g)}</p>
+              <p data-tutorial="gerente-scope" className="text-[10px] font-black uppercase tracking-widest text-violet-300">{scopeText(panel.scope, g)}</p>
               <p className="text-xs text-slate-500">
                 {g.lastSync}: {sinceText(panel.lastSyncAt, now, g)}
               </p>
@@ -626,7 +626,7 @@ export default function Gerente() {
           </div>
         )}
 
-        {sections.length > 0 && <PanelSections sections={sections} accent="violet" label={g.title} />}
+        {sections.length > 0 && <PanelSections sections={sections} accent="violet" label={g.title} tutorialTarget="gerente-sections" />}
       </main>
     </div>
   );

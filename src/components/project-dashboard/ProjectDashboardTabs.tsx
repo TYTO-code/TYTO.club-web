@@ -150,7 +150,7 @@ export default function ProjectDashboardTabs({
         </div>
 
         {isProjectLeader && (
-          <div className="p-5 space-y-4 cmd-card">
+          <div data-tutorial="project-team-manage" className="p-5 space-y-4 cmd-card">
             <h3 className="text-xs font-mono uppercase tracking-widest text-slate-200">Gerenciar Membros</h3>
 
             {memberActionError && (
@@ -306,7 +306,7 @@ export default function ProjectDashboardTabs({
                 região) pro Mercúrio prospectar — em <span className="text-violet-300 underline">Leads → Perfis de busca</span>.
               </span>
             </Link>
-          <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_0.9fr] gap-6">
+          <div data-tutorial="project-clients" className="grid grid-cols-1 xl:grid-cols-[1.1fr_0.9fr] gap-6">
             <form onSubmit={handleCreateClient} className="p-6 space-y-4 cmd-card">
               <div className="flex items-center gap-2 text-sm font-bold text-white uppercase tracking-wider">
                 <Plus className="w-4 h-4 text-amber-400" /> {t.projectDashboard.newClient}
@@ -449,7 +449,9 @@ export default function ProjectDashboardTabs({
 
   if (activeTab === 'products') {
     return (
-      <ProjectProductsPanel key={activeProjectId} projectId={activeProjectId} projectTitle={activeProjectTitle} canManage={canManageProducts} />
+      <div data-tutorial="project-products">
+        <ProjectProductsPanel key={activeProjectId} projectId={activeProjectId} projectTitle={activeProjectTitle} canManage={canManageProducts} />
+      </div>
     );
   }
 
@@ -461,7 +463,9 @@ export default function ProjectDashboardTabs({
         </div>
       </div>
     ) : (
-      <ProjectSellersPanel projectId={activeProjectId} approverUid={currentUserUid} isAdmin={isAdmin} />
+      <div data-tutorial="project-sellers">
+        <ProjectSellersPanel projectId={activeProjectId} approverUid={currentUserUid} isAdmin={isAdmin} />
+      </div>
     );
   }
 
