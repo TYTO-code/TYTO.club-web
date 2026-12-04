@@ -171,6 +171,21 @@ attack('exclusao-cria-forjada', 'CRITICA', 'exclusão: Conselheiro cria votaçã
 attack('exclusao-escreve-voto', 'CRITICA', 'exclusão: Conselheiro escreve votos por update', await patch('conselho_exclusion_votes/ex-1', { votes: { [CN.uid]: V.uid } }, CN.token));
 legit('impeach-abuso-decisao', 'impeachment: Rex/admin grava a decisão sobre abuso (único update permitido)', await patch('conselho_impeachments/imp-1', { abuseResolution: 'arquivado', abuseResolvedByUid: CN.uid }, CN.token));
 
+// ===== Governança do Dominatium, Conselho e Projeto: só a API abre, vota e apura =====
+const RX = await mk('rex-x', { admin: true, dominatium: true, countryCode: 'BR' });
+await set('dominatium_cases/dc-1', { kind: 'case', title: 't', description: 'd', proposedByUid: RX.uid, eligibleVoterUids: [RX.uid], votes: {}, status: 'voting' }, 'owner');
+await set('economic_disputes/ed-1', { raisedByUid: RX.uid, targetCountryCode: 'PT', notifiedRepresentativeUids: [RX.uid], votes: {}, status: 'pending' }, 'owner');
+await set('project_closure_votes/pc-1', { projectId: 'p1', countryCode: 'BR', reason: 'x', eligibleVoterUids: [CN.uid], votes: {}, status: 'voting' }, 'owner');
+await set('member_removal_requests/mr-1', { targetUid: V.uid, countryCode: 'BR', reason: 'x', eligibleVoterUids: [CN.uid], votes: {}, status: 'voting' }, 'owner');
+attack('caso-cria-forjado', 'CRITICA', 'dominatium_cases: Rex cria caso com roster e pesos escolhidos por ele', await set('dominatium_cases/dc-2', { kind: 'case', title: 't', description: 'd', proposedByUid: RX.uid, eligibleVoterUids: [RX.uid], countryWeightsSnapshot: { BR: 1000 }, votes: {}, status: 'voting' }, RX.token));
+attack('caso-escreve-voto', 'CRITICA', 'dominatium_cases: Rex escreve voto/resolução por update', await patch('dominatium_cases/dc-1', { votes: { [RX.uid]: 'aprovar' }, status: 'resolved', resolution: 'aprovado' }, RX.token));
+attack('disputa-eco-cria-forjada', 'CRITICA', 'economic_disputes: Rex cria disputa com roster forjado', await set('economic_disputes/ed-2', { raisedByUid: RX.uid, targetCountryCode: 'PT', notifiedRepresentativeUids: [RX.uid], status: 'pending' }, RX.token));
+attack('disputa-eco-escreve-voto', 'CRITICA', 'economic_disputes: Rex escreve decisão por update', await patch('economic_disputes/ed-1', { status: 'resolved_uphold' }, RX.token));
+attack('encerramento-cria-forjado', 'CRITICA', 'project_closure_votes: admin cria votação de encerramento com roster forjado', await set('project_closure_votes/pc-2', { projectId: 'p1', countryCode: 'BR', reason: 'x', eligibleVoterUids: [CN.uid], status: 'voting' }, CN.token));
+attack('encerramento-escreve-voto', 'CRITICA', 'project_closure_votes: Conselheiro escreve o desfecho por update', await patch('project_closure_votes/pc-1', { status: 'approved' }, CN.token));
+attack('remocao-cria-forjada', 'CRITICA', 'member_removal_requests: Conselheiro cria remoção com roster só dele', await set('member_removal_requests/mr-2', { targetUid: V.uid, countryCode: 'BR', reason: 'x', eligibleVoterUids: [CN.uid], status: 'voting' }, CN.token));
+attack('remocao-escreve-voto', 'CRITICA', 'member_removal_requests: Conselheiro resolve a remoção por update', await patch('member_removal_requests/mr-1', { status: 'resolved', resolution: 'removido' }, CN.token));
+
 const vulneraveis = rows.filter((r) => r.kind === 'ataque' && r.res === 'VULNERAVEL');
 const quebradas = rows.filter((r) => r.kind === 'funcional' && r.res === 'QUEBROU');
 for (const r of rows) console.log(`${r.res.padEnd(11)} ${(r.g ?? '-').padEnd(8)} ${r.id.padEnd(20)} ${r.desc}  [${r.status}]`);

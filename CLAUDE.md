@@ -92,6 +92,14 @@ Regra em `docs/TRIBUNO.md` ("Processo de destituição", "Renúncia"). Em `/cons
 
 Abrir, votar e apurar passam pela `TYTO.club-API` (`/api/conselho/impeachments` e `/exclusions`, `src/services/councilApi.ts`); `conselho_impeachments` e `conselho_exclusion_votes` não aceitam escrita do cliente em `firestore.rules` (exceção: a decisão do Rex sobre abuso, `abuseResolution*`). A API monta o roster, relê cargos, só abre exclusão com Conselheiros acima dos assentos e aplica a remoção (`conselheiro/admin/dominatium=false`, mandatos encerrados). O app Android vota pelas mesmas rotas. Regressão: `verificar-controle-acesso.mjs`.
 
+### Votações de governança: só pela API
+
+Abrir, votar e apurar o caso do Dominatium (`dominatiumCaseService.ts`), a contestação econômica (`economicDisputeService.ts`),
+o encerramento de Projeto (`projectClosureService.ts`) e a remoção de conta (`memberRemovalService.ts`) são chamadas à
+`TYTO.club-API` (`governanceApi.ts`, `councilApi.ts`); `firestore.rules` só deixa o cliente ler essas coleções (e
+`conselho_impeachments`/`conselho_exclusion_votes`, salvo a decisão do Rex sobre abuso). Votação nova entra na API primeiro, depois aqui, e a tentativa de
+forjá-la vira caso em `verificar-controle-acesso.mjs`. Ordem de deploy: API → site → `firestore.rules`.
+
 ### Leads (Mercúrio)
 
 `/leads` (`src/pages/Leads.tsx`, `src/services/leadsService.ts`) fala só com a `TYTO.club-API`, que repassa ao serviço Mercúrio. A página mostra contatos mascarados (revelar é uma ação registrada e limitada no backend) e perfis de busca agnósticos de setor (`alvo` + `filtros`); líder escolhe do catálogo, Conselheiro/admin define. O front não decide acesso: a API e o Firestore decidem. A lista mostra a cidade do lead (filtro por cidade) e o perfil novo já vem com os sinais da Receita marcados (`suggestedSignals`, peso sugerido pelo Mercúrio), para a nota separar os leads.

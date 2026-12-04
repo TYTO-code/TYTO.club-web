@@ -907,15 +907,8 @@ service cloud.firestore {
     // (`purgedAt`/`purgeStartedAt`/`purgedBy` só a API grava; `deleted_accounts` é só da API).
     match /member_removal_requests/{requestId} {
       allow read: if isAuthenticated();
-      allow create: if isAdmin() &&
-        request.resource.data.targetUid is string &&
-        request.resource.data.countryCode is string &&
-        request.resource.data.eligibleVoterUids is list &&
-        request.resource.data.reason is string &&
-        request.resource.data.reason.size() > 0 &&
-        request.resource.data.status == 'voting';
-      allow update: if isAdmin();
-      allow delete: if false;
+      // Proposta, voto e apuração só pela TYTO.club-API (`/api/conselho/member-removals`); `purgedAt` etc. também.
+      allow create, update, delete: if false;
     }
 
     // Relatório de Atividade do Conselho (`docs/ADMINISTRACAO_REINO.md` Art. 9º) — só agregados,
