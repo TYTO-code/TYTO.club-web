@@ -319,24 +319,12 @@ service cloud.firestore {
     // Ledger da CMT — registro imutável usado por `project_sales` (e por
     // `dux_mentorias`/pagamento de mentoria) pra creditar Dracmas de forma
     // auditável. Só admin grava; leitura aberta (transparência).
-    // Um Tribuno pode escrever uma entrada TRANSFER saindo do próprio orçamento de
-    // Polis (Art. 3º — gasto exclusivo, sem aprovação do Conselho) desde que o
-    // destino seja o sentinela de missão, nunca uma carteira pessoal.
-    function isTribunoSpendingOwnPolisLedgerEntry() {
-      return isAuthenticated() &&
-        request.resource.data.type == 'TRANSFER' &&
-        request.resource.data.origin.matches('^POLIS:.*') &&
-        get(/databases/$(database)/documents/polis/$(request.resource.data.origin.split(':')[1])).data.tribunoUid == request.auth.uid &&
-        request.resource.data.destination.matches('^MISSION:.*') &&
-        request.resource.data.authorizedBy == request.auth.uid;
-    }
-
-    // O GRANT do Investimento Local (POLIS → líder) é gravado só pela API, junto com o débito do
-    // orçamento e o crédito (achado A1 da bateria de invasão).
+    // A missão local do Tribuno (POLIS → MISSION) e o Investimento Local são gravados só pela API, junto
+    // com o débito do orçamento: nenhuma entrada de Ledger vem de um Tribuno pelo navegador.
 
     match /ledger/{transactionId} {
       allow read: if isAuthenticated();
-      allow create: if (isAdmin() || isTribunoSpendingOwnPolisLedgerEntry()) &&
+      allow create: if isAdmin() &&
         request.resource.data.type in ['MINT', 'BURN', 'TRANSFER', 'REWARD', 'TAX', 'REFUND', 'GRANT'] &&
         request.resource.data.origin is string &&
         request.resource.data.destination is string &&
@@ -701,42 +689,19 @@ service cloud.firestore {
         (isAdmin() || getProjectRole(getProjectData(resource.data.projectId)) == 'leader');
     }
 
-    // Orçamento da Polis (`docs/ADMINISTRACAO_POLIS.md` Art. 1º) — saldo/reservado em
-    // Dracmas, alimentado por transferência do Pote Nacional do país na aprovação de
-    // `polis_budget_requests` abaixo. Leitura aberta (transparência); escrita só via
-    // transação de admin (mesmo padrão de `national_pots`, sem representante próprio).
+    // Orçamento da Polis (`docs/ADMINISTRACAO_POLIS.md` Art. 1º) — saldo/reservado em Dracmas, alimentado por
+    // transferência do Pote Nacional na aprovação de `polis_budget_requests` e debitado pela missão local e
+    // pelo Investimento Local do Tribuno. Tudo pela TYTO.club-API (Ledger na mesma transação): o cliente só lê.
     match /polis_pots/{polisId} {
       allow read: if isAuthenticated();
-      // O Tribuno pode debitar (nunca aumentar) o próprio orçamento pra pagar
-      // uma missão/evento local (Art. 3º) — aumentar exige aprovação do
-      // Conselho, sempre via admin (`polis_budget_requests` acima).
-      allow write: if isAdmin() ||
-        (isAuthenticated() &&
-         get(/databases/$(database)/documents/polis/$(polisId)).data.tribunoUid == request.auth.uid &&
-         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['balance', 'updatedAt']) &&
-         request.resource.data.balance < resource.data.balance);
+      allow write: if false;
     }
 
-    // Missão/evento local pago pelo orçamento da Polis — poder exclusivo do
-    // Tribuno, sem aprovação do Conselho (Art. 3º).
+    // Missão/evento local pago pelo orçamento da Polis — poder exclusivo do Tribuno, sem aprovação do
+    // Conselho (Art. 3º). Nasce em `POST /api/polis/:polisId/missions`; o cliente só lê.
     match /polis_missions/{missionRecordId} {
       allow read: if isAuthenticated();
-      allow create: if isAuthenticated() &&
-        request.resource.data.tribunoUid == request.auth.uid &&
-        (isAdmin() ||
-         get(/databases/$(database)/documents/polis/$(request.resource.data.polisId)).data.tribunoUid == request.auth.uid) &&
-        request.resource.data.polisId is string &&
-        request.resource.data.title is string &&
-        request.resource.data.title.size() > 0 &&
-        request.resource.data.rewardDracmas is number &&
-        request.resource.data.rewardDracmas > 0;
-      // Só o patch best-effort do `missionId` real (criado no backend externo,
-      // ver `polisMissionService.ts`) depois da criação.
-      allow update: if isAdmin() ||
-        (isAuthenticated() &&
-         resource.data.tribunoUid == request.auth.uid &&
-         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['missionId']));
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
 
     // Solicitação do Tribuno de aumento do orçamento da própria Polis — o próprio
