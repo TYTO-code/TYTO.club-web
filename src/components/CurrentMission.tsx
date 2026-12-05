@@ -6,7 +6,7 @@ const CurrentMission = ({ mission }: { mission: any }) => {
       {/* Border Glow Effect */}
       <div className="absolute -inset-0.5 bg-gradient-to-b from-orange-500 to-transparent rounded-lg blur opacity-20 group-hover:opacity-40 transition duration-1000"></div>
       
-      <div className="relative bg-[#0a0f1a] border border-orange-500/30 rounded-lg overflow-hidden">
+      <div className="relative bg-slate-950 border border-orange-500/30 rounded-lg overflow-hidden">
         <div className="bg-gradient-to-r from-transparent via-orange-500/10 to-transparent p-2 border-b border-orange-500/20 text-center">
           <h2 className="text-orange-500 font-bold uppercase tracking-widest text-sm">Missão Atual</h2>
         </div>

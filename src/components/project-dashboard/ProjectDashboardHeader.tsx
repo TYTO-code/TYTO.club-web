@@ -46,7 +46,7 @@ export default function ProjectDashboardHeader({
           <button
             data-tutorial="project-select"
             onClick={() => setIsProjectDropdownOpen(!isProjectDropdownOpen)}
-            className="hud-corners-amber flex items-center gap-3 px-4 py-2 bg-tyto-panel border border-amber-500/15 hover:border-amber-500/40 hover:bg-[#1a1a1d] transition-all group"
+            className="hud-corners-amber flex items-center gap-3 px-4 py-2 bg-tyto-panel border border-amber-500/15 hover:border-amber-500/40 hover:bg-tyto-elevated transition-all group"
           >
             <div>
               <h1
@@ -73,7 +73,7 @@ export default function ProjectDashboardHeader({
                     className={`w-full text-left px-4 py-3 rounded-lg transition-all ${
                       selectedProjectId === project.id
                         ? 'bg-amber-500/10 border border-amber-500/30 text-amber-400'
-                        : 'hover:bg-[#1a1a1d] border border-transparent hover:border-white/10'
+                        : 'hover:bg-tyto-elevated border border-transparent hover:border-white/10'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">

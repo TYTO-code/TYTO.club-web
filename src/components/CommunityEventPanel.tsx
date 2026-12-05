@@ -127,7 +127,7 @@ export default function CommunityEventPanel({ scope, currentUid, currentName, co
         <p className="text-sm text-slate-500 font-mono">Nenhum tipo de evento registrado ainda.</p>
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-2 mb-5">
-          <select value={type} onChange={(e) => setType(e.target.value)} disabled={busy} className="bg-black/50 border border-white/10 rounded-lg text-sm text-slate-200 h-10 px-3 outline-none cursor-pointer disabled:opacity-50">
+          <select value={type} onChange={(e) => setType(e.target.value)} disabled={busy} className="field-select">
             {EVENT_THEME_REGISTRY.map((def) => (
               <option key={def.key} value={def.key}>{def.label}</option>
             ))}

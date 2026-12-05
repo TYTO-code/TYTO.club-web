@@ -103,7 +103,7 @@ export default function VoteMandatePanel({ countryCode, currentUid, currentName,
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-2 mb-5">
-        <select value={targetCaseId} onChange={(e) => setTargetCaseId(e.target.value)} disabled={busy} className="bg-black/50 border border-white/10 rounded-lg text-sm text-slate-200 h-10 px-3 outline-none cursor-pointer disabled:opacity-50">
+        <select value={targetCaseId} onChange={(e) => setTargetCaseId(e.target.value)} disabled={busy} className="field-select">
           <option value="">Instrução geral (sem votação específica)</option>
           {openCases.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
         </select>

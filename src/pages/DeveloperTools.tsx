@@ -139,7 +139,7 @@ export default function DeveloperTools() {
 
   return (
     <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-violet-500/30">
-      <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20" />
+      <div className="bg-grid-fade" />
 
       <Navbars />
 

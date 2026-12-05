@@ -320,7 +320,7 @@ export default function ProjectDashboardTabs({
                     value={clientForm.name}
                     onChange={handleClientFormChange}
                     placeholder="Ex.: Nova Saúde"
-                    className="w-full rounded-lg bg-tyto-panel border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
+                    className="field-amber"
                     required
                   />
                 </div>
@@ -331,7 +331,7 @@ export default function ProjectDashboardTabs({
                     name="size"
                     value={clientForm.size}
                     onChange={handleClientFormChange}
-                    className="w-full rounded-lg bg-tyto-panel border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
+                    className="field-amber"
                   >
                     <option value="SMB">SMB</option>
                     <option value="Médio">Médio</option>
@@ -349,7 +349,7 @@ export default function ProjectDashboardTabs({
                   onChange={handleClientFormChange}
                   placeholder={t.projectDashboard.projectDescriptionPlaceholder}
                   rows={4}
-                  className="w-full rounded-lg bg-tyto-panel border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
+                  className="field-amber"
                   required
                 />
               </div>
@@ -362,7 +362,7 @@ export default function ProjectDashboardTabs({
                     value={clientForm.segment}
                     onChange={handleClientFormChange}
                     placeholder="Ex.: Saúde"
-                    className="w-full rounded-lg bg-tyto-panel border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
+                    className="field-amber"
                   />
                 </div>
 
@@ -375,7 +375,7 @@ export default function ProjectDashboardTabs({
                     value={clientForm.budget}
                     onChange={handleClientFormChange}
                     placeholder="Ex.: 15000"
-                    className="w-full rounded-lg bg-tyto-panel border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40"
+                    className="field-amber"
                     required
                   />
                 </div>
@@ -492,7 +492,7 @@ export default function ProjectDashboardTabs({
                           type="checkbox"
                           checked={task.done}
                           readOnly
-                          className="mt-0.5 rounded border-white/10 bg-[#1a1a1d] text-amber-500 focus:ring-0 focus:ring-offset-0 cursor-not-allowed"
+                          className="mt-0.5 rounded border-white/10 bg-tyto-elevated text-amber-500 focus:ring-0 focus:ring-offset-0 cursor-not-allowed"
                         />
                         <div className="flex-1 min-w-0">
                           <p className={`text-xs ${task.done ? 'line-through text-slate-500' : 'text-slate-200'}`}>{task.text}</p>

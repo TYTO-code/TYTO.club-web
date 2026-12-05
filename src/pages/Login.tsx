@@ -287,7 +287,7 @@ export default function Login() {
                       type="button"
                       onClick={() => setIsResettingPassword(true)}
                       disabled={isLoading}
-                      className="text-[11px] text-slate-500 hover:text-purple-400 transition-colors disabled:opacity-50"
+                      className="clip-cut-corner text-[11px] text-slate-500 hover:text-purple-400 transition-colors disabled:opacity-50"
                     >
                       {t.login.forgotPassword || 'Esqueci minha senha'}
                     </button>
@@ -298,7 +298,6 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px))" }}
                   className="w-full h-12 bg-tyto-violet hover:bg-tyto-violet-hover text-white font-black uppercase tracking-widest transition-colors motion-reduce:transition-none flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0B429]"
                 >
                   {isLoading ? (

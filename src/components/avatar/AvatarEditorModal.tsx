@@ -139,7 +139,7 @@ export default function AvatarEditorModal({ onClose, name }: AvatarEditorModalPr
   return createPortal(
     <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" onClick={onClose}>
       <div
-        className="w-full max-w-4xl bg-[#05000d] border border-white/10 rounded-2xl p-5 sm:p-6 relative"
+        className="w-full max-w-4xl bg-slate-950 border border-white/10 rounded-2xl p-5 sm:p-6 relative"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex justify-between items-center mb-5">

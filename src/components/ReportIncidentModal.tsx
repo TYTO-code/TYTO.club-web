@@ -74,7 +74,7 @@ export default function ReportIncidentModal({ isOpen, onClose, countryCode, curr
         </p>
 
         <div className="flex flex-col gap-3">
-          <select value={kind} onChange={(e) => setKind(e.target.value as GuardaRequestKind)} disabled={busy} className="bg-black/50 border border-white/10 rounded-lg text-sm text-slate-200 h-10 px-3 outline-none cursor-pointer disabled:opacity-50">
+          <select value={kind} onChange={(e) => setKind(e.target.value as GuardaRequestKind)} disabled={busy} className="field-select">
             <option value="incidente_ativo">Incidente ativo (contenção imediata)</option>
             <option value="solicitacao_padrao">Solicitação padrão (exige aprovação)</option>
           </select>

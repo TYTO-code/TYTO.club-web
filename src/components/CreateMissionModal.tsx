@@ -417,7 +417,7 @@ export default function CreateMissionModal({
                   setSubcategory('');
                 }}
                 disabled={submitting}
-                className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50"
+                className="field-cyan"
               >
                 {MISSION_CATEGORIES_LIST.map(
                   (option) => (
@@ -441,7 +441,7 @@ export default function CreateMissionModal({
                     )
                   }
                   disabled={submitting}
-                  className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50"
+                  className="field-cyan"
                 >
                   <option value="">
                     Subcategoria (opcional)
@@ -477,7 +477,7 @@ export default function CreateMissionModal({
                   )
                 }
                 disabled={submitting}
-                className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50"
+                className="field-cyan"
               >
                 {CLAN_TIERS.map((tier) => (
                   <option key={tier.label} value={tier.label}>
@@ -616,7 +616,7 @@ export default function CreateMissionModal({
                   )
                 }
                 disabled={submitting}
-                className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50"
+                className="field-cyan"
               />
             </div>
             )}

@@ -73,7 +73,7 @@ export default function ProjectDashboardSidebar({ activeTab, onTabChange, userNa
       <div className="p-4 bg-tyto-panel/40 relative">
         <div className="hud-divider absolute top-0 left-0 right-0" />
         <div className="flex items-center gap-3">
-          <div className="hud-corners-amber w-9 h-9 bg-[#1a1a1d] border border-amber-500/30 overflow-hidden flex items-center justify-center text-xs font-bold font-mono text-amber-400">
+          <div className="hud-corners-amber w-9 h-9 bg-tyto-elevated border border-amber-500/30 overflow-hidden flex items-center justify-center text-xs font-bold font-mono text-amber-400">
             {(userName ?? '?').trim().slice(0, 2).toUpperCase()}
           </div>
           <div className="flex-1 min-w-0">

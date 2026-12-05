@@ -230,7 +230,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
 
   return (
     <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-emerald-500/30">
-      <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20" />
+      <div className="bg-grid-fade" />
 
       <Navbars />
 
@@ -520,7 +520,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                         {operationalRoles.map((entry) => (
                           <span
                             key={entry.uid}
-                            className="flex items-center gap-2 text-xs font-bold text-slate-200 bg-slate-800/60 px-3 py-1.5 rounded-full border border-white/10"
+                            className="chip-slate"
                           >
                             {entry.name}
                             <span className="text-emerald-400 font-normal">{entry.role}</span>
