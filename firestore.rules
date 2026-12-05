@@ -415,16 +415,12 @@ service cloud.firestore {
       return ['Comandante', 'Comandante de Linha', 'Dom', 'Elite', 'Lorde', 'Barão', 'Senhor da Guerra', 'Suserano', 'Monarca', 'Kyrios', 'Dominador', 'Invictus', 'Dominus', 'Renovek', 'Omni'];
     }
 
-    // Pote Nacional — tesouro em Dracmas de cada país, alimentado pelo MINT
-    // da CMT (ver `national_pots.balance` em `nationalPotService.ts`) e
-    // debitado pelo backend externo ao financiar missões nacionais. Leitura
-    // aberta (transparência). Escrita: admin (MINT da CMT, auditado via
-    // `ledger` acima na mesma transação) ou o Representante/Dominatium do
-    // próprio país (reserva/aprovação/veto de `national_mint_requests`
-    // abaixo).
+    // Pote Nacional — tesouro em Dracmas de cada país. Leitura aberta (transparência), escrita só pela TYTO.club-API.
     match /national_pots/{countryCode} {
       allow read: if isAuthenticated();
-      allow write: if isAdmin() || isDominatiumFor(countryCode);
+      // Todo movimento do Pote (emissão da CMT, missão, empréstimo, investimento, custo da Guarda, doação, taxa)
+      // passa pela TYTO.club-API com o Ledger na mesma transação: o cliente só lê.
+      allow write: if false;
     }
 
     // Solicitações de Mint Nacional (missão ou compra do Marketplace paga pelo Pote). Propor, aprovar e
@@ -915,7 +911,8 @@ service cloud.firestore {
         request.resource.data.kind in ['incidente_ativo', 'solicitacao_padrao'] &&
         request.resource.data.scope is string && request.resource.data.scope.size() > 0 &&
         request.resource.data.status in ['pending_approval', 'in_progress'];
-      allow update: if isAdmin();
+      // Aprovar ou negar (admin); o resultado, com o custo em Dracmas (BURN do Pote), é `POST /api/guarda/requests/:id/resolve`.
+      allow update: if isAdmin() && request.resource.data.status in ['in_progress', 'denied'];
       allow delete: if false;
     }
 

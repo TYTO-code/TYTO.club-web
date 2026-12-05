@@ -1,8 +1,7 @@
-import { doc, getDoc, increment, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { db, auth } from './firebase';
 import { API_URL } from './api';
-import { readLedgerMeta, writeLedgerEntry } from './ledgerService';
-import { SYSTEM_MINT, potAccountId } from '../types/ledger';
+import { governancePost } from './governanceApi';
 import type { NationalPot } from '../types/nationalPot';
 
 export async function getNationalPot(countryCode: string): Promise<NationalPot> {
@@ -16,38 +15,17 @@ export async function getNationalPot(countryCode: string): Promise<NationalPot> 
 }
 
 /**
- * MINT aprovado por admin/CMT — hoje, um stand-in para "aprovação do
- * Representante do País no Dominatium" (Art. II), já que o motor de voto do
- * Dominatium ainda não existe (ver docs/CARTA_INSTITUCIONAL.md). Cria
- * Dracmas novos direto no tesouro do país, nunca deduzindo de ninguém —
- * por isso a origem é o sentinela SYSTEM:MINT, não um uid.
+ * Emissão (MINT) no Pote Nacional pela TYTO.club-API (`POST /api/national-pots/:cc/mint`): só admin ativo (relido
+ * no servidor), com justificativa; o Dracma nasce do sentinela SYSTEM:MINT e o Ledger é gravado na mesma transação.
+ * `national_pots` não aceita mais escrita do cliente em `firestore.rules`.
  */
 export async function mintToNationalPot(
   countryCode: string,
   amount: number,
   reason: string,
-  authorizedBy: string
+  _authorizedBy?: string
 ): Promise<void> {
-  const potRef = doc(db, 'national_pots', countryCode);
-
-  await runTransaction(db, async (transaction) => {
-    const ledgerMeta = await readLedgerMeta(transaction);
-
-    writeLedgerEntry(transaction, ledgerMeta, {
-      type: 'MINT',
-      origin: SYSTEM_MINT,
-      destination: potAccountId(countryCode),
-      amount,
-      reason,
-      authorizedBy,
-    });
-
-    transaction.set(
-      potRef,
-      { countryCode, balance: increment(amount), updatedAt: serverTimestamp() },
-      { merge: true }
-    );
-  });
+  await governancePost(`/api/national-pots/${encodeURIComponent(countryCode)}/mint`, { amount, reason });
 }
 
 export interface CreateNationalMissionInput {

@@ -223,6 +223,14 @@ attack('invest-admin-aprova', 'CRITICA', 'project_investments: admin marca o ped
 attack('invest-rex-edita-valor', 'CRITICA', 'project_investments: Rex troca o valor de um pedido pendente', await patch('project_investments/pi-1', { amount: 999999 }, RX.token));
 legit('invest-leitura', 'project_investments: membro logado ainda lê (transparência)', (await get('project_investments/pi-1', V.token)).status);
 
+// ===== Pote Nacional: só a API move o saldo (emissão, custo da Guarda) =====
+await set('national_pots/BR', { countryCode: 'BR', balance: 100, reserved: 0 }, 'owner');
+await set('guarda_requests/gr-1', { kind: 'incidente_ativo', countryCode: 'BR', requestedByUid: V.uid, scope: 'x', status: 'in_progress' }, 'owner');
+attack('pote-admin-emite', 'CRITICA', 'national_pots: admin sobe o saldo do Pote direto (emissão sem Ledger)', await patch('national_pots/BR', { balance: 99999999 }, M.token));
+attack('pote-rex-emite', 'CRITICA', 'national_pots: Rex sobe o saldo do Pote do próprio reino direto', await patch('national_pots/BR', { balance: 99999999 }, RX.token));
+attack('guarda-admin-resolve', 'CRITICA', 'guarda_requests: admin marca resolvido com custo por update (sem BURN no Ledger)', await patch('guarda_requests/gr-1', { status: 'resolved', costDracmas: 5 }, M.token));
+legit('pote-leitura', 'national_pots: membro logado ainda lê o saldo (transparência)', (await get('national_pots/BR', V.token)).status);
+
 const vulneraveis = rows.filter((r) => r.kind === 'ataque' && r.res === 'VULNERAVEL');
 const quebradas = rows.filter((r) => r.kind === 'funcional' && r.res === 'QUEBROU');
 for (const r of rows) console.log(`${r.res.padEnd(11)} ${(r.g ?? '-').padEnd(8)} ${r.id.padEnd(20)} ${r.desc}  [${r.status}]`);

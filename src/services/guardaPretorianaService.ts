@@ -1,9 +1,7 @@
-import { formatDracmas } from '../utils/dracmas';
-import { addDoc, collection, doc, getDoc, getDocs, increment, query, runTransaction, serverTimestamp, updateDoc, where } from 'firebase/firestore';
+import { addDoc, collection, doc, getDoc, getDocs, query, serverTimestamp, updateDoc, where } from 'firebase/firestore';
 import { db } from './firebase';
+import { governancePost } from './governanceApi';
 import { createNotificationsForUsers } from './notificationService';
-import { readLedgerMeta, writeLedgerEntry } from './ledgerService';
-import { potAccountId, SYSTEM_BURN } from '../types/ledger';
 import type { GuardaMember, GuardaRequest, GuardaRequestKind } from '../types/guardaPretoriana';
 
 // ---------- Composição (Art. 2º) ----------
@@ -102,53 +100,11 @@ export async function denyGuardaRequest(requestId: string, adminUid: string, rea
  * Dracmas, ele é debitado de fato do Pote Régio: o valor é destruído (BURN), não transferido a
  * ninguém — é o custo da operação, não um pagamento a um destinatário.
  */
-export async function resolveGuardaRequest(requestId: string, resolvedByUid: string, actionsTaken: string, result: string, costDracmas?: number): Promise<void> {
-  const ref = doc(db, 'guarda_requests', requestId);
-
-  if (costDracmas && costDracmas > 0) {
-    if (!Number.isInteger(costDracmas)) throw new Error('O custo em Dracmas deve ser um inteiro.');
-
-    await runTransaction(db, async (transaction) => {
-      const snap = await transaction.get(ref);
-      if (!snap.exists()) throw new Error('Pedido não encontrado.');
-      const request = snap.data() as GuardaRequest;
-      if (request.status !== 'in_progress') throw new Error('Este pedido não está em andamento.');
-
-      const potRef = doc(db, 'national_pots', request.countryCode);
-      const potSnap = await transaction.get(potRef);
-      const balance = (potSnap.data()?.balance as number | undefined) ?? 0;
-      const reserved = (potSnap.data()?.reserved as number | undefined) ?? 0;
-      if (balance - reserved < costDracmas) {
-        throw new Error(`Saldo disponível insuficiente no Pote Régio (disponível: ${formatDracmas(balance - reserved)}).`);
-      }
-
-      const ledgerMeta = await readLedgerMeta(transaction);
-      writeLedgerEntry(transaction, ledgerMeta, {
-        type: 'BURN',
-        origin: potAccountId(request.countryCode),
-        destination: SYSTEM_BURN,
-        amount: costDracmas,
-        reason: `Guarda Pretoriana — ${request.scope}`,
-        authorizedBy: resolvedByUid,
-        sourceRef: { type: 'guarda_pretoriana', id: requestId },
-      });
-      transaction.set(potRef, { balance: increment(-costDracmas) }, { merge: true });
-
-      transaction.update(ref, {
-        status: 'resolved',
-        actionsTaken: actionsTaken.trim(),
-        result: result.trim(),
-        resolvedAt: serverTimestamp(),
-        costDracmas,
-      });
-    });
-    return;
-  }
-
-  await updateDoc(ref, {
-    status: 'resolved',
+export async function resolveGuardaRequest(requestId: string, _resolvedByUid: string | undefined, actionsTaken: string, result: string, costDracmas?: number): Promise<void> {
+  if (costDracmas && costDracmas > 0 && !Number.isInteger(costDracmas)) throw new Error('O custo em Dracmas deve ser um inteiro.');
+  await governancePost(`/api/guarda/requests/${encodeURIComponent(requestId)}/resolve`, {
     actionsTaken: actionsTaken.trim(),
     result: result.trim(),
-    resolvedAt: serverTimestamp(),
+    ...(costDracmas && costDracmas > 0 ? { costDracmas } : {}),
   });
 }
