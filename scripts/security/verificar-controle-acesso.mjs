@@ -209,6 +209,13 @@ attack('emprestimo-admin-quita','CRITICA','national_loans: admin marca o emprés
 attack('emprestimo-tomador-quita', 'CRITICA', 'national_loans: tomador marca o próprio empréstimo como quitado', await patch('national_loans/nl-2', { status: 'repaid' }, V.token));
 legit('emprestimo-leitura', 'national_loans: membro logado ainda lê (transparência)', (await get('national_loans/nl-1', V.token)).status);
 
+// ===== Missão local do Tribuno: só a API debita o orçamento, grava o Ledger e cria a missão =====
+await set('polis_pots/p1', { balance: 1000, reserved: 0 }, 'owner');
+attack('polis-missao-cria-registro', 'CRITICA', 'polis_missions: Tribuno grava o registro de missão local direto', await set('polis_missions/pm-x', { polisId: 'p1', tribunoUid: T.uid, title: 'x', rewardDracmas: 999999 }, T.token));
+attack('polis-pote-tribuno-debita', 'CRITICA', 'polis_pots: Tribuno derruba o saldo do próprio orçamento pelo navegador', await patch('polis_pots/p1', { balance: 1 }, T.token));
+attack('polis-ledger-tribuno', 'CRITICA', 'ledger: Tribuno grava TRANSFER POLIS → MISSION (lastro forjado)', await set('ledger/forjado-1', { type: 'TRANSFER', origin: 'POLIS:p1', destination: 'MISSION:qualquer', amount: 999999, reason: 'x', authorizedBy: T.uid }, T.token));
+legit('polis-pote-leitura', 'polis_pots: membro logado ainda lê o orçamento (transparência)', (await get('polis_pots/p1', V.token)).status);
+
 const vulneraveis = rows.filter((r) => r.kind === 'ataque' && r.res === 'VULNERAVEL');
 const quebradas = rows.filter((r) => r.kind === 'funcional' && r.res === 'QUEBROU');
 for (const r of rows) console.log(`${r.res.padEnd(11)} ${(r.g ?? '-').padEnd(8)} ${r.id.padEnd(20)} ${r.desc}  [${r.status}]`);
