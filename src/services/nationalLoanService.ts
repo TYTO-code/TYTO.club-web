@@ -1,22 +1,16 @@
-import { formatDracmas } from '../utils/dracmas';
 import {
   collection,
   doc,
   getDoc,
   getDocs,
-  increment,
   query,
-  runTransaction,
   serverTimestamp,
   updateDoc,
   where,
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { governancePost } from './governanceApi';
-import { createNotificationsForUsers } from './notificationService';
-import { readLedgerMeta, writeLedgerEntry } from './ledgerService';
-import { potAccountId } from '../types/ledger';
-import { LOAN_DEFAULT_SUSPENSION_REASON, type NationalLoan } from '../types/nationalLoan';
+import type { NationalLoan } from '../types/nationalLoan';
 
 /** Já existe um Crédito de Proteção pendente ou ativo pra este membro? Evita empilhar pedidos duplicados. */
 export async function hasOpenProtectionCredit(borrowerUid: string): Promise<boolean> {
@@ -102,102 +96,10 @@ export async function requestRepayment(loanId: string): Promise<void> {
 }
 
 /**
- * Liquida o empréstimo — sempre admin (mesma restrição de `national_pots`).
- * O principal volta ao Pote e os juros ficam como ganho líquido: o total
- * (principal+juros) sai do tomador e entra inteiro no Pote na mesma
- * transação. Também aceita `defaulted` (vencido sem saldo) — a cobrança
- * automática na Data Acordada roda no backend, ver
- * docs/BACKEND_REQUEST_LOAN_AUTOCOLLECT.md.
+ * Quitação pela TYTO.club-API (`/api/national-loans/:id/repay`, só admin): o tomador paga o total ao Pote pelo
+ * Ledger e uma suspensão por inadimplência acaba ao quitar o último empréstimo inadimplente. Tudo no servidor.
  */
-export async function repayLoan(loanId: string, executorUid: string): Promise<LoanDecisionResult> {
-  const loanRef = doc(db, 'national_loans', loanId);
-  const loanPreview = await getDoc(loanRef);
-  const borrowerUidPreview = loanPreview.data()?.borrowerUid as string | undefined;
-
-  // O SDK web não lê queries dentro de transação — os outros empréstimos
-  // inadimplentes do tomador são lidos antes, só pra decidir a reativação.
-  const otherDefaultedLoanIds = borrowerUidPreview
-    ? (
-        await getDocs(
-          query(
-            collection(db, 'national_loans'),
-            where('borrowerUid', '==', borrowerUidPreview),
-            where('status', '==', 'defaulted')
-          )
-        )
-      ).docs
-        .map((d) => d.id)
-        .filter((id) => id !== loanId)
-    : [];
-
-  const result = await runTransaction(db, async (transaction) => {
-    const loanSnap = await transaction.get(loanRef);
-    if (!loanSnap.exists()) throw new Error('Empréstimo não encontrado.');
-
-    const loan = { id: loanSnap.id, ...(loanSnap.data() as Omit<NationalLoan, 'id'>) };
-    if (loan.status !== 'active' && loan.status !== 'defaulted') {
-      throw new Error('Este empréstimo não está ativo.');
-    }
-
-    const borrowerRef = doc(db, 'users', loan.borrowerUid);
-    const borrowerSnap = await transaction.get(borrowerRef);
-    const borrowerBalance = (borrowerSnap.data()?.dracmas as number | undefined) ?? 0;
-
-    if (borrowerBalance < loan.totalDue) {
-      throw new Error(
-        `Saldo insuficiente do tomador para quitar (saldo: ${formatDracmas(borrowerBalance)}, devido: ${formatDracmas(loan.totalDue)}).`
-      );
-    }
-
-    const ledgerMeta = await readLedgerMeta(transaction);
-    writeLedgerEntry(transaction, ledgerMeta, {
-      type: 'TRANSFER',
-      origin: loan.borrowerUid,
-      destination: potAccountId(loan.countryCode),
-      amount: loan.totalDue,
-      reason: `Repagamento do empréstimo: ${loan.justification}`,
-      authorizedBy: executorUid,
-      sourceRef: { type: 'loan', id: loanId },
-    });
-
-    // Suspensão por inadimplência (backend, `suspendedReason: 'loan_default'`)
-    // termina ao quitar o último empréstimo inadimplente; outras suspensões ficam.
-    const borrowerData = borrowerSnap.data();
-    const reactivate =
-      borrowerData?.suspended === true &&
-      borrowerData?.suspendedReason === LOAN_DEFAULT_SUSPENSION_REASON &&
-      otherDefaultedLoanIds.length === 0;
-
-    transaction.update(borrowerRef, {
-      dracmas: increment(-loan.totalDue),
-      ...(reactivate
-        ? {
-            suspended: false,
-            suspendedAt: null,
-            suspendedReason: null,
-            reactivatedAt: new Date().toISOString(),
-            reactivatedBy: executorUid,
-          }
-        : {}),
-    });
-    transaction.set(doc(db, 'national_pots', loan.countryCode), { balance: increment(loan.totalDue) }, { merge: true });
-
-    const ledgerSequence = ledgerMeta.nextSequence;
-    transaction.update(loanRef, {
-      status: 'repaid',
-      repaidAt: serverTimestamp(),
-      repaidByUid: executorUid,
-      ledgerRepaymentTransactionId: `LDG-${String(ledgerSequence).padStart(9, '0')}`,
-    });
-
-    return { loan: { ...loan, status: 'repaid' as const } };
-  });
-
-  await createNotificationsForUsers([result.loan.borrowerUid], {
-    title: 'Empréstimo quitado',
-    message: `Seu empréstimo de ${formatDracmas(result.loan.principal)} foi quitado — ${formatDracmas(result.loan.totalDue)} devolvidos ao Pote Nacional.`,
-    type: 'success',
-  });
-
-  return result;
+export async function repayLoan(loanId: string, _executorUid?: string): Promise<LoanDecisionResult> {
+  await governancePost(`/api/national-loans/${encodeURIComponent(loanId)}/repay`, {});
+  return { loan: await readLoan(loanId) };
 }
