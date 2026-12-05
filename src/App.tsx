@@ -242,8 +242,9 @@ const App = () => {
                 <Dashboard userData={userData} />
               )
             ) : (
-              // Quem chega sem conta vê primeiro o que é a TYTO (de lá, "Já sou membro" leva ao login).
-              <Navigate to="/sobre" replace />
+              // Quem chega sem conta vai ao login (decisão de 05/12/2026); /sobre fica no botão
+              // "O que é a TYTO?" do login e no SiteNav.
+              <Navigate to="/login" replace />
             )
           }
         />

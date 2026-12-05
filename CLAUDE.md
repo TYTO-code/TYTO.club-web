@@ -144,7 +144,7 @@ Página pública (sem login) com o catálogo dos produtos da TYTO, no visual das
 
 ### O que é a TYTO (`/sobre`)
 
-Página pública (sem login) que explica a TYTO para quem chega: missões, XP e patentes, Dracmas, projetos, Pólis/reinos e governo eleito, para quem é, o que não é e como entrar (`/candidatura`). Quem abre `/` sem conta cai aqui (antes ia direto ao `/login`, que agora tem o botão "O que é a TYTO?"); está também no `SiteNav`. Textos pt/en/es em `src/content/about.ts` (idioma do navegador), sem número cravado: quantidade e nomes das patentes vêm de `CLAN_TIERS` (`src/utils/about.ts`, testado).
+Página pública (sem login) que explica a TYTO para quem chega: missões, XP e patentes, Dracmas, projetos, Pólis/reinos e governo eleito, para quem é, o que não é e como entrar (`/candidatura`). Quem abre `/` sem conta vai ao `/login` (decisão de 05/12/2026; de 04/12 a 05/12 ia para cá), que tem o botão "O que é a TYTO?"; está também no `SiteNav`. Textos pt/en/es em `src/content/about.ts` (idioma do navegador), sem número cravado: quantidade e nomes das patentes vêm de `CLAN_TIERS` (`src/utils/about.ts`, testado).
 
 ### App mobile (`/app`)
 
