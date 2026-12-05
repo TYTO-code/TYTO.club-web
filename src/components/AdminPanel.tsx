@@ -817,7 +817,7 @@ export default function AdminPanel() {
                         {countryPolis.map((polis) => (
                           <span
                             key={polis.id}
-                            className="flex items-center gap-2 text-xs font-bold text-slate-200 bg-slate-800/60 px-3 py-1.5 rounded-full border border-white/10"
+                            className="chip-slate"
                           >
                             {polis.name}
                             <PolisLocation polis={polis} />
@@ -978,7 +978,7 @@ export default function AdminPanel() {
                             setVotingDisputeId(null);
                           }
                         }}
-                        className="flex-1 bg-rose-600 hover:bg-rose-500 disabled:opacity-50 py-2 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors"
+                        className="btn-danger-solid"
                       >
                         Concordo (reverter)
                       </button>

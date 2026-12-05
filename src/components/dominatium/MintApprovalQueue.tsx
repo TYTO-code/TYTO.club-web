@@ -148,7 +148,7 @@ export default function MintApprovalQueue({ countryCode, representativeUid, pot,
                         type="button"
                         disabled={decidingId === request.id}
                         onClick={() => void handleVeto(request.id)}
-                        className="flex-1 bg-rose-600 hover:bg-rose-500 disabled:opacity-50 py-2 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors"
+                        className="btn-danger-solid"
                       >
                         {decidingId === request.id ? <Loader2 className="w-3.5 h-3.5 animate-spin mx-auto" /> : 'Confirmar Veto'}
                       </button>
@@ -158,7 +158,7 @@ export default function MintApprovalQueue({ countryCode, representativeUid, pot,
                           setVetoingId(null);
                           setVetoReason('');
                         }}
-                        className="px-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-xs font-bold uppercase tracking-widest text-slate-300 transition-colors"
+                        className="btn-ghost"
                       >
                         Cancelar
                       </button>

@@ -76,11 +76,11 @@ export default function PolisConflictPanel({ countryCode, currentUid, currentNam
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-2 mb-5">
         <div className="grid grid-cols-2 gap-2">
-          <select value={polisAId} onChange={(e) => setPolisAId(e.target.value)} disabled={busy} className="bg-black/50 border border-white/10 rounded-lg text-sm text-slate-200 h-10 px-3 outline-none cursor-pointer disabled:opacity-50">
+          <select value={polisAId} onChange={(e) => setPolisAId(e.target.value)} disabled={busy} className="field-select">
             <option value="">Polis A...</option>
             {countryPolis.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
-          <select value={polisBId} onChange={(e) => setPolisBId(e.target.value)} disabled={busy} className="bg-black/50 border border-white/10 rounded-lg text-sm text-slate-200 h-10 px-3 outline-none cursor-pointer disabled:opacity-50">
+          <select value={polisBId} onChange={(e) => setPolisBId(e.target.value)} disabled={busy} className="field-select">
             <option value="">Polis B...</option>
             {countryPolis.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>

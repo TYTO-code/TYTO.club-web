@@ -55,7 +55,7 @@ export default function DisputeVotingQueue() {
                       setVotingDisputeId(null);
                     }
                   }}
-                  className="flex-1 bg-rose-600 hover:bg-rose-500 disabled:opacity-50 py-2 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors"
+                  className="btn-danger-solid"
                 >
                   Concordo (reverter)
                 </button>

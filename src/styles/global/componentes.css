@@ -1,0 +1,45 @@
+/* Classes reutilizáveis de componentes (antes repetidas como utilitários longos no className). */
+.bg-grid-fade {
+  @apply fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20;
+}
+
+.field-search {
+  @apply w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono;
+}
+
+.btn-danger-solid {
+  @apply flex-1 bg-rose-600 hover:bg-rose-500 disabled:opacity-50 py-2 rounded-lg font-bold uppercase tracking-widest text-white text-xs transition-colors;
+}
+
+.field-amber {
+  @apply w-full rounded-lg bg-tyto-panel border border-white/10 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/40;
+}
+
+.field-select {
+  @apply bg-black/50 border border-white/10 rounded-lg text-sm text-slate-200 h-10 px-3 outline-none cursor-pointer disabled:opacity-50;
+}
+
+.field-cyan {
+  @apply w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50;
+}
+
+.btn-mech-cyan {
+  @apply inline-flex shrink-0 whitespace-nowrap items-center gap-2 px-4 py-2 text-cyan-200 text-xs font-bold uppercase tracking-widest transition-all;
+}
+
+.nav-link-violet {
+  @apply flex items-center gap-3 text-slate-300 hover:text-tyto-violet-hover py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest;
+}
+
+.chip-slate {
+  @apply flex items-center gap-2 text-xs font-bold text-slate-200 bg-slate-800/60 px-3 py-1.5 rounded-full border border-white/10;
+}
+
+.link-muted-violet {
+  @apply flex items-center gap-2 text-slate-400 hover:text-tyto-violet-hover transition-colors text-xs font-bold uppercase tracking-widest;
+}
+
+.btn-ghost {
+  @apply px-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-xs font-bold uppercase tracking-widest text-slate-300 transition-colors;
+}
+

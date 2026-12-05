@@ -404,7 +404,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
                 placeholder="https://seu-site.com"
                 value={websiteUrl}
                 onChange={(e) => setWebsiteUrl(e.target.value)}
-                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+                className="field-search"
               />
             </div>
           </div>
@@ -440,7 +440,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
                 placeholder="ex: 123456789012345678"
                 value={discordId}
                 onChange={(e) => setDiscordId(e.target.value)}
-                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+                className="field-search"
               />
             </div>
             <p className="mt-1 text-[10px] text-slate-500 ml-0.5">Usado para vincular sua conta ao servidor do Discord.</p>
@@ -458,7 +458,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
                 placeholder="ex: +55 11 99999-8888"
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value)}
-                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+                className="field-search"
               />
             </div>
             <p className="mt-1 text-[10px] text-slate-500 ml-0.5">Opcional. Com DDI (ex: +55). Será usado para conectar sua conta ao bot no WhatsApp.</p>
@@ -474,7 +474,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
                 placeholder="ex: seu-usuario"
                 value={githubUrl}
                 onChange={(e) => setGithubUrl(e.target.value)}
-                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+                className="field-search"
               />
             </div>
           </div>
@@ -488,7 +488,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
                 placeholder="ex: in/seu-perfil"
                 value={linkedinUrl}
                 onChange={(e) => setLinkedinUrl(e.target.value)}
-                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+                className="field-search"
               />
             </div>
           </div>
@@ -510,7 +510,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
                       handleAddTech();
                     }
                   }}
-                  className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+                  className="field-search"
                 />
               </div>
               <button
@@ -572,7 +572,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
                 placeholder="Necessária para confirmar as alterações abaixo"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+                className="field-search"
               />
             </div>
           </div>
@@ -587,7 +587,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
                 placeholder="novo-email@exemplo.com"
                 value={newLoginEmail}
                 onChange={(e) => setNewLoginEmail(e.target.value)}
-                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+                className="field-search"
               />
             </div>
             <button
@@ -610,7 +610,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
                 placeholder="Mínimo de 6 caracteres"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+                className="field-search"
               />
             </div>
             <div className="relative flex items-center">
@@ -621,7 +621,7 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
                 placeholder="Confirme a nova senha"
                 value={confirmNewPassword}
                 onChange={(e) => setConfirmNewPassword(e.target.value)}
-                className="w-full bg-black/40 border border-white/5 focus:border-purple-500/50 rounded-lg pl-10 pr-3 py-2.5 text-sm text-white focus:outline-none transition-colors font-mono"
+                className="field-search"
               />
             </div>
             <button

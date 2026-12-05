@@ -70,7 +70,7 @@ export default function PolisManagementPanel({ countryCode, isAdmin = false, own
                   {countryPolis.map((polis) => (
                     <span
                       key={polis.id}
-                      className="flex items-center gap-2 text-xs font-bold text-slate-200 bg-slate-800/60 px-3 py-1.5 rounded-full border border-white/10"
+                      className="chip-slate"
                     >
                       {polis.name}
                       <PolisLocation polis={polis} />

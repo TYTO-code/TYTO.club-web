@@ -94,7 +94,7 @@ export default function Dashboard({ userData }: DashboardProps) {
 
   return (
     <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-tyto-violet/30">
-      <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20"></div>
+      <div className="bg-grid-fade"></div>
 
       <Navbars />
 

@@ -146,20 +146,20 @@ const Navbars = () => {
       
         
       <div className="hidden xl:flex items-center justify-center gap-4 min-[1800px]:gap-6 shrink-0 px-4">
-        <a href="/" className="flex items-center gap-2 text-slate-400 hover:text-tyto-violet-hover transition-colors text-xs font-bold uppercase tracking-widest">
+        <a href="/" className="link-muted-violet">
           <Home size={16} />
           <span className="sr-only min-[1800px]:not-sr-only">{t.nav.domus}</span>
         </a>
         {!isMerchant && (
           <>
             <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-              <a href="/members" className="flex items-center gap-2 text-slate-400 hover:text-tyto-violet-hover transition-colors text-xs font-bold uppercase tracking-widest">
+              <a href="/members" className="link-muted-violet">
                 <Users size={16} />
                 <span className="sr-only min-[1800px]:not-sr-only">{t.nav.members}</span>
               </a>
             </button>
             <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-              <a href="/missions" className="flex items-center gap-2 text-slate-400 hover:text-tyto-violet-hover transition-colors text-xs font-bold uppercase tracking-widest">
+              <a href="/missions" className="link-muted-violet">
                 <Target size={16} />
                 <span className="sr-only min-[1800px]:not-sr-only">{t.nav.missions}</span>
               </a>
@@ -230,7 +230,7 @@ const Navbars = () => {
         )}
 
         <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-          <a href="/marketplace" className="flex items-center gap-2 text-slate-400 hover:text-tyto-violet-hover transition-colors text-xs font-bold uppercase tracking-widest">
+          <a href="/marketplace" className="link-muted-violet">
             <Handshake size={16} />
             <span className="sr-only min-[1800px]:not-sr-only">{t.nav.marketplace}</span>
           </a>
@@ -423,7 +423,7 @@ const Navbars = () => {
             <a 
               href="/" 
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 text-slate-300 hover:text-tyto-violet-hover py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+              className="nav-link-violet"
             >
               <Home size={16} />
               <span>{t.nav.domus}</span>
@@ -433,7 +433,7 @@ const Navbars = () => {
                 <a
                   href="/members"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3 text-slate-300 hover:text-tyto-violet-hover py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                  className="nav-link-violet"
                 >
                   <Users size={16} />
                   <span>{t.nav.members}</span>
@@ -441,7 +441,7 @@ const Navbars = () => {
                 <a
                   href="/missions"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3 text-slate-300 hover:text-tyto-violet-hover py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+                  className="nav-link-violet"
                 >
                   <Target size={16} />
                   <span>{t.nav.missions}</span>
@@ -524,7 +524,7 @@ const Navbars = () => {
             <a
               href="/marketplace"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 text-slate-300 hover:text-tyto-violet-hover py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
+              className="nav-link-violet"
             >
               <Handshake size={16} />
               <span>{t.nav.marketplace}</span>
