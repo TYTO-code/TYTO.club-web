@@ -323,28 +323,11 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Contadores agregados do Ledger (sequência + oferta total emitida). O
-    // contador de sequência (não a oferta) também precisa ser gravável por um
-    // Tribuno gastando o próprio orçamento — é só um número monotônico, sem
-    // valor econômico próprio, então o risco de abrir pra qualquer autenticado
-    // é baixo.
-    //
-    // O contador só ANDA PARA FRENTE (até 10 por escrita, para caber mais de uma entrada na mesma
-    // transação), para qualquer um — admin incluso. Antes qualquer usuário logado podia gravar
-    // qualquer valor: voltar o contador fazia a próxima entrada colidir com um `LDG-...` antigo.
-    function counterOnlyAdvances() {
-      let previous = resource == null ? 0 : resource.data.get('value', 0);
-      return request.resource.data.keys().hasOnly(['value']) &&
-             request.resource.data.value is int &&
-             request.resource.data.value > previous &&
-             request.resource.data.value <= previous + 10;
-    }
-
+    // Contadores do Ledger (sequência, oferta emitida): só a API grava; o cliente lê. Os demais docs, só admin.
     match /ledger_meta/{docId} {
       allow read: if isAuthenticated();
-      allow write: if docId == 'counter'
-        ? (isAuthenticated() && counterOnlyAdvances())
-        : isAdmin();
+      // O contador do Ledger só avança pela API (Admin SDK): nenhum fluxo do navegador grava mais no Ledger.
+      allow write: if docId != 'counter' && isAdmin();
     }
 
     // Auditoria do Ledger (selo em cadeia, checkpoints de saldo, relatórios) — ver
