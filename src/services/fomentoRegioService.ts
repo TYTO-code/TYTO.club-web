@@ -1,122 +1,46 @@
-import { formatDracmas } from '../utils/dracmas';
-import { addDoc, collection, doc, getDoc, getDocs, increment, query, runTransaction, serverTimestamp, updateDoc, where } from 'firebase/firestore';
+import { addDoc, collection, doc, getDoc, getDocs, query, runTransaction, serverTimestamp, updateDoc, where } from 'firebase/firestore';
 import { db } from './firebase';
+import { governancePost } from './governanceApi';
 import { createNotificationsForUsers } from './notificationService';
-import { readLedgerMeta, writeLedgerEntry } from './ledgerService';
-import { potAccountId } from '../types/ledger';
 import type { MentoriaEmpresarial, ParceriaRegio, ProjectInvestment } from '../types/fomentoRegio';
-
-async function findRexUids(countryCode: string): Promise<string[]> {
-  const snap = await getDocs(query(collection(db, 'users'), where('dominatium', '==', true), where('countryCode', '==', countryCode)));
-  return snap.docs.map((d) => d.id);
-}
 
 // ---------- Investimento Direto (§9º) ----------
 
 interface ProposeInvestmentInput {
-  countryCode: string;
   projectId: string;
-  projectTitle: string;
-  leaderUid: string;
-  leaderName: string;
   amount: number;
   justification: string;
-  proposedByUid: string;
-  proposedByName: string;
+  /** Ignorados: a API usa o Conselheiro autenticado e relê reino, líder e título do projeto. */
+  countryCode?: string;
+  projectTitle?: string;
+  leaderUid?: string;
+  leaderName?: string;
+  proposedByUid?: string;
+  proposedByName?: string;
 }
 
-/** Proposta do Conselho de investimento direto numa empresa/projeto — aprovado/vetado pelo Rex (§9º). */
+/**
+ * Investimento direto do Pote em um projeto pela TYTO.club-API (`/api/project-investments`): o Conselheiro propõe e
+ * o Rex do mesmo reino aprova ou veta. Cargo, país, líder e saldo vêm do servidor; o Dracma sai do Pote pelo Ledger.
+ */
 export async function proposeProjectInvestment(input: ProposeInvestmentInput): Promise<string> {
   if (!Number.isInteger(input.amount) || input.amount <= 0) throw new Error('O valor do investimento deve ser um inteiro maior que zero.');
   if (!input.justification.trim()) throw new Error('Todo investimento direto exige justificativa.');
-
-  const docRef = await addDoc(collection(db, 'project_investments'), {
-    countryCode: input.countryCode,
+  const { id } = await governancePost<{ id: string }>('/api/project-investments', {
     projectId: input.projectId,
-    projectTitle: input.projectTitle,
-    leaderUid: input.leaderUid,
-    leaderName: input.leaderName,
     amount: input.amount,
     justification: input.justification.trim(),
-    proposedByUid: input.proposedByUid,
-    proposedByName: input.proposedByName,
-    status: 'pending_approval',
-    createdAt: serverTimestamp(),
   });
-
-  const rexUids = await findRexUids(input.countryCode);
-  if (rexUids.length > 0) {
-    await createNotificationsForUsers(rexUids, {
-      title: 'Investimento direto proposto',
-      message: `${input.proposedByName} propôs investir ${formatDracmas(input.amount)} em "${input.projectTitle}".`,
-      type: 'alert',
-    });
-  }
-
-  return docRef.id;
+  return id;
 }
 
-export async function approveProjectInvestment(investmentId: string, rexUid: string): Promise<void> {
-  const ref = doc(db, 'project_investments', investmentId);
-
-  await runTransaction(db, async (transaction) => {
-    const snap = await transaction.get(ref);
-    if (!snap.exists()) throw new Error('Investimento não encontrado.');
-    const investment = { id: snap.id, ...(snap.data() as Omit<ProjectInvestment, 'id'>) };
-    if (investment.status !== 'pending_approval') throw new Error('Este investimento já foi decidido.');
-
-    const potRef = doc(db, 'national_pots', investment.countryCode);
-    const potSnap = await transaction.get(potRef);
-    const balance = (potSnap.data()?.balance as number | undefined) ?? 0;
-    const reserved = (potSnap.data()?.reserved as number | undefined) ?? 0;
-    const ledgerMeta = await readLedgerMeta(transaction);
-
-    if (balance - reserved < investment.amount) {
-      throw new Error(`Saldo disponível insuficiente no Pote Nacional (disponível: ${formatDracmas(balance - reserved)}).`);
-    }
-
-    writeLedgerEntry(transaction, ledgerMeta, {
-      type: 'GRANT',
-      origin: potAccountId(investment.countryCode),
-      destination: investment.leaderUid,
-      amount: investment.amount,
-      reason: investment.justification,
-      authorizedBy: rexUid,
-      sourceRef: { type: 'project_sale', id: investment.projectId },
-    });
-
-    transaction.set(potRef, { balance: increment(-investment.amount) }, { merge: true });
-    transaction.update(doc(db, 'users', investment.leaderUid), { dracmas: increment(investment.amount) });
-
-    transaction.update(ref, {
-      status: 'approved',
-      decidedByUid: rexUid,
-      decidedAt: serverTimestamp(),
-      ledgerTransactionId: `LDG-${String(ledgerMeta.nextSequence).padStart(9, '0')}`,
-    });
-  });
-
-  const snap = await getDoc(ref);
-  const investment = snap.data() as ProjectInvestment | undefined;
-  if (investment) {
-    await createNotificationsForUsers([investment.leaderUid], {
-      title: 'Investimento direto aprovado',
-      message: `O Rex aprovou um investimento de ${formatDracmas(investment.amount)} em "${investment.projectTitle}".`,
-      type: 'success',
-    });
-  }
+export async function approveProjectInvestment(investmentId: string, _rexUid?: string): Promise<void> {
+  await governancePost(`/api/project-investments/${encodeURIComponent(investmentId)}/approve`, {});
 }
 
-export async function vetoProjectInvestment(investmentId: string, rexUid: string, reason: string): Promise<void> {
+export async function vetoProjectInvestment(investmentId: string, _rexUid: string | undefined, reason: string): Promise<void> {
   if (!reason.trim()) throw new Error('Todo veto exige justificativa.');
-  const ref = doc(db, 'project_investments', investmentId);
-  await runTransaction(db, async (transaction) => {
-    const snap = await transaction.get(ref);
-    if (!snap.exists()) throw new Error('Investimento não encontrado.');
-    const investment = snap.data() as ProjectInvestment;
-    if (investment.status !== 'pending_approval') throw new Error('Este investimento já foi decidido.');
-    transaction.update(ref, { status: 'vetoed', decidedByUid: rexUid, decidedAt: serverTimestamp(), vetoReason: reason.trim() });
-  });
+  await governancePost(`/api/project-investments/${encodeURIComponent(investmentId)}/veto`, { reason: reason.trim() });
 }
 
 export async function listPendingProjectInvestments(countryCode: string): Promise<ProjectInvestment[]> {

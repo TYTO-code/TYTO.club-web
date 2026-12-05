@@ -857,14 +857,11 @@ service cloud.firestore {
     }
 
     // Fomento à Prosperidade Empresarial do reino (`docs/ADMINISTRACAO_REINO.md` Art. 7º §9º-§13º).
+    // Investimento direto do Pote em um projeto (§9º): Conselheiro propõe, Rex do reino decide, tudo pela
+    // TYTO.club-API (`/api/project-investments`), que move o Dracma pelo Ledger. O cliente só lê.
     match /project_investments/{investmentId} {
       allow read: if isAuthenticated();
-      allow create: if isAdmin() &&
-        request.resource.data.proposedByUid == request.auth.uid &&
-        request.resource.data.amount is number && request.resource.data.amount > 0 &&
-        request.resource.data.status == 'pending_approval';
-      allow update: if isAdmin();
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
 
     match /mentorias_empresariais/{mentoriaId} {
