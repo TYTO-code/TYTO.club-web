@@ -205,6 +205,7 @@ await set('national_loans/nl-2', { kind: 'project', countryCode: 'BR', borrowerU
 attack('emprestimo-cria-forjado', 'CRITICA', 'national_loans: membro cria pedido com juros 0 e valor alto direto no Firestore', await set('national_loans/nl-3', { kind: 'project', countryCode: 'BR', borrowerUid: V.uid, principal: 9999999, interestRatePercent: 0, totalDue: 9999999, justification: 'x', status: 'pending_approval' }, V.token));
 attack('emprestimo-admin-aprova', 'CRITICA', 'national_loans: admin marca o pedido como ativo por update (sem Rex nem Ledger)', await patch('national_loans/nl-1', { status: 'active' }, M.token));
 attack('emprestimo-admin-edita-valor', 'CRITICA', 'national_loans: admin troca o valor de um empréstimo ativo', await patch('national_loans/nl-2', { principal: 1, totalDue: 1 }, M.token));
+attack('emprestimo-admin-quita','CRITICA','national_loans: admin marca o empréstimo como quitado por update (sem Ledger)', await patch('national_loans/nl-2', { status: 'repaid' }, M.token));
 attack('emprestimo-tomador-quita', 'CRITICA', 'national_loans: tomador marca o próprio empréstimo como quitado', await patch('national_loans/nl-2', { status: 'repaid' }, V.token));
 legit('emprestimo-leitura', 'national_loans: membro logado ainda lê (transparência)', (await get('national_loans/nl-1', V.token)).status);
 

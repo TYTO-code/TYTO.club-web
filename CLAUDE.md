@@ -95,7 +95,7 @@ Abrir, votar e apurar passam pela `TYTO.club-API` (`/api/conselho/impeachments` 
 ### Votações de governança: só pela API
 
 Abrir, votar e apurar o caso do Dominatium (`dominatiumCaseService.ts`), a contestação econômica (`economicDisputeService.ts`),
-o encerramento de Projeto (`projectClosureService.ts`), a remoção de conta (`memberRemovalService.ts`), a emissão do Pote Nacional (`nationalMintRequestService.ts`, `/api/national-mint`: Conselheiro propõe missão ou compra do Marketplace, Rex do reino aprova ou veta; a missão nasce no servidor) os empréstimos do Pote (`nationalLoanService.ts`, `/api/national-loans`: pedir, aprovar e vetar pela API; só o repagamento do admin ainda grava no navegador) e o orçamento da Pólis (`polisPotService.ts`, `/api/polis/budget-requests`: o Pote paga pelo Ledger) são chamadas à
+o encerramento de Projeto (`projectClosureService.ts`), a remoção de conta (`memberRemovalService.ts`), a emissão do Pote Nacional (`nationalMintRequestService.ts`, `/api/national-mint`: Conselheiro propõe missão ou compra do Marketplace, Rex do reino aprova ou veta; a missão nasce no servidor) os empréstimos do Pote (`nationalLoanService.ts`, `/api/national-loans`: pedir, aprovar, vetar e quitar pela API) e o orçamento da Pólis (`polisPotService.ts`, `/api/polis/budget-requests`: o Pote paga pelo Ledger) são chamadas à
 `TYTO.club-API` (`governanceApi.ts`, `councilApi.ts`); `firestore.rules` só deixa o cliente ler essas coleções (e
 `conselho_impeachments`/`conselho_exclusion_votes`, salvo a decisão do Rex sobre abuso). Votação nova entra na API primeiro, depois aqui, e a tentativa de
 forjá-la vira caso em `verificar-controle-acesso.mjs`. Ordem de deploy: API → site → `firestore.rules`.

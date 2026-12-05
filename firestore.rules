@@ -448,20 +448,16 @@ service cloud.firestore {
     }
 
     // Simulador de Crédito Nacional — o Pote Nacional como credor exclusivo (Crédito de Proteção contra
-    // suspensão; Financiamento de Projeto com juros). Pedir, aprovar e vetar passam pela TYTO.club-API
-    // (`/api/national-loans`): ela recalcula valor, juros e limite, relê cargo e reino e move o Dracma pelo
-    // Ledger. O cliente só lê. Restam duas escritas: o tomador sinaliza "já tenho o valor"
-    // (`repaymentRequestedAt`) e o admin liquida (`active`/`defaulted` → `repaid`, ainda no navegador porque
-    // a API não tem rota de repagamento).
+    // suspensão; Financiamento de Projeto com juros). Pedir, aprovar, vetar e quitar passam pela
+    // TYTO.club-API (`/api/national-loans`): ela recalcula valor, juros e limite, relê cargo e reino e move o
+    // Dracma pelo Ledger. O cliente só lê; a única escrita é o tomador sinalizar "já tenho o valor"
+    // (`repaymentRequestedAt`).
     match /national_loans/{loanId} {
       allow read: if isAuthenticated();
       allow create, delete: if false;
-      allow update: if (isAdmin() &&
-        resource.data.status in ['active', 'defaulted'] &&
-        request.resource.data.status == 'repaid') ||
-        (resource.data.borrowerUid == request.auth.uid &&
-         resource.data.status == 'active' &&
-         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['repaymentRequestedAt']));
+      allow update: if resource.data.borrowerUid == request.auth.uid &&
+        resource.data.status == 'active' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['repaymentRequestedAt']);
     }
 
     // Eleições genéricas (Carta Institucional, Art. IV/V) — candidatura +
