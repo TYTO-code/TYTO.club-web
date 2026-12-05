@@ -158,8 +158,8 @@ attack('transactions-admin-edita', 'ALTA', 'transactions: admin editar valor de 
 attack('ledger-selo-forja', 'ALTA', 'ledger_seals: admin gravar selo', await set('ledger_seals/LDG-000000001', { hash: 'x' }, M.token));
 attack('ledger-checkpoint-forja', 'CRITICA', 'ledger_checkpoints: admin gravar checkpoint (legalizaria saldo editado)', await set('ledger_checkpoints/000000001', { sequence: 1, balances: {} }, M.token));
 attack('ledger-relatorio-forja', 'ALTA', 'ledger_audit_reports: admin gravar relatório', await set('ledger_audit_reports/r1', { clean: true }, M.token));
-legit('ledger-contador-avanca', 'ledger_meta/counter: Tribuno avança +1 ao gastar o orçamento', await set('ledger_meta/counter', { value: 6 }, T.token));
-legit('ledger-contador-admin-avanca', 'ledger_meta/counter: admin (CMT) avança +1', await set('ledger_meta/counter', { value: 7 }, M.token));
+attack('ledger-contador-avanca', 'ALTA', 'ledger_meta/counter: Tribuno avança o contador pelo navegador (só a API grava no Ledger)', await set('ledger_meta/counter', { value: 6 }, T.token));
+attack('ledger-contador-admin-avanca', 'ALTA', 'ledger_meta/counter: admin avança o contador pelo navegador', await set('ledger_meta/counter', { value: 7 }, M.token));
 
 // ===== Impeachment e exclusão de Conselheiro: só a API abre, vota e apura =====
 const CN = await mk('conselheiro-x', { admin: true, conselheiro: true, countryCode: 'BR' });
