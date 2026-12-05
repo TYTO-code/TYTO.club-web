@@ -3,9 +3,7 @@ import {
   doc,
   getDoc,
   getDocs,
-  increment,
   query,
-  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -14,13 +12,11 @@ import {
 import { db } from './firebase';
 import { createNotificationsForUsers } from './notificationService';
 import { listAvailableMissions } from './missionService';
-import { readLedgerMeta, writeLedgerEntry } from './ledgerService';
-import { SYSTEM_MINT } from '../types/ledger';
+import { governancePost } from './governanceApi';
 import type { Mission } from '../types/mission';
 import type { DuxMentoria } from '../types/duxMentoria';
 
 const MAX_CONCURRENT_MENTORIAS = 3;
-const DUX_BONUS_RATE = 0.4; // Art. VI da Carta Institucional: +40% XP e +40% Dracmas
 
 interface PersonRef {
   uid: string;
@@ -136,65 +132,14 @@ export interface ApprovedMentoriaPayout {
 }
 
 /**
- * Aprova o pagamento de uma mentoria "aguardando pagamento" — só um admin
- * de fato consegue completar isto, porque as regras do Firestore exigem
- * admin pra tocar em `users.dracmas`. Credita o bônus ao Dux e registra a
- * entrada REWARD correspondente no Ledger da CMT, com `authorizedBy` sendo
- * o admin que aprovou.
+ * Aprova o pagamento pela API (`POST /api/dux-mentorias/:id/approve-payout`): só administrador; o bônus (40%) sai da
+ * missão relida no servidor e a conclusão do mentorado também — os campos da mentoria não valem como prova.
  */
 export async function approveMentoriaPayout(
   mentoriaId: string,
-  adminUid: string
+  _adminUid?: string
 ): Promise<ApprovedMentoriaPayout | null> {
-  const ref = doc(db, 'dux_mentorias', mentoriaId);
-
-  const result = await runTransaction(db, async (transaction) => {
-    const snap = await transaction.get(ref);
-    if (!snap.exists()) return null;
-
-    const data = snap.data() as DuxMentoria;
-    if (data.status !== 'concluida_pendente_pagamento') return null;
-
-    const duxRef = doc(db, 'users', data.duxUid);
-    const duxSnap = await transaction.get(duxRef);
-    const ledgerMeta = await readLedgerMeta(transaction);
-
-    const bonusXp = Math.round((data.rewardXp ?? 0) * DUX_BONUS_RATE);
-    const bonusDracmas = Math.round((data.rewardDracmas ?? 0) * DUX_BONUS_RATE);
-
-    if (duxSnap.exists()) {
-      transaction.update(duxRef, {
-        xp: increment(bonusXp),
-        dracmas: increment(bonusDracmas),
-      });
-    }
-
-    if (bonusDracmas > 0) {
-      writeLedgerEntry(transaction, ledgerMeta, {
-        type: 'REWARD',
-        origin: SYSTEM_MINT,
-        destination: data.duxUid,
-        amount: bonusDracmas,
-        reason: `Bônus Dux Vecturium — missão "${data.missionTitle}"`,
-        authorizedBy: adminUid,
-        sourceRef: { type: 'mission', id: data.missionId },
-      });
-    }
-
-    transaction.update(ref, { status: 'concluida', completedAt: serverTimestamp() });
-
-    return { duxUid: data.duxUid, missionTitle: data.missionTitle, bonusXp, bonusDracmas };
-  });
-
-  if (result) {
-    await createNotificationsForUsers([result.duxUid], {
-      title: 'Mentoria concluída',
-      message: `A missão "${result.missionTitle}" que você mentorou foi concluída. Você recebeu +${result.bonusXp} XP e +${result.bonusDracmas} Dracmas.`,
-      type: 'success',
-    });
-  }
-
-  return result;
+  return governancePost<ApprovedMentoriaPayout>(`/api/dux-mentorias/${encodeURIComponent(mentoriaId)}/approve-payout`);
 }
 
 export async function getMemberEnrolledOpenMissions(memberUid: string): Promise<Mission[]> {
