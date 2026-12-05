@@ -358,7 +358,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
       {/* Modal Holográfico de Detalhes */}
       {selectedProject && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-2xl bg-[#070c19] border border-cyan-900/40 rounded-2xl p-6 md:p-8 shadow-[0_0_50px_rgba(168,85,247,0.15)] max-h-[90vh] overflow-y-auto custom-scrollbar">
+          <div className="relative w-full max-w-2xl bg-slate-950 border border-cyan-900/40 rounded-2xl p-6 md:p-8 shadow-[0_0_50px_rgba(168,85,247,0.15)] max-h-[90vh] overflow-y-auto custom-scrollbar">
             {/* Botão de Fechar */}
             <button
               onClick={() => setSelectedProject(null)}

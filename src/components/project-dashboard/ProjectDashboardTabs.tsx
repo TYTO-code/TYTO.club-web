@@ -492,7 +492,7 @@ export default function ProjectDashboardTabs({
                           type="checkbox"
                           checked={task.done}
                           readOnly
-                          className="mt-0.5 rounded border-white/10 bg-[#1a1a1d] text-amber-500 focus:ring-0 focus:ring-offset-0 cursor-not-allowed"
+                          className="mt-0.5 rounded border-white/10 bg-tyto-elevated text-amber-500 focus:ring-0 focus:ring-offset-0 cursor-not-allowed"
                         />
                         <div className="flex-1 min-w-0">
                           <p className={`text-xs ${task.done ? 'line-through text-slate-500' : 'text-slate-200'}`}>{task.text}</p>

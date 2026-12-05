@@ -129,8 +129,7 @@ const SkillsPage: React.FC = () => {
         <section className="mx-auto max-w-[720px] px-6 pb-20">
           <a
             href="https://tyto.club/marketplace.json"
-            className={`inline-block bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none ${focusRing}`}
-            style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px))" }}
+            className={`clip-cut-corner inline-block bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none ${focusRing}`}
           >
             Ver marketplace.json
           </a>

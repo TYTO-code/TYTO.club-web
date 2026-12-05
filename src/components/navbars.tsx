@@ -119,21 +119,6 @@ const Navbars = () => {
       <div ref={stripRef} className="hazard-stripes absolute bottom-0 left-0 right-0 h-[3px]" />
       <SparkEffect stripRef={stripRef} />
 
-      <style dangerouslySetInnerHTML={{__html: `
-        @keyframes aurora-drift {
-          0%, 100% { transform: translate(-50%, -10px) scale(1); opacity: 0.4; filter: blur(24px); }
-          50% { transform: translate(-48%, 5px) scale(1.1); opacity: 0.7; filter: blur(32px); }
-        }
-        @keyframes pulse-line {
-          0%, 100% { opacity: 0.3; width: 40%; }
-          50% { opacity: 0.8; width: 75%; }
-        }
-        @keyframes eleicoes-glow {
-          0%, 100% { box-shadow: 0 0 6px 1px rgba(167,139,250,0.35); }
-          50% { box-shadow: 0 0 16px 5px rgba(167,139,250,0.85); }
-        }
-      `}} />
-
       {/* MODIFICADO: Container contendo apenas a logo redonda e a barra de progresso */}
       <div className="flex items-center gap-6 flex-1 min-w-0">
         <a href="/" className="rivet-corners flex items-center shrink-0 group bg-slate-950 border border-tyto-violet/25 p-1">
@@ -382,12 +367,10 @@ const Navbars = () => {
           <div className="hazard-stripes absolute top-0 left-0 right-0 h-[2px] opacity-60" />
 
           <div
-            className="absolute top-0 left-1/2 bg-gradient-to-b from-tyto-violet/30 via-tyto-violet-hover/5 to-transparent w-3/4 h-32 rounded-full pointer-events-none mix-blend-screen"
-            style={{ animation: 'aurora-drift 5s ease-in-out infinite' }}
+            className="anim-aurora-drift absolute top-0 left-1/2 bg-gradient-to-b from-tyto-violet/30 via-tyto-violet-hover/5 to-transparent w-3/4 h-32 rounded-full pointer-events-none mix-blend-screen"
           />
           <div
-            className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-gradient-to-r from-transparent via-tyto-violet to-transparent pointer-events-none"
-            style={{ animation: 'pulse-line 3s ease-in-out infinite' }}
+            className="anim-pulse-line absolute top-0 left-1/2 -translate-x-1/2 h-[1px] bg-gradient-to-r from-transparent via-tyto-violet to-transparent pointer-events-none"
           />
 
           <div

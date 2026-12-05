@@ -121,32 +121,28 @@ export default function Dashboard({ userData }: DashboardProps) {
             <div className="hidden md:flex flex-wrap items-center gap-3">
               <a
                 href="/project-dashboard"
-                className="inline-flex items-center gap-2 bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tyto-amber"
-                style={{ clipPath: "polygon(0px 0px, 100% 0px, 100% 100%, 14px 100%, 0px calc(100% - 14px))" }}
+                className="clip-cut-corner inline-flex items-center gap-2 bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tyto-amber"
               >
                 <ShieldAlert size={16} />
                 <span>{t.dashboard.projectDashboard}</span>
               </a>
               <a
                 href="/study"
-                className="inline-flex items-center gap-2 bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tyto-amber"
-                style={{ clipPath: "polygon(0px 0px, 100% 0px, 100% 100%, 14px 100%, 0px calc(100% - 14px))" }}
+                className="clip-cut-corner inline-flex items-center gap-2 bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tyto-amber"
               >
                 <ShieldAlert size={16} />
                 <span>Study Workspace</span>
               </a>
               <a
                 href="/dev-tools"
-                className="inline-flex items-center gap-2 bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tyto-amber"
-                style={{ clipPath: "polygon(0px 0px, 100% 0px, 100% 100%, 14px 100%, 0px calc(100% - 14px))" }}
+                className="clip-cut-corner inline-flex items-center gap-2 bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tyto-amber"
               >
                 <TerminalSquare size={16} />
                 <span>Developer Tools</span>
               </a>
               <a
                 href="/research-lab"
-                className="inline-flex items-center gap-2 bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tyto-amber"
-                style={{ clipPath: "polygon(0px 0px, 100% 0px, 100% 100%, 14px 100%, 0px calc(100% - 14px))" }}
+                className="clip-cut-corner inline-flex items-center gap-2 bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tyto-amber"
               >
                 <FlaskConical size={16} />
                 <span>Lab</span>

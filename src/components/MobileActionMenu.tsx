@@ -61,7 +61,7 @@ export default function MobileActionMenu({ actions, label = 'Ações' }: MobileA
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-30 mt-2 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-white/10 bg-[#0b0b10] shadow-2xl"
+          className="absolute right-0 top-full z-30 mt-2 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-white/10 bg-tyto-bg shadow-2xl"
         >
           {actions.map((acao) => {
             const conteudo = (
