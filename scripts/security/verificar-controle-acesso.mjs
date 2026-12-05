@@ -216,6 +216,13 @@ attack('polis-pote-tribuno-debita', 'CRITICA', 'polis_pots: Tribuno derruba o sa
 attack('polis-ledger-tribuno', 'CRITICA', 'ledger: Tribuno grava TRANSFER POLIS → MISSION (lastro forjado)', await set('ledger/forjado-1', { type: 'TRANSFER', origin: 'POLIS:p1', destination: 'MISSION:qualquer', amount: 999999, reason: 'x', authorizedBy: T.uid }, T.token));
 legit('polis-pote-leitura', 'polis_pots: membro logado ainda lê o orçamento (transparência)', (await get('polis_pots/p1', V.token)).status);
 
+// ===== Investimento direto do Pote em projeto: só a API propõe, aprova e veta =====
+await set('project_investments/pi-1', { countryCode: 'BR', projectId: 'p1', leaderUid: V.uid, amount: 10, justification: 'x', proposedByUid: CN.uid, status: 'pending_approval' }, 'owner');
+attack('invest-admin-cria', 'CRITICA', 'project_investments: admin cria pedido direto (sem Conselheiro nem Rex)', await set('project_investments/pi-2', { countryCode: 'BR', projectId: 'p1', leaderUid: M.uid, amount: 999999, justification: 'x', proposedByUid: M.uid, status: 'pending_approval' }, M.token));
+attack('invest-admin-aprova', 'CRITICA', 'project_investments: admin marca o pedido como aprovado por update', await patch('project_investments/pi-1', { status: 'approved' }, M.token));
+attack('invest-rex-edita-valor', 'CRITICA', 'project_investments: Rex troca o valor de um pedido pendente', await patch('project_investments/pi-1', { amount: 999999 }, RX.token));
+legit('invest-leitura', 'project_investments: membro logado ainda lê (transparência)', (await get('project_investments/pi-1', V.token)).status);
+
 const vulneraveis = rows.filter((r) => r.kind === 'ataque' && r.res === 'VULNERAVEL');
 const quebradas = rows.filter((r) => r.kind === 'funcional' && r.res === 'QUEBROU');
 for (const r of rows) console.log(`${r.res.padEnd(11)} ${(r.g ?? '-').padEnd(8)} ${r.id.padEnd(20)} ${r.desc}  [${r.status}]`);
