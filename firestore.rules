@@ -293,27 +293,14 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Venda auto-declarada por um vendedor já aprovado
-    // (`project_stats.members[uid] == 'seller'`) de um projeto. O valor em
-    // Dracmas é proposto pelo próprio vendedor e só é efetivamente creditado
-    // quando aprovado — ver `approveSale` em `projectSaleService.ts`. A
-    // aprovação exige admin (não líder): ela credita `users.dracmas`, e a
-    // regra de `users` acima só permite isso com `isAdmin()`.
+    // Venda de projeto: registrar, aprovar e recusar vão pela API (`/api/project-sales`), que relê o vendedor,
+    // aplica o teto e grava o REWARD no Ledger. O cliente só lê.
     match /project_sales/{saleId} {
       allow read: if isAuthenticated() &&
         (isAdmin() ||
          resource.data.sellerUid == request.auth.uid ||
          getProjectRole(getProjectData(resource.data.projectId)) == 'leader');
-      allow create: if isAuthenticated() &&
-        request.resource.data.sellerUid == request.auth.uid &&
-        request.resource.data.projectId is string &&
-        request.resource.data.clientName is string &&
-        request.resource.data.amount is number && request.resource.data.amount > 0 &&
-        request.resource.data.rewardDracmas is number && request.resource.data.rewardDracmas > 0 &&
-        request.resource.data.status == 'pending_approval' &&
-        getProjectRole(getProjectData(request.resource.data.projectId)) == 'seller';
-      allow update: if isAdmin();
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
 
     // Ledger da CMT — registro imutável usado por `project_sales` (e por
@@ -1181,9 +1168,13 @@ service cloud.firestore {
         request.resource.data.mentoradoUid != request.auth.uid &&
         request.resource.data.status == 'pendente_confirmacao' &&
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.duxVecturium == true;
-      allow update: if isAdmin() ||
-        request.auth.uid == resource.data.duxUid ||
-        request.auth.uid == resource.data.mentoradoUid;
+      // Só as transições sem dinheiro (confirmar, cancelar, marcar "aguardando pagamento"), sem tocar nos valores nem
+      // reabrir uma mentoria paga. O bônus é pago pela API (`/api/dux-mentorias/:id/approve-payout`).
+      allow update: if isAuthenticated() &&
+        (request.auth.uid == resource.data.duxUid || request.auth.uid == resource.data.mentoradoUid) &&
+        resource.data.status != 'concluida' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'confirmedAt', 'completedAt']) &&
+        request.resource.data.status in ['confirmada', 'cancelada', 'concluida_pendente_pagamento'];
       allow delete: if false;
     }
 

@@ -223,6 +223,18 @@ attack('invest-admin-aprova', 'CRITICA', 'project_investments: admin marca o ped
 attack('invest-rex-edita-valor', 'CRITICA', 'project_investments: Rex troca o valor de um pedido pendente', await patch('project_investments/pi-1', { amount: 999999 }, RX.token));
 legit('invest-leitura', 'project_investments: membro logado ainda lê (transparência)', (await get('project_investments/pi-1', V.token)).status);
 
+// ===== Venda de projeto e mentoria do Dux: só a API credita =====
+await set('project_stats/p-venda', { title: 'Venda', members: { [A.uid]: 'seller' } }, 'owner');
+await set('project_sales/ps-1', { projectId: 'p-venda', sellerUid: A.uid, clientName: 'x', amount: 10, rewardDracmas: 5, status: 'pending_approval' }, 'owner');
+attack('venda-vendedor-cria', 'CRITICA', 'project_sales: vendedor grava a venda direto com recompensa inflada', await set('project_sales/ps-2', { projectId: 'p-venda', sellerUid: A.uid, clientName: 'x', amount: 10, rewardDracmas: 999999, status: 'pending_approval' }, A.token));
+attack('venda-admin-aprova', 'CRITICA', 'project_sales: admin marca a venda como aprovada por update (sem Ledger)', await patch('project_sales/ps-1', { status: 'approved' }, M.token));
+attack('venda-vendedor-edita-valor', 'CRITICA', 'project_sales: vendedor troca a recompensa de uma venda pendente', await patch('project_sales/ps-1', { rewardDracmas: 999999 }, A.token));
+await set('dux_mentorias/dm-1', { duxUid: V.uid, mentoradoUid: A.uid, missionId: 'm1', missionTitle: 'x', rewardXp: 1, rewardDracmas: 1, status: 'confirmada' }, 'owner');
+attack('mentoria-dux-edita-valor', 'CRITICA', 'dux_mentorias: Dux infla a recompensa da mentoria', await patch('dux_mentorias/dm-1', { rewardDracmas: 999999 }, V.token));
+attack('mentoria-dux-marca-paga', 'CRITICA', 'dux_mentorias: Dux marca a mentoria como concluída (paga) por update', await patch('dux_mentorias/dm-1', { status: 'concluida' }, V.token));
+attack('mentoria-admin-marca-paga', 'CRITICA', 'dux_mentorias: admin marca a mentoria como concluída por update (sem Ledger)', await patch('dux_mentorias/dm-1', { status: 'concluida' }, M.token));
+legit('mentoria-mentorado-aguarda', 'dux_mentorias: o mentorado ainda marca "aguardando pagamento" (sem dinheiro)', await patch('dux_mentorias/dm-1', { status: 'concluida_pendente_pagamento' }, A.token));
+
 // ===== Pote Nacional: só a API move o saldo (emissão, custo da Guarda) =====
 await set('national_pots/BR', { countryCode: 'BR', balance: 100, reserved: 0 }, 'owner');
 await set('guarda_requests/gr-1', { kind: 'incidente_ativo', countryCode: 'BR', requestedByUid: V.uid, scope: 'x', status: 'in_progress' }, 'owner');
