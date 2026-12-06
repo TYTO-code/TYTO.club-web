@@ -28,6 +28,8 @@ export interface ProjectProduct {
   plansUrl: string;
   commercialRules: string;
   supportContact: string;
+  /** Consulta de estado de compra no sistema do produto (https). */
+  purchaseStatusUrl: string;
   /** Quem cadastrou e quem editou por último (nome registrado pela API no momento). */
   createdByName: string;
   updatedByName: string;
@@ -68,6 +70,7 @@ export interface ProjectProductForm {
   plansUrl: string;
   commercialRules: string;
   supportContact: string;
+  purchaseStatusUrl: string;
 }
 
 export const EMPTY_PRODUCT_FORM: ProjectProductForm = {
@@ -83,6 +86,7 @@ export const EMPTY_PRODUCT_FORM: ProjectProductForm = {
   plansUrl: '',
   commercialRules: '',
   supportContact: '',
+  purchaseStatusUrl: '',
 };
 
 export function formFromProduct(product: ProjectProduct): ProjectProductForm {
@@ -99,6 +103,7 @@ export function formFromProduct(product: ProjectProduct): ProjectProductForm {
     plansUrl: product.plansUrl ?? '',
     commercialRules: product.commercialRules ?? '',
     supportContact: product.supportContact ?? '',
+    purchaseStatusUrl: product.purchaseStatusUrl ?? '',
   };
 }
 
@@ -141,6 +146,7 @@ export function payloadFromForm(form: ProjectProductForm) {
     plansUrl: form.plansUrl.trim(),
     commercialRules: form.commercialRules.trim(),
     supportContact: form.supportContact.trim(),
+    purchaseStatusUrl: form.purchaseStatusUrl.trim(),
   };
 }
 
