@@ -193,6 +193,11 @@ export default function ProjectProductsPanel({ projectId, projectTitle, canManag
               </div>
             </div>
             <div>
+              <label htmlFor="product-purchase" className={labelClass}>Consulta de compra do seu sistema (https://, opcional)</label>
+              <input id="product-purchase" type="url" className={inputClass} value={form.purchaseStatusUrl} onChange={(e) => change('purchaseStatusUrl', e.target.value)} placeholder="https://" />
+              <p className="mt-1 text-[10px] font-mono text-slate-500">O agente pergunta aqui o estado da assinatura pelo WhatsApp do cliente. O endereço não é divulgado.</p>
+            </div>
+            <div>
               <label htmlFor="product-rules" className={labelClass}>Regras comerciais (o agente só repassa o que estiver aqui)</label>
               <textarea id="product-rules" className={`${inputClass} min-h-[88px]`} value={form.commercialRules} maxLength={1000} onChange={(e) => change('commercialRules', e.target.value)} placeholder="Descontos, condições, limites, o que não oferecer" />
             </div>

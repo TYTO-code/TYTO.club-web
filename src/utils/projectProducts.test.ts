@@ -21,8 +21,9 @@ describe('payloadFromForm', () => {
       plans: 'Básico | R$ 49/mês | 1 usuário\nPro | R$ 99/mês',
       plansUrl: ' https://x.com/planos ',
       commercialRules: ' Sem desconto. ',
+      purchaseStatusUrl: ' https://x.com/compra ',
     });
-    expect(payload).toMatchObject({ name: 'App', tagline: 't', highlights: ['a', 'b'], url: 'https://x.com', public: false, plansUrl: 'https://x.com/planos', commercialRules: 'Sem desconto.' });
+    expect(payload).toMatchObject({ name: 'App', tagline: 't', highlights: ['a', 'b'], url: 'https://x.com', public: false, plansUrl: 'https://x.com/planos', commercialRules: 'Sem desconto.', purchaseStatusUrl: 'https://x.com/compra' });
     expect(payload.plans).toEqual([
       { name: 'Básico', price: 'R$ 49/mês', description: '1 usuário' },
       { name: 'Pro', price: 'R$ 99/mês', description: '' },
