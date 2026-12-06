@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { authorshipLine, groupByProject, parsePublicProjectProducts, payloadFromForm, splitHighlights } from './projectProducts';
+import { EMPTY_PRODUCT_FORM, authorshipLine, groupByProject, parsePlanLines, parsePublicProjectProducts, payloadFromForm, splitHighlights } from './projectProducts';
 
 describe('splitHighlights', () => {
   it('separa por vírgula, limpa espaços e tira repetidos', () => {
@@ -10,9 +10,29 @@ describe('splitHighlights', () => {
 
 describe('payloadFromForm', () => {
   it('converte o formulário no corpo da API', () => {
-    expect(
-      payloadFromForm({ name: ' App ', tagline: ' t ', description: '', status: 'beta', highlights: 'a, b', url: ' https://x.com ', public: false }),
-    ).toEqual({ name: 'App', tagline: 't', description: '', status: 'beta', highlights: ['a', 'b'], url: 'https://x.com', public: false });
+    const payload = payloadFromForm({
+      ...EMPTY_PRODUCT_FORM,
+      name: ' App ',
+      tagline: ' t ',
+      status: 'beta',
+      highlights: 'a, b',
+      url: ' https://x.com ',
+      public: false,
+      plans: 'Básico | R$ 49/mês | 1 usuário\nPro | R$ 99/mês',
+      plansUrl: ' https://x.com/planos ',
+      commercialRules: ' Sem desconto. ',
+    });
+    expect(payload).toMatchObject({ name: 'App', tagline: 't', highlights: ['a', 'b'], url: 'https://x.com', public: false, plansUrl: 'https://x.com/planos', commercialRules: 'Sem desconto.' });
+    expect(payload.plans).toEqual([
+      { name: 'Básico', price: 'R$ 49/mês', description: '1 usuário' },
+      { name: 'Pro', price: 'R$ 99/mês', description: '' },
+    ]);
+  });
+});
+
+describe('parsePlanLines', () => {
+  it('ignora linha sem nome ou sem preço e mantém "|" extra na descrição', () => {
+    expect(parsePlanLines('Só nome\n | R$ 1\n\nA | R$ 2 | x | y')).toEqual([{ name: 'A', price: 'R$ 2', description: 'x | y' }]);
   });
 });
 
