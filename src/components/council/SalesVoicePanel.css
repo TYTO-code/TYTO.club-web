@@ -1,0 +1,80 @@
+/* Painel de tom de voz do agente de vendas. Cores e fontes vêm dos tokens do tema (classes das famílias do Tailwind). */
+.sales-voice {
+  @apply flex flex-col gap-3 bg-white/[0.03] border border-cyan-500/10 p-5;
+}
+
+.sales-voice__head {
+  @apply flex items-start justify-between gap-3;
+}
+
+.sales-voice__title {
+  @apply text-sm font-bold text-white flex items-center gap-2;
+}
+
+.sales-voice__hint {
+  @apply text-xs text-slate-500 leading-relaxed;
+}
+
+.sales-voice__text {
+  @apply w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50 resize-y;
+}
+
+.sales-voice__counter {
+  @apply text-[10px] font-mono text-slate-500 text-right;
+}
+
+.sales-voice__actions {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.sales-voice__btn {
+  @apply inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs font-bold uppercase tracking-widest text-slate-200 transition-colors hover:border-cyan-400/50 hover:text-white disabled:opacity-40 disabled:hover:border-white/10;
+}
+
+.sales-voice__btn--primary {
+  @apply border-emerald-500/40 text-emerald-200 hover:border-emerald-400;
+}
+
+.sales-voice__note {
+  @apply flex-1 min-w-[10rem] h-9 rounded-lg border border-white/10 bg-black/30 px-3 text-xs text-white outline-none focus:border-cyan-500/50;
+}
+
+.sales-voice__status {
+  @apply text-xs font-mono;
+}
+
+.sales-voice__status--ok {
+  @apply text-emerald-300;
+}
+
+.sales-voice__status--bad {
+  @apply text-rose-300;
+}
+
+.sales-voice__status--wait {
+  @apply text-amber-300;
+}
+
+.sales-voice__problems {
+  @apply list-disc pl-5 text-xs text-rose-300 flex flex-col gap-1;
+}
+
+.sales-voice__preview {
+  @apply rounded-lg border border-white/10 bg-black/40 p-3 text-xs text-slate-300 font-mono whitespace-pre-wrap;
+}
+
+.sales-voice__label {
+  @apply text-[10px] font-bold uppercase tracking-widest text-slate-500;
+}
+
+.sales-voice__history {
+  @apply flex flex-col gap-2;
+}
+
+.sales-voice__version {
+  @apply rounded-lg border border-white/10 bg-white/[0.02] p-3 flex flex-col gap-1;
+}
+
+.sales-voice__version-meta {
+  @apply flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-500;
+}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, Eye, EyeOff, Loader2, Package, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { ExternalLink, Eye, EyeOff, Loader2, MessageSquareQuote, Package, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useAlertModal } from '../AlertModalProvider';
 import {
   createProjectProduct,
@@ -17,6 +17,7 @@ import {
   type ProjectProductForm,
 } from '../../utils/projectProducts';
 import type { ProductStatus } from '../../data/products';
+import SalesVoicePanel from '../council/SalesVoicePanel';
 
 interface ProjectProductsPanelProps {
   projectId: string;
@@ -44,6 +45,7 @@ export default function ProjectProductsPanel({ projectId, projectTitle, canManag
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [voiceOpenId, setVoiceOpenId] = useState<string | null>(null);
 
   // O painel é montado com `key={projectId}`: trocar de projeto recomeça o estado do zero.
   useEffect(() => {
@@ -275,12 +277,16 @@ export default function ProjectProductsPanel({ projectId, projectTitle, canManag
                         {product.public ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                         {product.public ? 'Tirar da página pública' : 'Mostrar na página pública'}
                       </button>
+                      <button type="button" onClick={() => setVoiceOpenId(voiceOpenId === product.id ? null : product.id)} className="inline-flex items-center gap-1 text-xs text-slate-300 hover:text-white">
+                        <MessageSquareQuote className="w-3.5 h-3.5" /> Tom de voz do agente
+                      </button>
                       <button type="button" disabled={busyId === product.id} onClick={() => remove(product)} className="inline-flex items-center gap-1 text-xs text-rose-300 hover:text-rose-200 disabled:opacity-50">
                         <Trash2 className="w-3.5 h-3.5" /> Apagar
                       </button>
                     </>
                   )}
                 </div>
+                {canManage && voiceOpenId === product.id && <SalesVoicePanel scope={product.id} />}
               </article>
             ))}
           </div>
