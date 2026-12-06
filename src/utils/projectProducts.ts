@@ -6,6 +6,12 @@ import type { ProductStatus } from '../data/products';
  * aqui só o que o formulário e a página precisam, puro e testado.
  */
 
+export interface ProductPlan {
+  name: string;
+  price: string;
+  description: string;
+}
+
 export interface ProjectProduct {
   id: string;
   projectId: string;
@@ -16,6 +22,12 @@ export interface ProjectProduct {
   highlights: string[];
   url: string;
   public: boolean;
+  /** Dados de venda lidos pelo agente de vendas; nunca aparecem na página pública. */
+  audience: string;
+  plans: ProductPlan[];
+  plansUrl: string;
+  commercialRules: string;
+  supportContact: string;
   /** Quem cadastrou e quem editou por último (nome registrado pela API no momento). */
   createdByName: string;
   updatedByName: string;
@@ -50,6 +62,12 @@ export interface ProjectProductForm {
   highlights: string;
   url: string;
   public: boolean;
+  audience: string;
+  /** Um plano por linha: "Nome | preço | descrição (opcional)". */
+  plans: string;
+  plansUrl: string;
+  commercialRules: string;
+  supportContact: string;
 }
 
 export const EMPTY_PRODUCT_FORM: ProjectProductForm = {
@@ -60,6 +78,11 @@ export const EMPTY_PRODUCT_FORM: ProjectProductForm = {
   highlights: '',
   url: '',
   public: true,
+  audience: '',
+  plans: '',
+  plansUrl: '',
+  commercialRules: '',
+  supportContact: '',
 };
 
 export function formFromProduct(product: ProjectProduct): ProjectProductForm {
@@ -71,7 +94,27 @@ export function formFromProduct(product: ProjectProduct): ProjectProductForm {
     highlights: product.highlights.join(', '),
     url: product.url,
     public: product.public,
+    audience: product.audience ?? '',
+    plans: (product.plans ?? []).map(planToLine).join('\n'),
+    plansUrl: product.plansUrl ?? '',
+    commercialRules: product.commercialRules ?? '',
+    supportContact: product.supportContact ?? '',
   };
+}
+
+function planToLine(plan: ProductPlan): string {
+  return [plan.name, plan.price, plan.description].filter((part, i) => i < 2 || part).join(' | ');
+}
+
+/** "Básico | R$ 49/mês | 1 usuário" por linha → planos (linha sem nome ou sem preço é ignorada; a API valida de novo). */
+export function parsePlanLines(raw: string): ProductPlan[] {
+  const plans: ProductPlan[] = [];
+  for (const line of raw.split('\n')) {
+    const [name = '', price = '', ...rest] = line.split('|').map((part) => part.replace(/\s+/g, ' ').trim());
+    if (!name || !price) continue;
+    plans.push({ name, price, description: rest.join(' | ') });
+  }
+  return plans;
 }
 
 /** Destaques: "IA, Relatórios , ia" → ["IA", "Relatórios"] (a API repete a limpeza e os limites). */
@@ -93,6 +136,11 @@ export function payloadFromForm(form: ProjectProductForm) {
     highlights: splitHighlights(form.highlights),
     url: form.url.trim(),
     public: form.public,
+    audience: form.audience.trim(),
+    plans: parsePlanLines(form.plans),
+    plansUrl: form.plansUrl.trim(),
+    commercialRules: form.commercialRules.trim(),
+    supportContact: form.supportContact.trim(),
   };
 }
 

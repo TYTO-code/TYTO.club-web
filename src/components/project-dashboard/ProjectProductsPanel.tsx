@@ -170,6 +170,33 @@ export default function ProjectProductsPanel({ projectId, projectTitle, canManag
               <input id="product-url" type="url" className={inputClass} value={form.url} onChange={(e) => change('url', e.target.value)} placeholder="https://" />
             </div>
           </div>
+          <fieldset className="space-y-4 rounded-lg border border-white/10 p-4">
+            <legend className="px-2 text-[10px] font-mono uppercase tracking-widest text-amber-300">
+              Dados de venda (lidos pelo agente de vendas, nunca públicos)
+            </legend>
+            <div>
+              <label htmlFor="product-audience" className={labelClass}>Público indicado</label>
+              <input id="product-audience" className={inputClass} value={form.audience} maxLength={200} onChange={(e) => change('audience', e.target.value)} placeholder="Ex.: pequenas construtoras" />
+            </div>
+            <div>
+              <label htmlFor="product-plans" className={labelClass}>Planos e preços (um por linha: nome | preço | descrição)</label>
+              <textarea id="product-plans" className={`${inputClass} min-h-[88px] font-mono`} value={form.plans} onChange={(e) => change('plans', e.target.value)} placeholder={'Básico | R$ 49/mês | 1 usuário\nPro | R$ 99/mês | 5 usuários'} />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="product-plans-url" className={labelClass}>Página de planos (https://)</label>
+                <input id="product-plans-url" type="url" className={inputClass} value={form.plansUrl} onChange={(e) => change('plansUrl', e.target.value)} placeholder="https://" />
+              </div>
+              <div>
+                <label htmlFor="product-support" className={labelClass}>Contato de suporte</label>
+                <input id="product-support" className={inputClass} value={form.supportContact} maxLength={200} onChange={(e) => change('supportContact', e.target.value)} placeholder="E-mail ou link do suporte" />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="product-rules" className={labelClass}>Regras comerciais (o agente só repassa o que estiver aqui)</label>
+              <textarea id="product-rules" className={`${inputClass} min-h-[88px]`} value={form.commercialRules} maxLength={1000} onChange={(e) => change('commercialRules', e.target.value)} placeholder="Descontos, condições, limites, o que não oferecer" />
+            </div>
+          </fieldset>
           <label className="flex items-center gap-2 text-sm text-slate-300">
             <input type="checkbox" checked={form.public} onChange={(e) => change('public', e.target.checked)} className="accent-amber-500" />
             Mostrar na página pública de produtos
