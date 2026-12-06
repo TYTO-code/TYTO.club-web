@@ -35,6 +35,7 @@ import { useReinoStatus } from '../hooks/useReinoStatus';
 import { usePolisList } from '../hooks/usePolisList';
 import CommunityEventPanel from '../components/CommunityEventPanel';
 import VideoManagementPanel from '../components/council/VideoManagementPanel';
+import SalesVoicePanel from '../components/council/SalesVoicePanel';
 
 interface ConselheiroPanelProps {
   userData: { uid?: string; id?: string; name?: string; admin?: boolean; conselheiro?: boolean; dominatium?: boolean; countryCode?: string };
@@ -403,6 +404,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                     />
                   )}
                   {uid && <VideoManagementPanel />}
+                  {uid && <SalesVoicePanel scope="global" />}
                 </>
               ),
             },
