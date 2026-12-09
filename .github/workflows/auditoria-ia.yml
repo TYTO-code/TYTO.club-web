@@ -1,0 +1,90 @@
+# Auditoria de código com IA: lê o diff do PR e comenta achados de segurança, bugs, dívida técnica e
+# regras do projeto. SÓ COMENTA: não é check obrigatório, o job nunca falha e não aprova nada.
+# Desenho, custo e como ligar/desligar: docs/AUDITORIA_IA.md (na TYTO.club-API).
+#
+# Por que `pull_request_target` (e por que é seguro aqui):
+# - Precisa do segredo da IA e de permissão para comentar, que `pull_request` não dá a PR de fork.
+# - O script, o config e as regras vêm da checagem da BASE (main). O código do PR vai para a pasta
+#   `pr/` e só é lido pelo `git diff`; nunca é instalado nem executado.
+# - Só roda para PR de quem já tem acesso ao repositório (OWNER/MEMBER/COLLABORATOR): fork de
+#   estranho não gasta crédito.
+name: Auditoria IA
+
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, synchronize, labeled]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: auditoria-ia-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  auditar:
+    # Rascunho não gasta; push novo só revisa se AUDITORIA_IA_A_CADA_PUSH=true; o rótulo
+    # `auditar-ia` pede uma revisão; o rótulo `sem-auditoria-ia` desliga no PR.
+    if: >-
+      github.event.pull_request.draft == false &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) &&
+      github.event.pull_request.user.type != 'Bot' &&
+      !contains(github.event.pull_request.labels.*.name, 'sem-auditoria-ia') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'auditar-ia') &&
+      (github.event.action != 'synchronize' || vars.AUDITORIA_IA_A_CADA_PUSH == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - name: Conferir segredo
+        id: segredo
+        env:
+          CHAVE: ${{ secrets.AUDITORIA_IA_ANTHROPIC_KEY }}
+        run: |
+          if [ -z "$CHAVE" ]; then
+            echo "::notice title=Auditoria IA::Segredo AUDITORIA_IA_ANTHROPIC_KEY não configurado; nada a fazer."
+            echo "tem=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "tem=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Base confiável: script, config e documentos de contexto. Actions fixadas por SHA.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: steps.segredo.outputs.tem == 'true'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      # Código do PR: só para o git diff. Nada aqui é executado.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: steps.segredo.outputs.tem == 'true'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: steps.segredo.outputs.tem == 'true'
+        with:
+          node-version: "22"
+
+      - name: Instalar o SDK (lockfile da base, sem scripts)
+        if: steps.segredo.outputs.tem == 'true'
+        working-directory: base/.github/auditoria-ia
+        run: npm ci --no-fund --no-audit --ignore-scripts
+
+      - name: Auditar
+        if: steps.segredo.outputs.tem == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.AUDITORIA_IA_ANTHROPIC_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PASTA_PR: pr
+          AUDITORIA_IA_MODELO: ${{ vars.AUDITORIA_IA_MODELO }}
+          AUDITORIA_IA_ESFORCO: ${{ vars.AUDITORIA_IA_ESFORCO }}
+          AUDITORIA_IA_A_CADA_PUSH: ${{ vars.AUDITORIA_IA_A_CADA_PUSH }}
+        run: node base/.github/auditoria-ia/auditar.mjs
