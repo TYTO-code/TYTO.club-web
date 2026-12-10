@@ -1,0 +1,69 @@
+{
+  "projeto": "TYTO.club, o site (React 19, TypeScript, Vite, Tailwind, Firebase Auth + Firestore pelo navegador; o resto pela TYTO.club-API)",
+  "regrasDoProjeto": [
+    "firestore.rules é allowlist: campo novo que o dono grava em users/public_users entra na lista correspondente na mesma mudança; coleção de governança, Dracmas e missões não aceita escrita do cliente (só a API).",
+    "O front não decide acesso nem valor: cargo, XP, Dracmas e permissão vêm da API ou das regras do Firestore, nunca de um booleano no cliente.",
+    "Estilização componentizada (regra do Dayvid): tela nova usa tokens do tema e classes da família (bg-slate-950, text-tyto-violet), nunca hex cravado como bg-[#0a0a0c]; sequência de classes repetida 3+ vezes vira classe global em src/styles/global/componentes.css; variáveis e estilos reutilizáveis ficam no diretório global.",
+    "Valores em Dracmas usam <DracmaAmount> ou a classe font-dracma, nunca font-mono.",
+    "Texto visível passa por i18n (pt e en; conteúdos novos em pt/en/es quando o módulo já tem os três).",
+    "Lógica pura vai em src/utils/*.ts com teste *.test.ts ao lado; telas novas de países usam useCountryOptions(), não COUNTRY_OPTIONS direto.",
+    "Origem externa nova que o navegador chama entra por uma VITE_*_URL ou em security/headers.ts (CSP).",
+    "Segredos nunca no código; as VITE_FIREBASE_* não são segredo (decisão registrada)."
+  ],
+  "contexto": [
+    "CLAUDE.md",
+    ".claude/rules/*.md",
+    ".claude/agents/site-reviewer.md"
+  ],
+  "ignorar": [
+    "package-lock.json",
+    "**/package-lock.json",
+    "dist/**",
+    "mobile/**",
+    "public/**",
+    "src/data/cities.ts",
+    "src/data/worldCities.ts",
+    "src/data/landMask.ts",
+    "**/*.png",
+    "**/*.jpg",
+    "**/*.webp",
+    "**/*.svg",
+    "**/*.lock",
+    "**/*.snap"
+  ],
+  "prioridade": [
+    "firestore.rules",
+    "storage.rules",
+    "security/**",
+    "src/services/**",
+    "src/hooks/**",
+    "src/utils/**",
+    "src/constants/**",
+    "src/App.tsx",
+    ".github/workflows/**"
+  ],
+  "maxCaracteresDiff": 120000,
+  "maxSaidaTokens": 16000,
+  "lembretes": [
+    {
+      "caminhos": ["firestore.rules", "storage.rules"],
+      "texto": "Regras do Firestore mudaram: rode `verificar-controle-acesso.mjs` e `scripts/security/bateria/ataques-firestore.mjs` no emulador; publicar as regras é passo do Dayvid, depois da API e do site."
+    },
+    {
+      "caminhos": ["src/pages/**", "src/components/**", "src/styles/**", "src/App.tsx"],
+      "texto": "Tela mudou: rode a skill `verificar-visual` (desktop e celular) antes de dar por pronta."
+    },
+    {
+      "caminhos": ["src/constants/tiers.ts", "docs/XP.md"],
+      "texto": "Escala de patentes: `node scripts/checar-patentes.mjs` confere as outras três cópias."
+    },
+    {
+      "caminhos": ["src/components/map/**", "src/utils/globe*", "src/utils/mapFx*", "src/pages/MapaPolis*", "src/pages/MapaPublico*"],
+      "texto": "Mapa das Pólis: rode o revisor `mapa-reviewer`."
+    },
+    {
+      "caminhos": ["security/**", "vite.config.ts", ".github/workflows/deploy-site.yml"],
+      "texto": "Cabeçalhos/CSP ou deploy mudaram: confira o `dist/.htaccess` gerado e a verificação pós-deploy."
+    }
+  ]
+}

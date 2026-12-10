@@ -1,0 +1,12 @@
+{
+  "name": "auditoria-ia",
+  "private": true,
+  "type": "module",
+  "description": "Auditoria de código com IA nos PRs (só comenta, nunca bloqueia). Ver docs/AUDITORIA_IA.md da TYTO.club-API.",
+  "scripts": {
+    "test": "node --test nucleo.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.19.0"
+  }
+}

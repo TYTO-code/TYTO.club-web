@@ -32,6 +32,10 @@ jobs:
       - name: Testes (Vitest)
         run: npm test
 
+      # Núcleo puro da auditoria com IA (não chama IA nem rede; sem dependências).
+      - name: Testes da auditoria com IA
+        run: node --test .github/auditoria-ia/nucleo.test.mjs
+
       # `npm run build` = `tsc -b` (typecheck) + `vite build` (gera também dist/.htaccess).
       # Sem as VITE_* o build sai com os padrões (API em localhost) — basta para checar que compila.
       - name: Typecheck + build
