@@ -2,7 +2,7 @@
 
 import { formatDracmas } from '../utils/dracmas';
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Loader2, BookmarkCheck, ShieldAlert, TerminalSquare, FlaskConical, Wallet, ArrowRight } from 'lucide-react';
+import { CheckCircle2, Loader2, BookmarkCheck, ShieldAlert, TerminalSquare, FlaskConical, Wallet, ArrowRight, Map as MapIcon } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import Navbars from '../components/navbars.tsx';
@@ -10,6 +10,7 @@ import AdminPanel from '../components/AdminPanel';
 import ActiveContracts from '../components/ActiveContracts'; 
 import EconomyPanel from "../components/EconomyPanel";
 import { useTranslation } from '../hooks/useTranslation';
+import { HERO_TRAILS_CONTENT } from '../content/heroTrails';
 import AchievementsPanel from "../components/AchievementsPanel";
 import CustomSidebar from "../components/CustomSidebar";
 import MobileActionMenu from "../components/MobileActionMenu";
@@ -37,7 +38,7 @@ interface MissionDetails {
 }
 
 export default function Dashboard({ userData }: DashboardProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { content: onboardingContent } = useOnboarding();
   const isAdmin = userData?.admin === true;
 
@@ -114,6 +115,7 @@ export default function Dashboard({ userData }: DashboardProps) {
               actions={[
                 { key: 'projects', label: t.dashboard.projectDashboard, href: '/project-dashboard', icon: <ShieldAlert size={16} /> },
                 { key: 'study', label: 'Study Workspace', href: '/study', icon: <ShieldAlert size={16} /> },
+                { key: 'trails', label: HERO_TRAILS_CONTENT[locale].title, href: '/trilhas', icon: <MapIcon size={16} /> },
                 { key: 'dev', label: 'Developer Tools', href: '/dev-tools', icon: <TerminalSquare size={16} /> },
                 { key: 'lab', label: 'Lab', href: '/research-lab', icon: <FlaskConical size={16} /> },
               ]}
@@ -146,6 +148,13 @@ export default function Dashboard({ userData }: DashboardProps) {
               >
                 <FlaskConical size={16} />
                 <span>Lab</span>
+              </a>
+              <a
+                href="/trilhas"
+                className="clip-cut-corner inline-flex items-center gap-2 bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tyto-amber"
+              >
+                <MapIcon size={16} />
+                <span>{HERO_TRAILS_CONTENT[locale].title}</span>
               </a>
             </div>
             <div className="text-sm text-slate-400 font-mono">

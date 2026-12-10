@@ -1,0 +1,32 @@
+/* Cartão de uma trilha na grade de /trilhas. Cores pelas famílias do tema (nada de hex). */
+.hero-trail-card {
+  @apply flex flex-col gap-3 text-left bg-white/[0.03] border border-white/10 p-5 transition-colors hover:border-cyan-400/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400;
+}
+
+.hero-trail-card__head {
+  @apply flex items-center justify-between gap-3;
+}
+
+.hero-trail-card__title {
+  @apply text-lg font-black uppercase tracking-tight text-white;
+}
+
+.hero-trail-card__stage {
+  @apply text-[10px] font-bold uppercase tracking-widest text-cyan-300;
+}
+
+.hero-trail-card__desc {
+  @apply text-xs text-slate-400 leading-relaxed;
+}
+
+.hero-trail-card__bar {
+  @apply h-1.5 w-full rounded-full bg-white/10 overflow-hidden;
+}
+
+.hero-trail-card__fill {
+  @apply h-full bg-cyan-400 transition-[width];
+}
+
+.hero-trail-card__meta {
+  @apply flex flex-wrap justify-between gap-2 text-[11px] font-mono text-slate-500;
+}

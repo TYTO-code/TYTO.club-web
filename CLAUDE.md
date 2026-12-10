@@ -72,6 +72,17 @@ A generic registry pattern: the `DEV_TOOLS` array (id, name, description, icon, 
 
 A primeira seção de `/conselho` e de `/dominatium` é "Pendências" (`PendingVotesInbox`): tudo o que o usuário ainda precisa votar ou decidir, vindo de `GET /api/pending-votes` da `TYTO.club-API` (que decide o que entra: roster congelado, voto já dado, prazo, impedimento por participação no Projeto). A caixa não vota — cada item leva à seção onde o voto já acontece (`PENDING_VOTE_TARGETS` em `src/utils/pendingVotes.ts`). O menu mostra o contador (`usePendingVotes`, uma requisição compartilhada, atualiza a cada minuto e no foco). Fluxo de voto novo: some na API (`domain/pendingVotes.ts`) e no mapa de destinos aqui.
 
+### Trilhas do herói (`/trilhas`)
+
+Uma trilha por área (Web, Mobile, Dados/DBA, Infra/DevOps, IA, Segurança), cinco etapas (O Chamado → A Travessia → A Provação →
+A Conquista → O Retorno do Mestre). Checklist validado (decisão de 10/12/2026): o membro marca os itens da etapa aberta e envia
+com link de evidência; Conselheiro, Rex ou admin confirma ou recusa a etapa em "Confirmar etapas" (`HeroTrailReviewPanel`, também
+em "Pendências"). Não dá XP nem Dracmas. Catálogo e textos pt/en/es vêm da `TYTO.club-API` (`/api/hero-trails`,
+`src/services/heroTrailService.ts`); aqui só os rótulos da tela (`src/content/heroTrails.ts`) e lógica de exibição pura
+(`src/utils/heroTrails.ts`). Itens escritos por nós; o roadmap.sh entra só como link (os termos dele proíbem copiar o conteúdo).
+O perfil do membro (`MemberDetailModal`) mostra as etapas confirmadas (`HeroTrailBadges`). `hero_trails` não tem regra no
+`firestore.rules` (fechada ao cliente).
+
 ### Missões da comunidade (Tiers de XP)
 
 `docs/XP.md` Art. 3º §2º-B: Conselheiro, Rex (`dominatium`) ou admin cria missão pública escolhendo um Tier

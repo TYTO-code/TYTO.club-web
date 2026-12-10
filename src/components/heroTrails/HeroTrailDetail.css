@@ -1,0 +1,116 @@
+/* Detalhe de uma trilha: etapas em ordem, checklist da etapa aberta e envio com evidência. */
+.hero-trail-detail {
+  @apply flex flex-col gap-5;
+}
+
+.hero-trail-detail__back {
+  @apply inline-flex items-center gap-2 self-start text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-white transition-colors;
+}
+
+.hero-trail-detail__title {
+  @apply text-2xl font-black uppercase tracking-tight text-white;
+}
+
+.hero-trail-detail__desc {
+  @apply text-sm text-slate-400;
+}
+
+.hero-trail-detail__refs {
+  @apply flex flex-wrap items-center gap-2 text-xs text-slate-500;
+}
+
+.hero-trail-detail__ref {
+  @apply inline-flex items-center gap-1 text-cyan-300 hover:text-cyan-200 underline-offset-2 hover:underline;
+}
+
+.hero-trail-stage {
+  @apply flex flex-col gap-3 bg-white/[0.03] border border-white/10 p-5;
+}
+
+.hero-trail-stage--approved {
+  @apply border-emerald-500/30;
+}
+
+.hero-trail-stage--pending {
+  @apply border-amber-500/30;
+}
+
+.hero-trail-stage--rejected {
+  @apply border-rose-500/30;
+}
+
+.hero-trail-stage--locked {
+  @apply opacity-60;
+}
+
+.hero-trail-stage__head {
+  @apply flex flex-wrap items-center justify-between gap-2;
+}
+
+.hero-trail-stage__name {
+  @apply text-sm font-black uppercase tracking-widest text-white;
+}
+
+.hero-trail-stage__status {
+  @apply text-[10px] font-bold uppercase tracking-widest text-slate-400;
+}
+
+.hero-trail-stage__status--approved {
+  @apply text-emerald-300;
+}
+
+.hero-trail-stage__status--pending {
+  @apply text-amber-300;
+}
+
+.hero-trail-stage__status--rejected {
+  @apply text-rose-300;
+}
+
+.hero-trail-stage__desc {
+  @apply text-xs text-slate-500;
+}
+
+.hero-trail-stage__tasks {
+  @apply flex flex-col gap-2;
+}
+
+.hero-trail-task {
+  @apply flex items-start gap-3 text-sm text-slate-200 cursor-pointer;
+}
+
+.hero-trail-task--disabled {
+  @apply cursor-default text-slate-400;
+}
+
+.hero-trail-task__box {
+  @apply mt-0.5 h-4 w-4 shrink-0 accent-cyan-400;
+}
+
+.hero-trail-stage__form {
+  @apply flex flex-col gap-2 border-t border-white/5 pt-3;
+}
+
+.hero-trail-stage__label {
+  @apply text-[10px] font-bold uppercase tracking-widest text-slate-400;
+}
+
+.hero-trail-stage__input {
+  @apply w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-50;
+}
+
+.hero-trail-stage__submit {
+  @apply inline-flex items-center justify-center gap-2 self-start rounded-lg border border-emerald-500/40 px-4 py-2 text-xs font-bold uppercase tracking-widest text-emerald-200 transition-colors hover:border-emerald-400 disabled:opacity-40;
+}
+
+.hero-trail-stage__hint {
+  @apply text-xs text-slate-500;
+}
+
+.hero-trail-stage__error {
+  @apply text-xs text-rose-300;
+}
+
+.hero-trail-stage__evidence {
+  @apply inline-flex items-center gap-1 text-xs text-cyan-300 hover:underline break-all;
+}
