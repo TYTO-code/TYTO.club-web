@@ -60,6 +60,7 @@ import ConfiguracoesPage from './pages/Configuracoes';
 import TutoriaisPage from './pages/Tutoriais';
 import { useUserBackground } from './hooks/useUserBackground';
 import VideosPage from './pages/Videos';
+import HeroTrailsPage from './pages/HeroTrails';
 import SkillsPage from './pages/Skills';
 import CommunityPage from './pages/Comunidade';
 import ProdutosPage from './pages/Produtos';
@@ -445,6 +446,7 @@ const App = () => {
         <Route path="/gerente" element={user ? <Gerente /> : <Navigate to="/login" />} />
         <Route path="/research-lab" element={user ? <ResearchLab userData={userData} /> : <Navigate to="/login" />} />
         <Route path="/videos" element={user ? <VideosPage /> : <Navigate to="/login" />} />
+        <Route path="/trilhas" element={user ? <HeroTrailsPage /> : <Navigate to="/login" />} />
 
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
       </Routes>

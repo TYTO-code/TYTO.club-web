@@ -1,0 +1,20 @@
+/* Etapas confirmadas de outro membro (perfil). */
+.hero-trail-badges {
+  @apply flex flex-col gap-2;
+}
+
+.hero-trail-badges__title {
+  @apply text-[10px] font-bold uppercase tracking-widest text-slate-500;
+}
+
+.hero-trail-badges__list {
+  @apply flex flex-wrap gap-2;
+}
+
+.hero-trail-badges__chip {
+  @apply inline-flex items-center gap-1 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-[11px] font-bold text-cyan-100;
+}
+
+.hero-trail-badges__empty {
+  @apply text-xs text-slate-500;
+}

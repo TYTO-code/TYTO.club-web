@@ -1,5 +1,6 @@
 import { X, User, Shield, Zap, Globe, Briefcase, Code2, GitBranch, Network, Settings, FlaskConical, Swords } from 'lucide-react';
 import MemberAvatar from '../avatar/MemberAvatar';
+import HeroTrailBadges from '../heroTrails/HeroTrailBadges';
 import AvatarImage from '../avatar/AvatarImage';
 import { useMemberAvatar } from '../../hooks/useMemberAvatars';
 import { getResearchField } from '../../config/researchFields';
@@ -159,6 +160,12 @@ export default function MemberDetailModal({
                 </span>
               ))}
             </div>
+          </div>
+        )}
+
+        {member.id && (
+          <div className="mb-5">
+            <HeroTrailBadges uid={member.id} />
           </div>
         )}
 
