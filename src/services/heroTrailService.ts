@@ -1,10 +1,10 @@
 import { API_URL } from './api';
 import { auth } from './firebase';
-import type { HeroReviewItem, HeroTrailProgress, HeroTrailPublic, HeroTrailsMine } from '../types/heroTrails';
+import type { HeroTrailProgress, HeroTrailPublic, HeroTrailsMine } from '../types/heroTrails';
 
 /*
- * Trilhas do herói. Tudo na TYTO.club-API (`/api/hero-trails`): ela guarda o checklist, aceita o envio
- * da etapa e decide quem pode confirmar (Conselheiro, Rex ou admin, relido no servidor).
+ * Trilhas do herói. Tudo na TYTO.club-API (`/api/hero-trails`): ela guarda o checklist e a conclusão
+ * das etapas. Não há validação: o membro conclui a etapa e a evidência é opcional.
  */
 
 interface ApiResponse<T> {
@@ -54,30 +54,14 @@ export function setHeroTask(trailId: string, taskId: string, done: boolean): Pro
   return request(`/me/${seg(trailId)}/tasks/${seg(taskId)}`, { method: 'PUT', body: { done } });
 }
 
-export function submitHeroStage(
+export function completeHeroStage(
   trailId: string,
   stageId: string,
-  input: { evidenceUrl: string; note?: string }
+  input: { evidenceUrl?: string; note?: string }
 ): Promise<HeroTrailProgress> {
-  return request(`/me/${seg(trailId)}/stages/${seg(stageId)}/submit`, { method: 'POST', body: input });
+  return request(`/me/${seg(trailId)}/stages/${seg(stageId)}/complete`, { method: 'POST', body: input });
 }
 
 export function getMemberHeroTrails(uid: string): Promise<{ progress: HeroTrailPublic[] }> {
   return request(`/members/${seg(uid)}`);
-}
-
-export function listHeroReviews(): Promise<HeroReviewItem[]> {
-  return request('/reviews');
-}
-
-export function reviewHeroStage(
-  memberUid: string,
-  trailId: string,
-  decision: 'approve' | 'reject',
-  reason?: string
-): Promise<unknown> {
-  return request(`/reviews/${seg(memberUid)}/${seg(trailId)}/${decision}`, {
-    method: 'POST',
-    body: reason ? { reason } : {},
-  });
 }

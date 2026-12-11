@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { HeroTrail, HeroTrailProgress } from '../types/heroTrails';
-import { canSubmitStage, isEvidenceUrl, safeHttpsUrl, stageStatus, textOf, trailPercent } from './heroTrails';
+import { canCompleteStage, isEvidenceUrl, safeHttpsUrl, stageStatus, textOf, trailPercent } from './heroTrails';
 
 const tx = (pt: string) => ({ pt, en: `${pt}-en`, es: '' });
 const trail: HeroTrail = {
@@ -38,15 +38,15 @@ describe('trilhas do herói (site)', () => {
   it('status padrão: primeira aberta, resto travado', () => {
     expect(stageStatus(undefined, 'chamado', 0)).toBe('open');
     expect(stageStatus(undefined, 'travessia', 1)).toBe('locked');
-    expect(stageStatus(progress({ stages: [{ stageId: 'chamado', status: 'pending', evidenceUrl: null, note: null, reviewNote: null }] }), 'chamado', 0)).toBe('pending');
+    expect(stageStatus(progress({ stages: [{ stageId: 'chamado', status: 'approved', evidenceUrl: null, note: null }] }), 'chamado', 0)).toBe('approved');
   });
 
   it('só envia etapa aberta (ou recusada) com tudo marcado', () => {
-    expect(canSubmitStage(trail, progress({ checked: ['w-1-1'] }), 'chamado')).toBe(false);
-    expect(canSubmitStage(trail, progress({ checked: ['w-1-1', 'w-1-2'] }), 'chamado')).toBe(true);
-    expect(canSubmitStage(trail, progress({ checked: ['w-2-1', 'w-2-2'] }), 'travessia')).toBe(false);
-    const rejected = progress({ checked: ['w-1-1', 'w-1-2'], stages: [{ stageId: 'chamado', status: 'rejected', evidenceUrl: null, note: null, reviewNote: 'x' }] });
-    expect(canSubmitStage(trail, rejected, 'chamado')).toBe(true);
+    expect(canCompleteStage(trail, progress({ checked: ['w-1-1'] }), 'chamado')).toBe(false);
+    expect(canCompleteStage(trail, progress({ checked: ['w-1-1', 'w-1-2'] }), 'chamado')).toBe(true);
+    expect(canCompleteStage(trail, progress({ checked: ['w-2-1', 'w-2-2'] }), 'travessia')).toBe(false);
+    const done = progress({ checked: ['w-1-1', 'w-1-2'], stages: [{ stageId: 'chamado', status: 'approved', evidenceUrl: null, note: null }] });
+    expect(canCompleteStage(trail, done, 'chamado')).toBe(false);
   });
 
   it('link de evidência: só https com domínio', () => {

@@ -22,10 +22,6 @@ describe('pendingVoteTarget', () => {
         expect(hash).toBe('confirmar-missoes'); // id de CommunityMissionReviewPanel
         continue;
       }
-      if (page === '/trilhas') {
-        expect(hash).toBe('confirmar'); // id de HeroTrailReviewPanel
-        continue;
-      }
       expect(page === '/conselho' ? conselho : dominatium).toContain(hash);
     }
   });
