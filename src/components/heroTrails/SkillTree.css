@@ -1,0 +1,89 @@
+/* Árvore de habilidades de uma trilha do herói (SVG em viewBox 100×100). */
+.skill-tree {
+  @apply flex flex-col items-center gap-2 bg-white/[0.03] border border-white/10 p-3;
+}
+
+.skill-tree__svg {
+  @apply w-full max-w-[640px] h-auto aspect-square select-none;
+}
+
+.skill-tree__branch {
+  @apply fill-slate-500 uppercase;
+  font-size: 2.6px;
+  letter-spacing: 0.3px;
+  font-weight: 800;
+}
+
+.skill-tree__edge {
+  fill: none;
+  @apply stroke-slate-600;
+  stroke-width: 0.5;
+}
+
+.skill-tree__edge--done {
+  @apply stroke-cyan-400;
+}
+
+.skill-tree__node {
+  cursor: pointer;
+  outline: none;
+}
+
+.skill-tree__disc {
+  @apply fill-slate-950 stroke-slate-500;
+  stroke-width: 0.6;
+  transition: fill 0.15s, stroke 0.15s;
+}
+
+.skill-tree__node:hover .skill-tree__disc,
+.skill-tree__node:focus-visible .skill-tree__disc {
+  @apply stroke-white;
+}
+
+.skill-tree__node--partial .skill-tree__disc {
+  @apply stroke-cyan-400;
+}
+
+.skill-tree__node--done .skill-tree__disc {
+  @apply fill-cyan-500/30 stroke-cyan-300;
+}
+
+.skill-tree__halo {
+  fill: none;
+  @apply stroke-white;
+  stroke-width: 0.5;
+}
+
+.skill-tree__index {
+  @apply fill-slate-200 font-black;
+  font-size: 3.2px;
+  pointer-events: none;
+}
+
+.skill-tree__name {
+  @apply fill-slate-400 font-bold;
+  font-size: 2.3px;
+  pointer-events: none;
+}
+
+.skill-tree__node--selected .skill-tree__name {
+  @apply fill-white;
+}
+
+.skill-tree__points {
+  @apply flex items-baseline gap-2;
+}
+
+.skill-tree__points-number {
+  @apply font-black text-2xl text-cyan-300;
+}
+
+.skill-tree__points-label {
+  @apply text-[10px] font-bold uppercase tracking-widest text-slate-400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-tree__disc {
+    transition: none;
+  }
+}

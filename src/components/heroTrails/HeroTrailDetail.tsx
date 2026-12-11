@@ -3,7 +3,8 @@ import { ArrowLeft, Check, ExternalLink, Loader2 } from 'lucide-react';
 import type { HeroLang, HeroStageStatus, HeroTrail, HeroTrailProgress } from '../../types/heroTrails';
 import { HERO_TRAILS_CONTENT } from '../../content/heroTrails';
 import { setHeroTask, completeHeroStage } from '../../services/heroTrailService';
-import { canCompleteStage, isEvidenceUrl, safeHttpsUrl, stageStatus, textOf } from '../../utils/heroTrails';
+import SkillTree from './SkillTree';
+import { canCompleteStage, nextStage, isEvidenceUrl, safeHttpsUrl, stageStatus, textOf } from '../../utils/heroTrails';
 import './HeroTrailDetail.css';
 
 interface Props {
@@ -22,6 +23,8 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
   const [sending, setSending] = useState<string | null>(null);
   const [error, setError] = useState<{ stageId: string; message: string } | null>(null);
   const checked = new Set(progress?.checked ?? []);
+  const [picked, setPicked] = useState<string | null>(null);
+  const selectedId = picked && trail.stages.some((s) => s.id === picked) ? picked : (nextStage(trail, progress)?.id ?? trail.stages[0]?.id ?? '');
 
   function stageOfTask(taskId: string): string {
     return trail.stages.find((st) => st.tasks.some((task) => task.id === taskId))?.id ?? '';
@@ -83,7 +86,10 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
         </div>
       )}
 
+      <SkillTree trail={trail} progress={progress} lang={lang} selectedId={selectedId} onSelect={setPicked} />
+
       {trail.stages.map((stage, index) => {
+        if (stage.id !== selectedId) return null;
         const status: HeroStageStatus = stageStatus(progress, stage.id);
         const record = progress?.stages.find((s) => s.stageId === stage.id);
         const editable = status === 'open';
