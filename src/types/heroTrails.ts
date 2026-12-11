@@ -5,8 +5,9 @@
 export type HeroLang = 'pt' | 'en' | 'es';
 export type I18nText = Record<HeroLang, string>;
 
-export type HeroStageId = 'chamado' | 'travessia' | 'provacao' | 'conquista' | 'mestre';
-export type HeroStageStatus = 'approved' | 'open' | 'locked';
+/** Id da etapa (12 por trilha, ver `HERO_STAGE_IDS` da API). */
+export type HeroStageId = string;
+export type HeroStageStatus = 'approved' | 'open';
 
 export interface HeroTask {
   id: string;

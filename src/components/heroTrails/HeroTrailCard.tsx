@@ -1,6 +1,6 @@
 import type { HeroLang, HeroTrail, HeroTrailProgress } from '../../types/heroTrails';
 import { HERO_TRAILS_CONTENT } from '../../content/heroTrails';
-import { textOf, trailPercent } from '../../utils/heroTrails';
+import { nextStage, textOf, trailPercent } from '../../utils/heroTrails';
 import './HeroTrailCard.css';
 
 interface Props {
@@ -14,14 +14,14 @@ interface Props {
 export default function HeroTrailCard({ trail, progress, lang, onOpen }: Props) {
   const c = HERO_TRAILS_CONTENT[lang];
   const approved = progress?.approvedStages ?? 0;
-  const current = trail.stages[Math.min(approved, trail.stages.length - 1)];
+  const current = nextStage(trail, progress);
   const percent = trailPercent(trail, progress);
   return (
     <button type="button" className="hero-trail-card" onClick={onOpen} data-tutorial={`hero-trail-${trail.id}`}>
       <div className="hero-trail-card__head">
         <span className="hero-trail-card__title">{textOf(trail.title, lang)}</span>
         <span className="hero-trail-card__stage">
-          {approved >= trail.stages.length ? c.status.approved : textOf(current?.title, lang)}
+          {current ? textOf(current.title, lang) : c.status.approved}
         </span>
       </div>
       <p className="hero-trail-card__desc">{textOf(trail.description, lang)}</p>

@@ -74,8 +74,9 @@ A primeira seção de `/conselho` e de `/dominatium` é "Pendências" (`PendingV
 
 ### Trilhas do herói (`/trilhas`)
 
-Uma trilha por área (Web, Mobile, Dados/DBA, Infra/DevOps, IA, Segurança), cinco etapas (O Chamado → A Travessia →
-A Provação → A Conquista → O Retorno do Mestre). Autodeclarada (decisão de 11/12/2026, que revoga o checklist validado de
+Uma trilha por área (Web, Mobile, Dados/DBA, Infra/DevOps, IA, Segurança), doze etapas da jornada (vêm da API; as
+cinco originais são Chamado, Travessia, Provação, Conquista e Mestre). Nenhuma etapa é bloqueada: o membro conclui na ordem
+que quiser. Autodeclarada (decisão de 11/12/2026, que revoga o checklist validado de
 10/12): o membro marca os itens da etapa aberta e a conclui; link de evidência e observação são opcionais e ninguém precisa
 confirmar (sem fila em "Pendências"). Não dá XP nem Dracmas. Catálogo e textos pt/en/es vêm da `TYTO.club-API`
 (`/api/hero-trails`, `src/services/heroTrailService.ts`); aqui só os rótulos da tela (`src/content/heroTrails.ts`) e lógica de

@@ -14,15 +14,18 @@ interface Props {
   onProgress: (progress: HeroTrailProgress) => void;
 }
 
-/** Etapas da trilha em ordem. Só a etapa aberta aceita marcar itens e ser concluída; evidência e observação são opcionais. */
+/** Etapas da trilha. Nenhuma é bloqueada: o membro marca os itens e conclui na ordem que quiser; evidência e observação são opcionais. */
 export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgress }: Props) {
   const c = HERO_TRAILS_CONTENT[lang];
   const [busyTask, setBusyTask] = useState<string | null>(null);
-  const [evidence, setEvidence] = useState('');
-  const [note, setNote] = useState('');
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, { evidence: string; note: string }>>({});
+  const [sending, setSending] = useState<string | null>(null);
+  const [error, setError] = useState<{ stageId: string; message: string } | null>(null);
   const checked = new Set(progress?.checked ?? []);
+
+  function stageOfTask(taskId: string): string {
+    return trail.stages.find((st) => st.tasks.some((task) => task.id === taskId))?.id ?? '';
+  }
 
   async function toggle(taskId: string, done: boolean) {
     setBusyTask(taskId);
@@ -30,28 +33,31 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
     try {
       onProgress(await setHeroTask(trail.id, taskId, done));
     } catch (err) {
-      setError(err instanceof Error ? err.message : c.loadError);
+      setError({ stageId: stageOfTask(taskId), message: err instanceof Error ? err.message : c.loadError });
     } finally {
       setBusyTask(null);
     }
   }
 
   async function complete(stageId: string) {
+    const { evidence = '', note = '' } = drafts[stageId] ?? {};
     if (evidence.trim() && !isEvidenceUrl(evidence)) {
-      setError(c.evidenceInvalid);
+      setError({ stageId, message: c.evidenceInvalid });
       return;
     }
-    setSending(true);
+    setSending(stageId);
     setError(null);
     try {
       onProgress(await completeHeroStage(trail.id, stageId, { evidenceUrl: evidence.trim() || undefined, note: note.trim() || undefined }));
-      setEvidence('');
-      setNote('');
     } catch (err) {
-      setError(err instanceof Error ? err.message : c.loadError);
+      setError({ stageId, message: err instanceof Error ? err.message : c.loadError });
     } finally {
-      setSending(false);
+      setSending(null);
     }
+  }
+
+  function setDraft(stageId: string, patch: Partial<{ evidence: string; note: string }>) {
+    setDrafts((current) => ({ ...current, [stageId]: { evidence: '', note: '', ...current[stageId], ...patch } }));
   }
 
   return (
@@ -78,7 +84,7 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
       )}
 
       {trail.stages.map((stage, index) => {
-        const status: HeroStageStatus = stageStatus(progress, stage.id, index);
+        const status: HeroStageStatus = stageStatus(progress, stage.id);
         const record = progress?.stages.find((s) => s.stageId === stage.id);
         const editable = status === 'open';
         const ready = canCompleteStage(trail, progress, stage.id);
@@ -118,7 +124,7 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
             )}
             {status === 'approved' && record?.note && <p className="hero-trail-stage__hint">{record.note}</p>}
 
-            {editable && (
+            {editable && ready && (
               <form
                 className="hero-trail-stage__form"
                 onSubmit={(event) => {
@@ -136,9 +142,9 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
                   inputMode="url"
                   maxLength={500}
                   placeholder={c.evidencePlaceholder}
-                  value={evidence}
-                  onChange={(event) => setEvidence(event.target.value)}
-                  disabled={sending}
+                  value={drafts[stage.id]?.evidence ?? ''}
+                  onChange={(event) => setDraft(stage.id, { evidence: event.target.value })}
+                  disabled={sending !== null}
                 />
                 <label className="hero-trail-stage__label" htmlFor={`note-${stage.id}`}>
                   {c.noteLabel}
@@ -148,17 +154,17 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
                   className="hero-trail-stage__input"
                   rows={2}
                   maxLength={500}
-                  value={note}
-                  onChange={(event) => setNote(event.target.value)}
-                  disabled={sending}
+                  value={drafts[stage.id]?.note ?? ''}
+                  onChange={(event) => setDraft(stage.id, { note: event.target.value })}
+                  disabled={sending !== null}
                 />
-                <button type="submit" className="hero-trail-stage__submit" disabled={!ready || sending}>
-                  {sending ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} {c.submit}
+                <button type="submit" className="hero-trail-stage__submit" disabled={sending !== null}>
+                  {sending === stage.id ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} {c.submit}
                 </button>
-                {!ready && <p className="hero-trail-stage__hint">{c.submitHint}</p>}
               </form>
             )}
-            {editable && error && <p className="hero-trail-stage__error">{error}</p>}
+            {editable && !ready && <p className="hero-trail-stage__hint">{c.submitHint}</p>}
+            {error?.stageId === stage.id && <p className="hero-trail-stage__error">{error.message}</p>}
           </article>
         );
       })}
