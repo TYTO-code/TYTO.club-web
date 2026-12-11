@@ -29,6 +29,15 @@ export interface HeroTrailsContent {
   pointsOf: (done: number, total: number) => string;
   branches: Record<'root' | 'prep' | 'trial' | 'return', string>;
   itemsOfStage: (done: number, total: number) => string;
+  viewJourney: string;
+  viewSkills: string;
+  skillsLabel: string;
+  skillDone: string;
+  skillTodo: string;
+  skillMark: string;
+  skillUnmark: string;
+  skillPick: string;
+  skillBranch: string;
 }
 
 export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
@@ -60,6 +69,15 @@ export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
     pointsOf: (done, total) => `${done} de ${total} itens`,
     branches: { root: 'Origem', prep: 'Preparação', trial: 'Provação', return: 'Retorno' },
     itemsOfStage: (done, total) => `${done}/${total} itens`,
+    viewJourney: 'Jornada',
+    viewSkills: 'Habilidades',
+    skillsLabel: 'Árvore de habilidades por ramo',
+    skillDone: 'dominada',
+    skillTodo: 'ainda não marcada',
+    skillMark: 'Marcar como dominada',
+    skillUnmark: 'Desmarcar',
+    skillPick: 'Toque numa habilidade para ver e marcar.',
+    skillBranch: 'Ramo',
   },
   en: {
     title: 'Hero paths',
@@ -89,6 +107,15 @@ export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
     pointsOf: (done, total) => `${done} of ${total} items`,
     branches: { root: 'Origin', prep: 'Preparation', trial: 'Trial', return: 'Return' },
     itemsOfStage: (done, total) => `${done}/${total} items`,
+    viewJourney: 'Journey',
+    viewSkills: 'Skills',
+    skillsLabel: 'Skill tree by branch',
+    skillDone: 'mastered',
+    skillTodo: 'not checked yet',
+    skillMark: 'Mark as mastered',
+    skillUnmark: 'Unmark',
+    skillPick: 'Tap a skill to see it and check it off.',
+    skillBranch: 'Branch',
   },
   es: {
     title: 'Rutas del héroe',
@@ -118,5 +145,14 @@ export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
     pointsOf: (done, total) => `${done} de ${total} elementos`,
     branches: { root: 'Origen', prep: 'Preparación', trial: 'Prueba', return: 'Regreso' },
     itemsOfStage: (done, total) => `${done}/${total} elementos`,
+    viewJourney: 'Recorrido',
+    viewSkills: 'Habilidades',
+    skillsLabel: 'Árbol de habilidades por rama',
+    skillDone: 'dominada',
+    skillTodo: 'aún sin marcar',
+    skillMark: 'Marcar como dominada',
+    skillUnmark: 'Desmarcar',
+    skillPick: 'Toca una habilidad para verla y marcarla.',
+    skillBranch: 'Rama',
   },
 };

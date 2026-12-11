@@ -54,6 +54,10 @@ export function setHeroTask(trailId: string, taskId: string, done: boolean): Pro
   return request(`/me/${seg(trailId)}/tasks/${seg(taskId)}`, { method: 'PUT', body: { done } });
 }
 
+export function setHeroSkill(trailId: string, skillId: string, done: boolean): Promise<HeroTrailProgress> {
+  return request(`/me/${seg(trailId)}/skills/${seg(skillId)}`, { method: 'PUT', body: { done } });
+}
+
 export function completeHeroStage(
   trailId: string,
   stageId: string,

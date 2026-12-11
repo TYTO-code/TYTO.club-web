@@ -21,12 +21,28 @@ export interface HeroStage {
   tasks: HeroTask[];
 }
 
+export interface HeroSkillBranch {
+  id: string;
+  title: I18nText;
+}
+
+export interface HeroSkill {
+  id: string;
+  branch: string;
+  /** Pré-requisito sugerido no mesmo ramo (null = nasce do centro do ramo). Não bloqueia. */
+  parent: string | null;
+  name: I18nText;
+}
+
 export interface HeroTrail {
   id: string;
   title: I18nText;
   description: I18nText;
   references: Array<{ label: string; url: string }>;
   stages: HeroStage[];
+  /** Árvore de habilidades; vazia nas trilhas ainda sem catálogo. */
+  skillBranches?: HeroSkillBranch[];
+  skills?: HeroSkill[];
 }
 
 export interface HeroTrailProgress {
@@ -35,6 +51,8 @@ export interface HeroTrailProgress {
   totalStages: number;
   openStageId: HeroStageId | null;
   checked: string[];
+  /** Habilidades marcadas na árvore (ausente em API antiga). */
+  skills?: string[];
   stages: Array<{
     stageId: HeroStageId;
     status: HeroStageStatus;

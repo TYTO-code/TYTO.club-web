@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { ArrowLeft, Check, ExternalLink, Loader2 } from 'lucide-react';
 import type { HeroLang, HeroStageStatus, HeroTrail, HeroTrailProgress } from '../../types/heroTrails';
 import { HERO_TRAILS_CONTENT } from '../../content/heroTrails';
-import { setHeroTask, completeHeroStage } from '../../services/heroTrailService';
+import { setHeroTask, setHeroSkill, completeHeroStage } from '../../services/heroTrailService';
 import SkillTree from './SkillTree';
+import SkillGraph from './SkillGraph';
 import { canCompleteStage, nextStage, isEvidenceUrl, safeHttpsUrl, stageStatus, textOf } from '../../utils/heroTrails';
 import './HeroTrailDetail.css';
 
@@ -24,6 +25,10 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
   const [error, setError] = useState<{ stageId: string; message: string } | null>(null);
   const checked = new Set(progress?.checked ?? []);
   const [picked, setPicked] = useState<string | null>(null);
+  const hasSkills = (trail.skills?.length ?? 0) > 0;
+  const [view, setView] = useState<'journey' | 'skills'>('journey');
+  const [pickedSkill, setPickedSkill] = useState<string | null>(null);
+  const [busySkill, setBusySkill] = useState<string | null>(null);
   const selectedId = picked && trail.stages.some((s) => s.id === picked) ? picked : (nextStage(trail, progress)?.id ?? trail.stages[0]?.id ?? '');
 
   function stageOfTask(taskId: string): string {
@@ -39,6 +44,18 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
       setError({ stageId: stageOfTask(taskId), message: err instanceof Error ? err.message : c.loadError });
     } finally {
       setBusyTask(null);
+    }
+  }
+
+  async function toggleSkill(skillId: string, done: boolean) {
+    setBusySkill(skillId);
+    setError(null);
+    try {
+      onProgress(await setHeroSkill(trail.id, skillId, done));
+    } catch (err) {
+      setError({ stageId: '', message: err instanceof Error ? err.message : c.loadError });
+    } finally {
+      setBusySkill(null);
     }
   }
 
@@ -86,6 +103,56 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
         </div>
       )}
 
+      {hasSkills && (
+        <div className="hero-trail-detail__tabs" role="tablist">
+          {(['journey', 'skills'] as const).map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={view === id}
+              className={`hero-trail-detail__tab ${view === id ? 'hero-trail-detail__tab--on' : ''}`}
+              onClick={() => setView(id)}
+            >
+              {id === 'journey' ? c.viewJourney : c.viewSkills}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {hasSkills && view === 'skills' && (
+        <>
+          <SkillGraph trail={trail} progress={progress} lang={lang} selectedId={pickedSkill} onSelect={setPickedSkill} />
+          {(() => {
+            const skill = trail.skills?.find((s) => s.id === pickedSkill);
+            if (!skill) return <p className="hero-trail-stage__hint">{c.skillPick}</p>;
+            const isDone = (progress?.skills ?? []).includes(skill.id);
+            const branch = trail.skillBranches?.find((b) => b.id === skill.branch);
+            return (
+              <article className={`hero-trail-stage ${isDone ? 'hero-trail-stage--approved' : ''}`}>
+                <div className="hero-trail-stage__head">
+                  <h3 className="hero-trail-stage__name">{textOf(skill.name, lang)}</h3>
+                  <span className={`hero-trail-stage__status ${isDone ? 'hero-trail-stage__status--approved' : 'hero-trail-stage__status--open'}`}>
+                    {isDone ? c.skillDone : c.skillTodo}
+                  </span>
+                </div>
+                {branch && (
+                  <p className="hero-trail-stage__desc">
+                    {c.skillBranch}: {textOf(branch.title, lang)}
+                  </p>
+                )}
+                <button type="button" className="hero-trail-stage__submit" disabled={busySkill !== null} onClick={() => void toggleSkill(skill.id, !isDone)}>
+                  {busySkill === skill.id ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} {isDone ? c.skillUnmark : c.skillMark}
+                </button>
+                {error && error.stageId === '' && <p className="hero-trail-stage__error">{error.message}</p>}
+              </article>
+            );
+          })()}
+        </>
+      )}
+
+      {view === 'journey' || !hasSkills ? (
+      <>
       <SkillTree trail={trail} progress={progress} lang={lang} selectedId={selectedId} onSelect={setPicked} />
 
       {trail.stages.map((stage, index) => {
@@ -174,6 +241,8 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
           </article>
         );
       })}
+      </>
+      ) : null}
     </section>
   );
 }
