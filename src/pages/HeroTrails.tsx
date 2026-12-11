@@ -3,7 +3,6 @@ import { Loader2, Map as MapIcon } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import HeroTrailCard from '../components/heroTrails/HeroTrailCard';
 import HeroTrailDetail from '../components/heroTrails/HeroTrailDetail';
-import HeroTrailReviewPanel from '../components/heroTrails/HeroTrailReviewPanel';
 import { HERO_TRAILS_CONTENT } from '../content/heroTrails';
 import { useTranslation } from '../hooks/useTranslation';
 import { getMyHeroTrails } from '../services/heroTrailService';
@@ -12,7 +11,7 @@ import './HeroTrails.css';
 
 /**
  * Trilhas do herói por área. Catálogo e progresso vêm da TYTO.club-API (`/api/hero-trails`): o membro
- * marca os itens da etapa aberta e a envia com evidência; Conselheiro, Rex ou admin confirma.
+ * marca os itens da etapa aberta e a conclui; evidência é opcional e ninguém precisa validar.
  */
 export default function HeroTrailsPage() {
   const { locale } = useTranslation();
@@ -26,12 +25,6 @@ export default function HeroTrailsPage() {
       .then(setData)
       .catch((err) => setError(err instanceof Error ? err.message : c.loadError));
   }, [c.loadError]);
-
-  useEffect(() => {
-    if (data?.canReview && window.location.hash === '#confirmar') {
-      document.getElementById('confirmar')?.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [data?.canReview]);
 
   function updateProgress(next: HeroTrailProgress) {
     setData((current) =>
@@ -86,11 +79,6 @@ export default function HeroTrailsPage() {
           </div>
         )}
 
-        {data?.canReview && (
-          <div className="hero-trails-page__review">
-            <HeroTrailReviewPanel trails={data.trails} lang={locale} />
-          </div>
-        )}
       </main>
     </div>
   );

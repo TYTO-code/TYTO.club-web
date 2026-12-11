@@ -6,7 +6,7 @@ export type HeroLang = 'pt' | 'en' | 'es';
 export type I18nText = Record<HeroLang, string>;
 
 export type HeroStageId = 'chamado' | 'travessia' | 'provacao' | 'conquista' | 'mestre';
-export type HeroStageStatus = 'approved' | 'pending' | 'rejected' | 'open' | 'locked';
+export type HeroStageStatus = 'approved' | 'open' | 'locked';
 
 export interface HeroTask {
   id: string;
@@ -39,14 +39,12 @@ export interface HeroTrailProgress {
     status: HeroStageStatus;
     evidenceUrl: string | null;
     note: string | null;
-    reviewNote: string | null;
   }>;
 }
 
 export interface HeroTrailsMine {
   trails: HeroTrail[];
   progress: HeroTrailProgress[];
-  canReview: boolean;
 }
 
 export interface HeroTrailPublic {
@@ -55,14 +53,4 @@ export interface HeroTrailPublic {
   approvedStages: number;
   totalStages: number;
   stageId: HeroStageId | null;
-}
-
-export interface HeroReviewItem {
-  memberUid: string;
-  memberName: string;
-  trailId: string;
-  stageId: HeroStageId;
-  evidenceUrl: string;
-  note: string | null;
-  submittedAt: string | null;
 }

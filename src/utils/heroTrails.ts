@@ -10,7 +10,7 @@ export function totalTasks(trail: HeroTrail): number {
   return trail.stages.reduce((sum, stage) => sum + stage.tasks.length, 0);
 }
 
-/** % de itens marcados na trilha (itens de etapas confirmadas ficam sempre marcados). */
+/** % de itens marcados na trilha (itens de etapas concluídas ficam sempre marcados). */
 export function trailPercent(trail: HeroTrail, progress: HeroTrailProgress | undefined): number {
   const total = totalTasks(trail);
   if (!progress || total === 0) return 0;
@@ -25,18 +25,18 @@ export function stageStatus(progress: HeroTrailProgress | undefined, stageId: st
   return index === 0 ? 'open' : 'locked';
 }
 
-/** Etapa aberta pode ser enviada quando todos os itens dela estão marcados e nada aguarda confirmação. */
-export function canSubmitStage(trail: HeroTrail, progress: HeroTrailProgress | undefined, stageId: string): boolean {
+/** A etapa aberta pode ser concluída quando todos os itens dela estão marcados. */
+export function canCompleteStage(trail: HeroTrail, progress: HeroTrailProgress | undefined, stageId: string): boolean {
   const stage = trail.stages.find((s) => s.id === stageId);
   if (!stage) return false;
   const index = trail.stages.indexOf(stage);
   const status = stageStatus(progress, stageId, index);
-  if (status !== 'open' && status !== 'rejected') return false;
+  if (status !== 'open') return false;
   const checked = new Set(progress?.checked ?? []);
   return stage.tasks.every((t) => checked.has(t.id));
 }
 
-/** Link de evidência aceito pela API: https com domínio, sem usuário/senha, até 500 caracteres. */
+/** Link de evidência (opcional) aceito pela API: https com domínio, sem usuário/senha, até 500 caracteres. */
 export function isEvidenceUrl(value: string): boolean {
   const trimmed = value.trim();
   if (!trimmed || trimmed.length > 500) return false;

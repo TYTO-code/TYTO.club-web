@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { ArrowLeft, ExternalLink, Loader2, Send } from 'lucide-react';
+import { ArrowLeft, Check, ExternalLink, Loader2 } from 'lucide-react';
 import type { HeroLang, HeroStageStatus, HeroTrail, HeroTrailProgress } from '../../types/heroTrails';
 import { HERO_TRAILS_CONTENT } from '../../content/heroTrails';
-import { setHeroTask, submitHeroStage } from '../../services/heroTrailService';
-import { canSubmitStage, isEvidenceUrl, safeHttpsUrl, stageStatus, textOf } from '../../utils/heroTrails';
+import { setHeroTask, completeHeroStage } from '../../services/heroTrailService';
+import { canCompleteStage, isEvidenceUrl, safeHttpsUrl, stageStatus, textOf } from '../../utils/heroTrails';
 import './HeroTrailDetail.css';
 
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
   onProgress: (progress: HeroTrailProgress) => void;
 }
 
-/** Etapas da trilha em ordem. Só a etapa aberta (ou recusada) aceita marcar itens e ser enviada. */
+/** Etapas da trilha em ordem. Só a etapa aberta aceita marcar itens e ser concluída; evidência e observação são opcionais. */
 export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgress }: Props) {
   const c = HERO_TRAILS_CONTENT[lang];
   const [busyTask, setBusyTask] = useState<string | null>(null);
@@ -36,15 +36,15 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
     }
   }
 
-  async function submit(stageId: string) {
-    if (!isEvidenceUrl(evidence)) {
+  async function complete(stageId: string) {
+    if (evidence.trim() && !isEvidenceUrl(evidence)) {
       setError(c.evidenceInvalid);
       return;
     }
     setSending(true);
     setError(null);
     try {
-      onProgress(await submitHeroStage(trail.id, stageId, { evidenceUrl: evidence.trim(), note: note.trim() || undefined }));
+      onProgress(await completeHeroStage(trail.id, stageId, { evidenceUrl: evidence.trim() || undefined, note: note.trim() || undefined }));
       setEvidence('');
       setNote('');
     } catch (err) {
@@ -80,8 +80,8 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
       {trail.stages.map((stage, index) => {
         const status: HeroStageStatus = stageStatus(progress, stage.id, index);
         const record = progress?.stages.find((s) => s.stageId === stage.id);
-        const editable = status === 'open' || status === 'rejected';
-        const ready = canSubmitStage(trail, progress, stage.id);
+        const editable = status === 'open';
+        const ready = canCompleteStage(trail, progress, stage.id);
         const evidenceHref = safeHttpsUrl(record?.evidenceUrl);
         return (
           <article key={stage.id} className={`hero-trail-stage hero-trail-stage--${status}`}>
@@ -111,22 +111,19 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
               ))}
             </ul>
 
-            {status === 'rejected' && record?.reviewNote && (
-              <p className="hero-trail-stage__error">{c.rejectedHint(record.reviewNote)}</p>
-            )}
-            {(status === 'pending' || status === 'approved') && evidenceHref && (
+            {status === 'approved' && evidenceHref && (
               <a className="hero-trail-stage__evidence" href={evidenceHref} target="_blank" rel="noopener noreferrer">
                 {evidenceHref} <ExternalLink size={12} />
               </a>
             )}
-            {status === 'pending' && <p className="hero-trail-stage__hint">{c.pendingHint}</p>}
+            {status === 'approved' && record?.note && <p className="hero-trail-stage__hint">{record.note}</p>}
 
             {editable && (
               <form
                 className="hero-trail-stage__form"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  void submit(stage.id);
+                  void complete(stage.id);
                 }}
               >
                 <label className="hero-trail-stage__label" htmlFor={`evidence-${stage.id}`}>
@@ -141,7 +138,7 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
                   placeholder={c.evidencePlaceholder}
                   value={evidence}
                   onChange={(event) => setEvidence(event.target.value)}
-                  disabled={!ready || sending}
+                  disabled={sending}
                 />
                 <label className="hero-trail-stage__label" htmlFor={`note-${stage.id}`}>
                   {c.noteLabel}
@@ -153,10 +150,10 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
                   maxLength={500}
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
-                  disabled={!ready || sending}
+                  disabled={sending}
                 />
                 <button type="submit" className="hero-trail-stage__submit" disabled={!ready || sending}>
-                  {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} {c.submit}
+                  {sending ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} {c.submit}
                 </button>
                 {!ready && <p className="hero-trail-stage__hint">{c.submitHint}</p>}
               </form>

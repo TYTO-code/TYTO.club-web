@@ -21,8 +21,7 @@ export type PendingVoteKind =
   | 'mint_request'
   | 'loan_request'
   | 'impeachment_abuse_flag'
-  | 'community_mission_review'
-  | 'hero_trail_review';
+  | 'community_mission_review';
 
 export interface PendingVote {
   kind: PendingVoteKind;
