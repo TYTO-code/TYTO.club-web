@@ -24,6 +24,11 @@ export interface HeroTrailsContent {
   memberTrailsTitle: string;
   memberTrailsEmpty: string;
   noRewardNote: string;
+  treeLabel: string;
+  points: string;
+  pointsOf: (done: number, total: number) => string;
+  branches: Record<'root' | 'prep' | 'trial' | 'return', string>;
+  itemsOfStage: (done: number, total: number) => string;
 }
 
 export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
@@ -50,6 +55,11 @@ export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
     memberTrailsTitle: 'Trilhas do herói',
     memberTrailsEmpty: 'Nenhuma etapa concluída ainda.',
     noRewardNote: 'As trilhas são reconhecimento: não dão XP nem Dracmas.',
+    treeLabel: 'Árvore de habilidades',
+    points: 'Pontos de habilidade',
+    pointsOf: (done, total) => `${done} de ${total} itens`,
+    branches: { root: 'Origem', prep: 'Preparação', trial: 'Provação', return: 'Retorno' },
+    itemsOfStage: (done, total) => `${done}/${total} itens`,
   },
   en: {
     title: 'Hero paths',
@@ -74,6 +84,11 @@ export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
     memberTrailsTitle: 'Hero paths',
     memberTrailsEmpty: 'No completed stages yet.',
     noRewardNote: 'Paths are recognition only: they give no XP or Dracmas.',
+    treeLabel: 'Skill tree',
+    points: 'Skill points',
+    pointsOf: (done, total) => `${done} of ${total} items`,
+    branches: { root: 'Origin', prep: 'Preparation', trial: 'Trial', return: 'Return' },
+    itemsOfStage: (done, total) => `${done}/${total} items`,
   },
   es: {
     title: 'Rutas del héroe',
@@ -98,5 +113,10 @@ export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
     memberTrailsTitle: 'Rutas del héroe',
     memberTrailsEmpty: 'Todavía no hay etapas concluidas.',
     noRewardNote: 'Las rutas son reconocimiento: no dan XP ni Dracmas.',
+    treeLabel: 'Árbol de habilidades',
+    points: 'Puntos de habilidad',
+    pointsOf: (done, total) => `${done} de ${total} elementos`,
+    branches: { root: 'Origen', prep: 'Preparación', trial: 'Prueba', return: 'Regreso' },
+    itemsOfStage: (done, total) => `${done}/${total} elementos`,
   },
 };
