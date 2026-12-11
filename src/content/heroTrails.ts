@@ -40,7 +40,6 @@ export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
     status: {
       approved: 'Concluída',
       open: 'Em andamento',
-      locked: 'Bloqueada',
     },
     evidenceLabel: 'Link do que você fez (opcional)',
     evidencePlaceholder: 'https://github.com/voce/projeto',
@@ -65,7 +64,6 @@ export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
     status: {
       approved: 'Completed',
       open: 'In progress',
-      locked: 'Locked',
     },
     evidenceLabel: 'Link to what you did (optional)',
     evidencePlaceholder: 'https://github.com/you/project',
@@ -90,7 +88,6 @@ export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
     status: {
       approved: 'Concluida',
       open: 'En curso',
-      locked: 'Bloqueada',
     },
     evidenceLabel: 'Enlace de lo que hiciste (opcional)',
     evidencePlaceholder: 'https://github.com/tu/proyecto',

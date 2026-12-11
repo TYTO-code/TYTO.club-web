@@ -19,19 +19,21 @@ export function trailPercent(trail: HeroTrail, progress: HeroTrailProgress | und
   return Math.min(100, Math.round((done / total) * 100));
 }
 
-export function stageStatus(progress: HeroTrailProgress | undefined, stageId: string, index: number): HeroStageStatus {
-  const found = progress?.stages.find((s) => s.stageId === stageId)?.status;
-  if (found) return found;
-  return index === 0 ? 'open' : 'locked';
+/** Nenhuma etapa é bloqueada: sem registro, está aberta. */
+export function stageStatus(progress: HeroTrailProgress | undefined, stageId: string): HeroStageStatus {
+  return progress?.stages.find((s) => s.stageId === stageId)?.status === 'approved' ? 'approved' : 'open';
+}
+
+/** Primeira etapa ainda não concluída (a sugestão do que fazer a seguir); undefined = trilha concluída. */
+export function nextStage(trail: HeroTrail, progress: HeroTrailProgress | undefined) {
+  return trail.stages.find((s) => stageStatus(progress, s.id) !== 'approved');
 }
 
 /** A etapa aberta pode ser concluída quando todos os itens dela estão marcados. */
 export function canCompleteStage(trail: HeroTrail, progress: HeroTrailProgress | undefined, stageId: string): boolean {
   const stage = trail.stages.find((s) => s.id === stageId);
   if (!stage) return false;
-  const index = trail.stages.indexOf(stage);
-  const status = stageStatus(progress, stageId, index);
-  if (status !== 'open') return false;
+  if (stageStatus(progress, stageId) !== 'open') return false;
   const checked = new Set(progress?.checked ?? []);
   return stage.tasks.every((t) => checked.has(t.id));
 }
