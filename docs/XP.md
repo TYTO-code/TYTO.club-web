@@ -151,7 +151,7 @@ pagos da carteira de quem criou a missão.
 **§2º-A.** Missão sem projeto (demais fontes) concede o XP fixado por quem a cria, **limitado a 75 XP**
 — o valor de uma missão de Tier 2 do §1º. Sem o teto, quem tivesse uma segunda conta conseguiria
 comprar XP sem limite pagando 1 Dracma por missão (achado da bateria de invasão, decisão de
-28/11/2026). Quem cria a missão nunca a conclui (nunca por autoavaliação, caput deste Artigo).
+28/11/2026). Quem cria a missão não a conclui (nunca por autoavaliação, caput deste Artigo), **salvo o Conselheiro em exercício, que pode concluir a missão que ele mesmo criou** (decisão de 12/12/2026); a exceção não vale para Tribuno, Rex nem membro comum, e a missão só paga com o pool financiado no Ledger.
 
 **§2º-B.** Missão da comunidade é a missão aberta a toda a comunidade, criada por Conselheiro em
 exercício, pelo Rex (Dominatium) ou por administrador. Quem a cria não digita o XP: escolhe o Tier da
@@ -172,7 +172,7 @@ gravado na missão. Os Dracmas seguem variáveis, pagos da carteira de quem crio
 
 II — a conclusão nunca é autodeclarada (caput deste Artigo): o membro envia a conclusão e um
 Conselheiro, o Rex ou um administrador — que não seja quem concluiu — confirma ou recusa, com motivo.
-Só a confirmação paga. Quem criou a missão continua sem poder concluí-la.
+Só a confirmação paga. Quem criou a missão não a conclui, salvo o Conselheiro (§2º-A); mesmo então, a confirmação é de outro Conselheiro, Rex ou admin, nunca de quem concluiu.
 
 III — o teto do §2º-A não se aplica à missão da comunidade; continua valendo para toda missão sem
 projeto criada por qualquer outro membro, e o Tier de comunidade não pode ser usado por quem não tem
