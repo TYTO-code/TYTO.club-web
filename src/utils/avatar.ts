@@ -1,6 +1,6 @@
 /*
- * Avatar opcional do membro: uma pessoa de corpo inteiro, de frente, montada no navegador com SVG
- * em camadas (`components/avatar/`). A TYTO.club-API (`/api/avatar`) guarda só o JSON — um id por
+ * Avatar opcional do membro: uma pessoa de corpo inteiro, de frente, em pixel art, montada no
+ * navegador com SVG em camadas (`scripts/gerar-avatares-pixel.mjs`; `components/avatar/`). A TYTO.club-API (`/api/avatar`) guarda só o JSON — um id por
  * encaixe — e decide o que está liberado para a patente (`src/domain/avatar.ts` lá). Aqui fica o
  * que o desenho precisa: ordem das camadas, paletas de cor e qual arquivo usar para cada id.
  */
@@ -90,10 +90,10 @@ export const DEFAULT_AVATAR_CONFIG: Readonly<AvatarConfig> = {
 };
 
 /** Versão da pasta dos desenhos: sobe quando um desenho muda de forma incompatível (cache longo). */
-export const AVATAR_ASSET_VERSION = 'v2';
+export const AVATAR_ASSET_VERSION = 'v3';
 
 /** Enquadramentos da mesma pilha de camadas: corpo inteiro ou busto (listas). */
-export const AVATAR_VIEWBOX = { full: '-10 -30 420 840', bust: '80 -12 240 240' } as const;
+export const AVATAR_VIEWBOX = { full: '0 0 400 800', bust: '80 64 240 240' } as const;
 export type AvatarFraming = keyof typeof AVATAR_VIEWBOX;
 
 export interface AvatarLayer {
