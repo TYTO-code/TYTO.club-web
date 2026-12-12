@@ -14,10 +14,12 @@ interface Props {
   lang: HeroLang;
   onBack: () => void;
   onProgress: (progress: HeroTrailProgress) => void;
+  /** Aba com que a tela abre (o mapa geral abre direto nas habilidades). */
+  initialView?: 'journey' | 'skills';
 }
 
 /** Etapas da trilha. Nenhuma é bloqueada: o membro marca os itens e conclui na ordem que quiser; evidência e observação são opcionais. */
-export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgress }: Props) {
+export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgress, initialView = 'journey' }: Props) {
   const c = HERO_TRAILS_CONTENT[lang];
   const [busyTask, setBusyTask] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, { evidence: string; note: string }>>({});
@@ -26,7 +28,7 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
   const checked = new Set(progress?.checked ?? []);
   const [picked, setPicked] = useState<string | null>(null);
   const hasSkills = (trail.skills?.length ?? 0) > 0;
-  const [view, setView] = useState<'journey' | 'skills'>('journey');
+  const [view, setView] = useState<'journey' | 'skills'>(initialView);
   const [pickedSkill, setPickedSkill] = useState<string | null>(null);
   const [busySkill, setBusySkill] = useState<string | null>(null);
   const selectedId = picked && trail.stages.some((s) => s.id === picked) ? picked : (nextStage(trail, progress)?.id ?? trail.stages[0]?.id ?? '');

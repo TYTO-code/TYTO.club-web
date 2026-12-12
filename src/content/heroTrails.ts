@@ -38,6 +38,8 @@ export interface HeroTrailsContent {
   skillUnmark: string;
   skillPick: string;
   skillBranch: string;
+  mapLabel: string;
+  mapHint: string;
 }
 
 export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
@@ -78,6 +80,8 @@ export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
     skillUnmark: 'Desmarcar',
     skillPick: 'Toque numa habilidade para ver e marcar.',
     skillBranch: 'Ramo',
+    mapLabel: 'Mapa geral das trilhas',
+    mapHint: 'Toque num ramo para abrir a trilha.',
   },
   en: {
     title: 'Hero paths',
@@ -116,6 +120,8 @@ export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
     skillUnmark: 'Unmark',
     skillPick: 'Tap a skill to see it and check it off.',
     skillBranch: 'Branch',
+    mapLabel: 'Overview map of the paths',
+    mapHint: 'Tap a branch to open the path.',
   },
   es: {
     title: 'Rutas del héroe',
@@ -154,5 +160,7 @@ export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
     skillUnmark: 'Desmarcar',
     skillPick: 'Toca una habilidad para verla y marcarla.',
     skillBranch: 'Rama',
+    mapLabel: 'Mapa general de las rutas',
+    mapHint: 'Toca una rama para abrir la ruta.',
   },
 };

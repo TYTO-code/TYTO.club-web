@@ -1,0 +1,147 @@
+/* Mapa geral das trilhas do herói (constelação). A cor por trilha é categoria, não tema. */
+.skill-map {
+  @apply relative mb-8 bg-white/[0.03] border border-white/10 p-3;
+  --map-seguranca: #4ade80;
+  --map-ia: #c084fc;
+  --map-web: #60a5fa;
+  --map-mobile: #22d3ee;
+  --map-dados: #fbbf24;
+  --map-infra: #fb923c;
+}
+
+.skill-map__scroll {
+  @apply w-full overflow-x-auto;
+}
+
+.skill-map__svg {
+  @apply mx-auto max-w-none select-none;
+}
+
+.skill-map [data-trail] { --c: #94a3b8; }
+.skill-map [data-trail='seguranca'] { --c: var(--map-seguranca); }
+.skill-map [data-trail='ia'] { --c: var(--map-ia); }
+.skill-map [data-trail='web'] { --c: var(--map-web); }
+.skill-map [data-trail='mobile'] { --c: var(--map-mobile); }
+.skill-map [data-trail='dados'] { --c: var(--map-dados); }
+.skill-map [data-trail='infra'] { --c: var(--map-infra); }
+
+.skill-map__ring {
+  fill: none;
+  @apply stroke-white/5;
+  stroke-width: 1;
+}
+
+.skill-map__spoke {
+  stroke: var(--c);
+  stroke-opacity: 0.35;
+  stroke-dasharray: 4 6;
+  stroke-width: 1.5;
+}
+
+.skill-map__edge {
+  stroke: var(--c);
+  stroke-opacity: 0.6;
+  stroke-width: 1.5;
+}
+
+.skill-map__root {
+  fill: #020617;
+  stroke: var(--c);
+  stroke-width: 2.5;
+}
+
+.skill-map__root-title {
+  fill: var(--c);
+  font-size: 11px;
+  font-weight: 900;
+  pointer-events: none;
+}
+
+.skill-map__trail {
+  cursor: pointer;
+  outline: none;
+}
+
+.skill-map__trail-name {
+  fill: var(--c);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.skill-map__branch {
+  cursor: pointer;
+  outline: none;
+}
+
+.skill-map__disc {
+  fill: #020617;
+  stroke: var(--c);
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
+}
+
+.skill-map__progress {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.skill-map__branch:hover .skill-map__disc,
+.skill-map__branch:focus-visible .skill-map__disc,
+.skill-map__branch--selected .skill-map__disc {
+  stroke-opacity: 1;
+  fill: var(--c);
+  fill-opacity: 0.18;
+}
+
+.skill-map__label {
+  @apply fill-slate-300;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.skill-map__hub {
+  fill: #020617;
+  @apply stroke-cyan-300;
+  stroke-width: 2.5;
+}
+
+.skill-map__hub-number {
+  @apply fill-cyan-300 font-black;
+  font-size: 28px;
+  pointer-events: none;
+}
+
+.skill-map__foot {
+  @apply flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1 pt-2;
+}
+
+.skill-map__total {
+  @apply text-[10px] font-bold uppercase tracking-widest text-cyan-300;
+}
+
+.skill-map__hint {
+  @apply text-[10px] uppercase tracking-widest text-slate-500;
+}
+
+.skill-map__info {
+  @apply absolute left-3 top-3 max-w-[280px] bg-slate-950/90 border border-white/10 p-4 pointer-events-none;
+}
+
+.skill-map__info-title {
+  @apply text-base font-black uppercase tracking-tight text-white;
+}
+
+.skill-map__info-sub {
+  @apply text-xs text-cyan-300 mt-1;
+}
+
+.skill-map__trail-count {
+  @apply fill-slate-400;
+  font-weight: 700;
+}
