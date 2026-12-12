@@ -5,6 +5,7 @@ import { HERO_TRAILS_CONTENT } from '../../content/heroTrails';
 import { setHeroTask, setHeroSkill, completeHeroStage } from '../../services/heroTrailService';
 import SkillTree from './SkillTree';
 import SkillGraph from './SkillGraph';
+import SkillHub from './SkillHub';
 import { canCompleteStage, nextStage, isEvidenceUrl, safeHttpsUrl, stageStatus, textOf } from '../../utils/heroTrails';
 import './HeroTrailDetail.css';
 
@@ -29,6 +30,7 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
   const [picked, setPicked] = useState<string | null>(null);
   const hasSkills = (trail.skills?.length ?? 0) > 0;
   const [view, setView] = useState<'journey' | 'skills'>(initialView);
+  const [pickedBranch, setPickedBranch] = useState<string | null>(null);
   const [pickedSkill, setPickedSkill] = useState<string | null>(null);
   const [busySkill, setBusySkill] = useState<string | null>(null);
   const selectedId = picked && trail.stages.some((s) => s.id === picked) ? picked : (nextStage(trail, progress)?.id ?? trail.stages[0]?.id ?? '');
@@ -124,8 +126,17 @@ export default function HeroTrailDetail({ trail, progress, lang, onBack, onProgr
 
       {hasSkills && view === 'skills' && (
         <>
-          <SkillGraph trail={trail} progress={progress} lang={lang} selectedId={pickedSkill} onSelect={setPickedSkill} />
-          {(() => {
+          {pickedBranch === null ? (
+            <SkillHub trail={trail} progress={progress} lang={lang} onOpenBranch={(id) => { setPickedSkill(null); setPickedBranch(id); }} />
+          ) : (
+            <>
+              <button type="button" className="hero-trail-detail__back" onClick={() => { setPickedSkill(null); setPickedBranch(null); }}>
+                <ArrowLeft size={14} /> {c.hubBack}
+              </button>
+              <SkillGraph trail={trail} progress={progress} lang={lang} selectedId={pickedSkill} onSelect={setPickedSkill} branchId={pickedBranch} />
+            </>
+          )}
+          {pickedBranch === null ? <p className="hero-trail-stage__hint">{c.hubHint}</p> : (() => {
             const skill = trail.skills?.find((s) => s.id === pickedSkill);
             if (!skill) return <p className="hero-trail-stage__hint">{c.skillPick}</p>;
             const isDone = (progress?.skills ?? []).includes(skill.id);

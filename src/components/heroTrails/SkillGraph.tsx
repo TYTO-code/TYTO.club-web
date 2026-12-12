@@ -11,13 +11,15 @@ interface Props {
   lang: HeroLang;
   selectedId: string | null;
   onSelect: (skillId: string) => void;
+  /** Mostra só este ramo (vindo do hub). */
+  branchId?: string | null;
 }
 
 /** Árvore de habilidades da trilha: ramos lado a lado, cada um uma mini-árvore; nenhum nó é bloqueado. */
-export default function SkillGraph({ trail, progress, lang, selectedId, onSelect }: Props) {
+export default function SkillGraph({ trail, progress, lang, selectedId, onSelect, branchId = null }: Props) {
   const c = HERO_TRAILS_CONTENT[lang];
-  const branches = useMemo(() => trail.skillBranches ?? [], [trail.skillBranches]);
-  const skills = useMemo(() => trail.skills ?? [], [trail.skills]);
+  const branches = useMemo(() => (trail.skillBranches ?? []).filter((b) => !branchId || b.id === branchId), [trail.skillBranches, branchId]);
+  const skills = useMemo(() => (trail.skills ?? []).filter((s) => !branchId || s.branch === branchId), [trail.skills, branchId]);
   const layout = useMemo(() => skillGraphLayout(branches, skills), [branches, skills]);
   const done = new Set(progress?.skills ?? []);
   const nameOf = new Map(skills.map((s) => [s.id, textOf(s.name, lang)]));
