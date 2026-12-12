@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Loader2, Map as MapIcon } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import HeroTrailCard from '../components/heroTrails/HeroTrailCard';
+import SkillMap from '../components/heroTrails/SkillMap';
 import HeroTrailDetail from '../components/heroTrails/HeroTrailDetail';
 import { HERO_TRAILS_CONTENT } from '../content/heroTrails';
 import { useTranslation } from '../hooks/useTranslation';
@@ -19,6 +20,7 @@ export default function HeroTrailsPage() {
   const [data, setData] = useState<HeroTrailsMine | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [openTrail, setOpenTrail] = useState<string | null>(null);
+  const [openView, setOpenView] = useState<'journey' | 'skills'>('journey');
 
   useEffect(() => {
     getMyHeroTrails()
@@ -57,11 +59,25 @@ export default function HeroTrailsPage() {
 
         {data && selected && (
           <HeroTrailDetail
+            key={`${selected.id}-${openView}`}
+            initialView={openView}
             trail={selected}
             progress={data.progress.find((p) => p.trailId === selected.id)}
             lang={locale}
             onBack={() => setOpenTrail(null)}
             onProgress={updateProgress}
+          />
+        )}
+
+        {data && !selected && (
+          <SkillMap
+            trails={data.trails}
+            progress={data.progress}
+            lang={locale}
+            onOpen={(id) => {
+              setOpenView('skills');
+              setOpenTrail(id);
+            }}
           />
         )}
 
@@ -73,7 +89,10 @@ export default function HeroTrailsPage() {
                 trail={trail}
                 progress={data.progress.find((p) => p.trailId === trail.id)}
                 lang={locale}
-                onOpen={() => setOpenTrail(trail.id)}
+                onOpen={() => {
+                  setOpenView('journey');
+                  setOpenTrail(trail.id);
+                }}
               />
             ))}
           </div>
