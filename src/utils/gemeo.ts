@@ -1,4 +1,4 @@
-import type { GemeoMetrics, MyGemeo } from '../types/gemeo';
+import type { GemeoMetrics, LeaderProject, MyGemeo } from '../types/gemeo';
 
 /*
  * "Meu gêmeo": só formatação e leitura da resposta. Cálculo, acesso e "dados insuficientes" são
@@ -27,4 +27,15 @@ export function parseMyGemeo(raw: unknown): MyGemeo | null {
   const g = r.gemeo;
   if (!r.aviso || typeof r.minimoTarefas !== 'number' || !g || !Array.isArray(g.entregasPorSemana)) return null;
   return r as MyGemeo;
+}
+
+export function parseLeaderProjects(raw: unknown): LeaderProject[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (item): item is LeaderProject =>
+      typeof item === 'object' &&
+      item !== null &&
+      typeof (item as LeaderProject).projeto?.id === 'string' &&
+      typeof (item as LeaderProject).atrasadas === 'number'
+  );
 }

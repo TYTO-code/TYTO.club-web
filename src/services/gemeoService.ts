@@ -1,7 +1,7 @@
 import { API_URL } from './api';
 import { auth } from './firebase';
-import type { MyGemeo } from '../types/gemeo';
-import { parseMyGemeo } from '../utils/gemeo';
+import type { LeaderProject, MyGemeo } from '../types/gemeo';
+import { parseLeaderProjects, parseMyGemeo } from '../utils/gemeo';
 
 /*
  * "Meu gêmeo" (`/meu-gemeo`): lê `GET /api/gemeos/meu` da TYTO.club-API. A API usa só o ID token
@@ -32,4 +32,17 @@ export async function getMyGemeo(): Promise<MyGemeo | null> {
   const parsed = parseMyGemeo(body.data);
   if (!parsed) throw new Error('Resposta inesperada da API.');
   return parsed;
+}
+
+/** Projetos que o logado lidera, com atrasadas, prazos e previsão da equipe (sem linha por pessoa). */
+export async function getLeaderProjects(): Promise<LeaderProject[]> {
+  if (typeof auth.authStateReady === 'function') await auth.authStateReady();
+  const currentUser = auth.currentUser;
+  if (!currentUser) return [];
+  const response = await fetch(`${API_URL}/api/gemeos/lider`, {
+    headers: { Accept: 'application/json', Authorization: `Bearer ${await currentUser.getIdToken()}` },
+  });
+  if (!response.ok) return [];
+  const body = (await response.json().catch(() => null)) as { data?: unknown } | null;
+  return parseLeaderProjects(body?.data);
 }
