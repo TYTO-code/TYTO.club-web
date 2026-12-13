@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import Navbars from '../components/navbars';
 import { useTranslation } from '../hooks/useTranslation';
-import { getMyGemeo } from '../services/gemeoService';
-import type { MyGemeo } from '../types/gemeo';
+import { getLeaderProjects, getMyGemeo } from '../services/gemeoService';
+import type { LeaderProject, MyGemeo } from '../types/gemeo';
 import { formatHours, missingForForecast, weeklyTotal } from '../utils/gemeo';
 
 /*
@@ -33,6 +33,7 @@ export default function MeuGemeo() {
   const [data, setData] = useState<MyGemeo | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'unavailable' | 'error'>('loading');
   const [error, setError] = useState('');
+  const [leading, setLeading] = useState<LeaderProject[]>([]);
 
   useEffect(() => {
     let alive = true;
@@ -47,6 +48,9 @@ export default function MeuGemeo() {
         setError(e.message);
         setState('error');
       });
+    getLeaderProjects()
+      .then((list) => alive && setLeading(list))
+      .catch(() => undefined);
     return () => {
       alive = false;
     };
@@ -78,6 +82,13 @@ export default function MeuGemeo() {
               <Stat label={g.deliveries} value={weeklyTotal(m)} />
               <Stat label={g.avgTime} value={formatHours(m.tempoMedioHoras)} />
               <Stat label={g.missions} value={m.missoesPegas} />
+              {m.sobrecarga && m.semanasDeCarga !== null && m.semanasDeCarga !== undefined && (
+                <Stat
+                  label={g.workload}
+                  value={`${m.semanasDeCarga} ${g.weeks} · ${g.loadLevels[m.sobrecarga]}`}
+                  tone={m.sobrecarga === 'alta' ? 'text-rose-300' : undefined}
+                />
+              )}
             </section>
 
             <section className="cmd-card p-5 space-y-2">
@@ -101,6 +112,32 @@ export default function MeuGemeo() {
                 {m.dadosSuficientes ? g.enough : `${g.notEnough}. ${g.notEnoughHelp.replace('{n}', String(missing))}`}
               </p>
             </section>
+
+            {leading.length > 0 && (
+              <section className="cmd-card p-5 space-y-3">
+                <h2 className="text-sm font-black uppercase tracking-widest text-white">{g.leaderTitle}</h2>
+                <p className="text-xs text-slate-500">{g.leaderHelp}</p>
+                {leading.map((p) => (
+                  <div key={p.projeto.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm text-slate-300">
+                    <p className="font-black text-white">{p.projeto.titulo}</p>
+                    <p>
+                      {p.abertas} {g.leaderOpen} ·{' '}
+                      <span className={p.atrasadas > 0 ? 'text-rose-300' : undefined}>
+                        {p.atrasadas} {g.leaderLate}
+                      </span>{' '}
+                      · {p.prazosProximos} {g.leaderDue}
+                    </p>
+                    <p className="text-slate-400">
+                      {p.previsao
+                        ? g.leaderForecast
+                            .replace('{a}', new Date(p.previsao.dataEstimada).toLocaleDateString())
+                            .replace('{b}', new Date(p.previsao.dataCautelosa).toLocaleDateString())
+                        : g.leaderNoForecast}
+                    </p>
+                  </div>
+                ))}
+              </section>
+            )}
 
             <section className="cmd-card p-5 space-y-3">
               <h2 className="text-sm font-black uppercase tracking-widest text-white">{g.noteTitle}</h2>

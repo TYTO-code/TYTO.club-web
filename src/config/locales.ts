@@ -182,7 +182,17 @@ export const translations = {
       why: 'Por que',
       whoSees: 'Quem vê',
       rights: 'Seus direitos',
-      levels: { ok: 'Em dia', atencao: 'Atenção', alerta: 'Alerta', risco: 'Risco' }
+      levels: { ok: 'Em dia', atencao: 'Atenção', alerta: 'Alerta', risco: 'Risco' },
+      workload: 'Carga no seu ritmo',
+      weeks: 'semanas',
+      loadLevels: { folga: 'Folga', normal: 'Normal', alta: 'Alta' },
+      leaderTitle: 'Projetos que você lidera',
+      leaderHelp: 'Só o total da equipe: ninguém é apontado. A previsão usa o ritmo de entregas das últimas 4 semanas.',
+      leaderOpen: 'em aberto',
+      leaderLate: 'atrasadas',
+      leaderDue: 'com prazo em 7 dias',
+      leaderForecast: 'Previsão de concluir o aberto entre {a} (ritmo médio) e {b} (cenário cauteloso).',
+      leaderNoForecast: 'Ainda sem entregas suficientes para prever.'
     },
     gerente: {
       kicker: 'Atena',
@@ -968,7 +978,17 @@ export const translations = {
       why: 'Why',
       whoSees: 'Who sees it',
       rights: 'Your rights',
-      levels: { ok: 'On track', atencao: 'Attention', alerta: 'Alert', risco: 'Risk' }
+      levels: { ok: 'On track', atencao: 'Attention', alerta: 'Alert', risco: 'Risk' },
+      workload: 'Load at your pace',
+      weeks: 'weeks',
+      loadLevels: { folga: 'Spare', normal: 'Normal', alta: 'High' },
+      leaderTitle: 'Projects you lead',
+      leaderHelp: 'Team totals only: no one is singled out. The forecast uses the delivery pace of the last 4 weeks.',
+      leaderOpen: 'open',
+      leaderLate: 'late',
+      leaderDue: 'due in 7 days',
+      leaderForecast: 'Forecast to finish the open work between {a} (average pace) and {b} (cautious case).',
+      leaderNoForecast: 'Not enough deliveries yet to forecast.'
     },
     gerente: {
       kicker: 'Atena',
@@ -1754,7 +1774,17 @@ export const translations = {
       why: 'Por qué',
       whoSees: 'Quién lo ve',
       rights: 'Tus derechos',
-      levels: { ok: 'Al día', atencao: 'Atención', alerta: 'Alerta', risco: 'Riesgo' }
+      levels: { ok: 'Al día', atencao: 'Atención', alerta: 'Alerta', risco: 'Riesgo' },
+      workload: 'Carga a tu ritmo',
+      weeks: 'semanas',
+      loadLevels: { folga: 'Holgura', normal: 'Normal', alta: 'Alta' },
+      leaderTitle: 'Proyectos que lideras',
+      leaderHelp: 'Solo el total del equipo: nadie queda señalado. La previsión usa el ritmo de entregas de las últimas 4 semanas.',
+      leaderOpen: 'abiertas',
+      leaderLate: 'atrasadas',
+      leaderDue: 'con plazo en 7 días',
+      leaderForecast: 'Previsión de terminar lo abierto entre {a} (ritmo medio) y {b} (escenario cauteloso).',
+      leaderNoForecast: 'Aún no hay entregas suficientes para prever.'
     },
     gerente: {
       kicker: 'Atena',
