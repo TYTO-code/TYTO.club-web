@@ -777,16 +777,7 @@ html, body { overflow-x: clip; }
   animation: avatar-breathe 4.5s ease-in-out infinite;
 }
 
-/* Cenário do avatar (AvatarScene): pétalas caindo e estrelas piscando. */
-.avatar-star {
-  animation: avatar-star-blink 3.6s steps(2, end) infinite;
-}
-
-@keyframes avatar-star-blink {
-  0%, 60% { opacity: 1; }
-  61%, 100% { opacity: 0.25; }
-}
-
+/* Cenário do avatar (AvatarScene): pétalas caindo e uma nave cruzando o céu. */
 .avatar-petal {
   transform-box: fill-box;
   transform-origin: center;
@@ -794,9 +785,18 @@ html, body { overflow-x: clip; }
 }
 
 @keyframes avatar-petal-fall {
-  0% { transform: translate(0, 0); opacity: 0; }
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
   8% { opacity: 1; }
-  100% { transform: translate(-60px, 820px); opacity: 0.6; }
+  100% { transform: translate(-60px, 820px) rotate(540deg); opacity: 0.6; }
+}
+
+.avatar-ship {
+  animation: avatar-ship-pass 38s linear infinite;
+}
+
+@keyframes avatar-ship-pass {
+  0% { transform: translate(-90px, 175px); }
+  100% { transform: translate(470px, 140px); }
 }
 
 @keyframes avatar-breathe {
@@ -807,8 +807,9 @@ html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .avatar-idle,
   .avatar-petal,
-  .avatar-star { animation: none; }
+  .avatar-ship { animation: none; }
   .avatar-petal { display: none; }
+  .avatar-ship { transform: translate(250px, 150px); }
 }
 
 // ---------- Plano de fundo escolhido pelo membro ----------
