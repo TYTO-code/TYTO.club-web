@@ -1,7 +1,7 @@
-/* Avatar estilo Habbo (pixel art em SVG): proporção fixa 24 × 40, pixels nítidos. */
+/* Avatar estilo Habbo (pixel art em SVG): proporção fixa 32 × 60, pixels nítidos. */
 .habbo-avatar {
   @apply block shrink-0;
-  aspect-ratio: 24 / 40;
+  aspect-ratio: 32 / 60;
   image-rendering: pixelated;
 }
 

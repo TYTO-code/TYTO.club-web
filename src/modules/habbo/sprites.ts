@@ -8,10 +8,10 @@ import { parseHabboFigure, DEFAULT_HABBO_FIGURE, type HabboFigure, type HabboFig
  */
 
 /** Sobe quando um sprite muda de forma incompatível (cache longo do navegador). */
-export const HABBO_ASSET_VERSION = 'v1';
+export const HABBO_ASSET_VERSION = 'v2';
 
-/** Quadro do sprite (grade 24 × 40, 1 unidade = 1 pixel). */
-export const HABBO_SPRITE_SIZE = { width: 24, height: 40 } as const;
+/** Quadro do sprite (grade 32 × 60, 1 unidade = 1 pixel). */
+export const HABBO_SPRITE_SIZE = { width: 32, height: 60 } as const;
 
 export interface HabboLayer {
   key: string;

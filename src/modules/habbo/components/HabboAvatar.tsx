@@ -17,9 +17,9 @@ interface HabboAvatarProps {
 }
 
 /**
- * Avatar estilo Habbo: um `<svg>` 24 × 40 com uma camada por tipo de peça (`habboLayers`), pintadas
+ * Avatar estilo Habbo: um `<svg>` 32 × 60 com uma camada por tipo de peça (`habboLayers`), pintadas
  * pelas cores da paleta do catálogo. As direções que faltam saem espelhando a vista desenhada.
- * Largura e altura vêm do `className` (use múltiplos inteiros de 24 × 40 para os pixels ficarem nítidos).
+ * Largura e altura vêm do `className` (use múltiplos inteiros de 32 × 60 para os pixels ficarem nítidos).
  */
 export default function HabboAvatar({ figure, direction = 4, animated = false, className = '', title }: HabboAvatarProps) {
   const { catalog } = useHabboCatalog();
