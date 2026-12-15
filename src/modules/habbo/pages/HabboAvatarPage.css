@@ -1,0 +1,16 @@
+/* Página /avatar-habbo. */
+.habbo-page__title {
+  @apply mb-2 text-2xl sm:text-3xl font-black uppercase tracking-tight text-white;
+}
+
+.habbo-page__lead {
+  @apply mb-6 max-w-3xl text-sm text-slate-400;
+}
+
+.habbo-page__status {
+  @apply text-sm text-slate-400;
+}
+
+.habbo-page__error {
+  @apply text-sm text-rose-300;
+}
