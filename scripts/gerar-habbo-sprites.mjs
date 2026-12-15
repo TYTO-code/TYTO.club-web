@@ -5,7 +5,7 @@
  *
  * v2: proporção e acabamento próximos do Habbo — vista 3/4 isométrica (olhando para baixo e para a
  * direita), cabeça larga (≈ 1/3 da altura), corpo longo e fino, contorno preto de 1 pixel e sombra
- * chapada à direita. O desenho é nosso (nada de sprite da Sulake), feito por código em grade 32 × 60.
+ * chapada à direita. O desenho é nosso (nada de sprite da Sulake), feito por código em grade 32 × 58.
  *
  * Por enquanto só a vista 3/4 está desenhada; ela é gravada nas cinco pastas de vista (`f`, `fq`, `s`,
  * `bq`, `b`) para a API e o componente seguirem iguais. As outras direções (costas, lado) vêm depois.
@@ -23,7 +23,9 @@ import { fileURLToPath } from 'node:url';
 const VERSION = 'v2';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'habbo', VERSION);
 const W = 32;
-const H = 60;
+const H = 58;
+/** Sem pescoço: o corpo sobe 2 pixels e a cabeça encosta nele (como no Habbo). */
+const BODY_UP = 2;
 const VIEWS = ['f', 'fq', 's', 'bq', 'b'];
 
 const FILL = {
@@ -52,6 +54,14 @@ class Layer {
   }
   has(x, y) {
     return this.m.has(`${x},${y}`);
+  }
+  shifted(dy) {
+    const out = new Layer();
+    for (const [k, t] of this.m) {
+      const [x, y] = k.split(',').map(Number);
+      out.set(x, y + dy, t);
+    }
+    return out;
   }
   merge(o) {
     for (const [k, t] of o.m) this.m.set(k, t);
@@ -126,14 +136,13 @@ function headShape(L, part) {
 function hdLayer(part) {
   const head = new Layer();
   headShape(head, part);
-  rect(head, 14, 21, 18, 24, 'HD');
   const body = new Layer();
   rect(body, TORSO.x0, TORSO.y0, TORSO.x1, TORSO.y1, 'HD');
   for (const a of [ARM_L, ARM_R]) rect(body, a.x0, a.y0, a.x1, a.y1 + 2, 'HD');
   for (const l of [LEG_L, LEG_R]) rect(body, l.x0, l.y0, l.x1, l.y1, 'HD');
-  const L = finish(body).merge(finish(head));
-  // cueca
-  rect(L, 10, 38, 21, 41, '#6b7280|!');
+  const bodyL = finish(body);
+  rect(bodyL, 10, 38, 21, 41, '#6b7280|!'); // cueca
+  const L = bodyL.shifted(-BODY_UP).merge(finish(head));
   // rosto: olhos castanhos, boca, orelha
   for (const x of [9, 15]) {
     rect(L, x, 12, x + 1, 13, 'EYE|!');
@@ -199,7 +208,6 @@ function chLayer(part) {
   const sr = new Layer();
   rect(sr, ARM_R.x0, ARM_R.y0, ARM_R.x1 + 1, sleeveEnd, 'CH');
   const L = finish(sl).merge(finish(sr)).merge(finish(torso));
-  rect(L, 13, 24, 19, 25, 'K|!'); // gola
   if (part === 2) {
     rect(L, 12, 32, 19, 36, 'K|!'); // bolso canguru
     rect(L, 13, 33, 18, 35, 'CH|s');
@@ -207,14 +215,14 @@ function chLayer(part) {
   if (part === 3) {
     rect(L, 15, 26, 15, 41, 'K|!'); // zíper
   }
-  return L;
+  return L.shifted(-BODY_UP);
 }
 function lgLayer(part) {
   const L = new Layer();
   if (part === 3) {
     const sk = new Layer();
     rect(sk, 9, 40, 22, 48, 'LG');
-    return finish(sk);
+    return finish(sk).shifted(-BODY_UP);
   }
   const end = part === 2 ? 48 : 54;
   const a = new Layer();
@@ -223,7 +231,7 @@ function lgLayer(part) {
   rect(b, LEG_R.x0, 40, LEG_R.x1, end, 'LG');
   const hip = new Layer();
   rect(hip, 9, 40, 22, 42, 'LG');
-  return finish(a).merge(finish(b)).merge(finish(hip));
+  return finish(a).merge(finish(b)).merge(finish(hip)).shifted(-BODY_UP);
 }
 function shLayer(part) {
   const top = part === 2 ? 51 : 55;
@@ -233,7 +241,7 @@ function shLayer(part) {
   rect(r, 15, top, 23, 58, 'SH');
   const L = finish(l).merge(finish(r));
   if (part === 1) rect(L, 9, 58, 22, 58, '#e5e7eb|!');
-  return L;
+  return L.shifted(-BODY_UP);
 }
 
 // ---------- gravação ----------
