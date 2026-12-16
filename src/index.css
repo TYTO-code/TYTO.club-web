@@ -23,6 +23,13 @@
   --color-warning: 245 158 11;
   --color-danger: 244 63 94;
   --color-info: 168 85 247;
+  /* Verde da recompensa de XP (emerald-400): botões de concluir/finalizar. */
+  --color-xp: 52 211 153;
+
+  /* Luz que percorre a borda no hover (.border-light-sweep). */
+  --light-sweep-color: var(--color-xp);
+  --light-sweep-width: 2px;
+  --light-sweep-duration: 900ms;
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-heading: 'Chakra Petch', var(--font-sans);
@@ -56,6 +63,13 @@
  * @property, o conteúdo só troca de estado sem animação — nunca fica
  * invisível.
  */
+/* Ângulo da luz na borda (.border-light-sweep); registrado para poder animar o gradiente. */
+@property --light-sweep-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
 @property --dot-reveal {
   syntax: '<percentage>';
   inherits: true;

@@ -1,0 +1,23 @@
+/* Cartões de "Contrato ativo" (ActiveContracts.tsx). */
+
+/* Botão Finalizar: verde da recompensa de XP; a luz da borda vem de .border-light-sweep. */
+.contract-finish-button {
+  @apply flex items-center gap-2 px-5 py-2.5 rounded-lg border font-bold uppercase tracking-widest text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  color: rgb(var(--color-xp));
+  background-color: rgb(var(--color-xp) / 0.1);
+  border-color: rgb(var(--color-xp) / 0.45);
+}
+
+.contract-finish-button:not(:disabled):is(:hover, :focus-visible) {
+  @apply outline-none;
+  color: rgb(236 253 245);
+  background-color: rgb(var(--color-xp) / 0.2);
+}
+
+.contract-finish-button__icon {
+  @apply w-4 h-4 transition-transform;
+}
+
+.contract-finish-button:not(:disabled):hover .contract-finish-button__icon {
+  @apply scale-110;
+}
