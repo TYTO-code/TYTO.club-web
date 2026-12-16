@@ -43,3 +43,44 @@
   @apply px-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-xs font-bold uppercase tracking-widest text-slate-300 transition-colors;
 }
 
+
+/*
+ * Luz que gira pela borda no hover até fechar a volta (e desfaz ao sair).
+ * O elemento precisa de border-radius; a cor vem de --light-sweep-color
+ * (canais RGB) e a espessura/duração das variáveis globais em index.css.
+ */
+.border-light-sweep {
+  position: relative;
+  isolation: isolate;
+}
+
+.border-light-sweep::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: var(--light-sweep-width);
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    rgb(var(--light-sweep-color) / 0.35) 0deg,
+    rgb(var(--light-sweep-color)) calc(var(--light-sweep-angle) - 24deg),
+    rgb(255 255 255 / 0.95) var(--light-sweep-angle),
+    transparent var(--light-sweep-angle)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 4px rgb(var(--light-sweep-color) / 0.8));
+  transition: --light-sweep-angle var(--light-sweep-duration) cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.border-light-sweep:is(:hover, :focus-visible):not(:disabled)::before {
+  --light-sweep-angle: 360deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .border-light-sweep::before {
+    transition: none;
+  }
+}

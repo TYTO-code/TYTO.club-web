@@ -11,6 +11,8 @@ import {
 
 import { doc, getDoc } from "firebase/firestore";
 
+import "./ActiveContracts.css";
+
 import {
   useActiveContracts,
 } from "../hooks/useActiveContracts";
@@ -259,9 +261,9 @@ export default function ActiveContracts({
                         null ||
                         awaitingReview
                       }
-                      className="group flex items-center gap-2 px-5 py-2.5 bg-tyto-violet/10 hover:bg-tyto-violet hover:text-white text-tyto-violet border border-tyto-violet/50 rounded-lg transition-all font-bold uppercase tracking-widest text-xs disabled:cursor-not-allowed disabled:opacity-50"
+                      className="contract-finish-button border-light-sweep"
                     >
-                      <CheckCircle2 className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                      <CheckCircle2 className="contract-finish-button__icon" />
 
                       {isCompleting
                         ? "Finalizando..."
