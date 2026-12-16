@@ -108,7 +108,7 @@ jobs:
           grep -qF "$origem" dist/.htaccess \
             || { echo "::error::VITE_API_URL não entrou na CSP"; exit 1; }
 
-      # Guarda cada build por 30 dias: para reverter, baixe o artefato de um run anterior
+      # Guarda cada build por 7 dias (armazenamento conta na cota grátis do Actions): para reverter, baixe o artefato de um run anterior
       # e rode este workflow de novo a partir daquele commit (ou envie o artefato à mão).
       - uses: actions/upload-artifact@v4
         if: steps.vars.outputs.ok == 'true'
@@ -116,7 +116,7 @@ jobs:
           name: site-dist-${{ github.sha }}
           path: dist/
           include-hidden-files: true
-          retention-days: 30
+          retention-days: 7
 
       - name: Decidir se publica
         id: decidir
