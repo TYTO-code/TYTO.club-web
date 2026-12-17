@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { collection, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore';
+import { collection, doc, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { polisCoordinates } from '../utils/globe';
 import {
@@ -8,6 +8,7 @@ import {
   connectionFromDoc,
   projectLinkEffects,
   pulseFromDoc,
+  parsePolisLinks,
   type PolisLinkData,
   transferFromDoc,
   type ConnectionEffect,
@@ -19,7 +20,6 @@ import {
 import { fetchPolisLinks } from '../services/polisLinkService';
 import type { Polis } from '../types/polis';
 
-const PROJECT_LINKS_REFRESH_MS = 10 * 60 * 1000;
 
 const PULSE_LIMIT = 30;
 const TRANSFER_LIMIT = 30;
@@ -99,18 +99,22 @@ export function useMapEffects(polisList: Polis[] = []): MapEffect[] {
     };
   }, [resolvePolis]);
 
-  // Linhas por projeto em comum: ligações lidas da API (a mesma resposta vale 10 min), sem nome de ninguém.
+  // Linhas por projeto em comum: a API recalcula só quando um projeto ou a Pólis de um membro muda e guarda o
+  // resultado em `map_project_links/current`; aqui só se escuta esse documento (sem nome de ninguém, sem releitura
+  // por tempo). Se a leitura for negada (regras ainda não publicadas), pede uma vez à API.
   useEffect(() => {
     let cancelled = false;
-    const load = () =>
-      fetchPolisLinks()
-        .then((links) => !cancelled && setProjectLinks(links))
-        .catch((failure) => console.error('Erro ao ler ligações entre Pólis:', failure));
-    load();
-    const timer = window.setInterval(load, PROJECT_LINKS_REFRESH_MS);
+    const stop = onSnapshot(
+      doc(db, 'map_project_links', 'current'),
+      (snapshot) => !cancelled && setProjectLinks(parsePolisLinks(snapshot.data()?.links)),
+      () =>
+        fetchPolisLinks()
+          .then((links) => !cancelled && setProjectLinks(links))
+          .catch((failure) => console.error('Erro ao ler ligações entre Pólis:', failure)),
+    );
     return () => {
       cancelled = true;
-      window.clearInterval(timer);
+      stop();
     };
   }, []);
   const projectLines = useMemo(() => projectLinkEffects(projectLinks, resolvePolis, linksSince), [projectLinks, resolvePolis, linksSince]);

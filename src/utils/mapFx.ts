@@ -563,6 +563,16 @@ export interface PolisLinkData {
   members: number;
 }
 
+/** Lê `links` do documento `map_project_links/current` sem confiar nele: só pares com ids e contagens válidos. */
+export function parsePolisLinks(raw: unknown): PolisLinkData[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((item) => {
+    const { a, b, projects, members } = (item ?? {}) as Record<string, unknown>;
+    if (typeof a !== 'string' || typeof b !== 'string' || typeof projects !== 'number' || typeof members !== 'number') return [];
+    return [{ a, b, projects, members }];
+  });
+}
+
 /** Quantas linhas de projeto o globo desenha (as mais fortes): o resto da lista fica no teto de efeitos. */
 export const MAX_PROJECT_LINKS = 12;
 export const PROJECT_LINK_COLOR = '#22d3ee';
