@@ -118,6 +118,10 @@ forjá-la vira caso em `verificar-controle-acesso.mjs`. Ordem de deploy: API →
 
 `/leads` (`src/pages/Leads.tsx`, `src/services/leadsService.ts`) fala só com a `TYTO.club-API`, que repassa ao serviço Mercúrio. A página mostra contatos mascarados (revelar é uma ação registrada e limitada no backend) e perfis de busca agnósticos de setor (`alvo` + `filtros`); líder escolhe do catálogo, Conselheiro/admin define. O front não decide acesso: a API e o Firestore decidem. A lista mostra a cidade do lead (filtro por cidade) e o perfil novo já vem com os sinais da Receita marcados (`suggestedSignals`, peso sugerido pelo Mercúrio), para a nota separar os leads.
 
+### Status do projeto
+
+Líder ou admin muda o status em `ProjectDashboardOverview` ("Dados do projeto"): `Active`, `Development`, `Research`, `On Hold` (`src/utils/projectStatus.ts`, testado). Grava `project_stats/{id}.status` com `updateDoc` (as regras já deixam líder ou admin; nunca `setDoc` com `members`, para o admin não virar líder). A API usa esse status nas linhas do mapa (`On Hold` não liga Pólis).
+
 ### Onboarding do membro novo
 
 Boas-vindas → duas perguntas → tour com spotlight (Driver.js) → checklist de ativação no Domus, mais dicas

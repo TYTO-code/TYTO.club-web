@@ -18,6 +18,7 @@ import ProjectLeaderPanels from '../ProjectLeaderPanels';
 import ClickUpDemandTracker from '../ClickUpDemandTracker';
 import ClickUpConnectPanel from '../clickup/ClickUpConnectPanel';
 import type { DashboardCard } from './types';
+import { PROJECT_STATUS_OPTIONS } from '../../utils/projectStatus';
 
 export interface MetricsFormState {
   mrr: string;
@@ -42,6 +43,9 @@ interface ProjectDashboardOverviewProps {
   kanbanTasks: any[];
   missions: Mission[];
   isProjectLeader?: boolean;
+  canEditStatus?: boolean;
+  isSavingStatus?: boolean;
+  onChangeStatus?: (status: string) => void;
   isEditingMetrics: boolean;
   onToggleEditMetrics: () => void;
   metricsForm: MetricsFormState;
@@ -76,6 +80,9 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
     users,
     kanbanTasks,
     isProjectLeader = false,
+    canEditStatus = false,
+    isSavingStatus = false,
+    onChangeStatus,
     isEditingMetrics,
     onToggleEditMetrics,
     metricsForm,
@@ -302,12 +309,33 @@ export default function ProjectDashboardOverview(props: ProjectDashboardOverview
             <div className="space-y-3">
               <div className="p-3 bg-tyto-panel/60 border border-amber-500/10">
                 <p className="text-[9px] font-mono text-slate-500 uppercase">{t.projectDashboard.status}</p>
-                <p className={`text-sm font-bold mt-1 ${
-                  activeProject.status === 'Active' ? 'text-amber-400' :
-                  activeProject.status === 'Development' ? 'text-amber-400' :
-                  activeProject.status === 'Research' ? 'text-amber-400' :
-                  'text-slate-400'
-                }`}>{activeProject.status || (en ? 'None' : 'Nenhum')}</p>
+                {canEditStatus && onChangeStatus ? (
+                  <select
+                    aria-label={locale === 'en' ? 'Project status' : locale === 'es' ? 'Estado del proyecto' : 'Status do projeto'}
+                    data-testid="project-status-select"
+                    value={(PROJECT_STATUS_OPTIONS as readonly string[]).includes(activeProject.status) ? activeProject.status : ''}
+                    disabled={isSavingStatus}
+                    onChange={(event) => onChangeStatus(event.target.value)}
+                    className="mt-1 w-full bg-tyto-panel border border-amber-500/30 text-amber-400 text-sm font-bold px-2 py-1.5 disabled:opacity-60 focus:outline-none focus:border-amber-400"
+                  >
+                    {!(PROJECT_STATUS_OPTIONS as readonly string[]).includes(activeProject.status) && (
+                      <option value="" disabled>
+                        {activeProject.status || (locale === 'en' ? 'None' : locale === 'es' ? 'Ninguno' : 'Nenhum')}
+                      </option>
+                    )}
+                    <option value="Active">{t.projects.statusActive}</option>
+                    <option value="Development">{t.projects.statusDevelopment}</option>
+                    <option value="Research">{t.projects.statusResearch}</option>
+                    <option value="On Hold">{t.projects.statusOnHold}</option>
+                  </select>
+                ) : (
+                  <p className={`text-sm font-bold mt-1 ${
+                    activeProject.status === 'Active' ? 'text-amber-400' :
+                    activeProject.status === 'Development' ? 'text-amber-400' :
+                    activeProject.status === 'Research' ? 'text-amber-400' :
+                    'text-slate-400'
+                  }`}>{activeProject.status || (en ? 'None' : 'Nenhum')}</p>
+                )}
               </div>
               <div className="p-3 bg-tyto-panel/60 border border-amber-500/10">
                 <p className="text-[9px] font-mono text-slate-500 uppercase">{t.projectDashboard.projectLead}</p>

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState, useEffect } from 'react';
-import { doc, setDoc, arrayUnion, deleteField, onSnapshot } from 'firebase/firestore';
+import { doc, setDoc, updateDoc, arrayUnion, deleteField, onSnapshot } from 'firebase/firestore';
 import { useUserProfile } from '../hooks/useUserProfile';
 import { useUsers } from '../hooks/useUsers';
 import { useMissions } from '../hooks/useMissions';
@@ -19,6 +19,7 @@ import type { DashboardCard } from '../components/project-dashboard/types';
 import { useTranslation } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
 import { calculateProjectIpt } from '../utils/companyTier';
+import { canEditProjectStatus, isProjectStatusOption } from '../utils/projectStatus';
 import { formatBRL, formatCount, formatScore, hasNumber } from '../utils/projectDashboardFormat';
 
 export interface ProjectStatsWithId extends ProjectStats {
@@ -300,6 +301,25 @@ export default function ProjectDashboard() {
 
   const handleMetricsFormChange = (field: keyof typeof metricsForm, value: string) => {
     setMetricsForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const [isSavingStatus, setIsSavingStatus] = useState(false);
+  const canEditStatus = canEditProjectStatus(isProjectLeader, isAdmin);
+
+  // `updateDoc` (e não `setDoc` com `members`): o admin que não é líder não pode virar líder por aqui.
+  // As regras de `project_stats` já deixam o líder ou o admin gravar `status`.
+  const handleChangeStatus = async (status: string) => {
+    if (!activeProject || !canEditStatus || !isProjectStatusOption(status) || status === activeProject.status) return;
+    setIsSavingStatus(true);
+    try {
+      await updateDoc(doc(db, 'project_stats', activeProject.id), { status });
+      showAlert(t.projects.statusUpdated, { type: 'success' });
+    } catch (error) {
+      console.error('Falha ao mudar o status do projeto:', error);
+      showAlert(t.projects.statusUpdateFailed, { type: 'error' });
+    } finally {
+      setIsSavingStatus(false);
+    }
   };
 
   const handleSaveMetrics = async () => {
@@ -627,6 +647,9 @@ export default function ProjectDashboard() {
                   kanbanTasks={kanbanTasks}
                   missions={missions}
                   isProjectLeader={isProjectLeader}
+                  canEditStatus={canEditStatus}
+                  isSavingStatus={isSavingStatus}
+                  onChangeStatus={handleChangeStatus}
                   isEditingMetrics={isEditingMetrics}
                   onToggleEditMetrics={() => setIsEditingMetrics((prev) => !prev)}
                   metricsForm={metricsForm}
