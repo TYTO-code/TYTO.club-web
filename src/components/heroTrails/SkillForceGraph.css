@@ -44,21 +44,21 @@
 }
 
 .skill-force__disc {
-  fill: var(--node-color);
-  fill-opacity: 0.25;
+  /* opaco: mistura a cor do ramo com o fundo, para as ligações não aparecerem através do núcleo */
+  fill: color-mix(in srgb, var(--node-color) 30%, #020617);
   stroke: var(--node-color);
   stroke-width: 1.4;
   vector-effect: non-scaling-stroke;
-  transition: fill-opacity 0.15s;
+  transition: fill 0.15s;
 }
 
 .skill-force__node--branch .skill-force__disc,
 .skill-force__node--trail .skill-force__disc {
-  fill-opacity: 0.55;
+  fill: color-mix(in srgb, var(--node-color) 55%, #020617);
 }
 
 .skill-force__node--done .skill-force__disc {
-  fill-opacity: 1;
+  fill: var(--node-color);
 }
 
 .skill-force__node:hover .skill-force__disc,
