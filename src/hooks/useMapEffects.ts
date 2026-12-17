@@ -6,7 +6,9 @@ import {
   codeEventFromDoc,
   emissionFromDoc,
   connectionFromDoc,
+  projectLinkEffects,
   pulseFromDoc,
+  type PolisLinkData,
   transferFromDoc,
   type ConnectionEffect,
   type GeoPoint,
@@ -14,7 +16,10 @@ import {
   type PulseEffect,
   type TransferEffect,
 } from '../utils/mapFx';
+import { fetchPolisLinks } from '../services/polisLinkService';
 import type { Polis } from '../types/polis';
+
+const PROJECT_LINKS_REFRESH_MS = 10 * 60 * 1000;
 
 const PULSE_LIMIT = 30;
 const TRANSFER_LIMIT = 30;
@@ -37,6 +42,8 @@ export function useMapEffects(polisList: Polis[] = []): MapEffect[] {
   const [transfers, setTransfers] = useState<TransferEffect[]>([]);
   const [codeEvents, setCodeEvents] = useState<MapEffect[]>([]);
   const [emissions, setEmissions] = useState<MapEffect[]>([]);
+  const [projectLinks, setProjectLinks] = useState<PolisLinkData[]>([]);
+  const [linksSince] = useState(() => Date.now());
 
   const resolvePolis = useMemo(() => {
     const byId = new Map(polisList.map((polis) => [polis.id, polis]));
@@ -92,5 +99,24 @@ export function useMapEffects(polisList: Polis[] = []): MapEffect[] {
     };
   }, [resolvePolis]);
 
-  return useMemo(() => [...connections, ...pulses, ...transfers, ...emissions, ...codeEvents], [connections, pulses, transfers, emissions, codeEvents]);
+  // Linhas por projeto em comum: ligações lidas da API (a mesma resposta vale 10 min), sem nome de ninguém.
+  useEffect(() => {
+    let cancelled = false;
+    const load = () =>
+      fetchPolisLinks()
+        .then((links) => !cancelled && setProjectLinks(links))
+        .catch((failure) => console.error('Erro ao ler ligações entre Pólis:', failure));
+    load();
+    const timer = window.setInterval(load, PROJECT_LINKS_REFRESH_MS);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, []);
+  const projectLines = useMemo(() => projectLinkEffects(projectLinks, resolvePolis, linksSince), [projectLinks, resolvePolis, linksSince]);
+
+  return useMemo(
+    () => [...connections, ...projectLines, ...pulses, ...transfers, ...emissions, ...codeEvents],
+    [connections, projectLines, pulses, transfers, emissions, codeEvents],
+  );
 }
