@@ -13,7 +13,8 @@ export const drawConnection: FxDrawer<ConnectionEffect> = (ctx, effect, style, v
   const color = rgbTriplet(effect.color, DEFAULT_COLOR);
   const points = view.arc(effect.from, effect.to);
 
-  ctx.lineWidth = 1.6;
+  // Ligação por projeto: mais projetos em comum, linha mais grossa (1,2 a 2,4).
+  ctx.lineWidth = effect.link === 'project' ? Math.min(2.4, 1 + (effect.projects ?? 1) * 0.2) : 1.6;
   ctx.setLineDash(style.dashed ? [4, 5] : []);
   ctx.strokeStyle = `rgba(${color}, ${style.alpha * 0.75})`;
   ctx.beginPath();

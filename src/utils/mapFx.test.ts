@@ -16,6 +16,8 @@ import {
   CONNECTION_SWEEP_MS,
   connectionFromDoc,
   describeEffect,
+  projectLinkEffects,
+  MAX_PROJECT_LINKS,
   effectStyle,
   IGNITE_MS,
   isExpired,
@@ -317,5 +319,24 @@ describe('sinais de ponto (review, issue, release, chama, CI, Dracmas emitidos)'
     expect(describeEffect({ kind: 'ciFixed', id: 's', at: P, startedAt: 0, label: 'Natal' })).toBe('CI voltou a passar em Natal');
     expect(describeEffect({ kind: 'dracmasIssued', id: 's', at: P, startedAt: 0 })).toBe('Dracmas emitidos numa Pólis');
     expect(describeEffect({ kind: 'reviewLink', id: 'r', from: Q, to: P, startedAt: 0, fromLabel: 'Lisboa', toLabel: 'Natal' })).toBe('Review aprovado de Lisboa para Natal');
+  });
+});
+
+describe('ligações por projeto em comum', () => {
+  const where = (id: string) => ({ P1: { point: P, cityName: 'Maringá' }, P2: { point: Q, cityName: 'Lisboa' } } as Record<string, { point: typeof P; cityName: string }>)[id] ?? null;
+
+  it('vira linha permanente entre as duas Pólis, sem texto na lista de atividade', () => {
+    const [line] = projectLinkEffects([{ a: 'P1', b: 'P2', projects: 2, members: 3 }], where, 1000);
+    expect(line).toMatchObject({ kind: 'connection', link: 'project', projects: 2, from: P, to: Q, fromLabel: 'Maringá' });
+    expect(isExpired(line!, 1000 + 365 * 24 * 3600 * 1000)).toBe(false);
+    expect(describeEffect(line!)).toBeNull();
+  });
+
+  it('Pólis sem posição não gera linha e só as mais fortes entram', () => {
+    expect(projectLinkEffects([{ a: 'P1', b: 'X', projects: 1, members: 2 }], where, 0)).toEqual([]);
+    const many = Array.from({ length: 30 }, (_, i) => ({ a: 'P1', b: 'P2', projects: i, members: 1 }));
+    const lines = projectLinkEffects(many, where, 0);
+    expect(lines).toHaveLength(MAX_PROJECT_LINKS);
+    expect(lines[0]!.projects).toBe(29);
   });
 });

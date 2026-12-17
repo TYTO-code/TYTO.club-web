@@ -40,6 +40,12 @@ export interface ConnectionEffect extends EffectBase {
   fromLabel?: string;
   toLabel?: string;
   color?: string;
+  /**
+   * `project` = linha permanente entre duas Pólis cujos membros estão num mesmo Projeto (não vem de um duelo):
+   * fica enquanto a ligação existir, sem fim nem expiração; `projects` = quantos projetos ligam as duas.
+   */
+  link?: 'project';
+  projects?: number;
 }
 
 /** Um ponto acende na cor de uma equipe (cliente novo). */
@@ -184,6 +190,7 @@ export function isExpired(effect: MapEffect, now: number): boolean {
     case 'ignite':
       return now - effect.startedAt >= IGNITE_MS;
     case 'connection':
+      if (effect.link === 'project') return false; // quem decide quando some é a leitura das ligações
       if (effect.endedAt !== undefined) return now - effect.endedAt >= CONNECTION_CLOSE_MS;
       return now - effect.startedAt >= CONNECTION_MAX_AGE_MS;
     case 'transfer':
@@ -215,7 +222,7 @@ export function effectStyle(effect: MapEffect, now: number): EffectStyle {
     }
     case 'connection': {
       const pending = effect.state === 'pending';
-      const base = pending ? 0.55 : 0.9;
+      const base = effect.link === 'project' ? 0.6 : pending ? 0.55 : 0.9;
       const closing = effect.endedAt !== undefined;
       const fadeIn = clamp01(age / CONNECTION_FADE_IN_MS);
 
@@ -500,7 +507,7 @@ export function describeEffect(effect: MapEffect): string | null {
     case 'pulse':
       return effect.label ? `Missão concluída em ${effect.label}` : 'Missão concluída';
     case 'connection': {
-      if (effect.endedAt !== undefined) return null;
+      if (effect.endedAt !== undefined || effect.link === 'project') return null;
       const route = effect.fromLabel && effect.toLabel ? `${effect.fromLabel} e ${effect.toLabel}` : 'duas Pólis';
       return effect.state === 'pending' ? `Desafio enviado entre ${route}` : `Desafio em andamento entre ${route}`;
     }
@@ -546,4 +553,49 @@ export function rgbTriplet(color: string | undefined, fallback = '255, 190, 40')
   const full = hex.length === 3 ? hex.replace(/./g, (c) => c + c) : hex;
   if (!/^[0-9a-fA-F]{6}$/.test(full)) return fallback;
   return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)).join(', ');
+}
+
+/** Ligação entre duas Pólis por projeto em comum, como devolve `GET /api/polis/project-links`. */
+export interface PolisLinkData {
+  a: string;
+  b: string;
+  projects: number;
+  members: number;
+}
+
+/** Quantas linhas de projeto o globo desenha (as mais fortes): o resto da lista fica no teto de efeitos. */
+export const MAX_PROJECT_LINKS = 12;
+export const PROJECT_LINK_COLOR = '#22d3ee';
+
+/**
+ * Ligações por projeto → linhas permanentes do globo. `resolvePolis` devolve a posição da Pólis (ou `null`: sem
+ * coordenada não há linha). As mais fortes (mais projetos, depois mais membros) entram primeiro.
+ */
+export function projectLinkEffects(
+  links: PolisLinkData[],
+  resolvePolis: (polisId: string) => { point: GeoPoint; cityName?: string } | null,
+  startedAt: number,
+): ConnectionEffect[] {
+  const effects: ConnectionEffect[] = [];
+  const ranked = [...links].sort((x, y) => y.projects - x.projects || y.members - x.members || x.a.localeCompare(y.a) || x.b.localeCompare(y.b));
+  for (const link of ranked) {
+    if (effects.length >= MAX_PROJECT_LINKS) break;
+    const from = resolvePolis(link.a);
+    const to = resolvePolis(link.b);
+    if (!from || !to) continue;
+    effects.push({
+      kind: 'connection',
+      id: `project_${link.a}_${link.b}`,
+      from: from.point,
+      to: to.point,
+      startedAt,
+      state: 'active',
+      fromLabel: from.cityName,
+      toLabel: to.cityName,
+      color: PROJECT_LINK_COLOR,
+      link: 'project',
+      projects: link.projects,
+    });
+  }
+  return effects;
 }
