@@ -17,6 +17,7 @@ import {
   connectionFromDoc,
   describeEffect,
   projectLinkEffects,
+  parsePolisLinks,
   MAX_PROJECT_LINKS,
   effectStyle,
   IGNITE_MS,
@@ -323,6 +324,11 @@ describe('sinais de ponto (review, issue, release, chama, CI, Dracmas emitidos)'
 });
 
 describe('ligações por projeto em comum', () => {
+  it('lê o documento guardado pela API e descarta o que vier torto', () => {
+    expect(parsePolisLinks([{ a: 'P1', b: 'P2', projects: 2, members: 3, nome: 'X' }, { a: 'P1', projects: 1 }, null])).toEqual([{ a: 'P1', b: 'P2', projects: 2, members: 3 }]);
+    expect(parsePolisLinks(undefined)).toEqual([]);
+  });
+
   const where = (id: string) => ({ P1: { point: P, cityName: 'Maringá' }, P2: { point: Q, cityName: 'Lisboa' } } as Record<string, { point: typeof P; cityName: string }>)[id] ?? null;
 
   it('vira linha permanente entre as duas Pólis, sem texto na lista de atividade', () => {

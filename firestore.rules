@@ -618,6 +618,12 @@ service cloud.firestore {
       allow read: if isAuthenticated();
       allow write: if false;
     }
+    // Ligações entre Pólis por projeto em comum (`map_project_links/current`): só pares de ids de Pólis e contagens,
+    // gravadas pela TYTO.club-API quando um projeto ou a Pólis de um membro muda.
+    match /map_project_links/{id} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
     match /map_transfers/{id} {
       allow read: if isAuthenticated();
       allow write: if false;
