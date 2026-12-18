@@ -1,6 +1,6 @@
 /*
  * Runas do cartão de contrato no Tema Medieval: algumas das 24 do Futhark antigo (bloco Unicode Runic,
- * U+16A0–U+16F0), todas diferentes entre si, espalhadas em posições sorteadas no canto superior esquerdo.
+ * U+16A0–U+16F0), todas diferentes entre si, sempre no canto superior direito do cartão.
  * O sorteio parte do id do contrato (gerador determinístico), então o cartão não muda de runas a cada
  * renderização, mas cada contrato tem o seu desenho. Só enfeite: não significa nada e não é gravado.
  */
@@ -9,19 +9,7 @@ export const ELDER_FUTHARK = [
   'ᛇ', 'ᛈ', 'ᛉ', 'ᛊ', 'ᛏ', 'ᛒ', 'ᛖ', 'ᛗ', 'ᛚ', 'ᛜ', 'ᛞ', 'ᛟ',
 ] as const;
 
-export const RUNES_PER_CARD = 4;
-
-export interface PlacedRune {
-  rune: string;
-  /** Posição dentro do quadrante superior esquerdo, em % do cartão. */
-  top: number;
-  left: number;
-  /** Tamanho em rem. */
-  size: number;
-  /** Rotação em graus e atraso do brilho em segundos. */
-  tilt: number;
-  delay: number;
-}
+export const RUNES_PER_CARD = 3;
 
 /** mulberry32: gerador pseudoaleatório pequeno, determinístico a partir de uma semente. */
 function seededRandom(seed: number): () => number {
@@ -44,22 +32,13 @@ function hashSeed(id: string): number {
   return hash >>> 0;
 }
 
-/** Runas distintas e suas posições, na faixa de cima e à esquerda (até 38% da largura e 52% da altura). */
-export function contractRunes(id: string, count: number = RUNES_PER_CARD): PlacedRune[] {
+/** Runas distintas para o contrato; o lugar delas é fixo (canto superior direito), só quais aparecem muda. */
+export function contractRunes(id: string, count: number = RUNES_PER_CARD): string[] {
   const random = seededRandom(hashSeed(id));
   const pool = [...ELDER_FUTHARK];
-  const placed: PlacedRune[] = [];
+  const picked: string[] = [];
   for (let i = 0; i < Math.min(count, pool.length); i++) {
-    const pick = Math.floor(random() * pool.length);
-    const [rune] = pool.splice(pick, 1);
-    placed.push({
-      rune,
-      top: Math.round(random() * 52),
-      left: Math.round(random() * 38),
-      size: Math.round((1.4 + random() * 1.6) * 10) / 10,
-      tilt: Math.round((random() - 0.5) * 36),
-      delay: Math.round(random() * 30) / 10,
-    });
+    picked.push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
   }
-  return placed;
+  return picked;
 }

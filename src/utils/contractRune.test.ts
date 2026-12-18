@@ -11,28 +11,18 @@ describe('contractRunes', () => {
     }
   });
 
-  it('cada cartão recebe runas diferentes entre si', () => {
+  it('cada cartão recebe runas diferentes entre si, todas do Futhark', () => {
     for (const id of ['a', 'abc123', '', 'contrato-qualquer', 'x'.repeat(40)]) {
       const runes = contractRunes(id);
       expect(runes).toHaveLength(RUNES_PER_CARD);
-      expect(new Set(runes.map((r) => r.rune)).size).toBe(RUNES_PER_CARD);
+      expect(new Set(runes).size).toBe(RUNES_PER_CARD);
+      for (const rune of runes) expect(ELDER_FUTHARK).toContain(rune);
     }
   });
 
-  it('ficam no quadrante superior esquerdo', () => {
-    for (let i = 0; i < 50; i++) {
-      for (const r of contractRunes(`id-${i}`)) {
-        expect(r.top).toBeGreaterThanOrEqual(0);
-        expect(r.top).toBeLessThanOrEqual(52);
-        expect(r.left).toBeGreaterThanOrEqual(0);
-        expect(r.left).toBeLessThanOrEqual(38);
-      }
-    }
-  });
-
-  it('o mesmo id dá sempre o mesmo desenho; ids diferentes dão desenhos diferentes', () => {
+  it('o mesmo id dá sempre as mesmas runas; ids diferentes dão conjuntos diferentes', () => {
     expect(contractRunes('c1')).toEqual(contractRunes('c1'));
-    const desenhos = new Set(Array.from({ length: 30 }, (_, i) => JSON.stringify(contractRunes(`id-${i}`))));
-    expect(desenhos.size).toBeGreaterThan(25);
+    const conjuntos = new Set(Array.from({ length: 30 }, (_, i) => contractRunes(`id-${i}`).join('')));
+    expect(conjuntos.size).toBeGreaterThan(25);
   });
 });

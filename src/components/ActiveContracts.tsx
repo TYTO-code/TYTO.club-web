@@ -201,19 +201,9 @@ export default function ActiveContracts({
                 <div className="absolute top-0 right-0 w-32 h-32 bg-tyto-violet/5 rounded-full blur-2xl -mr-10 -mt-10" />
                 {/* Só aparece no Tema Medieval (ActiveContracts.css): runas mágicas brilhando no pergaminho. */}
                 <div className="contract-runes" aria-hidden="true">
-                  {contractRunes(contract.id).map((r) => (
-                    <span
-                      key={r.rune}
-                      className="contract-rune"
-                      style={{
-                        top: `${r.top}%`,
-                        left: `${r.left}%`,
-                        fontSize: `${r.size}rem`,
-                        transform: `rotate(${r.tilt}deg)`,
-                        animationDelay: `${r.delay}s`,
-                      }}
-                    >
-                      {r.rune}
+                  {contractRunes(contract.id).map((rune) => (
+                    <span key={rune} className="contract-rune">
+                      {rune}
                     </span>
                   ))}
                 </div>
