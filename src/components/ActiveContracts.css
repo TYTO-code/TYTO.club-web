@@ -30,3 +30,54 @@
   filter: none;
   transition: none;
 }
+
+/* ==================== Tema Medieval: contrato em pergaminho com runas mágicas ==================== */
+/* As runas só existem no Medieval; nos outros temas a camada fica escondida. */
+.contract-runes {
+  display: none;
+}
+
+:root[data-theme='medieval'] .contract-card {
+  --rune-color: #a8651a;
+  --rune-glow: 255 190 70;
+}
+
+/* Camada no quadrante superior esquerdo, atrás do texto; cada runa é posicionada por estilo inline. */
+:root[data-theme='medieval'] .contract-runes {
+  display: block;
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 55%;
+  height: 80%;
+  pointer-events: none;
+  user-select: none;
+}
+
+:root[data-theme='medieval'] .contract-rune {
+  position: absolute;
+  font-family: 'Noto Sans Runic', 'Segoe UI Historic', 'Segoe UI Symbol', 'Noto Sans Symbols', serif;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--rune-color);
+  -webkit-text-stroke: 0.6px var(--rune-color);
+  animation: contract-rune-glow 3.4s ease-in-out infinite;
+}
+
+@keyframes contract-rune-glow {
+  0%, 100% { text-shadow: 0 0 3px rgb(var(--rune-glow) / 0.3); opacity: 0.38; }
+  50% { text-shadow: 0 0 6px rgb(var(--rune-glow) / 0.95), 0 0 16px rgb(var(--rune-glow) / 0.6); opacity: 0.95; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='medieval'] .contract-rune {
+    animation: none;
+    opacity: 0.7;
+    text-shadow: 0 0 8px rgb(var(--rune-glow) / 0.6);
+  }
+}
+
+/* Botão Finalizar menor no cartão, para não espremer o título (o padrão da pedra é grande). */
+:root[data-theme='medieval'] .contract-finish-button.medieval-wine {
+  padding: 0.6rem 1.1rem;
+  font-size: 0.72rem;
+}
