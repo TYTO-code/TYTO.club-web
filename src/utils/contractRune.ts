@@ -9,6 +9,9 @@ export const ELDER_FUTHARK = [
   'ᛇ', 'ᛈ', 'ᛉ', 'ᛊ', 'ᛏ', 'ᛒ', 'ᛖ', 'ᛗ', 'ᛚ', 'ᛜ', 'ᛞ', 'ᛟ',
 ] as const;
 
+/** Isa (ᛁ) é só um traço reto e parece uma barra no lugar do ícone: fica de fora do sorteio. */
+const DRAWABLE_RUNES = ELDER_FUTHARK.filter((rune) => rune !== 'ᛁ');
+
 /** mulberry32: gerador pseudoaleatório pequeno, determinístico a partir de uma semente. */
 function seededRandom(seed: number): () => number {
   let a = seed >>> 0;
@@ -33,5 +36,5 @@ function hashSeed(id: string): number {
 /** A runa do contrato: sempre a mesma para o mesmo id, e variada entre contratos. */
 export function contractRune(id: string): string {
   const random = seededRandom(hashSeed(id));
-  return ELDER_FUTHARK[Math.floor(random() * ELDER_FUTHARK.length)];
+  return DRAWABLE_RUNES[Math.floor(random() * DRAWABLE_RUNES.length)];
 }

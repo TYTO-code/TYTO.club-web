@@ -18,6 +18,10 @@ describe('contractRune', () => {
     }
   });
 
+  it('nunca sorteia a Isa, que é só um traço reto', () => {
+    for (let i = 0; i < 500; i++) expect(contractRune(`id-${i}`)).not.toBe('ᛁ');
+  });
+
   it('ids diferentes usam runas variadas', () => {
     const vistas = new Set(Array.from({ length: 60 }, (_, i) => contractRune(`id-${i}`)));
     expect(vistas.size).toBeGreaterThan(12);
