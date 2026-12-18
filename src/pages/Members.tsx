@@ -251,7 +251,6 @@ export default function MembersPage() {
     () => new Set(polisList.filter((polis) => polis.tribunoUid).map((polis) => polis.tribunoUid as string)),
     [polisList]
   );
-  const totalXp = useMemo(() => members.reduce((acc, member) => acc + (member.xp || 0), 0), [members]);
   const activeProjectCount = useMemo(() => {
     const projectNames = new Set<string>();
     Object.values(memberProjects).flat().forEach((project) => projectNames.add(project));
@@ -299,7 +298,7 @@ export default function MembersPage() {
       <main className="container mx-auto px-4 py-12 flex flex-col items-center relative z-10">
         <div className="w-full max-w-6xl space-y-8">
           
-          <section className="p-6 cmd-card">
+          <section>
             <div className="flex flex-col gap-6 2xl:flex-row 2xl:items-center 2xl:justify-between">
               <div className="flex items-center gap-4">
                 <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl shadow-[0_0_15px_rgba(168,85,247,0.1)]">
@@ -361,26 +360,18 @@ export default function MembersPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 mt-6 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 mt-6 xl:grid-cols-3">
               <div className="p-5 cmd-card">
                 <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.membersCount}</p>
                 <p className="text-3xl font-black text-white mt-4">{members.length}</p>
-                <p className="text-sm text-slate-400 mt-2">{t.members.totalRegistered}</p>
               </div>
               <div className="p-5 cmd-card">
                 <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.availableCount}</p>
                 <p className="text-3xl font-black text-white mt-4">{availableCount}</p>
-                <p className="text-sm text-slate-400 mt-2">{t.members.readyForMission}</p>
               </div>
               <div className="p-5 cmd-card">
                 <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.activeProjects}</p>
                 <p className="text-3xl font-black text-white mt-4">{activeProjectCount}</p>
-                <p className="text-sm text-slate-400 mt-2">{t.members.involvedProjects}</p>
-              </div>
-              <div className="p-5 cmd-card">
-                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.totalXp}</p>
-                <p className="text-3xl font-black text-white mt-4">{totalXp.toLocaleString()}</p>
-                <p className="text-sm text-slate-400 mt-2">{t.members.communityXp}</p>
               </div>
             </div>
           </section>
