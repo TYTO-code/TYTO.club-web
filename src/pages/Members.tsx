@@ -549,7 +549,8 @@ export default function MembersPage() {
                           type="button"
                           onClick={(e) => { e.stopPropagation(); handleOpenModal(member); }}
                           title={t.members.clusterSettings}
-                          className="p-1.5 rounded-lg border border-white/5 text-slate-500 hover:text-cyan-300 hover:border-cyan-500/30 hover:bg-cyan-500/10 transition-all"
+                          aria-label={t.members.clusterSettings}
+                          className="member-config-btn p-1.5 rounded-lg border border-white/5 text-slate-500 hover:text-cyan-300 hover:border-cyan-500/30 hover:bg-cyan-500/10 transition-all"
                         >
                           <Settings size={14} />
                         </button>
