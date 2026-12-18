@@ -425,6 +425,17 @@
 .research-neon--chemistry { --neon: #4ade80; --neon-ink: #15803d; }
 .research-neon--biology { --neon: #2dd4bf; --neon-ink: #0f766e; }
 
+:root[data-theme='medieval'] .member-chip {
+  /* Chips de projeto e tecnologia sem a capa escura: texto em tinta direto no pergaminho (pedido do Dayvid, 18/12). */
+  background: transparent;
+  border-color: rgb(90 45 10 / 0.35);
+  color: #3a2412 !important;
+}
+
+:root[data-theme='medieval'] .member-chip svg {
+  color: #7a4a1c;
+}
+
 :root[data-theme='medieval'] .member-rank-box.cmd-card {
   border: 0;
   border-image: none;

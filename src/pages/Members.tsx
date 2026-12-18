@@ -600,7 +600,7 @@ export default function MembersPage() {
                           {(memberProjects[member.id] || (member.activeProject ? [member.activeProject] : [])).map((projectName, idx) => (
                             <span
                               key={`${member.id}-project-${idx}`}
-                              className="text-[9px] font-mono text-slate-200 bg-slate-800/60 px-2 py-1 rounded border border-white/10"
+                              className="member-chip text-[9px] font-mono text-slate-200 bg-slate-800/60 px-2 py-1 rounded border border-white/10"
                             >
                               {projectName}
                             </span>
@@ -625,7 +625,7 @@ export default function MembersPage() {
                         {member.techStack.map((tech, idx) => (
                           <span 
                             key={idx} 
-                            className="text-[9px] font-mono text-slate-300 bg-slate-800/50 px-2 py-1 rounded border border-white/10 flex items-center gap-1"
+                            className="member-chip text-[9px] font-mono text-slate-300 bg-slate-800/50 px-2 py-1 rounded border border-white/10 flex items-center gap-1"
                           >
                             <Code2 className="w-2.5 h-2.5 text-cyan-500" /> {tech}
                           </span>
