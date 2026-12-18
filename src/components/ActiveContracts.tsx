@@ -2,7 +2,7 @@ import {
   useState,
 } from "react";
 
-import { contractRunes } from "../utils/contractRune";
+import { contractRunes, RUNES_PER_CARD } from "../utils/contractRune";
 import {
   CheckCircle2,
   AlertCircle,
@@ -211,7 +211,11 @@ export default function ActiveContracts({
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <Zap className="w-4 h-4 text-tyto-violet" />
+                      <Zap className="contract-zap w-4 h-4 text-tyto-violet" />
+                      {/* No Tema Medieval a runa azul substitui o raio (ActiveContracts.css). */}
+                      <span className="contract-rune-icon" aria-hidden="true">
+                        {contractRunes(contract.id, RUNES_PER_CARD + 1)[RUNES_PER_CARD]}
+                      </span>
 
                       <span className="text-[10px] uppercase tracking-[0.2em] text-violet-300 font-bold">
                         Contrato ativo
