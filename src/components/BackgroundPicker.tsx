@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ImageIcon, Loader2, RotateCcw, Smartphone, Trash2, Upload } from 'lucide-react';
-import { BACKGROUND_COLOR_PRESETS, BACKGROUND_GALLERY } from '../data/backgrounds';
+import { BACKGROUND_COLOR_PRESETS } from '../data/backgrounds';
 import { applyUserBackground } from '../hooks/useUserBackground';
 import { saveUserBackground } from '../services/userBackgroundService';
 import { readDeviceBackground, removeDeviceBackground, storeDeviceBackground } from '../services/deviceBackgroundStore';
@@ -8,7 +8,6 @@ import { useAlertModal } from './AlertModalProvider';
 import {
   BACKGROUND_DIM,
   DEVICE_IMAGE_LIMITS,
-  galleryThumb,
   parseUserBackground,
   sameBackground,
   type UserBackground,
@@ -19,7 +18,7 @@ const tileState = (active: boolean) =>
   active ? 'border-violet-500/70 ring-1 ring-violet-500/50' : 'border-white/10 hover:border-white/30';
 
 /**
- * Seção "Plano de fundo" de /configuracoes: galeria fixa, cor sólida, imagem do próprio aparelho e
+ * Seção "Plano de fundo" de /configuracoes: cor sólida, imagem do próprio aparelho e
  * escurecimento. A escolha é pré-visualizada na hora e só vai para a conta (TYTO.club-API) ao clicar
  * em Salvar. A imagem do aparelho fica só no IndexedDB deste navegador; a conta guarda só `device`.
  */
@@ -104,39 +103,19 @@ export default function BackgroundPicker({ saved: savedRaw }: { saved: unknown }
         <ImageIcon className="w-3.5 h-3.5" /> Plano de fundo
       </h2>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
           onClick={() => setDraft(null)}
           aria-pressed={draft === null}
-          className={`${tileBase} ${tileState(draft === null)} aspect-video bg-slate-950 flex items-center justify-center`}
+          className={`${tileBase} ${tileState(draft === null)} w-32 aspect-video bg-slate-950 flex items-center justify-center`}
         >
           <span className="text-[11px] font-bold uppercase tracking-widest text-slate-300 px-2 text-center">Do tema</span>
           {draft === null && <Check className="absolute top-1.5 right-1.5 w-4 h-4 text-violet-400" />}
         </button>
-
-        {BACKGROUND_GALLERY.map((item) => {
-          const active = draft?.kind === 'gallery' && draft.id === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setDraft({ kind: 'gallery', id: item.id, dim })}
-              aria-pressed={active}
-              title={item.name}
-              className={`${tileBase} ${tileState(active)} aspect-video bg-slate-950`}
-            >
-              <img src={galleryThumb(item.id)} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
-              <span className="absolute inset-x-0 bottom-0 bg-black/70 text-[10px] font-bold text-white px-2 py-1 truncate text-left">
-                {item.name}
-              </span>
-              {active && <Check className="absolute top-1.5 right-1.5 w-4 h-4 text-violet-300 drop-shadow" />}
-            </button>
-          );
-        })}
       </div>
 
-      <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mt-5 mb-3">Ou uma imagem sua</p>
+      <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mt-5 mb-3">Uma imagem sua</p>
       <div className="flex flex-wrap items-center gap-3">
         {deviceThumb && (
           <button

@@ -65,7 +65,7 @@ export default function EconomyPanel({
             Saldo Atual
           </p>
 
-          <DracmaAmount value={dracmas} tone="gold" size="xl" className="font-black" />
+          <DracmaAmount value={dracmas} tone="gold" size="xl" className="dracma-balance font-black" />
         </div>
 
         <TransferPanel

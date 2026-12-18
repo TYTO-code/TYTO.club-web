@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { Settings, Check, FlaskConical, Palette, Languages, Loader2, Film, Volume2, VolumeX, Play, GraduationCap } from 'lucide-react';
+import { Settings, Check, FlaskConical, Palette, Languages, Loader2, Film, Flag, Volume2, VolumeX, Play, GraduationCap } from 'lucide-react';
 import { doc, updateDoc } from 'firebase/firestore';
 import Navbars from '../components/navbars.tsx';
 import { useTheme } from '../hooks/useTheme';
@@ -14,6 +14,8 @@ import { auth, db } from '../services/firebase';
 import { useSound } from '../hooks/useSound';
 import { SOUND_LABELS, SOUND_NAMES } from '../audio/types';
 import { MEDIEVAL_NAV_OPTIONS } from '../utils/medievalNav';
+import { useMyProjectBanners } from '../hooks/useMyProjectBanners';
+import ProjectLogoEditor from '../components/project-dashboard/ProjectLogoEditor';
 
 const LANGUAGES: { id: Locale; label: string }[] = [
   { id: 'pt', label: 'Português' },
@@ -27,6 +29,9 @@ export default function ConfiguracoesPage({ userBackground }: { userBackground?:
   const { showAlert } = useAlertModal();
   const sound = useSound();
   const [savingLocale, setSavingLocale] = useState<Locale | null>(null);
+  const uid = auth.currentUser?.uid;
+  const { banners } = useMyProjectBanners(uid);
+  const ledProjects = banners.filter((banner) => banner.role === 'leader');
 
   const changeLanguage = async (next: Locale) => {
     const uid = auth.currentUser?.uid;
@@ -154,6 +159,24 @@ export default function ConfiguracoesPage({ userBackground }: { userBackground?:
               completa fica em Developer Tools.
             </p>
           </section>
+
+          {uid && ledProjects.length > 0 && (
+            <section data-tutorial="settings-project-logos" className="cmd-panel p-6 mt-6">
+              <h2 className="cmd-label mb-2">
+                <Flag className="w-3.5 h-3.5" /> {t.dashboard.projectLogos}
+              </h2>
+              <p className="text-[11px] text-slate-500 mb-4">{t.dashboard.projectLogoHint}</p>
+              {ledProjects.map((project) => (
+                <ProjectLogoEditor
+                  key={project.id}
+                  projectId={project.id}
+                  projectTitle={project.title}
+                  leaderUid={uid}
+                  currentLogo={project.logoUrl}
+                />
+              ))}
+            </section>
+          )}
 
           <section data-tutorial="settings-background" className="cmd-panel p-6 mt-6">
             <BackgroundPicker saved={userBackground} />

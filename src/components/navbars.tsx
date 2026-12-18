@@ -41,6 +41,7 @@ import { useDiscordBridge } from '../hooks/useDiscordBridge';
 import { BRIDGE_ENABLED } from '../services/discordBridge/config';
 import ReportIncidentModal from './ReportIncidentModal';
 import SparkEffect from './SparkEffect';
+import { useTheme } from '../hooks/useTheme';
 import HelpMenu from './onboarding/HelpMenu';
 import { isActiveNavPath } from '../utils/medievalNav';
 import './navbars.css';
@@ -60,6 +61,8 @@ const getDynamicProgress = (userXp: number, t: TranslationType, storedTier?: str
 const Navbars = () => {
   const { userData, loading } = useUserData();
   const { t } = useTranslation();
+  // No Tema Medieval a faixa de baixo fica parada: sem faíscas nem piscada (pedido do Dayvid, 18/12).
+  const { themeId } = useTheme();
   const stripRef = useRef<HTMLDivElement>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -124,7 +127,7 @@ const Navbars = () => {
   return (
     <nav className="site-navbar relative w-full bg-slate-950/90 backdrop-blur-md px-6 py-3 flex items-center justify-between z-50">
       <div ref={stripRef} className="hazard-stripes absolute bottom-0 left-0 right-0 h-[3px]" />
-      <SparkEffect stripRef={stripRef} />
+      {themeId !== 'medieval' && <SparkEffect stripRef={stripRef} />}
 
       {/* MODIFICADO: Container contendo apenas a logo redonda e a barra de progresso */}
       <div className="flex items-center gap-6 flex-1 min-w-0">

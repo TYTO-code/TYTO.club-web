@@ -332,7 +332,7 @@ const pt: TutorialsContent = {
         },
         background: {
           title: 'Plano de fundo',
-          text: 'Escolha uma imagem da galeria, uma cor ou uma imagem do seu aparelho. A imagem do aparelho nunca sai dele.',
+          text: 'Escolha uma cor ou uma imagem do seu aparelho. A imagem do aparelho nunca sai dele.',
         },
         language: {
           title: 'Idioma',
@@ -657,7 +657,7 @@ const en: TutorialsContent = {
         },
         background: {
           title: 'Background',
-          text: 'Pick an image from the gallery, a color or an image from your device. The device image never leaves it.',
+          text: 'Pick a color or an image from your device. The device image never leaves it.',
         },
         language: {
           title: 'Language',
@@ -982,7 +982,7 @@ const es: TutorialsContent = {
         },
         background: {
           title: 'Fondo',
-          text: 'Elige una imagen de la galería, un color o una imagen de tu dispositivo. La imagen del dispositivo nunca sale de él.',
+          text: 'Elige un color o una imagen de tu dispositivo. La imagen del dispositivo nunca sale de él.',
         },
         language: {
           title: 'Idioma',

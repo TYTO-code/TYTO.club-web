@@ -8,7 +8,7 @@ import '../ProjectBanners.css';
 
 /**
  * Logo do projeto (link https de imagem), mostrada na bandeira do projeto no Domus de cada membro.
- * Só o líder edita; grava em `project_stats/{id}.logoUrl` como as outras edições do líder
+ * Só o líder edita, em /configuracoes (seção "Logos dos seus projetos"); grava em `project_stats/{id}.logoUrl` como as outras edições do líder
  * (reafirmando a própria entrada de líder, para a regra de criação passar se o documento faltar).
  */
 export default function ProjectLogoEditor({
@@ -59,10 +59,10 @@ export default function ProjectLogoEditor({
   const preview = safeLogoUrl(value);
 
   return (
-    <section className="cmd-panel p-5">
-      <h2 className="cmd-label mb-3">
-        <ImageIcon className="w-3.5 h-3.5" /> {t.dashboard.projectLogo}
-      </h2>
+    <div className="py-4 first:pt-0 last:pb-0 border-b border-white/5 last:border-b-0">
+      <h3 className="flex items-center gap-2 text-sm font-bold text-white mb-3">
+        <ImageIcon className="w-3.5 h-3.5 text-slate-400" /> {projectTitle}
+      </h3>
       <div className="flex flex-col sm:flex-row sm:items-center gap-4">
         <div className="project-banner-emblem shrink-0" aria-hidden="true">
           {preview ? <img src={preview} alt="" referrerPolicy="no-referrer" /> : null}
@@ -74,10 +74,9 @@ export default function ProjectLogoEditor({
             value={value}
             onChange={(e) => setValue(e.target.value)}
             placeholder="https://…"
-            aria-label={t.dashboard.projectLogo}
+            aria-label={`${t.dashboard.projectLogo}: ${projectTitle}`}
             className="w-full bg-slate-950/60 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-100"
           />
-          <p className="text-[11px] text-slate-500">{t.dashboard.projectLogoHint}</p>
           {message && (
             <p role="status" className={`text-[11px] ${message.kind === 'ok' ? 'text-emerald-400' : 'text-rose-400'}`}>
               {message.text}
@@ -94,12 +93,12 @@ export default function ProjectLogoEditor({
             {saving && <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" />} {t.dashboard.projectLogoSave}
           </button>
           {saved && (
-            <button type="button" disabled={saving} onClick={() => void save(null)} className="btn-ghost py-2">
+            <button type="button" disabled={saving} onClick={() => void save(null)} className="px-4 py-2 rounded-lg border border-rose-500/40 text-xs font-bold uppercase tracking-widest text-rose-500 hover:bg-rose-500/10 disabled:opacity-50">
               {t.dashboard.projectLogoRemove}
             </button>
           )}
         </div>
       </div>
-    </section>
+    </div>
   );
 }
