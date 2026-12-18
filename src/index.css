@@ -393,11 +393,10 @@
   text-shadow: 0 0 0.6px rgb(139 20 20 / 0.7), 0.6px 0.8px 0 rgb(70 8 8 / 0.35), 0 0 6px rgb(139 20 20 / 0.12);
 }
 
-/* Medieval: a caixa de Projetos/Techs do card de membro perde o fundo escuro e fica direto no pergaminho
-   (pedido do Dayvid, 18/12). */
+/* Medieval: o card de membro não mostra os contadores de Projetos e Techs (pedido do Dayvid, 18/12); a lista
+   de projetos e as etiquetas de tecnologia continuam. */
 :root[data-theme='medieval'] .member-stats {
-  background: transparent;
-  padding-inline: 0;
+  display: none;
 }
 
 /* Especialidade do membro no Tema Medieval: só o texto em neon, sem borda nem fundo, uma cor por área (pedido do
