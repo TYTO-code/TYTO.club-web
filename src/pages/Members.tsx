@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import MemberAvatar from '../components/avatar/MemberAvatar';
 import Navbars from '../components/navbars.tsx';
-import { Users, User, Search, Shield, Zap, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check, Settings, Crown, Landmark, Gavel, Swords, Scale } from 'lucide-react';
+import { Users, User, Search, Shield, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check, Settings, Crown, Landmark, Gavel, Swords, Scale } from 'lucide-react';
 // MODIFICADO: Importado o 'auth' do seu serviço Firebase
 import { db, auth } from '../services/firebase';
 import { invalidateAllUsersCache } from '../services/allUsersCache';
@@ -16,6 +16,7 @@ import ChallengeDuelModal from '../components/modals/ChallengeDuelModal';
 import { grantConselheiro, revokeConselheiro, grantRex, revokeRex, findSittingRex } from '../services/conselhoService';
 import { checkAccess, CONSELHO_MIN_TIER as CONSELHEIRO_MIN_TIER } from '../utils/tierValidation';
 import { RESEARCH_FIELDS, getResearchField } from '../config/researchFields';
+import XpIcon from '../components/XpIcon';
 
 interface Member {
   id: string;
@@ -580,7 +581,7 @@ export default function MembersPage() {
                     </div>
                     <div className="flex flex-col">
                       <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                        <Zap className="w-3 h-3 text-cyan-400" /> XP
+                        <XpIcon className="w-3 h-3 text-cyan-400" /> XP
                       </span>
                       <span className="text-xs font-bold text-slate-200">
                         {member.xp?.toLocaleString()} XP

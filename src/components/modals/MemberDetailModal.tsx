@@ -1,9 +1,10 @@
-import { X, User, Shield, Zap, Globe, Briefcase, Code2, GitBranch, Network, Settings, FlaskConical, Swords } from 'lucide-react';
+import { X, User, Shield, Globe, Briefcase, Code2, GitBranch, Network, Settings, FlaskConical, Swords } from 'lucide-react';
 import MemberAvatar from '../avatar/MemberAvatar';
 import HeroTrailBadges from '../heroTrails/HeroTrailBadges';
 import AvatarImage from '../avatar/AvatarImage';
 import { useMemberAvatar } from '../../hooks/useMemberAvatars';
 import { getResearchField } from '../../config/researchFields';
+import XpIcon from '../XpIcon';
 
 interface DetailMember {
   id: string;
@@ -115,7 +116,7 @@ export default function MemberDetailModal({
           </div>
           <div className="flex flex-col">
             <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-              <Zap className="w-3 h-3 text-cyan-400" /> XP
+              <XpIcon className="w-3 h-3 text-cyan-400" /> XP
             </span>
             <span className="text-xs font-bold text-slate-200">{(member.xp ?? 0).toLocaleString()} XP</span>
           </div>
