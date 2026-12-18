@@ -1,15 +1,13 @@
 /*
- * Runas do cartão de contrato no Tema Medieval: algumas das 24 do Futhark antigo (bloco Unicode Runic,
- * U+16A0–U+16F0), todas diferentes entre si, sempre no canto superior direito do cartão.
- * O sorteio parte do id do contrato (gerador determinístico), então o cartão não muda de runas a cada
- * renderização, mas cada contrato tem o seu desenho. Só enfeite: não significa nada e não é gravado.
+ * Runa do cartão de contrato no Tema Medieval: uma das 24 do Futhark antigo (bloco Unicode Runic,
+ * U+16A0–U+16F0), no lugar do raio do canto superior esquerdo. O sorteio parte do id do contrato
+ * (gerador determinístico), então o cartão não muda de runa a cada renderização, mas cada contrato
+ * tem a sua. Só enfeite: não significa nada e não é gravado.
  */
 export const ELDER_FUTHARK = [
   'ᚠ', 'ᚢ', 'ᚦ', 'ᚨ', 'ᚱ', 'ᚲ', 'ᚷ', 'ᚹ', 'ᚺ', 'ᚾ', 'ᛁ', 'ᛃ',
   'ᛇ', 'ᛈ', 'ᛉ', 'ᛊ', 'ᛏ', 'ᛒ', 'ᛖ', 'ᛗ', 'ᛚ', 'ᛜ', 'ᛞ', 'ᛟ',
 ] as const;
-
-export const RUNES_PER_CARD = 3;
 
 /** mulberry32: gerador pseudoaleatório pequeno, determinístico a partir de uma semente. */
 function seededRandom(seed: number): () => number {
@@ -32,13 +30,8 @@ function hashSeed(id: string): number {
   return hash >>> 0;
 }
 
-/** Runas distintas para o contrato; o lugar delas é fixo (canto superior direito), só quais aparecem muda. */
-export function contractRunes(id: string, count: number = RUNES_PER_CARD): string[] {
+/** A runa do contrato: sempre a mesma para o mesmo id, e variada entre contratos. */
+export function contractRune(id: string): string {
   const random = seededRandom(hashSeed(id));
-  const pool = [...ELDER_FUTHARK];
-  const picked: string[] = [];
-  for (let i = 0; i < Math.min(count, pool.length); i++) {
-    picked.push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
-  }
-  return picked;
+  return ELDER_FUTHARK[Math.floor(random() * ELDER_FUTHARK.length)];
 }

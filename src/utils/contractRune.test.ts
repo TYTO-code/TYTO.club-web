@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { contractRunes, ELDER_FUTHARK, RUNES_PER_CARD } from './contractRune';
+import { contractRune, ELDER_FUTHARK } from './contractRune';
 
-describe('contractRunes', () => {
+describe('contractRune', () => {
   it('o Futhark antigo tem 24 runas, todas do bloco Runic', () => {
     expect(ELDER_FUTHARK).toHaveLength(24);
     for (const rune of ELDER_FUTHARK) {
@@ -11,18 +11,15 @@ describe('contractRunes', () => {
     }
   });
 
-  it('cada cartão recebe runas diferentes entre si, todas do Futhark', () => {
-    for (const id of ['a', 'abc123', '', 'contrato-qualquer', 'x'.repeat(40)]) {
-      const runes = contractRunes(id);
-      expect(runes).toHaveLength(RUNES_PER_CARD);
-      expect(new Set(runes).size).toBe(RUNES_PER_CARD);
-      for (const rune of runes) expect(ELDER_FUTHARK).toContain(rune);
+  it('o mesmo id dá sempre a mesma runa, e qualquer id (até vazio) dá uma runa do Futhark', () => {
+    expect(contractRune('c1')).toBe(contractRune('c1'));
+    for (const id of ['', 'a', 'contrato-qualquer', 'x'.repeat(40)]) {
+      expect(ELDER_FUTHARK).toContain(contractRune(id));
     }
   });
 
-  it('o mesmo id dá sempre as mesmas runas; ids diferentes dão conjuntos diferentes', () => {
-    expect(contractRunes('c1')).toEqual(contractRunes('c1'));
-    const conjuntos = new Set(Array.from({ length: 30 }, (_, i) => contractRunes(`id-${i}`).join('')));
-    expect(conjuntos.size).toBeGreaterThan(25);
+  it('ids diferentes usam runas variadas', () => {
+    const vistas = new Set(Array.from({ length: 60 }, (_, i) => contractRune(`id-${i}`)));
+    expect(vistas.size).toBeGreaterThan(12);
   });
 });

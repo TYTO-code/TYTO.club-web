@@ -31,41 +31,11 @@
   transition: none;
 }
 
-/* ==================== Tema Medieval: contrato em pergaminho com runas mágicas ==================== */
-/* As runas só existem no Medieval; nos outros temas a camada fica escondida. */
-.contract-runes,
+/* ==================== Tema Medieval: contrato em pergaminho com runa mágica ==================== */
+/* A runa só existe no Medieval; nos outros temas fica escondida. */
 .contract-rune-icon {
   display: none;
 }
-
-:root[data-theme='medieval'] .contract-card {
-  --rune-color: #a8651a;
-  --rune-glow: 255 190 70;
-}
-
-/* Camada fixa no canto superior direito, atrás do conteúdo; o que varia de um contrato para outro são as runas. */
-:root[data-theme='medieval'] .contract-runes {
-  display: flex;
-  gap: 0.6rem;
-  position: absolute;
-  top: 0.7rem;
-  right: 1rem;
-  pointer-events: none;
-  user-select: none;
-}
-
-:root[data-theme='medieval'] .contract-rune {
-  font-family: 'Noto Sans Runic', 'Segoe UI Historic', 'Segoe UI Symbol', 'Noto Sans Symbols', serif;
-  font-size: 1.7rem;
-  font-weight: 400;
-  line-height: 1;
-  color: var(--rune-color);
-  -webkit-text-stroke: 0.6px var(--rune-color);
-  animation: contract-rune-glow 3.4s ease-in-out infinite;
-}
-
-:root[data-theme='medieval'] .contract-rune:nth-child(2) { animation-delay: 1.1s; }
-:root[data-theme='medieval'] .contract-rune:nth-child(3) { animation-delay: 2.2s; }
 
 /* A runa azul no lugar do raio: maior que ele (1rem) e com brilho azul próprio. */
 :root[data-theme='medieval'] .contract-card .contract-zap {
@@ -87,21 +57,10 @@
   50% { text-shadow: 0 0 6px rgb(90 170 255 / 1), 0 0 16px rgb(70 150 255 / 0.75), 0 0 28px rgb(60 130 255 / 0.45); opacity: 1; }
 }
 
-@keyframes contract-rune-glow {
-  0%, 100% { text-shadow: 0 0 3px rgb(var(--rune-glow) / 0.3); opacity: 0.38; }
-  50% { text-shadow: 0 0 6px rgb(var(--rune-glow) / 0.95), 0 0 16px rgb(var(--rune-glow) / 0.6); opacity: 0.95; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   :root[data-theme='medieval'] .contract-rune-icon {
     animation: none;
     text-shadow: 0 0 8px rgb(90 170 255 / 0.8);
-  }
-
-  :root[data-theme='medieval'] .contract-rune {
-    animation: none;
-    opacity: 0.7;
-    text-shadow: 0 0 8px rgb(var(--rune-glow) / 0.6);
   }
 }
 
