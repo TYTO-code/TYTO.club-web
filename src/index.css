@@ -400,16 +400,16 @@
   padding-inline: 0;
 }
 
-/* Especialidade do membro: só o texto em neon, sem borda nem fundo, uma cor por área (pedido do Dayvid, 18/12).
-   As cores têm hex próprio porque as famílias cyan/indigo/violet/teal/stone do Tailwind viram bronze e madeira
-   no Medieval e as áreas deixariam de ser distinguíveis. No Medieval o tom é mais escuro, para ler no pergaminho. */
-.research-neon {
-  color: var(--neon);
-  text-shadow: 0 0 6px color-mix(in srgb, var(--neon) 65%, transparent), 0 0 14px color-mix(in srgb, var(--neon) 35%, transparent);
-}
-
+/* Especialidade do membro no Tema Medieval: só o texto em neon, sem borda nem fundo, uma cor por área (pedido do
+   Dayvid, 18/12; os outros temas mantêm a etiqueta com borda de `researchFields.ts`). As cores têm hex próprio
+   porque as famílias cyan/indigo/violet/teal/stone do Tailwind viram bronze e madeira no Medieval e as áreas
+   deixariam de se distinguir; o tom é escuro para ler no pergaminho. */
 :root[data-theme='medieval'] .research-neon {
-  color: var(--neon-ink);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 10px;
+  color: var(--neon-ink) !important;
   text-shadow: 0 0 5px color-mix(in srgb, var(--neon-ink) 40%, transparent);
 }
 
