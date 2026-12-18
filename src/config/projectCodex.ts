@@ -36,6 +36,8 @@ export interface ProjectStats {
   projectType: ProjectType;
   leader: string;
   status: 'Active' | 'Development' | 'Research' | 'On Hold';
+  /** Logo (link https) mostrada na bandeira do projeto no Domus; o líder define (ProjectLogoEditor). */
+  logoUrl?: string;
   financials: ProjectFinancials;
   productMetrics: ProjectProductMetrics;
   

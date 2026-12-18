@@ -27,6 +27,8 @@ export interface ProjectStatsWithId {
   projectType: string;
   leader: string;
   clickupWorkspaceId?: string;
+  /** Logo (link https) da bandeira do projeto no Domus. */
+  logoUrl?: string;
   clickupListId?: string;
   techStack?: string[];
   members?: Record<string, string>;

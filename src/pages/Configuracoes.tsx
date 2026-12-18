@@ -13,6 +13,7 @@ import { TUTORIALS_HREF } from '../data/tutorials';
 import { auth, db } from '../services/firebase';
 import { useSound } from '../hooks/useSound';
 import { SOUND_LABELS, SOUND_NAMES } from '../audio/types';
+import { MEDIEVAL_NAV_OPTIONS } from '../utils/medievalNav';
 
 const LANGUAGES: { id: Locale; label: string }[] = [
   { id: 'pt', label: 'Português' },
@@ -21,7 +22,7 @@ const LANGUAGES: { id: Locale; label: string }[] = [
 ];
 
 export default function ConfiguracoesPage({ userBackground }: { userBackground?: unknown }) {
-  const { themeId, themes, setThemeId } = useTheme();
+  const { themeId, themes, setThemeId, medievalNav, setMedievalNav } = useTheme();
   const { locale, t } = useTranslation();
   const { showAlert } = useAlertModal();
   const sound = useSound();
@@ -117,6 +118,36 @@ export default function ConfiguracoesPage({ userBackground }: { userBackground?:
                 );
               })}
             </div>
+
+            {themeId === 'medieval' && (
+              <div data-tutorial="settings-medieval-nav" className="pt-5">
+                <h3 className="cmd-label mb-3">Barra do topo</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {MEDIEVAL_NAV_OPTIONS.map((option) => {
+                    const active = option.id === medievalNav;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setMedievalNav(option.id)}
+                        className={`text-left p-4 rounded-xl border transition-all ${
+                          active
+                            ? 'border-violet-500/50 bg-violet-500/[0.06]'
+                            : 'border-white/10 bg-white/[0.02] hover:border-white/20'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="text-sm font-bold text-white">{option.name}</span>
+                          {active && <Check className="w-4 h-4 text-violet-400 shrink-0" />}
+                        </div>
+                        <p className="text-[11px] text-slate-400 leading-relaxed">{option.description}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             <p className="text-[11px] text-slate-500 pt-4">
               A escolha fica salva neste navegador. Páginas em rascunho ainda não têm paleta final — a prévia

@@ -42,6 +42,8 @@ import { BRIDGE_ENABLED } from '../services/discordBridge/config';
 import ReportIncidentModal from './ReportIncidentModal';
 import SparkEffect from './SparkEffect';
 import HelpMenu from './onboarding/HelpMenu';
+import { isActiveNavPath } from '../utils/medievalNav';
+import './navbars.css';
 
 const getDynamicProgress = (userXp: number, t: TranslationType, storedTier?: string) => {
   const withName = (tier: TierConfig) => ({ ...tier, name: t.hierarchyData.ranks[tier.id].name });
@@ -100,6 +102,11 @@ const Navbars = () => {
     );
   }
 
+  // Página aberta: o link ganha aria-current (leitor de tela) e os estilos ferro/estandarte do Tema
+  // Medieval o destacam (navbars.css).
+  const pathname = typeof window === 'undefined' ? '/' : window.location.pathname;
+  const current = (href: string) => (isActiveNavPath(href, pathname) ? { 'aria-current': 'page' as const } : {});
+
   const userXp = userData?.xp || 0;
   const isMerchant = userData?.accountType === 'merchant';
 
@@ -115,7 +122,7 @@ const Navbars = () => {
     : 'https://github.com';
 
   return (
-    <nav className="relative w-full bg-slate-950/90 backdrop-blur-md px-6 py-3 flex items-center justify-between z-50">
+    <nav className="site-navbar relative w-full bg-slate-950/90 backdrop-blur-md px-6 py-3 flex items-center justify-between z-50">
       <div ref={stripRef} className="hazard-stripes absolute bottom-0 left-0 right-0 h-[3px]" />
       <SparkEffect stripRef={stripRef} />
 
@@ -145,32 +152,32 @@ const Navbars = () => {
 
       
         
-      <div className="hidden xl:flex items-center justify-center gap-4 min-[1800px]:gap-6 shrink-0 px-4">
-        <a href="/" className="link-muted-violet">
+      <div className="site-navbar-links hidden xl:flex items-center justify-center gap-4 min-[1800px]:gap-6 shrink-0 px-4">
+        <a href="/" {...current('/')} className="link-muted-violet">
           <Home size={16} />
           <span className="sr-only min-[1800px]:not-sr-only">{t.nav.domus}</span>
         </a>
         {!isMerchant && (
           <>
             <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-              <a href="/members" className="link-muted-violet">
+              <a href="/members" {...current('/members')} className="link-muted-violet">
                 <Users size={16} />
                 <span className="sr-only min-[1800px]:not-sr-only">{t.nav.members}</span>
               </a>
             </button>
             <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-              <a href="/missions" className="link-muted-violet">
+              <a href="/missions" {...current('/missions')} className="link-muted-violet">
                 <Target size={16} />
                 <span className="sr-only min-[1800px]:not-sr-only">{t.nav.missions}</span>
               </a>
             </button>
 
-            <a href="/carteira" className="flex items-center gap-2 text-slate-400 hover:text-amber-400 transition-colors text-xs font-bold uppercase tracking-widest">
+            <a href="/carteira" {...current('/carteira')} className="flex items-center gap-2 text-slate-400 hover:text-amber-400 transition-colors text-xs font-bold uppercase tracking-widest">
               <HandCoins size={16} />
               <span className="sr-only min-[1800px]:not-sr-only">{t.nav.carteira}</span>
             </a>
 
-            <a href="/gerente" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
+            <a href="/gerente" {...current('/gerente')} className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
               <ClipboardList size={16} />
               <span className="sr-only min-[1800px]:not-sr-only">{t.nav.gerente}</span>
             </a>
@@ -192,7 +199,7 @@ const Navbars = () => {
 
             {showEleicoesLink && (
               <a
-                href="/eleicoes"
+                href="/eleicoes" {...current('/eleicoes')}
                 className="relative flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest rounded-md px-1"
                 style={hasActionableEleicoes ? { animation: 'eleicoes-glow 2s ease-in-out infinite' } : undefined}
               >
@@ -205,7 +212,7 @@ const Navbars = () => {
             )}
 
             {userData?.dominatium === true && (
-              <a href={rexBadge ? '/dominatium#pendencias' : '/dominatium'} className="relative flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
+              <a href={rexBadge ? '/dominatium#pendencias' : '/dominatium'} {...current('/dominatium')} className="relative flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
                 <Landmark size={16} />
                 <span className="sr-only min-[1800px]:not-sr-only">{t.nav.dominatium}</span>
                 {rexBadge && <PendingBadge text={rexBadge} tone="violet" />}
@@ -213,14 +220,14 @@ const Navbars = () => {
             )}
 
             {isTribuno && (
-              <a href="/tribuno" className="flex items-center gap-2 text-slate-400 hover:text-emerald-400 transition-colors text-xs font-bold uppercase tracking-widest">
+              <a href="/tribuno" {...current('/tribuno')} className="flex items-center gap-2 text-slate-400 hover:text-emerald-400 transition-colors text-xs font-bold uppercase tracking-widest">
                 <Gavel size={16} />
                 <span className="sr-only min-[1800px]:not-sr-only">{t.nav.tribuno}</span>
               </a>
             )}
 
             {isConselheiro && (
-              <a href={conselhoBadge ? '/conselho#pendencias' : '/conselho'} className="relative flex items-center gap-2 text-slate-400 hover:text-red-400 transition-colors text-xs font-bold uppercase tracking-widest">
+              <a href={conselhoBadge ? '/conselho#pendencias' : '/conselho'} {...current('/conselho')} className="relative flex items-center gap-2 text-slate-400 hover:text-red-400 transition-colors text-xs font-bold uppercase tracking-widest">
                 <Building2 size={16} />
                 <span className="sr-only min-[1800px]:not-sr-only">{t.nav.conselho}</span>
                 {conselhoBadge && <PendingBadge text={conselhoBadge} tone="red" />}
@@ -230,14 +237,14 @@ const Navbars = () => {
         )}
 
         <button className="flex items-center gap-2 text-slate-600 cursor-not-allowed text-xs font-bold uppercase tracking-widest">
-          <a href="/marketplace" className="link-muted-violet">
+          <a href="/marketplace" {...current('/marketplace')} className="link-muted-violet">
             <Handshake size={16} />
             <span className="sr-only min-[1800px]:not-sr-only">{t.nav.marketplace}</span>
           </a>
         </button>
 
         {(isMerchant || userData?.admin === true) && (
-          <a href="/sales-hub" className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
+          <a href="/sales-hub" {...current('/sales-hub')} className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
             <Briefcase size={16} />
             <span className="sr-only min-[1800px]:not-sr-only">Sales Hub</span>
           </a>
@@ -272,7 +279,7 @@ const Navbars = () => {
         </button>
 
         <a
-          href="/app"
+          href="/app" {...current('/app')}
           title={t.nav.app}
           className="p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
         >
@@ -280,7 +287,7 @@ const Navbars = () => {
         </a>
 
         <a
-          href="/meu-gemeo"
+          href="/meu-gemeo" {...current('/meu-gemeo')}
           title={t.gemeo.menu}
           className="p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
         >
@@ -288,7 +295,7 @@ const Navbars = () => {
         </a>
 
         <a
-          href="/configuracoes"
+          href="/configuracoes" {...current('/configuracoes')}
           title={t.nav.settings}
           className="p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
         >
@@ -421,7 +428,7 @@ const Navbars = () => {
 
           <div className="flex flex-col gap-4 relative z-10">
             <a 
-              href="/" 
+              href="/" {...current('/')} 
               onClick={() => setIsMobileMenuOpen(false)}
               className="nav-link-violet"
             >
@@ -431,7 +438,7 @@ const Navbars = () => {
             {!isMerchant && (
               <>
                 <a
-                  href="/members"
+                  href="/members" {...current('/members')}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="nav-link-violet"
                 >
@@ -439,7 +446,7 @@ const Navbars = () => {
                   <span>{t.nav.members}</span>
                 </a>
                 <a
-                  href="/missions"
+                  href="/missions" {...current('/missions')}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="nav-link-violet"
                 >
@@ -447,7 +454,7 @@ const Navbars = () => {
                   <span>{t.nav.missions}</span>
                 </a>
                 <a
-                  href="/carteira"
+                  href="/carteira" {...current('/carteira')}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="flex items-center gap-3 text-slate-300 hover:text-amber-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                 >
@@ -455,7 +462,7 @@ const Navbars = () => {
                   <span>{t.nav.carteira}</span>
                 </a>
                 <a
-                  href="/gerente"
+                  href="/gerente" {...current('/gerente')}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                 >
@@ -474,7 +481,7 @@ const Navbars = () => {
                 )}
                 {showEleicoesLink && (
                   <a
-                    href="/eleicoes"
+                    href="/eleicoes" {...current('/eleicoes')}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="relative flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                     style={hasActionableEleicoes ? { animation: 'eleicoes-glow 2s ease-in-out infinite' } : undefined}
@@ -488,7 +495,7 @@ const Navbars = () => {
                 )}
                 {userData?.dominatium === true && (
                   <a
-                    href={rexBadge ? '/dominatium#pendencias' : '/dominatium'}
+                    href={rexBadge ? '/dominatium#pendencias' : '/dominatium'} {...current('/dominatium')}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                   >
@@ -499,7 +506,7 @@ const Navbars = () => {
                 )}
                 {isTribuno && (
                   <a
-                    href="/tribuno"
+                    href="/tribuno" {...current('/tribuno')}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="flex items-center gap-3 text-slate-300 hover:text-emerald-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                   >
@@ -509,7 +516,7 @@ const Navbars = () => {
                 )}
                 {isConselheiro && (
                   <a
-                    href={conselhoBadge ? '/conselho#pendencias' : '/conselho'}
+                    href={conselhoBadge ? '/conselho#pendencias' : '/conselho'} {...current('/conselho')}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="flex items-center gap-3 text-slate-300 hover:text-red-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
                   >
@@ -522,7 +529,7 @@ const Navbars = () => {
             )}
             {/* Mercadores também têm acesso ao Marketplace, então este link fica fora do bloco `!isMerchant`. */}
             <a
-              href="/marketplace"
+              href="/marketplace" {...current('/marketplace')}
               onClick={() => setIsMobileMenuOpen(false)}
               className="nav-link-violet"
             >
@@ -531,7 +538,7 @@ const Navbars = () => {
             </a>
             {(isMerchant || userData?.admin === true) && (
               <a
-                href="/sales-hub"
+                href="/sales-hub" {...current('/sales-hub')}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
               >
@@ -561,7 +568,7 @@ const Navbars = () => {
             </a>
             
             <a
-              href="/app"
+              href="/app" {...current('/app')}
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest mt-2"
             >
@@ -570,7 +577,7 @@ const Navbars = () => {
             </a>
 
             <a
-              href="/meu-gemeo"
+              href="/meu-gemeo" {...current('/meu-gemeo')}
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest mt-2"
             >
@@ -579,7 +586,7 @@ const Navbars = () => {
             </a>
 
             <a
-              href="/configuracoes"
+              href="/configuracoes" {...current('/configuracoes')}
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 text-slate-300 hover:text-violet-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest mt-2"
             >

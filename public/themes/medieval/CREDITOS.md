@@ -11,3 +11,6 @@ Fonte dos títulos: Cinzel (Google Fonts, SIL Open Font License 1.1).
 (`public/wallpapers/pergaminho.jpg` e `modura.jpg`), convertidas para WebP sem outras edições.
 Cores de campo de formulário (`#f8f4e1` papel, `#65310c` madeira) e dourado (`#d4af37`) vêm de
 `styles/mixins/colors.scss` do mesmo projeto.
+
+`brasao-coruja.png` — a coruja do logo da TYTO (`public/simbolo.webp`) recortada em dourado, usada no
+estandarte da Navbar (estilo "Brasão e estandarte", `src/components/navbars.css`).
