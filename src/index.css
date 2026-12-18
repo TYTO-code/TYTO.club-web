@@ -393,6 +393,29 @@
   text-shadow: 0 0 0.6px rgb(139 20 20 / 0.7), 0.6px 0.8px 0 rgb(70 8 8 / 0.35), 0 0 6px rgb(139 20 20 / 0.12);
 }
 
+/* Medieval: a caixa de Projetos/Techs do card de membro perde o fundo escuro e fica direto no pergaminho
+   (pedido do Dayvid, 18/12). */
+:root[data-theme='medieval'] .member-stats {
+  background: transparent;
+  padding-inline: 0;
+}
+
+:root[data-theme='medieval'] .research-badge {
+  /* Etiqueta de especialidade sobre o pergaminho: texto em tinta escura (os tons -300 ficavam ilegíveis),
+     a cor da área continua na borda e no leve tingimento do fundo. */
+  color: #2a1a0e !important;
+  border-width: 1.5px;
+  font-weight: 800;
+}
+
+:root[data-theme='medieval'] .member-rank-box.cmd-card {
+  border: 0;
+  border-image: none;
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+}
+
 /* No Tema Medieval o botão é pedra inteira: sem o canto cortado do estilo Command (pedido do Dayvid, 18/12). */
 :root[data-theme='medieval'] .clip-cut-corner {
   clip-path: none;

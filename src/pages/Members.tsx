@@ -519,7 +519,7 @@ export default function MembersPage() {
                         )}
 
                         {getResearchField(member.researchField) && (
-                          <span className={`inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-wider ${getResearchField(member.researchField)!.badgeClass}`}>
+                          <span className={`research-badge inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-wider ${getResearchField(member.researchField)!.badgeClass}`}>
                             <span>{getResearchField(member.researchField)!.icon}</span>
                             {getResearchField(member.researchField)!.label}
                           </span>
@@ -569,7 +569,7 @@ export default function MembersPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 mb-6 p-3 cmd-card">
+                  <div className="member-rank-box grid grid-cols-2 gap-3 mb-6 p-3 cmd-card">
                     <div className="flex flex-col">
                       <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
                         <Shield className="w-3 h-3 text-yellow-500" /> {t.members.rank}
@@ -606,7 +606,7 @@ export default function MembersPage() {
                       </div>
                     )}
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm text-slate-300 bg-slate-900/70 rounded-xl px-3 py-3 mt-4">
+                    <div className="member-stats grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm text-slate-300 bg-slate-900/70 rounded-xl px-3 py-3 mt-4">
                       <div>
                         <p className="text-[10px] uppercase tracking-[0.28em] text-slate-500">{t.members.projects}</p>
                         <p className="mt-1 text-sm text-white">{(memberProjects[member.id] || []).length || (member.activeProject ? 1 : 0)}</p>
