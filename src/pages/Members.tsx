@@ -519,7 +519,9 @@ export default function MembersPage() {
                         )}
 
                         {getResearchField(member.researchField) && (
-                          <span className={`research-badge inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-wider ${getResearchField(member.researchField)!.badgeClass}`}>
+                          <span
+                            className={`research-neon research-neon--${getResearchField(member.researchField)!.id} inline-flex items-center gap-1 mt-1.5 text-[10px] font-black uppercase tracking-wider`}
+                          >
                             <span>{getResearchField(member.researchField)!.icon}</span>
                             {getResearchField(member.researchField)!.label}
                           </span>

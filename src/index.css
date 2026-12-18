@@ -400,13 +400,31 @@
   padding-inline: 0;
 }
 
-:root[data-theme='medieval'] .research-badge {
-  /* Etiqueta de especialidade sobre o pergaminho: texto em tinta escura (os tons -300 ficavam ilegíveis),
-     a cor da área continua na borda e no leve tingimento do fundo. */
-  color: #2a1a0e !important;
-  border-width: 1.5px;
-  font-weight: 800;
+/* Especialidade do membro: só o texto em neon, sem borda nem fundo, uma cor por área (pedido do Dayvid, 18/12).
+   As cores têm hex próprio porque as famílias cyan/indigo/violet/teal/stone do Tailwind viram bronze e madeira
+   no Medieval e as áreas deixariam de ser distinguíveis. No Medieval o tom é mais escuro, para ler no pergaminho. */
+.research-neon {
+  color: var(--neon);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--neon) 65%, transparent), 0 0 14px color-mix(in srgb, var(--neon) 35%, transparent);
 }
+
+:root[data-theme='medieval'] .research-neon {
+  color: var(--neon-ink);
+  text-shadow: 0 0 5px color-mix(in srgb, var(--neon-ink) 40%, transparent);
+}
+
+.research-neon--computer_science { --neon: #22d3ee; --neon-ink: #0e7490; }
+.research-neon--software_engineering { --neon: #60a5fa; --neon-ink: #1d4ed8; }
+.research-neon--cybersecurity { --neon: #f87171; --neon-ink: #b91c1c; }
+.research-neon--data_science_ai { --neon: #e879f9; --neon-ink: #a21caf; }
+.research-neon--physics { --neon: #818cf8; --neon-ink: #4338ca; }
+.research-neon--mathematics { --neon: #a78bfa; --neon-ink: #6d28d9; }
+.research-neon--electrical_engineering { --neon: #fbbf24; --neon-ink: #b45309; }
+.research-neon--mechanical_engineering { --neon: #fb923c; --neon-ink: #c2410c; }
+.research-neon--civil_engineering { --neon: #a3e635; --neon-ink: #4d7c0f; }
+.research-neon--production_engineering { --neon: #34d399; --neon-ink: #047857; }
+.research-neon--chemistry { --neon: #4ade80; --neon-ink: #15803d; }
+.research-neon--biology { --neon: #2dd4bf; --neon-ink: #0f766e; }
 
 :root[data-theme='medieval'] .member-rank-box.cmd-card {
   border: 0;
