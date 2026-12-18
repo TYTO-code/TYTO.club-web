@@ -361,18 +361,18 @@ export default function MembersPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 mt-6 xl:grid-cols-3">
-              <div className="p-5 cmd-card">
-                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.membersCount}</p>
-                <p className="text-3xl font-black text-white mt-4">{members.length}</p>
+            <div className="member-stats-row grid grid-cols-1 gap-4 mt-6 xl:grid-cols-3">
+              <div className="member-stat member-stat--verde p-5 cmd-card">
+                <p className="member-stat-label text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.membersCount}</p>
+                <p className="member-stat-value text-3xl font-black text-white mt-4">{members.length}</p>
               </div>
-              <div className="p-5 cmd-card">
-                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.availableCount}</p>
-                <p className="text-3xl font-black text-white mt-4">{availableCount}</p>
+              <div className="member-stat member-stat--vermelha p-5 cmd-card">
+                <p className="member-stat-label text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.availableCount}</p>
+                <p className="member-stat-value text-3xl font-black text-white mt-4">{availableCount}</p>
               </div>
-              <div className="p-5 cmd-card">
-                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.activeProjects}</p>
-                <p className="text-3xl font-black text-white mt-4">{activeProjectCount}</p>
+              <div className="member-stat member-stat--azul p-5 cmd-card">
+                <p className="member-stat-label text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.activeProjects}</p>
+                <p className="member-stat-value text-3xl font-black text-white mt-4">{activeProjectCount}</p>
               </div>
             </div>
           </section>

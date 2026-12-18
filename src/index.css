@@ -463,3 +463,42 @@
 }
 .anim-aurora-drift { animation: aurora-drift 5s ease-in-out infinite; }
 .anim-pulse-line { animation: pulse-line 3s ease-in-out infinite; }
+
+/* Medieval: contadores da página de Membros como três barras (verde, vermelha, azul) numa linha só,
+   "Membros: 43". Nos outros temas continuam os cards. */
+:root[data-theme='medieval'] .member-stats-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+:root[data-theme='medieval'] .member-stats-row .member-stat.cmd-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  aspect-ratio: 960 / 230;
+  padding: 0 12%;
+  border: 0;
+  border-image: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: center / 100% 100% no-repeat transparent;
+  clip-path: none;
+}
+:root[data-theme='medieval'] .member-stats-row .member-stat--verde.cmd-card { background-image: url('/themes/medieval/barra-verde.webp'); }
+:root[data-theme='medieval'] .member-stats-row .member-stat--vermelha.cmd-card { background-image: url('/themes/medieval/barra-vermelha.webp'); }
+:root[data-theme='medieval'] .member-stats-row .member-stat--azul.cmd-card { background-image: url('/themes/medieval/barra-azul.webp'); }
+:root[data-theme='medieval'] .member-stat-label {
+  margin: 0;
+  font-size: clamp(0.5rem, 1.4vw, 0.8rem);
+  letter-spacing: 0.18em;
+  color: #f3e3b8 !important;
+  white-space: nowrap;
+}
+:root[data-theme='medieval'] .member-stat-label::after { content: ':'; }
+:root[data-theme='medieval'] .member-stat-value {
+  margin: 0;
+  font-size: clamp(0.9rem, 2.6vw, 1.6rem);
+  line-height: 1;
+  color: #fff7dc !important;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
+}
