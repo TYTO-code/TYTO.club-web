@@ -2,14 +2,19 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { DEFAULT_THEME_ID, THEMES, getTheme, type ThemeDefinition, type ThemeId } from '../config/themes';
+import { parseMedievalNavStyle, type MedievalNavStyle } from '../utils/medievalNav';
 
 const STORAGE_KEY = 'tyto:theme';
+const MEDIEVAL_NAV_KEY = 'tyto:medieval-nav';
 
 interface ThemeContextProps {
   themeId: ThemeId;
   theme: ThemeDefinition;
   themes: ThemeDefinition[];
   setThemeId: (id: ThemeId) => void;
+  /** Estilo da Navbar no Tema Medieval (madeira, ferro ou estandarte). */
+  medievalNav: MedievalNavStyle;
+  setMedievalNav: (style: MedievalNavStyle) => void;
 }
 
 const ThemeContext = createContext<ThemeContextProps | undefined>(undefined);
@@ -22,6 +27,15 @@ function readStoredThemeId(): ThemeId {
     return THEMES.some((theme) => theme.id === stored) ? (stored as ThemeId) : DEFAULT_THEME_ID;
   } catch {
     return DEFAULT_THEME_ID;
+  }
+}
+
+function readStoredMedievalNav(): MedievalNavStyle {
+  if (typeof window === 'undefined') return parseMedievalNavStyle(null);
+  try {
+    return parseMedievalNavStyle(window.localStorage.getItem(MEDIEVAL_NAV_KEY));
+  } catch {
+    return parseMedievalNavStyle(null);
   }
 }
 
@@ -70,13 +84,24 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, [themeId]);
 
+  const [medievalNav, setMedievalNav] = useState<MedievalNavStyle>(() => readStoredMedievalNav());
+
+  useEffect(() => {
+    document.documentElement.dataset.medievalNav = medievalNav;
+    try {
+      window.localStorage.setItem(MEDIEVAL_NAV_KEY, medievalNav);
+    } catch {
+      // Mesmo caso do tema: vale nesta sessão, só não persiste.
+    }
+  }, [medievalNav]);
+
   const setThemeId = useCallback((id: ThemeId) => {
     setThemeIdState(id);
   }, []);
 
   const value = useMemo<ThemeContextProps>(
-    () => ({ themeId, theme: getTheme(themeId), themes: THEMES, setThemeId }),
-    [themeId, setThemeId]
+    () => ({ themeId, theme: getTheme(themeId), themes: THEMES, setThemeId, medievalNav, setMedievalNav }),
+    [themeId, setThemeId, medievalNav]
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

@@ -365,7 +365,16 @@ export const translations = {
       general: 'Geral',
       welcome: 'Bem-vindo(a)',
       missions: 'Missões',
-      missionCompleted: 'Missão concluída'
+      missionCompleted: 'Missão concluída',
+      myProjects: 'Seus projetos',
+      moreProjects: 'mais {count}',
+      projectRoles: { leader: 'Líder', partner: 'Sócio', contributor: 'Colaborador' },
+      projectLogo: 'Logo do projeto',
+      projectLogoHint: 'Link https de uma imagem quadrada (PNG, WebP ou SVG). Aparece na bandeira do projeto no Domus de cada membro.',
+      projectLogoSave: 'Salvar logo',
+      projectLogoRemove: 'Tirar logo',
+      projectLogoInvalid: 'Use um link https de imagem.',
+      projectLogoSaved: 'Logo salva.'
     },
     missions: {
       title: 'Mural de Desafios',
@@ -1161,7 +1170,16 @@ export const translations = {
       general: 'General',
       welcome: 'Welcome',
       missions: 'Missions',
-      missionCompleted: 'Mission completed'
+      missionCompleted: 'Mission completed',
+      myProjects: 'Your projects',
+      moreProjects: '{count} more',
+      projectRoles: { leader: 'Leader', partner: 'Partner', contributor: 'Contributor' },
+      projectLogo: 'Project logo',
+      projectLogoHint: 'https link to a square image (PNG, WebP or SVG). It shows on the project banner on every member\'s Domus.',
+      projectLogoSave: 'Save logo',
+      projectLogoRemove: 'Remove logo',
+      projectLogoInvalid: 'Use an https image link.',
+      projectLogoSaved: 'Logo saved.'
     },
     missions: {
       title: 'Challenge Board',
@@ -1957,7 +1975,16 @@ export const translations = {
       general: 'General',
       welcome: 'Bienvenido(a)',
       missions: 'Misiones',
-      missionCompleted: 'Misión completada'
+      missionCompleted: 'Misión completada',
+      myProjects: 'Tus proyectos',
+      moreProjects: '{count} más',
+      projectRoles: { leader: 'Líder', partner: 'Socio', contributor: 'Colaborador' },
+      projectLogo: 'Logo del proyecto',
+      projectLogoHint: 'Enlace https de una imagen cuadrada (PNG, WebP o SVG). Aparece en la bandera del proyecto en el Domus de cada miembro.',
+      projectLogoSave: 'Guardar logo',
+      projectLogoRemove: 'Quitar logo',
+      projectLogoInvalid: 'Usa un enlace https de imagen.',
+      projectLogoSaved: 'Logo guardado.'
     },
     missions: {
       title: 'Tablón de Desafíos',

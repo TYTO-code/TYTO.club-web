@@ -19,6 +19,7 @@ import MentoriasPanel from "../components/MentoriasPanel";
 import PaginationControls from "../components/PaginationControls";
 import { usePagination } from "../hooks/usePagination";
 import ActivationChecklist from "../components/onboarding/ActivationChecklist";
+import ProjectBanners from "../components/ProjectBanners";
 import { useOnboarding } from "../hooks/useOnboarding";
 
 
@@ -157,9 +158,10 @@ export default function Dashboard({ userData }: DashboardProps) {
                 <span>{HERO_TRAILS_CONTENT[locale].title}</span>
               </a>
             </div>
-            <div className="text-sm text-slate-400 font-mono">
-              {t.dashboard.welcome}, <span className="font-bold text-slate-100">{userData?.displayName || userData?.name || t.common.user}</span>!
-            </div>
+            <ProjectBanners
+              userId={userData?.uid}
+              userName={userData?.displayName || userData?.name || t.common.user}
+            />
           </nav>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
