@@ -52,7 +52,7 @@ export async function applyUserBackground(raw: unknown, deviceBlob?: Blob | null
     if (seq !== applySeq) return; // outra escolha chegou enquanto lia
     url = urlFor(blob);
   }
-  setRoot(background.kind, backgroundCss(background, new Date(), url));
+  setRoot(background.kind, backgroundCss(background, url));
 }
 
 export function useUserBackground(raw: unknown): void {
