@@ -66,7 +66,7 @@ export default function DeviceTransferTool() {
         {status === 'approving' && (
           <div className="device-transfer__approve">
             <p>{tx.approve(transfer.peerLabel)}</p>
-            <p className="device-transfer__code">{transfer.myLabel}</p>
+            <p className="device-transfer__code">{transfer.peerLabel}</p>
             <div className="flex gap-2">
               <button type="button" className={buttonPrimaryClass} onClick={() => void transfer.approve(true)}>
                 {tx.accept}
