@@ -364,6 +364,13 @@
   clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px));
 }
 
+/* Saldo no Tema Medieval: tinta vermelha de manuscrito sobre o pergaminho, com leve borrão de pena
+   (pedido do Dayvid, 18/12). !important vence o remapeamento de texto escuro do pergaminho. */
+:root[data-theme='medieval'] .dracma-balance {
+  color: #8b1414 !important;
+  text-shadow: 0 0 0.6px rgb(139 20 20 / 0.7), 0.6px 0.8px 0 rgb(70 8 8 / 0.35), 0 0 6px rgb(139 20 20 / 0.12);
+}
+
 /* No Tema Medieval o botão é pedra inteira: sem o canto cortado do estilo Command (pedido do Dayvid, 18/12). */
 :root[data-theme='medieval'] .clip-cut-corner {
   clip-path: none;

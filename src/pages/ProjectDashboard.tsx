@@ -14,7 +14,6 @@ import Navbars from '../components/navbars.tsx';
 import ProjectDashboardSidebar from '../components/project-dashboard/ProjectDashboardSidebar';
 import ProjectDashboardHeader from '../components/project-dashboard/ProjectDashboardHeader';
 import ProjectDashboardOverview from '../components/project-dashboard/ProjectDashboardOverview';
-import ProjectLogoEditor from '../components/project-dashboard/ProjectLogoEditor';
 import ProjectDashboardTabs from '../components/project-dashboard/ProjectDashboardTabs';
 import type { DashboardCard } from '../components/project-dashboard/types';
 import { useTranslation } from '../hooks/useTranslation';
@@ -616,14 +615,6 @@ export default function ProjectDashboard() {
             />
 
             <main className="flex-1 p-6 space-y-6 max-w-[1600px] w-full mx-auto">
-              {activeTab === 'dashboard' && isProjectLeader && userData?.uid && (
-                <ProjectLogoEditor
-                  projectId={activeProject.id}
-                  projectTitle={activeProject.title}
-                  leaderUid={userData.uid}
-                  currentLogo={effectiveProject.logoUrl}
-                />
-              )}
               {activeTab === 'dashboard' ? (
                 <ProjectDashboardOverview
                   activeProject={effectiveProject}
