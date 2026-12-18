@@ -159,9 +159,19 @@
     linear-gradient(#2f5a32, #1f4022);
 }
 
+/* Sem balançar no hover: um brilho dourado que segue o contorno do estandarte. O brilho fica no <li>
+   porque o clip-path do link cortaria um drop-shadow posto nele; o filtro do pai acompanha o recorte. */
+:root[data-theme='medieval'] .project-banner {
+  transition: filter 0.2s ease;
+}
+
+:root[data-theme='medieval'] .project-banner:hover,
+:root[data-theme='medieval'] .project-banner:focus-within {
+  filter: drop-shadow(0 0 3px rgb(255 215 110 / 0.95)) drop-shadow(0 0 10px rgb(255 190 60 / 0.55));
+}
+
 :root[data-theme='medieval'] .project-banner-link:hover {
-  transform: rotate(-2deg);
-  transform-origin: top center;
+  transform: none;
 }
 
 :root[data-theme='medieval'] .project-banner-emblem {
@@ -207,6 +217,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root[data-theme='medieval'] .project-banner,
   .project-banner-link,
   .project-banner-link:hover {
     transition: none;

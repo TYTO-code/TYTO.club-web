@@ -21,3 +21,12 @@
 .contract-finish-button:not(:disabled):hover .contract-finish-button__icon {
   @apply scale-110;
 }
+
+/* Medieval: o Finalizar vira botão de pedra vinho (a regra vem de `.medieval-wine` em index.css). A luz que gira
+   na borda (.border-light-sweep) usa o mesmo ::before dos cravos de bronze, então aqui ela é desligada. */
+:root[data-theme='medieval'] .contract-finish-button.border-light-sweep::before {
+  -webkit-mask: none;
+  mask: none;
+  filter: none;
+  transition: none;
+}

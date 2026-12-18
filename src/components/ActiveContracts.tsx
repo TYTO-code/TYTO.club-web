@@ -261,7 +261,7 @@ export default function ActiveContracts({
                         null ||
                         awaitingReview
                       }
-                      className="contract-finish-button border-light-sweep"
+                      className="contract-finish-button medieval-wine border-light-sweep"
                     >
                       <CheckCircle2 className="contract-finish-button__icon" />
 
