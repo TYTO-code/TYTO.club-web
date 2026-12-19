@@ -761,7 +761,7 @@ export default function Marketplace() {
           <section className="member-stats-row market-stats-row grid gap-4 grid-cols-1 sm:grid-cols-3">
             <article className="member-stat member-stat--verde rounded-xl bg-slate-900/50 border border-white/5 p-5">
               <p className="member-stat-label text-xs uppercase tracking-widest text-slate-500 font-mono">
-                {listingTab === 'REQUEST' ? 'Pedidos ativos' : 'Ofertas disponíveis'}
+                {listingTab === 'REQUEST' ? 'Pedidos ativos' : 'Disponíveis'}
               </p>
               <p className="member-stat-value mt-2 text-3xl font-black text-slate-100">
                 {listingTab === 'REQUEST' ? listings.filter((i) => i.status !== 'CANCELLED').length : summary.total}
@@ -769,7 +769,7 @@ export default function Marketplace() {
             </article>
             <article className="member-stat member-stat--vermelha rounded-xl bg-slate-900/50 border border-white/5 p-5">
               <p className="member-stat-label text-xs uppercase tracking-widest text-slate-500 font-mono">
-                {listingTab === 'REQUEST' ? 'Pedidos aguardando' : 'Minhas assinaturas/compras'}
+                {listingTab === 'REQUEST' ? 'Aguardando' : 'Assinaturas'}
               </p>
               <p className="member-stat-value mt-2 text-3xl font-black text-slate-100">{summary.secondary}</p>
             </article>
@@ -871,7 +871,7 @@ export default function Marketplace() {
                 type="search"
                 value={searchKeyword}
                 onChange={(e) => setSearchKeyword(e.target.value)}
-                placeholder="Buscar recurso, categoria ou membro..."
+                placeholder="Buscar recurso ou membro..."
                 className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-11 pr-4 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/50 transition-all"
               />
             </div>

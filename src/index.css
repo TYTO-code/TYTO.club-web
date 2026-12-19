@@ -504,6 +504,12 @@
   color: #f3e3b8 !important;
   white-space: nowrap;
 }
+/* Mercado: rótulos mais longos ("Minhas assinaturas/compras") cabem na placa: menos espaçamento e fonte menor. */
+:root[data-theme='medieval'] .market-stats-row .member-stat-label {
+  margin: 0 9% 0 1%;
+  font-size: clamp(0.4rem, 0.95vw, 0.72rem);
+  letter-spacing: 0.06em;
+}
 
 /* Command: os mesmos três contadores como placas HUD (hexágono com o número, placa com o rótulo),
    cada uma com um traço de cor. Os demais temas (fora Medieval, que tem as próprias placas) seguem com cards. */
