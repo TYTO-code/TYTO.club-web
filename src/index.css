@@ -470,7 +470,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
 }
-:root[data-theme='medieval'] .member-stats-row .member-stat.cmd-card {
+:root[data-theme='medieval'] .member-stats-row .member-stat {
   display: flex;
   align-items: center;
   aspect-ratio: 640 / 200;
@@ -482,9 +482,9 @@
   background: center / 100% 100% no-repeat transparent;
   clip-path: none;
 }
-:root[data-theme='medieval'] .member-stats-row .member-stat--verde.cmd-card { background-image: url('/themes/medieval/placa-verde.svg'); }
-:root[data-theme='medieval'] .member-stats-row .member-stat--vermelha.cmd-card { background-image: url('/themes/medieval/placa-vermelha.svg'); }
-:root[data-theme='medieval'] .member-stats-row .member-stat--azul.cmd-card { background-image: url('/themes/medieval/placa-azul.svg'); }
+:root[data-theme='medieval'] .member-stats-row .member-stat--verde { background-image: url('/themes/medieval/placa-verde.svg'); }
+:root[data-theme='medieval'] .member-stats-row .member-stat--vermelha { background-image: url('/themes/medieval/placa-vermelha.svg'); }
+:root[data-theme='medieval'] .member-stats-row .member-stat--azul { background-image: url('/themes/medieval/placa-azul.svg'); }
 :root[data-theme='medieval'] .member-stat-value {
   order: -1;
   flex: 0 0 29.7%;
@@ -504,14 +504,20 @@
   color: #f3e3b8 !important;
   white-space: nowrap;
 }
+/* Mercado: rótulos mais longos ("Minhas assinaturas/compras") cabem na placa: menos espaçamento e fonte menor. */
+:root[data-theme='medieval'] .market-stats-row .member-stat-label {
+  margin: 0 9% 0 1%;
+  font-size: clamp(0.4rem, 0.95vw, 0.72rem);
+  letter-spacing: 0.06em;
+}
 
 /* Command: os mesmos três contadores como placas HUD (hexágono com o número, placa com o rótulo),
    cada uma com um traço de cor. Os demais temas (fora Medieval, que tem as próprias placas) seguem com cards. */
-:root[data-theme='command'] .member-stats-row {
+:root[data-theme='command'] .member-stats-row:not(.market-stats-row) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
 }
-:root[data-theme='command'] .member-stats-row .member-stat.cmd-card {
+:root[data-theme='command'] .member-stats-row:not(.market-stats-row) .member-stat {
   display: flex;
   align-items: center;
   aspect-ratio: 640 / 200;
@@ -521,10 +527,10 @@
   box-shadow: none;
   background: center / 100% 100% no-repeat transparent;
 }
-:root[data-theme='command'] .member-stats-row .member-stat--verde.cmd-card { background-image: url('/themes/hud-placa-verde.svg'); }
-:root[data-theme='command'] .member-stats-row .member-stat--vermelha.cmd-card { background-image: url('/themes/hud-placa-vermelha.svg'); }
-:root[data-theme='command'] .member-stats-row .member-stat--azul.cmd-card { background-image: url('/themes/hud-placa-azul.svg'); }
-:root[data-theme='command'] .member-stat-value {
+:root[data-theme='command'] .member-stats-row:not(.market-stats-row) .member-stat--verde { background-image: url('/themes/hud-placa-verde.svg'); }
+:root[data-theme='command'] .member-stats-row:not(.market-stats-row) .member-stat--vermelha { background-image: url('/themes/hud-placa-vermelha.svg'); }
+:root[data-theme='command'] .member-stats-row:not(.market-stats-row) .member-stat--azul { background-image: url('/themes/hud-placa-azul.svg'); }
+:root[data-theme='command'] .member-stats-row:not(.market-stats-row) .member-stat-value {
   order: -1;
   flex: 0 0 31%;
   margin: 0;
@@ -532,7 +538,7 @@
   font-size: clamp(0.9rem, 3vw, 2rem);
   line-height: 1;
 }
-:root[data-theme='command'] .member-stat-label {
+:root[data-theme='command'] .member-stats-row:not(.market-stats-row) .member-stat-label {
   flex: 1;
   margin: 0 7% 0 5%;
   text-align: center;
@@ -638,7 +644,8 @@
 /* Medieval: o Contrato ativo e os cards de missões disponíveis ficam só em pergaminho, sem a moldura
    de madeira (pedido do Dayvid, 18/12). Um fio de tinta marca a borda do papel. */
 :root[data-theme='medieval'] .contract-card.contract-card,
-:root[data-theme='medieval'] .mission-card.cmd-metal.cmd-metal {
+:root[data-theme='medieval'] .mission-card.cmd-metal.cmd-metal,
+:root[data-theme='medieval'] .market-card.market-card {
   border: 1px solid rgb(90 45 10 / 0.45);
   border-image: none;
   border-radius: 0.25rem;
