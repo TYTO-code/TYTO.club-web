@@ -40,6 +40,15 @@ export interface GerenteProjectCard {
   clickup?: GerenteClickUpRef | null;
   /** Admin, ou Conselheiro/Rex do reino do projeto (a API decide). */
   podeEditarClickup?: boolean;
+  /** Como o painel recebe as tasks: `tudo = false` = só as de missão (escopo grande). `null` = sem conexão. */
+  acompanhamento?: GerenteTracking | null;
+  /** Só admin liga/desliga o acompanhamento de todas as tasks. */
+  podeAcompanharTudo?: boolean;
+}
+
+export interface GerenteTracking {
+  escopo: 'workspace' | 'space' | 'folder' | 'list';
+  tudo: boolean;
 }
 
 export type ClickUpRefKind = 'workspace' | 'space' | 'folder' | 'list';

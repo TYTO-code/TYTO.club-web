@@ -12,6 +12,7 @@ import ClickUpImport from '../components/gerente/ClickUpImport';
 import BulkConnect from '../components/gerente/BulkConnect';
 import ClickUpAccounts from '../components/gerente/ClickUpAccounts';
 import ClickUpTasks from '../components/gerente/ClickUpTasks';
+import TrackAllToggle from '../components/gerente/TrackAllToggle';
 
 /*
  * Painel do gerente dos projetos. A API (`GET /api/gerente/painel`) já manda só o que o cargo de
@@ -218,6 +219,9 @@ function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; 
             )}
           </div>
         </form>
+      )}
+      {!editing && !importing && card.acompanhamento && (
+        <TrackAllToggle card={card} g={g} onChanged={onChanged} />
       )}
       {showTasks && !editing && !importing && <ClickUpTasks projectId={card.projectId} g={g} />}
       {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
