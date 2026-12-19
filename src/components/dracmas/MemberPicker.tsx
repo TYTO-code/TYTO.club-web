@@ -123,7 +123,8 @@ export default function MemberPicker({ label, members, selectedUid, onSelect, lo
       </div>
 
       {open && !loading && (
-        <ul id={listId} role="listbox" aria-label="Membros" className="absolute z-50 left-0 right-0 top-full mt-1 max-h-60 overflow-y-auto cmd-card shadow-xl shadow-black/50">
+        <div className="member-scroll-wrap absolute z-50 left-0 right-0 top-full mt-1">
+        <ul id={listId} role="listbox" aria-label="Membros" className="max-h-60 overflow-y-auto cmd-card shadow-xl shadow-black/50">
           {results.length === 0 ? (
             <li role="option" aria-selected="false" aria-disabled="true" className="px-3 py-3 text-sm text-slate-500">
               Nenhum membro encontrado
@@ -153,6 +154,7 @@ export default function MemberPicker({ label, members, selectedUid, onSelect, lo
             ))
           )}
         </ul>
+        </div>
       )}
     </div>
   );

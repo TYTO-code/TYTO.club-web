@@ -722,3 +722,31 @@
 @media (max-width: 767px) {
   :root[data-theme='medieval'] .gerente-mural { padding: 1.75rem 0.75rem 1.5rem; }
 }
+
+/* Medieval: a lista de membros (Enviar Dracmas) é um rolo de pergaminho, sem moldura: duas varas de madeira
+   (cima e baixo) prendem a folha, que rola por dentro. A sombra fica no invólucro. */
+:root[data-theme='medieval'] .member-scroll-wrap {
+  filter: drop-shadow(0 8px 8px rgb(0 0 0 / 0.5));
+}
+:root[data-theme='medieval'] .member-scroll-wrap::before,
+:root[data-theme='medieval'] .member-scroll-wrap::after {
+  content: '';
+  display: block;
+  height: 1.15rem;
+  border-radius: 0.6rem;
+  background:
+    linear-gradient(90deg, rgb(50 24 6 / 0.6), transparent 5%, transparent 95%, rgb(50 24 6 / 0.6)),
+    linear-gradient(180deg, #e9d29b 0%, #c79a55 30%, #8c5a26 62%, #5a3512 82%, #a97a3e 100%);
+}
+:root[data-theme='medieval'] .member-scroll-wrap > ul.cmd-card {
+  margin: 0 0.7rem;
+  padding: 0.25rem 0;
+  border: 0;
+  border-image: none;
+  border-radius: 0;
+  box-shadow: none;
+  max-height: 14rem;
+}
+:root[data-theme='medieval'] .member-scroll-wrap > ul [role='option'][aria-selected='true'] {
+  background: rgb(120 70 20 / 0.2);
+}
