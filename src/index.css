@@ -634,3 +634,24 @@
   :root[data-theme='medieval'] .members-filter-bar.cmd-card { padding: 1.1rem; }
   :root[data-theme='medieval'] .members-filter-bar.cmd-card::before { display: none; }
 }
+
+/* Medieval: o Contrato ativo e os cards de missões disponíveis ficam só em pergaminho, sem a moldura
+   de madeira (pedido do Dayvid, 18/12). Um fio de tinta marca a borda do papel. */
+:root[data-theme='medieval'] .contract-card.contract-card,
+:root[data-theme='medieval'] .mission-card.cmd-metal.cmd-metal {
+  border: 1px solid rgb(90 45 10 / 0.45);
+  border-image: none;
+  border-radius: 0.25rem;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.5), inset 0 0 22px rgb(90 45 10 / 0.3);
+}
+
+/* Medieval: o filtro "Concluídas" ligado ganha um aro dourado, já que o botão de pedra não muda de cor. */
+:root[data-theme='medieval'] .medieval-stone.is-on { outline: 2px solid #f0c261; outline-offset: 2px; }
+
+/* Medieval: as barras de escopo e de projetos da página de Missões ficam em preto acinzentado, sem
+   transparência, para o texto não se perder sobre o salão do castelo (pedido do Dayvid, 18/12). */
+:root[data-theme='medieval'] .mission-bar {
+  background: rgb(26 26 30 / 0.94);
+  border-color: rgb(185 138 90 / 0.35);
+  box-shadow: inset 0 0 14px rgb(0 0 0 / 0.55), 0 3px 10px rgb(0 0 0 / 0.45);
+}

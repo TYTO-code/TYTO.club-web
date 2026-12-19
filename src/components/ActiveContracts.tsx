@@ -231,7 +231,7 @@ export default function ActiveContracts({
                     )}
 
                     <div className="flex items-center gap-4 mt-3">
-                      <div className="flex items-center gap-1.5 bg-black/50 px-2.5 py-1 rounded-md border border-white/5">
+                      <div className="contract-reward flex items-center gap-1.5 bg-black/50 px-2.5 py-1 rounded-md border border-white/5">
                         <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">
                           Recompensa:
                         </span>
