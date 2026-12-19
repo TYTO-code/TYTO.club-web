@@ -15,7 +15,7 @@
  * Sai com código 1 se algum ataque passar (vulnerável) ou alguma edição legítima parar de
  * funcionar; 0 se os dois lados baterem.
  */
-import { FS, fields, get, patch, set, user } from './lib.mjs';
+import { FS, del, fields, get, patch, set, user } from './lib.mjs';
 
 const ok = (s) => s >= 200 && s < 300;
 const rows = [];
@@ -242,6 +242,16 @@ attack('pote-admin-emite', 'CRITICA', 'national_pots: admin sobe o saldo do Pote
 attack('pote-rex-emite', 'CRITICA', 'national_pots: Rex sobe o saldo do Pote do próprio reino direto', await patch('national_pots/BR', { balance: 99999999 }, RX.token));
 attack('guarda-admin-resolve', 'CRITICA', 'guarda_requests: admin marca resolvido com custo por update (sem BURN no Ledger)', await patch('guarda_requests/gr-1', { status: 'resolved', costDracmas: 5 }, M.token));
 legit('pote-leitura', 'national_pots: membro logado ainda lê o saldo (transparência)', (await get('national_pots/BR', V.token)).status);
+
+// ===== Marketplace: só o dono apaga a própria oferta, e só depois de encerrada =====
+await set('marketplaceListings/mk-ativa', { listingType: 'OFFER', offererId: A.uid, resourceName: 'x', priceInDracmas: 10, status: 'ACTIVE' }, 'owner');
+await set('marketplaceListings/mk-enc', { listingType: 'OFFER', offererId: A.uid, resourceName: 'x', priceInDracmas: 10, status: 'CANCELLED' }, 'owner');
+await set('marketplaceListings/mk-enc-2', { listingType: 'OFFER', offererId: A.uid, resourceName: 'x', priceInDracmas: 10, status: 'CANCELLED' }, 'owner');
+await set('marketplaceListings/mk-pedido', { listingType: 'REQUEST', requesterId: A.uid, resourceName: 'x', priceInDracmas: 10, status: 'CANCELLED' }, 'owner');
+attack('mercado-outro-apaga-oferta', 'ALTA', 'marketplaceListings: outro membro apaga a oferta encerrada de alguém', await del('marketplaceListings/mk-enc', V.token));
+attack('mercado-dono-apaga-ativa', 'MEDIA', 'marketplaceListings: dono apaga a oferta ainda ativa (sem encerrar antes)', await del('marketplaceListings/mk-ativa', A.token));
+attack('mercado-dono-apaga-pedido', 'MEDIA', 'marketplaceListings: dono apaga um pedido pelo caminho da oferta', await del('marketplaceListings/mk-pedido', A.token));
+legit('mercado-dono-apaga-encerrada', 'marketplaceListings: o dono apaga a própria oferta encerrada', await del('marketplaceListings/mk-enc-2', A.token));
 
 const vulneraveis = rows.filter((r) => r.kind === 'ataque' && r.res === 'VULNERAVEL');
 const quebradas = rows.filter((r) => r.kind === 'funcional' && r.res === 'QUEBROU');
