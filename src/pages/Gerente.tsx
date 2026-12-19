@@ -228,7 +228,8 @@ function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; 
 function ProjectCardView({ card, g, onChanged }: { card: GerenteProjectCard; g: G; onChanged: () => Promise<void> }) {
   const h = card.health;
   return (
-    <article data-tutorial="gerente-project" className="cmd-card p-5 space-y-3">
+    <div className="gerente-paper-wrap">
+    <article data-tutorial="gerente-project" className="gerente-paper cmd-card p-5 space-y-3">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-base font-black text-white">{card.title}</h3>
@@ -277,6 +278,7 @@ function ProjectCardView({ card, g, onChanged }: { card: GerenteProjectCard; g: 
       )}
       <ClickUpField card={card} g={g} onChanged={onChanged} />
     </article>
+    </div>
   );
 }
 
@@ -419,7 +421,7 @@ export default function Gerente() {
           {view.projetos.length === 0 ? (
             <Empty text={g.noProjects} />
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="gerente-mural grid gap-4 md:grid-cols-2">
               {view.projetos.map((p) => <ProjectCardView key={p.projectId} card={p} g={g} onChanged={reload} />)}
             </div>
           )}

@@ -662,3 +662,61 @@
   border-color: rgb(185 138 90 / 0.35);
   box-shadow: inset 0 0 14px rgb(0 0 0 / 0.55), 0 3px 10px rgb(0 0 0 / 0.45);
 }
+
+/* Medieval: a página do Gerente é um mural. Cada projeto é um papel rasgado preso com um alfinete. A sombra fica no
+   invólucro porque o clip-path do papel cortaria a do próprio papel; a borda picotada tem três formatos e a
+   inclinação varia por posição, para nenhum papel parecer carimbado. */
+:root[data-theme='medieval'] .gerente-mural {
+  gap: 2rem 1.75rem;
+  padding: 2.25rem 1.5rem 2rem;
+  border-radius: 0.5rem;
+  border: 3px solid #2a1608;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 118px, rgb(0 0 0 / 0.28) 118px 120px),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.025) 0 3px, transparent 3px 7px),
+    linear-gradient(180deg, #4a2d17 0%, #3a2211 55%, #2e1a0d 100%);
+  box-shadow: inset 0 0 40px rgb(0 0 0 / 0.65), inset 0 2px 0 rgb(255 220 160 / 0.08);
+}
+:root[data-theme='medieval'] .gerente-paper-wrap {
+  position: relative;
+  filter: drop-shadow(2px 5px 5px rgb(0 0 0 / 0.55));
+  transform: rotate(-0.7deg);
+  transition: transform 0.2s ease;
+}
+:root[data-theme='medieval'] .gerente-paper-wrap:nth-child(2n) { transform: rotate(0.8deg); }
+:root[data-theme='medieval'] .gerente-paper-wrap:nth-child(3n) { transform: rotate(-0.3deg); }
+:root[data-theme='medieval'] .gerente-paper-wrap:nth-child(5n) { transform: rotate(1.1deg); }
+:root[data-theme='medieval'] .gerente-paper-wrap::before {
+  content: '';
+  position: absolute;
+  top: 0.55rem;
+  left: 50%;
+  z-index: 2;
+  width: 0.95rem;
+  height: 0.95rem;
+  margin-left: -0.475rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9a8a 0 12%, #c0392b 38%, #6e140d 100%);
+  box-shadow: 1px 3px 3px rgb(0 0 0 / 0.6);
+}
+:root[data-theme='medieval'] .gerente-paper.gerente-paper {
+  border: 0;
+  border-image: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding-top: 2.1rem;
+  padding-bottom: 1.75rem;
+  clip-path: polygon(0 1.6%, 4% 0, 9% 1.4%, 15% 0.1%, 22% 1.3%, 30% 0, 38% 1.7%, 46% 0.3%, 55% 1.5%, 63% 0, 71% 1.4%, 79% 0.2%, 87% 1.6%, 94% 0, 100% 1.4%, 100% 97.6%, 95% 99.4%, 88% 98%, 80% 99.7%, 72% 98.2%, 64% 99.6%, 55% 98%, 47% 99.5%, 38% 98.1%, 30% 99.8%, 21% 98.3%, 13% 99.6%, 6% 98%, 0 99.3%);
+}
+:root[data-theme='medieval'] .gerente-paper-wrap:nth-child(3n + 2) .gerente-paper.gerente-paper {
+  clip-path: polygon(0 0.8%, 6% 1.8%, 12% 0.2%, 19% 1.6%, 27% 0, 34% 1.5%, 43% 0.1%, 52% 1.9%, 60% 0.3%, 68% 1.5%, 76% 0, 84% 1.7%, 91% 0.2%, 100% 1.2%, 99% 40%, 100% 62%, 99.4% 98.4%, 93% 99.6%, 85% 98.1%, 77% 99.8%, 69% 98.4%, 61% 99.5%, 52% 98%, 44% 99.7%, 35% 98.2%, 26% 99.5%, 17% 98.3%, 9% 99.8%, 3% 98.4%, 0.6% 60%, 0 38%);
+}
+:root[data-theme='medieval'] .gerente-paper-wrap:nth-child(3n) .gerente-paper.gerente-paper {
+  clip-path: polygon(0 2%, 5% 0.3%, 11% 1.7%, 18% 0, 25% 1.4%, 33% 0.2%, 41% 1.8%, 49% 0, 58% 1.6%, 66% 0.3%, 74% 1.9%, 82% 0.1%, 90% 1.5%, 100% 0.4%, 100% 96.8%, 94% 98.6%, 87% 97.2%, 79% 99.2%, 70% 97.6%, 62% 99.4%, 53% 97.4%, 45% 99.3%, 36% 97.7%, 27% 99.5%, 19% 97.9%, 10% 99.4%, 4% 98%, 0 99%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme='medieval'] .gerente-paper-wrap:hover { transform: rotate(0deg) translateY(-3px); }
+}
+@media (max-width: 767px) {
+  :root[data-theme='medieval'] .gerente-mural { padding: 1.75rem 0.75rem 1.5rem; }
+}
