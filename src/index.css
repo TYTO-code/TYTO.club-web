@@ -577,7 +577,7 @@
 }
 
 /* Medieval: barra de filtros da página de Membros como placa escura de bronze, com o estandarte da
-   coruja à esquerda, divisores com losango e campos de borda dourada (arte de referência do Dayvid). */
+   coruja à esquerda, campos de borda dourada (arte de referência do Dayvid). */
 :root[data-theme='medieval'] .members-filter-bar.cmd-card {
   position: relative;
   padding: 1.25rem 1.5rem 1.25rem 7.2rem;
@@ -628,43 +628,9 @@
   outline: none;
 }
 :root[data-theme='medieval'] .members-filter-bar .members-filter-search svg { color: #d8b88a; }
-:root[data-theme='medieval'] .members-filter-bar .members-filter-field + .members-filter-field,
-:root[data-theme='medieval'] .members-filter-bar .members-filter-search {
-  position: relative;
-  padding-left: 1.4rem;
-}
-:root[data-theme='medieval'] .members-filter-bar .members-filter-field + .members-filter-field::before,
-:root[data-theme='medieval'] .members-filter-bar .members-filter-search::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: -0.2rem;
-  bottom: 0.1rem;
-  width: 1px;
-  background: linear-gradient(180deg, transparent, #c9a074 20%, #c9a074 80%, transparent);
-}
-:root[data-theme='medieval'] .members-filter-bar .members-filter-field + .members-filter-field::after,
-:root[data-theme='medieval'] .members-filter-bar .members-filter-search::after {
-  content: '';
-  position: absolute;
-  left: -4px;
-  top: 58%;
-  width: 9px;
-  height: 9px;
-  background: #e0b07a;
-  transform: rotate(45deg);
-  box-shadow: 0 0 6px rgb(224 176 122 / 0.6);
-}
-:root[data-theme='medieval'] .members-filter-bar .members-filter-search svg { left: 2.2rem; }
-:root[data-theme='medieval'] .members-filter-bar .members-filter-search input { padding-left: 2.6rem; }
+:root[data-theme='medieval'] .members-filter-bar .members-filter-search svg { left: 0.9rem; }
+:root[data-theme='medieval'] .members-filter-bar .members-filter-search input { padding-left: 2.4rem; }
 @media (max-width: 640px) {
   :root[data-theme='medieval'] .members-filter-bar.cmd-card { padding: 1.1rem; }
   :root[data-theme='medieval'] .members-filter-bar.cmd-card::before { display: none; }
-  :root[data-theme='medieval'] .members-filter-bar .members-filter-field + .members-filter-field,
-  :root[data-theme='medieval'] .members-filter-bar .members-filter-search { padding-left: 0; }
-  :root[data-theme='medieval'] .members-filter-bar .members-filter-field + .members-filter-field::before,
-  :root[data-theme='medieval'] .members-filter-bar .members-filter-field + .members-filter-field::after,
-  :root[data-theme='medieval'] .members-filter-bar .members-filter-search::before,
-  :root[data-theme='medieval'] .members-filter-bar .members-filter-search::after { display: none; }
-  :root[data-theme='medieval'] .members-filter-bar .members-filter-search svg { left: 0.8rem; }
 }
