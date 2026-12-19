@@ -60,6 +60,15 @@ export async function saveProjectClickUp(projectId: string, kind: ClickUpRefKind
   await request(`/projetos/${encodeURIComponent(projectId)}/clickup`, { method: 'PUT', body: { kind, id } });
 }
 
+/** Liga/desliga o acompanhamento de todas as tasks do escopo (só admin; a API valida). Devolve quantas tasks leu. */
+export async function setTrackAllTasks(projectId: string, ativo: boolean): Promise<number | null> {
+  const data = await request<{ tasks: number | null }>(`/projetos/${encodeURIComponent(projectId)}/clickup/acompanhar-tudo`, {
+    method: 'PUT',
+    body: { ativo },
+  });
+  return data?.tasks ?? null;
+}
+
 export async function removeProjectClickUp(projectId: string): Promise<void> {
   await request(`/projetos/${encodeURIComponent(projectId)}/clickup`, { method: 'DELETE' });
 }
