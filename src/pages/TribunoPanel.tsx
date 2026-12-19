@@ -265,7 +265,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
               label: 'Visão geral',
               icon: LayoutDashboard,
               content: (
-                <>
+                <div className="grid gap-6 lg:grid-cols-3 items-stretch">
                   <div className="hud-panel-cyan p-6">
                     <p className="hud-label text-cyan-400 mb-1">Polis em exercício</p>
                     <h2 className="text-xl font-black text-white">{activePolis.name}</h2>
@@ -284,7 +284,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                       </p>
                     </div>
                   </a>
-                </>
+                </div>
               ),
             },
             {
