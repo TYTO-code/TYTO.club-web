@@ -377,10 +377,10 @@ export default function MembersPage() {
             </div>
           </section>
 
-          <section className="p-6 cmd-card">
+          <section className="members-filter-bar p-6 cmd-card">
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px] items-end">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                <div className="flex flex-col gap-2">
+                <div className="members-filter-field flex flex-col gap-2">
                   <label htmlFor="statusFilter" className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.filterStatus}</label>
                   <select
                     id="statusFilter"
@@ -396,7 +396,7 @@ export default function MembersPage() {
                   </select>
                 </div>
 
-                <div className="flex flex-col gap-2">
+                <div className="members-filter-field flex flex-col gap-2">
                   <label htmlFor="tierFilter" className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.filterTier}</label>
                   <select
                     id="tierFilter"
@@ -413,7 +413,7 @@ export default function MembersPage() {
                 </div>
               </div>
 
-              <div className="relative w-full lg:w-full" data-tutorial="members-search">
+              <div className="members-filter-search relative w-full lg:w-full" data-tutorial="members-search">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <input
                   type="text"
