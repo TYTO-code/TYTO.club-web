@@ -2,6 +2,7 @@ import {
   useState,
 } from "react";
 
+import { contractRune } from "../utils/contractRune";
 import {
   CheckCircle2,
   AlertCircle,
@@ -195,14 +196,18 @@ export default function ActiveContracts({
               <div
                 key={contract.id}
                 onClick={() => setSelectedContract(contract)}
-                className="relative overflow-hidden bg-gradient-to-r from-tyto-panel to-slate-900 border border-tyto-violet/30 rounded-xl p-5 shadow-[0_0_15px_rgba(140,4,236,0.15)] cursor-pointer"
+                className="contract-card relative overflow-hidden bg-gradient-to-r from-tyto-panel to-slate-900 border border-tyto-violet/30 rounded-xl p-5 shadow-[0_0_15px_rgba(140,4,236,0.15)] cursor-pointer"
               >
                 <div className="absolute top-0 right-0 w-32 h-32 bg-tyto-violet/5 rounded-full blur-2xl -mr-10 -mt-10" />
 
                 <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <Zap className="w-4 h-4 text-tyto-violet" />
+                      <Zap className="contract-zap w-4 h-4 text-tyto-violet" />
+                      {/* No Tema Medieval a runa azul substitui o raio (ActiveContracts.css). */}
+                      <span className="contract-rune-icon" aria-hidden="true">
+                        {contractRune(contract.id)}
+                      </span>
 
                       <span className="text-[10px] uppercase tracking-[0.2em] text-violet-300 font-bold">
                         Contrato ativo

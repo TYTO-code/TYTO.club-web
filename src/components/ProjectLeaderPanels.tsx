@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
-import { Users, Zap, Cpu } from 'lucide-react';
+import { Users, Cpu } from 'lucide-react';
 import { formatCount, formatScore, leaderDisplayName } from '../utils/projectDashboardFormat';
+import XpIcon from './XpIcon';
 
 interface ProjectLeaderPanelsProps {
   activeProject: any;
@@ -121,7 +122,7 @@ export default function ProjectLeaderPanels({ activeProject, teamMembers }: Proj
                   </div>
 
                   <div className="mt-4 pt-3 border-t border-white/10 flex justify-between items-center text-[10px] font-mono text-slate-500">
-                    <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-amber-400" /> {member.xp || 0} XP</span>
+                    <span className="flex items-center gap-1"><XpIcon className="w-3 h-3 text-amber-400" /> {member.xp || 0} XP</span>
                     <span className="text-emerald-500 font-bold">● ONLINE</span>
                   </div>
                 </div>

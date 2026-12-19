@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import MemberAvatar from '../components/avatar/MemberAvatar';
 import Navbars from '../components/navbars.tsx';
-import { Users, User, Search, Shield, Zap, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check, Settings, Crown, Landmark, Gavel, Swords, Scale } from 'lucide-react';
+import { Users, User, Search, Shield, Briefcase, BriefcaseBusiness, Loader2, Code2, GitBranch, Network, Globe, X, Check, Settings, Crown, Landmark, Gavel, Swords, Scale } from 'lucide-react';
 // MODIFICADO: Importado o 'auth' do seu serviço Firebase
 import { db, auth } from '../services/firebase';
 import { invalidateAllUsersCache } from '../services/allUsersCache';
@@ -16,6 +16,7 @@ import ChallengeDuelModal from '../components/modals/ChallengeDuelModal';
 import { grantConselheiro, revokeConselheiro, grantRex, revokeRex, findSittingRex } from '../services/conselhoService';
 import { checkAccess, CONSELHO_MIN_TIER as CONSELHEIRO_MIN_TIER } from '../utils/tierValidation';
 import { RESEARCH_FIELDS, getResearchField } from '../config/researchFields';
+import XpIcon from '../components/XpIcon';
 
 interface Member {
   id: string;
@@ -251,7 +252,6 @@ export default function MembersPage() {
     () => new Set(polisList.filter((polis) => polis.tribunoUid).map((polis) => polis.tribunoUid as string)),
     [polisList]
   );
-  const totalXp = useMemo(() => members.reduce((acc, member) => acc + (member.xp || 0), 0), [members]);
   const activeProjectCount = useMemo(() => {
     const projectNames = new Set<string>();
     Object.values(memberProjects).flat().forEach((project) => projectNames.add(project));
@@ -299,7 +299,7 @@ export default function MembersPage() {
       <main className="container mx-auto px-4 py-12 flex flex-col items-center relative z-10">
         <div className="w-full max-w-6xl space-y-8">
           
-          <section className="p-6 cmd-card">
+          <section>
             <div className="flex flex-col gap-6 2xl:flex-row 2xl:items-center 2xl:justify-between">
               <div className="flex items-center gap-4">
                 <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl shadow-[0_0_15px_rgba(168,85,247,0.1)]">
@@ -361,34 +361,26 @@ export default function MembersPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 mt-6 xl:grid-cols-4">
-              <div className="p-5 cmd-card">
-                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.membersCount}</p>
-                <p className="text-3xl font-black text-white mt-4">{members.length}</p>
-                <p className="text-sm text-slate-400 mt-2">{t.members.totalRegistered}</p>
+            <div className="member-stats-row grid grid-cols-1 gap-4 mt-6 xl:grid-cols-3">
+              <div className="member-stat member-stat--verde p-5 cmd-card">
+                <p className="member-stat-label text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.membersCount}</p>
+                <p className="member-stat-value text-3xl font-black text-white mt-4">{members.length}</p>
               </div>
-              <div className="p-5 cmd-card">
-                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.availableCount}</p>
-                <p className="text-3xl font-black text-white mt-4">{availableCount}</p>
-                <p className="text-sm text-slate-400 mt-2">{t.members.readyForMission}</p>
+              <div className="member-stat member-stat--vermelha p-5 cmd-card">
+                <p className="member-stat-label text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.availableCount}</p>
+                <p className="member-stat-value text-3xl font-black text-white mt-4">{availableCount}</p>
               </div>
-              <div className="p-5 cmd-card">
-                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.activeProjects}</p>
-                <p className="text-3xl font-black text-white mt-4">{activeProjectCount}</p>
-                <p className="text-sm text-slate-400 mt-2">{t.members.involvedProjects}</p>
-              </div>
-              <div className="p-5 cmd-card">
-                <p className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.totalXp}</p>
-                <p className="text-3xl font-black text-white mt-4">{totalXp.toLocaleString()}</p>
-                <p className="text-sm text-slate-400 mt-2">{t.members.communityXp}</p>
+              <div className="member-stat member-stat--azul p-5 cmd-card">
+                <p className="member-stat-label text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.activeProjects}</p>
+                <p className="member-stat-value text-3xl font-black text-white mt-4">{activeProjectCount}</p>
               </div>
             </div>
           </section>
 
-          <section className="p-6 cmd-card">
+          <section className="members-filter-bar p-6 cmd-card">
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px] items-end">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                <div className="flex flex-col gap-2">
+                <div className="members-filter-field flex flex-col gap-2">
                   <label htmlFor="statusFilter" className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.filterStatus}</label>
                   <select
                     id="statusFilter"
@@ -404,7 +396,7 @@ export default function MembersPage() {
                   </select>
                 </div>
 
-                <div className="flex flex-col gap-2">
+                <div className="members-filter-field flex flex-col gap-2">
                   <label htmlFor="tierFilter" className="text-xs uppercase tracking-[0.3em] text-slate-500">{t.members.filterTier}</label>
                   <select
                     id="tierFilter"
@@ -421,7 +413,7 @@ export default function MembersPage() {
                 </div>
               </div>
 
-              <div className="relative w-full lg:w-full" data-tutorial="members-search">
+              <div className="members-filter-search relative w-full lg:w-full" data-tutorial="members-search">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <input
                   type="text"
@@ -528,7 +520,9 @@ export default function MembersPage() {
                         )}
 
                         {getResearchField(member.researchField) && (
-                          <span className={`inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-wider ${getResearchField(member.researchField)!.badgeClass}`}>
+                          <span
+                            className={`research-neon research-neon--${getResearchField(member.researchField)!.id} inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-wider ${getResearchField(member.researchField)!.badgeClass}`}
+                          >
                             <span>{getResearchField(member.researchField)!.icon}</span>
                             {getResearchField(member.researchField)!.label}
                           </span>
@@ -555,7 +549,8 @@ export default function MembersPage() {
                           type="button"
                           onClick={(e) => { e.stopPropagation(); handleOpenModal(member); }}
                           title={t.members.clusterSettings}
-                          className="p-1.5 rounded-lg border border-white/5 text-slate-500 hover:text-cyan-300 hover:border-cyan-500/30 hover:bg-cyan-500/10 transition-all"
+                          aria-label={t.members.clusterSettings}
+                          className="member-config-btn p-1.5 rounded-lg border border-white/5 text-slate-500 hover:text-cyan-300 hover:border-cyan-500/30 hover:bg-cyan-500/10 transition-all"
                         >
                           <Settings size={14} />
                         </button>
@@ -578,7 +573,7 @@ export default function MembersPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 mb-6 p-3 cmd-card">
+                  <div className="member-rank-box grid grid-cols-2 gap-3 mb-6 p-3 cmd-card">
                     <div className="flex flex-col">
                       <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
                         <Shield className="w-3 h-3 text-yellow-500" /> {t.members.rank}
@@ -587,7 +582,7 @@ export default function MembersPage() {
                     </div>
                     <div className="flex flex-col">
                       <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                        <Zap className="w-3 h-3 text-cyan-400" /> XP
+                        <XpIcon className="w-3 h-3 text-cyan-400" /> XP
                       </span>
                       <span className="text-xs font-bold text-slate-200">
                         {member.xp?.toLocaleString()} XP
@@ -606,7 +601,7 @@ export default function MembersPage() {
                           {(memberProjects[member.id] || (member.activeProject ? [member.activeProject] : [])).map((projectName, idx) => (
                             <span
                               key={`${member.id}-project-${idx}`}
-                              className="text-[9px] font-mono text-slate-200 bg-slate-800/60 px-2 py-1 rounded border border-white/10"
+                              className="member-chip text-[9px] font-mono text-slate-200 bg-slate-800/60 px-2 py-1 rounded border border-white/10"
                             >
                               {projectName}
                             </span>
@@ -615,7 +610,7 @@ export default function MembersPage() {
                       </div>
                     )}
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm text-slate-300 bg-slate-900/70 rounded-xl px-3 py-3 mt-4">
+                    <div className="member-stats grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm text-slate-300 bg-slate-900/70 rounded-xl px-3 py-3 mt-4">
                       <div>
                         <p className="text-[10px] uppercase tracking-[0.28em] text-slate-500">{t.members.projects}</p>
                         <p className="mt-1 text-sm text-white">{(memberProjects[member.id] || []).length || (member.activeProject ? 1 : 0)}</p>
@@ -631,7 +626,7 @@ export default function MembersPage() {
                         {member.techStack.map((tech, idx) => (
                           <span 
                             key={idx} 
-                            className="text-[9px] font-mono text-slate-300 bg-slate-800/50 px-2 py-1 rounded border border-white/10 flex items-center gap-1"
+                            className="member-chip text-[9px] font-mono text-slate-300 bg-slate-800/50 px-2 py-1 rounded border border-white/10 flex items-center gap-1"
                           >
                             <Code2 className="w-2.5 h-2.5 text-cyan-500" /> {tech}
                           </span>
