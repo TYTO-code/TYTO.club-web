@@ -18,6 +18,7 @@ import {
   Palette,
   Dot,
   Castle,
+  Smartphone,
 } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import JsonFormatterTool from '../components/dev-tools/JsonFormatterTool';
@@ -31,6 +32,7 @@ import SqlValidatorTool from '../components/dev-tools/SqlValidatorTool';
 import ThemeSwitcherTool from '../components/dev-tools/ThemeSwitcherTool';
 import HalftoneLabLauncherTool from '../components/dev-tools/HalftoneLabLauncherTool';
 import MedievalLabLauncherTool from '../components/dev-tools/MedievalLabLauncherTool';
+import DeviceTransferTool from '../components/dev-tools/DeviceTransferTool';
 
 interface DevToolDefinition {
   id: string;
@@ -117,6 +119,13 @@ const DEV_TOOLS: DevToolDefinition[] = [
     description: 'Vitrine do tema Medieval: papel de parede do castelo e botões de pedra com friso de bronze.',
     icon: Castle,
     Component: MedievalLabLauncherTool,
+  },
+  {
+    id: 'device-transfer',
+    name: 'Enviar ao celular',
+    description: 'Passe mensagens e arquivos entre computador e celular na mesma rede, sem WhatsApp.',
+    icon: Smartphone,
+    Component: DeviceTransferTool,
   },
 ];
 
