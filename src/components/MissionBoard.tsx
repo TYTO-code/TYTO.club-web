@@ -419,7 +419,7 @@ export default function MissionBoard({
                     completed
                       ? "bg-amber-500/5 border-amber-500/20 opacity-80"
                       : isUnlocked
-                        ? "cmd-metal border-0 hover:brightness-110"
+                        ? "mission-card cmd-metal border-0 hover:brightness-110"
                         : "bg-black/20 border-white/5 opacity-60 grayscale"
                   }`}
                 >
