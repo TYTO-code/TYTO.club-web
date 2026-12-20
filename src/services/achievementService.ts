@@ -1,62 +1,30 @@
-import { doc, runTransaction } from 'firebase/firestore';
-import { db } from './firebase';
-import { achievementsList, type AchievementContext } from '../constants/achievementsList';
+import { API_URL } from './api';
+import { auth } from './firebase';
 
-interface UnlockedAchievementData {
-  id: string;
-  unlockedAt: string;
-}
-
-function dedupeById(achievements: UnlockedAchievementData[]): UnlockedAchievementData[] {
-  return Array.from(new Map(achievements.map((achievement) => [achievement.id, achievement])).values());
-}
-
-/**
- * Avalia todas as conquistas contra o contexto atual do usuário e grava no
- * Firestore as que ainda não estavam desbloqueadas. Como a checagem roda
- * contra o estado já acumulado (dracmas, missões, projetos), usuários que já
- * cumpriam os requisitos antes da conquista existir são contemplados
- * automaticamente na primeira vez que a checagem rodar para eles.
- *
- * Roda dentro de uma transação lendo o documento diretamente do Firestore
- * (não o `userData` em memória, que pode estar desatualizado) para evitar
- * que duas checagens concorrentes (ex: os dois efeitos de
- * useAchievementEngine disparando quase ao mesmo tempo) concedam a mesma
- * conquista duas vezes. Também deduplica e corrige registros duplicados que
- * já tenham sido gravados anteriormente.
+/*
+ * Conquistas. Quem decide e grava é a TYTO.club-API (`POST /api/achievements/sync`): o site só pede a
+ * avaliação e lê `users/{uid}.unlockedAchievements` pelo `onSnapshot` que já existe em `App.tsx`.
+ * Nada do que o navegador enviar muda o resultado (a API relê tudo pelo ID token).
  */
-export async function checkAndGrantAchievements(
-  userId: string,
-  context: AchievementContext
-): Promise<string[]> {
-  const userRef = doc(db, 'users', userId);
+export interface AchievementSyncResult {
+  unlocked: Array<{ id: string; unlockedAt: string }>;
+  newlyUnlocked: string[];
+}
 
-  return runTransaction(db, async (transaction) => {
-    const snapshot = await transaction.get(userRef);
-    const existing: UnlockedAchievementData[] = snapshot.data()?.unlockedAchievements ?? [];
-    const dedupedExisting = dedupeById(existing);
+export async function syncAchievements(): Promise<AchievementSyncResult | null> {
+  if (typeof auth.authStateReady === 'function') await auth.authStateReady();
+  const currentUser = auth.currentUser;
+  if (!currentUser) return null;
 
-    const alreadyUnlockedIds = new Set(dedupedExisting.map((achievement) => achievement.id));
-
-    const newlyUnlocked = achievementsList.filter(
-      (achievement) => !alreadyUnlockedIds.has(achievement.id) && achievement.checkCondition(context)
-    );
-
-    if (newlyUnlocked.length === 0) {
-      if (dedupedExisting.length !== existing.length) {
-        transaction.update(userRef, { unlockedAchievements: dedupedExisting });
-      }
-      return [];
-    }
-
-    const unlockedAt = new Date().toISOString();
-    transaction.update(userRef, {
-      unlockedAchievements: [
-        ...dedupedExisting,
-        ...newlyUnlocked.map((achievement) => ({ id: achievement.id, unlockedAt })),
-      ],
-    });
-
-    return newlyUnlocked.map((achievement) => achievement.id);
+  const response = await fetch(`${API_URL}/api/achievements/sync`, {
+    method: 'POST',
+    headers: { Accept: 'application/json', Authorization: `Bearer ${await currentUser.getIdToken()}` },
   });
+  if (!response.ok) return null;
+  try {
+    const body = (await response.json()) as { success?: boolean; data?: AchievementSyncResult };
+    return body.success && body.data ? body.data : null;
+  } catch {
+    return null;
+  }
 }

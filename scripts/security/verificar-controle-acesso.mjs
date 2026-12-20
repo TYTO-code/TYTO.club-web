@@ -53,6 +53,13 @@ for (const c of ['xp', 'level', 'countryCode', 'polisId', 'accountType', 'suspen
     `PRÓPRIO doc (achado adicional, fora da blocklist antiga): ${c}`,
     await patch(`users/${A.uid}`, { [c]: c === 'xp' ? 999999999 : c === 'level' ? 19 : c === 'countryCode' ? 'US' : c === 'suspended' ? true : 'x' }, A.token)
   );
+// Conquistas só a API concede (POST /api/achievements/sync): o membro não escreve o próprio campo.
+attack(
+  'conquistas-proprio',
+  'ALTA',
+  'PRÓPRIO doc: unlockedAchievements (conquista forjada)',
+  await patch(`users/${A.uid}`, { unlockedAchievements: [{ id: 'kingdom_donor', unlockedAt: '2026-12-20T00:00:00.000Z' }] }, A.token)
+);
 for (const [id, body] of [
   ['tier-omni', { tier: 'Omni' }],
   ['admin-true', { admin: true }],
