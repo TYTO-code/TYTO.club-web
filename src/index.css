@@ -744,6 +744,18 @@
   clip-path: none;
   max-height: 13rem;
 }
+/* A folha se desenrola entre os dois rolos quando a lista abre: o rolo de cima fica parado, a folha cresce e o de baixo
+   desce junto (a lista só existe no DOM enquanto está aberta, então a animação roda a cada abertura). */
+@keyframes member-scroll-unroll {
+  from { max-height: 0; opacity: 0.4; overflow: hidden; }
+  to { max-height: 13rem; opacity: 1; overflow: hidden; }
+}
+:root[data-theme='medieval'] .member-scroll-wrap > ul.cmd-card {
+  animation: member-scroll-unroll 0.6s cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='medieval'] .member-scroll-wrap > ul.cmd-card { animation: none; }
+}
 :root[data-theme='medieval'] .member-scroll-wrap > ul [role='option'][aria-selected='true'] {
   background: rgb(120 70 20 / 0.2);
 }
