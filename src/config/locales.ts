@@ -71,7 +71,7 @@ export const translations = {
         projects: {
           title: 'Projetos',
           body: [
-            'Os projetos da comunidade têm líder, sócios e colaboradores. No Dashboard de Projetos você acompanha os projetos de que participa.',
+            'Os projetos da comunidade têm líder, sócios e colaboradores. Em Meus projetos você acompanha os projetos de que participa.',
             'Líderes e sócios também cadastram ali os produtos do projeto, que podem aparecer na página pública de Produtos.',
           ],
           link: 'Ver projetos',
@@ -361,7 +361,7 @@ export const translations = {
       backToLogin: 'Voltar para o login'
     },
     dashboard: {
-      projectDashboard: 'Dashboard de Projetos',
+      projectDashboard: 'Meus projetos',
       achievements: 'Conquistas',
       achievementsPlaceholder: 'Aqui ficarão suas conquistas',
       completedContracts: 'Contratos Finalizados',
@@ -878,7 +878,7 @@ export const translations = {
         projects: {
           title: 'Projects',
           body: [
-            'Community projects have a leader, partners and contributors. In the Projects Dashboard you follow the projects you are part of.',
+            'Community projects have a leader, partners and contributors. In My projects you follow the projects you are part of.',
             'Leaders and partners also register the project’s products there, which can appear on the public Products page.',
           ],
           link: 'See projects',
@@ -1168,7 +1168,7 @@ export const translations = {
       backToLogin: 'Back to sign in'
     },
     dashboard: {
-      projectDashboard: 'Project Dashboard',
+      projectDashboard: 'My projects',
       achievements: 'Achievements',
       achievementsPlaceholder: 'Your achievements will appear here',
       completedContracts: 'Completed Contracts',

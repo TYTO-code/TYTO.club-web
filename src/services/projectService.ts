@@ -248,7 +248,7 @@ export async function createProject(
 // /api/projects/:id` no backend externo — essa rota não está implementada lá ainda (responde
 // "Route not found."). As regras do Firestore já autorizam o líder do projeto (ou admin) a
 // escrever neste documento (`firestore.rules` match /project_stats/{statsId}), mesmo padrão já
-// usado por `handleSaveMetrics` em `ProjectDashboard.tsx` — não abre nenhuma permissão nova.
+// usado por `saveMetrics` em `components/project-room/ProjectManagePanel.tsx` — não abre nenhuma permissão nova.
 // Reverter pro REST assim que a rota existir no backend.
 export async function updateProject(
   projectId: string,

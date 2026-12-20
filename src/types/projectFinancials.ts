@@ -3,7 +3,7 @@
  * cópia local evita acoplar os hooks de território (`useCountryProjects.ts`/`usePolisProjects.ts`)
  * ao backend externo. Nem todo campo está necessariamente presente — depende do que já foi
  * escrito no Firestore pra este Projeto. */
-/** Mesmo formato de `ProjectClient` em `components/project-dashboard/types.ts` — duplicado aqui de
+/** Resumo de cliente que a TYTO.club-API espelha em `project_stats.clients` (clientes do projeto) — tipo local de
  * propósito pra não criar dependência de um tipo de página dentro de um módulo de tipos compartilhado. */
 export interface ProjectClientSnapshot {
   name: string;
@@ -35,7 +35,7 @@ export interface ProjectFinancialsSnapshot {
   healthScore?: number;
   financialsHistory?: Record<string, unknown>[];
   productMetricsHistory?: Record<string, unknown>[];
-  /** Clientes cadastrados no Painel de Projeto (`ProjectDashboard.tsx`) — sempre lido do Firestore
+  /** Resumo dos clientes do projeto (a API espelha `project_clients` aqui, sem contato) — sempre lido do Firestore
    * (`project_stats.clients`), nunca do backend externo, que não escreve este campo. */
   clients?: ProjectClientSnapshot[];
 }

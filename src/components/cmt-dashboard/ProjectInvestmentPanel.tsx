@@ -42,7 +42,7 @@ export default function ProjectInvestmentPanel({ totalApprovedNationalInvestment
         projetos ativos agora) ao lado de métricas globais de Dracmas - só correlação, sem nenhum fluxo de dinheiro
         novo.{' '}
         <span className="text-amber-400/90">
-          Este score não é o mesmo IPT/Tier oficial do projeto (exibido no Dashboard de Projetos e no ranking do
+          Este score não é o mesmo IPT/Tier oficial do projeto (exibido em Meus projetos e no ranking do
           Conselheiro/Tribuno) - muda conforme quais projetos existem no conjunto comparado agora, em vez de usar
           âncoras fixas.
         </span>

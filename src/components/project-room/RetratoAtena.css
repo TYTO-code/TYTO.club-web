@@ -1,0 +1,52 @@
+/* Aba Atena da página de projetos. */
+.retrato-atena {
+  @apply flex flex-col gap-4 bg-white/[0.03] border border-violet-500/20 p-5;
+}
+
+.retrato-atena__head {
+  @apply flex items-start gap-3;
+}
+
+.retrato-atena__title {
+  @apply text-sm font-black uppercase tracking-widest text-white;
+}
+
+.retrato-atena__hint {
+  @apply text-xs text-slate-500;
+}
+
+.retrato-atena__empty {
+  @apply text-sm text-slate-400;
+}
+
+.retrato-atena__list {
+  @apply flex flex-col gap-2;
+}
+
+.retrato-atena__item {
+  @apply flex flex-col gap-1 border-l-2 bg-black/20 px-4 py-3;
+}
+
+.retrato-atena__item--alerta {
+  @apply border-rose-400;
+}
+
+.retrato-atena__item--atencao {
+  @apply border-amber-400;
+}
+
+.retrato-atena__item--info {
+  @apply border-cyan-400;
+}
+
+.retrato-atena__level {
+  @apply text-[10px] font-mono uppercase tracking-widest text-slate-400;
+}
+
+.retrato-atena__level em {
+  @apply not-italic text-violet-300;
+}
+
+.retrato-atena__text {
+  @apply text-sm text-slate-100;
+}
