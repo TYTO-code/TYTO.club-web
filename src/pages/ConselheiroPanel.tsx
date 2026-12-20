@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import { Building2, ClipboardCheck, Inbox, Coins, Crown, Landmark, LayoutDashboard, Loader2, LogOut, Map, Megaphone, Scale, ShieldOff, Trophy, Users, Vote } from 'lucide-react';
+import { Building2, ClipboardCheck, Inbox, Coins, Crown, Landmark, LayoutDashboard, Loader2, LogOut, Map, Megaphone, Scale, ShieldOff, TrendingUp, Trophy, Users, Vote } from 'lucide-react';
 import PanelSections from '../components/PanelSections';
 import PendingVotesInbox from '../components/council/PendingVotesInbox';
 import { usePendingVotes } from '../hooks/usePendingVotes';
@@ -36,6 +36,7 @@ import { usePolisList } from '../hooks/usePolisList';
 import CommunityEventPanel from '../components/CommunityEventPanel';
 import VideoManagementPanel from '../components/council/VideoManagementPanel';
 import SalesVoicePanel from '../components/council/SalesVoicePanel';
+import CommunityOutlookPanel from '../components/council/CommunityOutlookPanel';
 
 interface ConselheiroPanelProps {
   userData: { uid?: string; id?: string; name?: string; admin?: boolean; conselheiro?: boolean; dominatium?: boolean; countryCode?: string };
@@ -220,6 +221,12 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                   onRefresh={pending.refresh}
                 />
               ),
+            },
+            {
+              id: 'rumo',
+              label: 'Rumo da TYTO',
+              icon: TrendingUp,
+              content: <CommunityOutlookPanel />,
             },
             {
               id: 'visao',

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Ban, Bell, ClipboardCheck, Inbox, Landmark, Megaphone, MessageCircle, Scale, ShieldOff, UserCog } from 'lucide-react';
+import { Ban, Bell, ClipboardCheck, Inbox, Landmark, Megaphone, MessageCircle, Scale, ShieldOff, TrendingUp, UserCog } from 'lucide-react';
 import PanelSections from '../components/PanelSections';
 import PendingVotesInbox from '../components/council/PendingVotesInbox';
+import CommunityOutlookPanel from '../components/council/CommunityOutlookPanel';
 import { usePendingVotes } from '../hooks/usePendingVotes';
 import Navbars from '../components/navbars.tsx';
 import CommunityEventPanel from '../components/CommunityEventPanel';
@@ -97,6 +98,12 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
                     onRefresh={pending.refresh}
                   />
                 ),
+              },
+              {
+                id: 'rumo',
+                label: 'Rumo da TYTO',
+                icon: TrendingUp,
+                content: <CommunityOutlookPanel />,
               },
               {
                 id: 'mandato',

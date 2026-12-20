@@ -1,0 +1,56 @@
+/* Painel "Rumo da TYTO". Cores e fontes vêm dos tokens do tema (classes das famílias do Tailwind). */
+.outlook {
+  @apply flex flex-col gap-4 bg-white/[0.03] border border-cyan-500/10 p-5;
+}
+
+.outlook__head {
+  @apply flex items-start justify-between gap-3;
+}
+
+.outlook__title {
+  @apply text-sm font-bold text-white flex items-center gap-2;
+}
+
+.outlook__hint {
+  @apply text-xs text-slate-500 leading-relaxed;
+}
+
+.outlook__refresh {
+  @apply inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-white disabled:opacity-50 transition-colors;
+}
+
+.outlook__error {
+  @apply text-xs text-rose-300 bg-rose-500/10 border border-rose-500/20 p-3;
+}
+
+.outlook__grid {
+  @apply grid gap-3 md:grid-cols-3;
+}
+
+.outlook__card {
+  @apply flex flex-col gap-2 rounded-lg border border-white/10 bg-black/20 p-4;
+}
+
+.outlook__label {
+  @apply text-[10px] uppercase tracking-widest text-slate-500;
+}
+
+.outlook__value {
+  @apply text-lg font-black text-white;
+}
+
+.outlook__sub {
+  @apply text-xs text-slate-400;
+}
+
+.outlook__muted {
+  @apply text-xs text-slate-500 leading-relaxed;
+}
+
+.outlook__spark {
+  @apply w-full h-9 text-cyan-300;
+}
+
+.outlook__footnote {
+  @apply text-[10px] text-slate-600;
+}
