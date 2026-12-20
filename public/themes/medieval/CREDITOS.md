@@ -14,3 +14,11 @@ Cores de campo de formulário (`#f8f4e1` papel, `#65310c` madeira) e dourado (`#
 
 `brasao-coruja.png` — a coruja do logo da TYTO (`public/simbolo.webp`) recortada em dourado, usada no
 estandarte da Navbar (estilo "Brasão e estandarte", `src/components/navbars.css`).
+
+`rolo-vermelho.png` — rolo de pergaminho vertical (folha vinho com rolos de ferro nas pontas), fundo branco
+recortado do JPG enviado pelo Dayvid. **Origem e licença ainda a confirmar** e ainda não é usado em nenhuma tela;
+confirmar antes de ligá-lo a algo, porque o repositório pode ficar público.
+
+`rolo-dourado.png` — rolo de pergaminho vertical (folha bege lisa com rolos dourados nas pontas, sem as borlas), fundo
+branco recortado do JPG enviado pelo Dayvid. Sem marca d'água visível, mas **origem e licença ainda a confirmar**;
+é usado como fundo da lista de membros do "Enviar Dracmas" (`src/index.css`, `.member-scroll-wrap`, só no Tema Medieval).
