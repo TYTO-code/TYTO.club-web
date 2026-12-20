@@ -270,7 +270,7 @@ const Navbars = () => {
         </a>
       </div>
 
-      <div className="flex items-center justify-end gap-3 sm:gap-4 flex-1 xl:flex-initial">
+      <div className="flex items-center justify-end gap-3 max-[379px]:gap-0 sm:gap-4 flex-1 xl:flex-initial">
 
 
         <button
@@ -284,7 +284,7 @@ const Navbars = () => {
         <a
           href="/app" {...current('/app')}
           title={t.nav.app}
-          className="p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
+          className="max-[379px]:hidden p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
         >
           <Smartphone size={18} />
         </a>
@@ -292,7 +292,7 @@ const Navbars = () => {
         <a
           href="/meu-gemeo" {...current('/meu-gemeo')}
           title={t.gemeo.menu}
-          className="p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
+          className="max-[379px]:hidden p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
         >
           <Activity size={18} />
         </a>

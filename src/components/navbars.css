@@ -177,7 +177,7 @@
 }
 
 :root[data-theme='medieval'][data-medieval-nav='estandarte'] .mobile-menu-panel {
-  background: linear-gradient(rgb(40 34 28 / 0.97), rgb(28 24 20 / 0.97));
+  background: linear-gradient(rgb(40 34 28), rgb(28 24 20));
   border-top: 3px solid #8c6a2e;
 }
 
