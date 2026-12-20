@@ -33,7 +33,7 @@ import ProjectsBoard from './pages/Projects';
 import MembersPage from './pages/Members';
 import Marketplace from './pages/Marketplace';
 import SpecialRoles from './pages/SpecialRoles';
-import ProjectDashboard from './pages/ProjectDashboard';
+import ProjectRoom from './pages/ProjectRoom';
 import StudyDashboard from './pages/StudyDashboard';
 import DeveloperTools from './pages/DeveloperTools';
 import TeamsPage from './pages/Teams';
@@ -292,7 +292,7 @@ const App = () => {
           element={
             user ? (
               <RequireMemberAccount userData={userData}>
-                <ProjectDashboard />
+                <ProjectRoom />
               </RequireMemberAccount>
             ) : (
               <Navigate to="/login" />

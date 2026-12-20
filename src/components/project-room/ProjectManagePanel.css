@@ -1,0 +1,72 @@
+/* Aba Gestão da página de projetos (líder, sócio ou admin). */
+.project-manage {
+  @apply flex flex-col gap-4;
+}
+
+.project-manage__card {
+  @apply flex flex-col gap-3 bg-white/[0.03] border border-white/10 p-5;
+}
+
+.project-manage__title {
+  @apply text-xs font-bold uppercase tracking-widest text-white;
+}
+
+.project-manage__hint {
+  @apply text-xs text-slate-500;
+}
+
+.project-manage__input {
+  @apply w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none focus:border-cyan-500/50 disabled:opacity-60;
+}
+
+.project-manage__input--sm {
+  @apply sm:w-40;
+}
+
+.project-manage__row {
+  @apply flex flex-col sm:flex-row gap-2;
+}
+
+.project-manage__btn {
+  @apply inline-flex items-center justify-center gap-2 self-start rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold uppercase tracking-widest text-emerald-200 transition-colors hover:border-emerald-400 disabled:opacity-40;
+}
+
+.project-manage__members {
+  @apply flex flex-col divide-y divide-white/5;
+}
+
+.project-manage__members li {
+  @apply flex items-center gap-3 py-2;
+}
+
+.project-manage__members button {
+  @apply text-slate-400 hover:text-rose-300;
+}
+
+.project-manage__name {
+  @apply flex-1 min-w-0 truncate text-sm text-slate-100;
+}
+
+.project-manage__role {
+  @apply text-[10px] font-mono uppercase tracking-widest text-slate-400;
+}
+
+.project-manage__ipt {
+  @apply text-sm text-slate-300;
+}
+
+.project-manage__ipt strong {
+  @apply text-amber-300 text-lg;
+}
+
+.project-manage__grid {
+  @apply grid gap-3 sm:grid-cols-3;
+}
+
+.project-manage__field {
+  @apply flex flex-col gap-1;
+}
+
+.project-manage__field span {
+  @apply text-[10px] font-mono uppercase tracking-widest text-slate-400;
+}

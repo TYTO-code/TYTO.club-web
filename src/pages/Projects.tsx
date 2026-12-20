@@ -103,7 +103,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
   // gravadas direto no Firestore (`project_stats/{id}.financials` etc. — é onde este próprio
   // formulário grava, ver `handleSaveIptMetrics`). Sem essa escuta em tempo real, o formulário
   // reabre com os valores antigos/zerados do backend externo, mesmo depois de salvar com sucesso —
-  // mesmo raciocínio já usado em `ProjectDashboard.tsx`.
+  // mesmo raciocínio já usado em `components/project-room/ProjectManagePanel.tsx`.
   const [liveProjectStats, setLiveProjectStats] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
@@ -482,7 +482,7 @@ export default function ProjectsPage({ user }: ProjectsPageProps) {
                       MRR, ARR e demais métricas de negócio
                     </h4>
                     <p className="text-xs text-slate-400">
-                      Movido para o <a href="/project-dashboard" className="text-cyan-400 hover:text-cyan-300 underline">Dashboard de Projetos</a> - lá também dá pra ver o histórico e o Tier calculado a partir delas.
+                      Movido para a aba Gestão de <a href="/project-dashboard#manage" className="text-cyan-400 hover:text-cyan-300 underline">Meus projetos</a>; lá também dá pra ver o histórico e o Tier calculado a partir delas.
                     </p>
                   </div>
                 )}

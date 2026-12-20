@@ -1,0 +1,58 @@
+/* Aba Pessoas da página de projetos. */
+.retrato-people {
+  @apply grid gap-4 lg:grid-cols-2;
+}
+
+.retrato-people__card {
+  @apply flex flex-col gap-3 bg-white/[0.03] border border-white/10 p-5;
+}
+
+.retrato-people__title {
+  @apply flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white;
+}
+
+.retrato-people__title span {
+  @apply text-slate-500 font-mono;
+}
+
+.retrato-people__hint {
+  @apply text-xs text-slate-500;
+}
+
+.retrato-people__members,
+.retrato-people__load {
+  @apply flex flex-col divide-y divide-white/5;
+}
+
+.retrato-people__member,
+.retrato-people__load-row {
+  @apply flex items-center gap-3 py-2;
+}
+
+.retrato-people__avatar {
+  @apply w-8 h-8 shrink-0;
+}
+
+.retrato-people__name {
+  @apply flex-1 min-w-0 truncate text-sm text-slate-100;
+}
+
+.retrato-people__role {
+  @apply text-[10px] font-mono uppercase tracking-widest text-slate-400;
+}
+
+.retrato-people__role--leader {
+  @apply text-amber-300;
+}
+
+.retrato-people__role--partner {
+  @apply text-cyan-300;
+}
+
+.retrato-people__meta {
+  @apply flex items-center gap-2 text-xs text-slate-400;
+}
+
+.retrato-people__warn {
+  @apply not-italic text-amber-300;
+}

@@ -1,0 +1,92 @@
+/* Aba Perspectiva da página de projetos. */
+.retrato-outlook {
+  @apply grid gap-4 lg:grid-cols-2;
+}
+
+.retrato-outlook__card {
+  @apply flex flex-col gap-3 bg-white/[0.03] border border-white/10 p-5;
+}
+
+.retrato-outlook__card--wide {
+  @apply lg:col-span-2;
+}
+
+.retrato-outlook__title {
+  @apply text-xs font-bold uppercase tracking-widest text-white;
+}
+
+.retrato-outlook__hint {
+  @apply text-xs text-slate-500;
+}
+
+.retrato-outlook__chart {
+  @apply flex items-end gap-2 h-40;
+}
+
+.retrato-outlook__col {
+  @apply flex-1 h-full flex flex-col items-center justify-end gap-1;
+}
+
+.retrato-outlook__bar {
+  @apply w-full max-w-[2.5rem] bg-cyan-400/70;
+}
+
+.retrato-outlook__value {
+  @apply text-[10px] font-mono text-slate-400 tabular-nums;
+}
+
+.retrato-outlook__week {
+  @apply text-[10px] font-mono text-slate-500;
+}
+
+.retrato-outlook__forecast {
+  @apply text-lg font-bold text-white;
+}
+
+.retrato-outlook__trend {
+  @apply flex items-center gap-2 text-lg font-bold;
+}
+
+.retrato-outlook__trend--subindo {
+  @apply text-amber-300;
+}
+
+.retrato-outlook__trend--caindo {
+  @apply text-emerald-300;
+}
+
+.retrato-outlook__trend--estavel {
+  @apply text-slate-300;
+}
+
+.retrato-outlook__table-wrap {
+  @apply overflow-x-auto;
+}
+
+.retrato-outlook__table {
+  @apply w-full text-sm text-left;
+}
+
+.retrato-outlook__table th {
+  @apply text-[10px] font-mono uppercase tracking-wider text-slate-500 pb-2 pr-4;
+}
+
+.retrato-outlook__table td {
+  @apply py-1.5 pr-4 text-slate-200 tabular-nums border-t border-white/5;
+}
+
+.retrato-outlook__dot {
+  @apply inline-block w-2 h-2 rounded-full mr-1 bg-slate-500;
+}
+
+.retrato-outlook__dot--verde {
+  @apply bg-emerald-400;
+}
+
+.retrato-outlook__dot--amarelo {
+  @apply bg-amber-400;
+}
+
+.retrato-outlook__dot--vermelho {
+  @apply bg-rose-400;
+}

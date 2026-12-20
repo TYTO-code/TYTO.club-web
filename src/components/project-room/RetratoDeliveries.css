@@ -1,0 +1,68 @@
+/* Aba Entregas da página de projetos. */
+.retrato-deliveries {
+  @apply flex flex-col gap-4;
+}
+
+.retrato-deliveries__grid {
+  @apply grid gap-4 lg:grid-cols-2;
+}
+
+.retrato-deliveries__notice {
+  @apply text-sm text-amber-200 bg-amber-500/10 border border-amber-500/30 px-4 py-2;
+}
+
+.retrato-deliveries__empty {
+  @apply text-sm text-slate-400 bg-white/[0.03] border border-dashed border-white/10 p-6;
+}
+
+.retrato-deliveries__list {
+  @apply flex flex-col gap-2 bg-white/[0.03] border border-white/10 p-5;
+}
+
+.retrato-deliveries__list--warn {
+  @apply border-amber-500/30;
+}
+
+.retrato-deliveries__title {
+  @apply flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white;
+}
+
+.retrato-deliveries__title span {
+  @apply text-slate-500 font-mono;
+}
+
+.retrato-deliveries__hint {
+  @apply text-xs text-slate-500;
+}
+
+.retrato-deliveries__rows {
+  @apply flex flex-col divide-y divide-white/5;
+}
+
+.retrato-deliveries__row {
+  @apply flex items-start justify-between gap-3 py-2;
+}
+
+.retrato-deliveries__main {
+  @apply flex flex-col gap-1 min-w-0;
+}
+
+.retrato-deliveries__name {
+  @apply text-sm text-slate-100 break-words;
+}
+
+.retrato-deliveries__meta {
+  @apply flex flex-wrap items-center gap-2 text-[11px] text-slate-500;
+}
+
+.retrato-deliveries__mine {
+  @apply not-italic text-cyan-300 uppercase tracking-wider text-[10px];
+}
+
+.retrato-deliveries__who {
+  @apply rounded bg-white/5 px-1.5 py-0.5 text-slate-300;
+}
+
+.retrato-deliveries__open {
+  @apply shrink-0 text-slate-400 hover:text-cyan-300;
+}

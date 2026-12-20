@@ -1,0 +1,132 @@
+/* Aba Clientes da página de projetos. */
+.project-clients {
+  @apply flex flex-col gap-4;
+}
+
+.project-clients__head {
+  @apply flex flex-wrap items-center justify-between gap-3;
+}
+
+.project-clients__hint {
+  @apply text-xs text-slate-500 flex flex-wrap items-center gap-1;
+}
+
+.project-clients__empty {
+  @apply text-sm text-slate-400 bg-white/[0.03] border border-dashed border-white/10 p-6;
+}
+
+.project-clients__btn {
+  @apply inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs font-bold uppercase tracking-widest text-slate-200 transition-colors hover:border-cyan-400/50 hover:text-white disabled:opacity-40;
+}
+
+.project-clients__btn--primary {
+  @apply border-emerald-500/40 text-emerald-200 hover:border-emerald-400;
+}
+
+.project-clients__form,
+.project-clients__stage {
+  @apply flex flex-col gap-3 bg-white/[0.03] border border-white/10 p-5;
+}
+
+.project-clients__title {
+  @apply flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white;
+}
+
+.project-clients__title span {
+  @apply text-slate-500 font-mono;
+}
+
+.project-clients__subtitle {
+  @apply text-[11px] font-bold uppercase tracking-widest text-slate-300 mt-2;
+}
+
+.project-clients__grid {
+  @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3;
+}
+
+.project-clients__field {
+  @apply flex flex-col gap-1;
+}
+
+.project-clients__field--wide {
+  @apply sm:col-span-2 lg:col-span-3;
+}
+
+.project-clients__field span {
+  @apply text-[10px] font-mono uppercase tracking-widest text-slate-400;
+}
+
+.project-clients__field input,
+.project-clients__field select,
+.project-clients__field textarea {
+  @apply w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none focus:border-cyan-500/50;
+}
+
+.project-clients__actions {
+  @apply flex flex-wrap gap-2;
+}
+
+.project-clients__list {
+  @apply flex flex-col divide-y divide-white/5;
+}
+
+.project-clients__item {
+  @apply py-2;
+}
+
+.project-clients__row {
+  @apply flex flex-wrap items-center gap-x-3 gap-y-1;
+}
+
+.project-clients__name {
+  @apply text-sm font-bold text-slate-100 text-left hover:text-cyan-300;
+}
+
+.project-clients__meta {
+  @apply flex flex-1 flex-wrap items-center gap-2 text-[11px] text-slate-400;
+}
+
+.project-clients__meta a,
+.project-clients__meta button {
+  @apply inline-flex items-center gap-1 text-cyan-300 hover:text-cyan-200;
+}
+
+.project-clients__late {
+  @apply text-amber-300;
+}
+
+.project-clients__tools {
+  @apply flex items-center gap-2 text-slate-400;
+}
+
+.project-clients__tools button {
+  @apply hover:text-white;
+}
+
+.project-clients__detail {
+  @apply mt-3 flex flex-col gap-2 border-l-2 border-cyan-500/30 pl-4;
+}
+
+.project-clients__contact {
+  @apply text-sm text-slate-200;
+}
+
+.project-clients__notes {
+  @apply text-sm text-slate-300 whitespace-pre-line;
+}
+
+.project-clients__timeline {
+  @apply flex flex-col gap-3;
+}
+
+.project-clients__timeline li {
+  @apply flex flex-col gap-1 bg-black/20 px-3 py-2 text-sm text-slate-200;
+}
+
+.project-clients__date {
+  @apply text-[10px] font-mono uppercase tracking-widest text-cyan-300;
+}
+
+.project-clients__interaction {
+  @apply flex flex-col gap-3 pt-2;
+}
