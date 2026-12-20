@@ -17,7 +17,7 @@ import BootLoader from "./components/BootLoader";
 import RouteTransition from "./components/RouteTransition";
 import { auth, db } from "./services/firebase";
 import { applyMonthlyFee, type MonthlyFeeResult } from "./services/economyService";
-import { useAchievementEngine } from "./hooks/useAchievementEngine";
+import { useAchievementSync } from "./hooks/useAchievementSync";
 import { useMerchantAchievementEngine } from "./hooks/useMerchantAchievementEngine";
 import { useDuxMentorshipPayout } from "./hooks/useDuxMentorshipPayout";
 import RequireMemberAccount from "./components/RequireMemberAccount";
@@ -185,7 +185,7 @@ const App = () => {
   }, []);
 
   useUserBackground(user ? userData?.background : null);
-  useAchievementEngine(user, userData);
+  useAchievementSync(user);
   useMerchantAchievementEngine(user, userData);
   useDuxMentorshipPayout(userData);
 

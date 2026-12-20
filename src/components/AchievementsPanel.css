@@ -1,0 +1,75 @@
+/* Painel de conquistas (AchievementsPanel.tsx): ganhas em destaque, as demais esmaecidas. */
+
+.achievements-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.achievements-empty {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: rgb(148 163 184);
+}
+
+.achievements-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgb(255 255 255 / 0.06);
+  opacity: 0.55;
+}
+
+.achievements-item--earned {
+  opacity: 1;
+  background: rgb(234 179 8 / 0.05);
+  border-color: rgb(234 179 8 / 0.2);
+}
+
+.achievements-item__icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.05);
+  color: rgb(148 163 184);
+}
+
+.achievements-item--earned .achievements-item__icon {
+  background: rgb(234 179 8 / 0.12);
+  border: 1px solid rgb(234 179 8 / 0.35);
+  color: rgb(250 204 21);
+}
+
+.achievements-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.achievements-item__title {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgb(226 232 240);
+}
+
+.achievements-item__desc {
+  font-size: 12px;
+  color: rgb(148 163 184);
+}
+
+.achievements-item__meta {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(100 116 139);
+}

@@ -48,9 +48,9 @@ Passo a passo completo (ordem, variáveis, conferências, reversão): `docs/DEPL
 - `applyMonthlyFee()` fires once per login to charge the recurring Dracma fee via the external backend.
 - All routes except `/login`, `/hierarquia` and `/mapa` (and the other public ones listed in `App.tsx`) redirect to `/login` when `user` is null — auth gating is done per-`<Route>` in `App.tsx`, not via a wrapper component.
 
-### Achievements (self-healing, race-safe)
+### Conquistas (só a API concede)
 
-`src/services/achievementService.ts` grants achievements inside a Firestore `runTransaction` (not `arrayUnion`) so concurrent calls — `useAchievementEngine.ts` fires two separate `useEffect`s that both call `checkAndGrantAchievements` — read the committed state instead of stale in-memory `userData`, and it also dedupes/repairs any previously-duplicated `unlockedAchievements` entries on the fly. Achievement definitions + unlock conditions live in `src/constants/achievementsList.ts`.
+Catálogo de 18 conquistas de entrega real (decisão de 20/12/2026, no lugar das antigas): `src/constants/achievementsList.ts` (id, categoria, ícone lucide) e textos pt/en/es em `src/content/achievements.ts` (teste confere os três idiomas). Quem decide e grava `users/{uid}.unlockedAchievements` é a `TYTO.club-API` (`POST /api/achievements/sync`, que relê os fatos pelo ID token); o site só pede a avaliação (`useAchievementSync` em `App.tsx`: ao entrar e ao voltar ao foco, no máximo a cada 5 min, `src/services/achievementService.ts`) e o painel (`AchievementsPanel`, no Domus) lê o campo pelo `onSnapshot` de `userData`: ganhas em destaque, as demais esmaecidas com o que falta. O campo não está em `selfEditableUserFields`; `verificar-controle-acesso.mjs` tenta forjá-lo. Ids antigos guardados na conta não aparecem. Conquista nova entra na API (`src/domain/achievements.ts`) primeiro e aqui depois. O motor de conquistas de lojista (`useMerchantAchievementEngine`) continua separado.
 
 ### Tiers & economy
 

@@ -1,5 +1,12 @@
-import React from 'react';
-import { achievementsList } from '../constants/achievementsList';
+import {
+  Building2, Clock, Coins, Flag, Flame, Globe, GraduationCap, Handshake, Headset, HeartHandshake,
+  Landmark, Lock, MapPinned, Route, ScrollText, ShieldCheck, Swords, Users, BadgeDollarSign,
+  type LucideIcon,
+} from 'lucide-react';
+import { achievementsList, type AchievementIcon } from '../constants/achievementsList';
+import { ACHIEVEMENTS_CONTENT } from '../content/achievements';
+import { useTranslation } from '../hooks/useTranslation';
+import './AchievementsPanel.css';
 
 interface UnlockedAchievementData {
   id: string;
@@ -10,53 +17,56 @@ interface AchievementsPanelProps {
   unlockedAchievements?: UnlockedAchievementData[];
 }
 
+const ICONS: Record<AchievementIcon, LucideIcon> = {
+  Clock, Flame, Coins, Handshake, Building2, ShieldCheck, Landmark, BadgeDollarSign, ScrollText, Users, Globe,
+  HeartHandshake, MapPinned, Flag, Swords, GraduationCap, Headset, Route,
+};
+
+/**
+ * Conquistas do membro. Só a API concede (`POST /api/achievements/sync`); aqui o painel mostra as
+ * ganhas primeiro e as demais esmaecidas, com o que falta fazer. Ids antigos guardados na conta
+ * não estão no catálogo e simplesmente não aparecem.
+ */
 export default function AchievementsPanel({ unlockedAchievements = [] }: AchievementsPanelProps) {
-  const dedupedAchievements = Array.from(
-    new Map(unlockedAchievements.map((achievement) => [achievement.id, achievement])).values()
-  );
+  const { locale } = useTranslation();
+  const c = ACHIEVEMENTS_CONTENT[locale] ?? ACHIEVEMENTS_CONTENT.pt;
 
-  const userAchievementsFullData = dedupedAchievements
-    .map((achievement) => achievementsList.find(def => def.id === achievement.id))
-    .filter(Boolean);
+  const unlockedIds = new Set(unlockedAchievements.map((a) => (typeof a === 'string' ? a : a?.id)));
+  const earned = achievementsList.filter((a) => unlockedIds.has(a.id));
+  const pending = achievementsList.filter((a) => !unlockedIds.has(a.id));
 
-  const hasAchievements = userAchievementsFullData.length > 0;
+  const renderItem = (id: string, category: string, icon: AchievementIcon, isEarned: boolean) => {
+    const Icon = ICONS[icon];
+    const text = c.items[id];
+    if (!text) return null;
+    return (
+      <li key={id} className={`achievements-item${isEarned ? ' achievements-item--earned' : ''}`}>
+        <span className="achievements-item__icon" aria-hidden="true">
+          {isEarned ? <Icon size={18} /> : <Lock size={16} />}
+        </span>
+        <span className="achievements-item__body">
+          <span className="achievements-item__title">{text.title}</span>
+          <span className="achievements-item__desc">{text.description}</span>
+          <span className="achievements-item__meta">
+            {c.categories[category as keyof typeof c.categories]}
+            {!isEarned && ` · ${c.locked}`}
+          </span>
+        </span>
+      </li>
+    );
+  };
 
   return (
-    <section className="p-6 flex flex-col h-[600px] cmd-card" data-onboarding="achievements">
+    <section className="p-6 flex flex-col h-[600px] cmd-card achievements-panel" data-onboarding="achievements">
       <h3 className="text-sm font-bold text-yellow-500/80 uppercase mb-4 tracking-widest">
-        Conquistas ({userAchievementsFullData.length})
+        {c.heading} ({earned.length}/{achievementsList.length})
       </h3>
-
-      <div className="space-y-4 overflow-y-auto flex-1 pr-1">
-        {hasAchievements ? (
-          userAchievementsFullData.map((achievement) => (
-            <div 
-              key={achievement!.id} 
-              className="flex items-center gap-3 p-3 rounded-lg bg-yellow-500/5 border border-yellow-500/10 hover:border-yellow-500/20 transition-all duration-300 group"
-            >
-              <div className="w-10 h-10 shrink-0 rounded-full bg-yellow-500/10 border border-yellow-500/30 flex items-center justify-center text-lg shadow-[0_0_15px_rgba(234,179,8,0.05)] group-hover:scale-110 transition-transform">
-                {achievement!.icon}
-              </div>
-              <div className="flex flex-col">
-                <span className="text-sm font-bold text-slate-200">
-                  {achievement!.title}
-                </span>
-                <span className="text-xs text-slate-400">
-                  {achievement!.description}
-                </span>
-              </div>
-            </div>
-          ))
-        ) : (
-          <div className="flex items-center gap-3 opacity-50 py-4">
-            <div className="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 font-medium">
-              ?
-            </div>
-            <span className="text-xs font-medium text-slate-400">
-              Nenhum triunfo registrado ainda. Complete missões para coletar!
-            </span>
-          </div>
-        )}
+      <div className="flex-1 overflow-y-auto pr-1">
+        {earned.length === 0 && <p className="achievements-empty">{c.empty}</p>}
+        <ul className="achievements-list">
+          {earned.map((a) => renderItem(a.id, a.category, a.icon, true))}
+          {pending.map((a) => renderItem(a.id, a.category, a.icon, false))}
+        </ul>
       </div>
     </section>
   );
