@@ -106,21 +106,6 @@
 
 :root[data-theme='medieval'] .project-banner {
   position: relative;
-  padding-top: 7px;
-}
-
-/* Haste dourada com pontas. */
-:root[data-theme='medieval'] .project-banner::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -5px;
-  right: -5px;
-  height: 6px;
-  border-radius: 3px;
-  background: linear-gradient(#f3d68a, #a77d2e 60%, #6e4e18);
-  box-shadow: 0 1px 2px #000;
-  z-index: 1;
 }
 
 :root[data-theme='medieval'] .project-banner-link {
@@ -191,14 +176,6 @@
 :root[data-theme='medieval'] .project-banner-monogram {
   font-size: 14px;
   color: #f0cf73;
-}
-
-:root[data-theme='medieval'] .project-banner-more {
-  padding-top: 7px;
-}
-
-:root[data-theme='medieval'] .project-banner-more::before {
-  display: none;
 }
 
 :root[data-theme='medieval'] .project-banner-more .project-banner-link {

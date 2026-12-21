@@ -140,14 +140,17 @@ const Navbars = () => {
         </a>
 
         {/* Barra de Progresso (Exibida apenas do desktop para cima) */}
-        <div className="hidden xl:flex items-center gap-4 flex-1">
-          <div className="cmd-bar w-full max-w-[110px] min-[1800px]:max-w-[200px] h-3">
+        <div className="hidden xl:flex items-center gap-4 flex-1 min-w-0 overflow-hidden">
+          <div className="cmd-bar w-full max-w-[110px] min-w-[24px] shrink min-[1800px]:max-w-[200px] h-3">
             <div
               className="cmd-bar-fill"
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
-          <span className="neon-text text-[10px] min-[1800px]:text-xs font-mono whitespace-nowrap">
+          <span
+            className="neon-text text-[10px] min-[1800px]:text-xs font-mono whitespace-nowrap truncate min-w-0"
+            title={`${userXp.toLocaleString()} / ${nextRank ? nextLevelXp.toLocaleString() : 'MAX'} XP`}
+          >
             {userXp.toLocaleString()} / {nextRank ? nextLevelXp.toLocaleString() : 'MAX'} XP
           </span>
         </div>
@@ -270,7 +273,7 @@ const Navbars = () => {
         </a>
       </div>
 
-      <div className="flex items-center justify-end gap-3 sm:gap-4 flex-1 xl:flex-initial">
+      <div className="flex items-center justify-end gap-3 max-[379px]:gap-0 sm:gap-4 flex-1 xl:flex-initial">
 
 
         <button
@@ -284,7 +287,7 @@ const Navbars = () => {
         <a
           href="/app" {...current('/app')}
           title={t.nav.app}
-          className="p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
+          className="max-[379px]:hidden p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
         >
           <Smartphone size={18} />
         </a>
@@ -292,7 +295,7 @@ const Navbars = () => {
         <a
           href="/meu-gemeo" {...current('/meu-gemeo')}
           title={t.gemeo.menu}
-          className="p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
+          className="max-[379px]:hidden p-2 text-slate-400 hover:text-tyto-violet-hover transition-colors"
         >
           <Activity size={18} />
         </a>
