@@ -164,6 +164,8 @@ export interface ProjectRoomContent {
   statusFailed: string;
   membersTitle: string;
   addMember: string;
+  addMemberCta: string;
+  searchMember: string;
   selectMember: string;
   roleLabel: string;
   removeMember: string;
@@ -350,6 +352,8 @@ const pt: ProjectRoomContent = {
   statusFailed: 'Não foi possível mudar o status.',
   membersTitle: 'Membros',
   addMember: 'Adicionar',
+  addMemberCta: 'Adicionar membro à equipe',
+  searchMember: 'Buscar pelo nome',
   selectMember: 'Escolha um membro',
   roleLabel: 'Papel',
   removeMember: 'Remover',
@@ -546,6 +550,8 @@ const en: ProjectRoomContent = {
   statusFailed: 'Could not change the status.',
   membersTitle: 'Members',
   addMember: 'Add',
+  addMemberCta: 'Add a team member',
+  searchMember: 'Search by name',
   selectMember: 'Choose a member',
   roleLabel: 'Role',
   removeMember: 'Remove',
@@ -742,6 +748,8 @@ const es: ProjectRoomContent = {
   statusFailed: 'No se pudo cambiar el estado.',
   membersTitle: 'Miembros',
   addMember: 'Agregar',
+  addMemberCta: 'Agregar un miembro al equipo',
+  searchMember: 'Buscar por nombre',
   selectMember: 'Elige un miembro',
   roleLabel: 'Papel',
   removeMember: 'Quitar',

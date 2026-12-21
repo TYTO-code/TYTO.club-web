@@ -198,7 +198,13 @@ export default function ProjectRoom() {
               <RetratoOverview retrato={retrato} c={c} locale={locale} onOpenAtena={() => selectTab('atena')} />
             )}
             {retrato && activeTab === 'deliveries' && <RetratoDeliveries retrato={retrato} names={names} c={c} locale={locale} />}
-            {retrato && activeTab === 'people' && <RetratoPeople retrato={retrato} names={names} c={c} locale={locale} />}
+            {retrato && activeTab === 'people' && <RetratoPeople
+                retrato={retrato}
+                names={names}
+                c={c}
+                locale={locale}
+                onAddMember={project?.members?.[uid] === 'leader' ? () => selectTab('manage') : undefined}
+              />}
             {retrato && activeTab === 'outlook' && <RetratoOutlook retrato={retrato} c={c} locale={locale} />}
             {retrato && activeTab === 'atena' && <RetratoAtena retrato={retrato} c={c} />}
           </>

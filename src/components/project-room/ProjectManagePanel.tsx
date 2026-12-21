@@ -49,6 +49,7 @@ export default function ProjectManagePanel({ project, uid, isAdmin, users, names
   const { showAlert, showConfirm } = useAlertModal();
   const [live, setLive] = useState<Record<string, unknown> | null>(null);
   const [newMember, setNewMember] = useState('');
+  const [memberSearch, setMemberSearch] = useState('');
   const [newRole, setNewRole] = useState<'partner' | 'contributor'>('contributor');
   const [busy, setBusy] = useState<string | null>(null);
   const [metrics, setMetrics] = useState<MetricsForm | null>(null);
@@ -87,7 +88,8 @@ export default function ProjectManagePanel({ project, uid, isAdmin, users, names
     [data]
   );
 
-  const assignable = users.filter((u) => !members[u.uid]);
+  const needle = memberSearch.trim().toLowerCase();
+  const assignable = users.filter((u) => !members[u.uid] && (needle === '' || String(u.name ?? '').toLowerCase().includes(needle)));
   const ref = doc(db, 'project_stats', project.id);
 
   const changeStatus = async (status: string) => {
@@ -119,6 +121,7 @@ export default function ProjectManagePanel({ project, uid, isAdmin, users, names
       // documento ainda (a regra de criação exige o líder no próprio write).
       await setDoc(ref, { title: data.title, members: { [uid]: 'leader', [newMember]: newRole } }, { merge: true });
       setNewMember('');
+      setMemberSearch('');
       showAlert(c.memberAdded, { type: 'success' });
       await onChanged();
     } catch (error) {
@@ -198,6 +201,14 @@ export default function ProjectManagePanel({ project, uid, isAdmin, users, names
         </ul>
         {isLeader ? (
           <form className="project-manage__row" onSubmit={addMember}>
+            <input
+              type="search"
+              className="project-manage__input"
+              value={memberSearch}
+              onChange={(e) => setMemberSearch(e.target.value)}
+              placeholder={c.searchMember}
+              aria-label={c.searchMember}
+            />
             <select className="project-manage__input" value={newMember} onChange={(e) => setNewMember(e.target.value)}>
               <option value="">{c.selectMember}</option>
               {assignable.map((u) => (
