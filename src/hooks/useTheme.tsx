@@ -2,6 +2,8 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { DEFAULT_THEME_ID, THEMES, getTheme, type ThemeDefinition, type ThemeId } from '../config/themes';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from '../services/firebase';
 import { parseMedievalNavStyle, type MedievalNavStyle } from '../utils/medievalNav';
 
 const STORAGE_KEY = 'tyto:theme';
@@ -19,24 +21,35 @@ interface ThemeContextProps {
 
 const ThemeContext = createContext<ThemeContextProps | undefined>(undefined);
 
-function readStoredThemeId(): ThemeId {
-  if (typeof window === 'undefined') return DEFAULT_THEME_ID;
+/** Chave por conta: o tema é de quem o escolheu, não do navegador. Sem login = tema padrão, sem gravar. */
+function userKey(base: string, uid: string): string {
+  return `${base}:${uid}`;
+}
 
+function readStored(key: string): string | null {
   try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    return THEMES.some((theme) => theme.id === stored) ? (stored as ThemeId) : DEFAULT_THEME_ID;
+    return window.localStorage.getItem(key);
   } catch {
-    return DEFAULT_THEME_ID;
+    return null;
   }
 }
 
-function readStoredMedievalNav(): MedievalNavStyle {
-  if (typeof window === 'undefined') return parseMedievalNavStyle(null);
+function writeStored(key: string, value: string): void {
   try {
-    return parseMedievalNavStyle(window.localStorage.getItem(MEDIEVAL_NAV_KEY));
+    window.localStorage.setItem(key, value);
   } catch {
-    return parseMedievalNavStyle(null);
+    // localStorage indisponível (modo privado): vale nesta sessão, só não persiste.
   }
+}
+
+function readThemeId(uid: string | null): ThemeId {
+  if (!uid) return DEFAULT_THEME_ID;
+  const stored = readStored(userKey(STORAGE_KEY, uid));
+  return THEMES.some((theme) => theme.id === stored) ? (stored as ThemeId) : DEFAULT_THEME_ID;
+}
+
+function readMedievalNav(uid: string | null): MedievalNavStyle {
+  return parseMedievalNavStyle(uid ? readStored(userKey(MEDIEVAL_NAV_KEY, uid)) : null);
 }
 
 /** Escreve os tokens do tema como custom properties no <html>, pra todo o CSS/Tailwind enxergar. */
@@ -71,37 +84,47 @@ function applyThemeToDocument(theme: ThemeDefinition): void {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [themeId, setThemeIdState] = useState<ThemeId>(() => readStoredThemeId());
+  const [uid, setUid] = useState<string | null>(null);
+  const [themeId, setThemeIdState] = useState<ThemeId>(DEFAULT_THEME_ID);
+  const [medievalNav, setMedievalNavState] = useState<MedievalNavStyle>(() => parseMedievalNavStyle(null));
+
+  // Ao trocar de conta (ou sair), carrega o tema daquela conta; sem login volta ao padrão.
+  useEffect(() => {
+    return onAuthStateChanged(auth, (user) => {
+      const nextUid = user?.uid ?? null;
+      setUid(nextUid);
+      setThemeIdState(readThemeId(nextUid));
+      setMedievalNavState(readMedievalNav(nextUid));
+    });
+  }, []);
 
   useEffect(() => {
     applyThemeToDocument(getTheme(themeId));
-
-    try {
-      window.localStorage.setItem(STORAGE_KEY, themeId);
-    } catch {
-      // localStorage indisponível (modo privado, por exemplo) — troca de tema
-      // continua funcionando nesta sessão, só não persiste entre recargas.
-    }
   }, [themeId]);
-
-  const [medievalNav, setMedievalNav] = useState<MedievalNavStyle>(() => readStoredMedievalNav());
 
   useEffect(() => {
     document.documentElement.dataset.medievalNav = medievalNav;
-    try {
-      window.localStorage.setItem(MEDIEVAL_NAV_KEY, medievalNav);
-    } catch {
-      // Mesmo caso do tema: vale nesta sessão, só não persiste.
-    }
   }, [medievalNav]);
 
-  const setThemeId = useCallback((id: ThemeId) => {
-    setThemeIdState(id);
-  }, []);
+  const setThemeId = useCallback(
+    (id: ThemeId) => {
+      setThemeIdState(id);
+      if (uid) writeStored(userKey(STORAGE_KEY, uid), id);
+    },
+    [uid]
+  );
+
+  const setMedievalNav = useCallback(
+    (style: MedievalNavStyle) => {
+      setMedievalNavState(style);
+      if (uid) writeStored(userKey(MEDIEVAL_NAV_KEY, uid), style);
+    },
+    [uid]
+  );
 
   const value = useMemo<ThemeContextProps>(
     () => ({ themeId, theme: getTheme(themeId), themes: THEMES, setThemeId, medievalNav, setMedievalNav }),
-    [themeId, setThemeId, medievalNav]
+    [themeId, setThemeId, medievalNav, setMedievalNav]
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
