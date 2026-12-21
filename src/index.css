@@ -600,14 +600,11 @@
 :root[data-theme='medieval'] .members-filter-bar.cmd-card::before {
   content: '';
   position: absolute;
-  left: 1.1rem;
-  top: -0.55rem;
-  width: 4.4rem;
-  height: 7.4rem;
-  background:
-    url('/themes/medieval/brasao-coruja.png') center 34% / 80% no-repeat,
-    linear-gradient(180deg, #4a2491, #2a1259);
-  clip-path: polygon(0 0, 100% 0, 100% 84%, 50% 100%, 0 84%);
+  left: 1rem;
+  top: -0.75rem;
+  width: 4.9rem;
+  aspect-ratio: 250 / 332;
+  background: url('/themes/medieval/estandarte-coruja.png') center / 100% 100% no-repeat;
   filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.7));
 }
 :root[data-theme='medieval'] .members-filter-bar label {

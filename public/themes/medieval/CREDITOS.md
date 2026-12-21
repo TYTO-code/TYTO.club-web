@@ -22,3 +22,7 @@ confirmar antes de ligá-lo a algo, porque o repositório pode ficar público.
 `rolo-dourado.png` — rolo de pergaminho vertical (folha bege lisa com rolos dourados nas pontas, sem as borlas), fundo
 branco recortado do JPG enviado pelo Dayvid. Sem marca d'água visível, mas **origem e licença ainda a confirmar**;
 é usado como fundo da lista de membros do "Enviar Dracmas" (`src/index.css`, `.member-scroll-wrap`, só no Tema Medieval).
+
+`estandarte-coruja.png` — estandarte roxo com a coruja dourada, recortado de uma arte de barra enviada pelo Dayvid (PNG com
+fundo transparente). Usado na barra de filtros da página de Membros (`.members-filter-bar`, só no Tema Medieval).
+**Origem e licença ainda a confirmar**; a coruja é o logo da TYTO.
