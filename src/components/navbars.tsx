@@ -140,14 +140,17 @@ const Navbars = () => {
         </a>
 
         {/* Barra de Progresso (Exibida apenas do desktop para cima) */}
-        <div className="hidden xl:flex items-center gap-4 flex-1">
-          <div className="cmd-bar w-full max-w-[110px] min-[1800px]:max-w-[200px] h-3">
+        <div className="hidden xl:flex items-center gap-4 flex-1 min-w-0 overflow-hidden">
+          <div className="cmd-bar w-full max-w-[110px] min-w-[24px] shrink min-[1800px]:max-w-[200px] h-3">
             <div
               className="cmd-bar-fill"
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
-          <span className="neon-text text-[10px] min-[1800px]:text-xs font-mono whitespace-nowrap">
+          <span
+            className="neon-text text-[10px] min-[1800px]:text-xs font-mono whitespace-nowrap truncate min-w-0"
+            title={`${userXp.toLocaleString()} / ${nextRank ? nextLevelXp.toLocaleString() : 'MAX'} XP`}
+          >
             {userXp.toLocaleString()} / {nextRank ? nextLevelXp.toLocaleString() : 'MAX'} XP
           </span>
         </div>
