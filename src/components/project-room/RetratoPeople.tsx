@@ -1,4 +1,4 @@
-import { Users } from 'lucide-react';
+import { UserPlus, Users } from 'lucide-react';
 import MemberAvatar from '../avatar/MemberAvatar';
 import type { ProjectRoomContent } from '../../content/projectRoom';
 import type { Locale } from '../../hooks/useTranslation';
@@ -10,10 +10,12 @@ interface Props {
   names: ReadonlyMap<string, string>;
   c: ProjectRoomContent;
   locale: Locale;
+  /** Só o líder recebe: leva à aba Gestão, onde a equipe é editada. */
+  onAddMember?: () => void;
 }
 
 /** Pessoas: equipe com papel; carga por pessoa só quando a API manda (líder, admin, Conselho). */
-export default function RetratoPeople({ retrato, names, c, locale }: Props) {
+export default function RetratoPeople({ retrato, names, c, locale, onAddMember }: Props) {
   const { pessoas } = retrato;
   const dateFmt = new Intl.DateTimeFormat(locale === 'pt' ? 'pt-BR' : locale, { dateStyle: 'short' });
 
@@ -32,6 +34,11 @@ export default function RetratoPeople({ retrato, names, c, locale }: Props) {
             </li>
           ))}
         </ul>
+        {onAddMember && (
+          <button type="button" className="retrato-people__add" onClick={onAddMember}>
+            <UserPlus size={14} /> {c.addMemberCta}
+          </button>
+        )}
       </section>
 
       <section className="retrato-people__card">

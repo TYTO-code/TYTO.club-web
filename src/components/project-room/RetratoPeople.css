@@ -56,3 +56,22 @@
 .retrato-people__warn {
   @apply not-italic text-amber-300;
 }
+
+.retrato-people__add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgb(139 92 246 / 0.4);
+  background: rgb(139 92 246 / 0.12);
+  color: rgb(221 214 254);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.retrato-people__add:hover {
+  background: rgb(139 92 246 / 0.22);
+}
