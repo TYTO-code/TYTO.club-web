@@ -34,6 +34,8 @@ Required env vars live in `.env` (see `.env.example`): `VITE_FIREBASE_API_KEY`, 
 
 Passo a passo completo (ordem, variáveis, conferências, reversão): `docs/DEPLOY.md`.
 
+**Publicar sem GitHub Actions** (quando o `deploy-site` não roda): `scripts/deploy/publicar-site.sh` faz testes, build, envio (FTPS ou URL de upload da Hostinger) e confere o site no ar; instruções no topo do script.
+
 ## Architecture
 
 ### Two separate data-access paths — don't confuse them
