@@ -682,22 +682,14 @@
   transform: rotate(-0.7deg);
   transition: transform 0.2s ease;
 }
+/* Cartão de missão do mural de recompensas, no mesmo papel rasgado do mural do Gerente. */
+:root[data-theme='medieval'] .mission-card.cmd-metal.cmd-metal.gerente-paper {
+  border: 0;
+  box-shadow: none;
+}
 :root[data-theme='medieval'] .gerente-paper-wrap:nth-child(2n) { transform: rotate(0.8deg); }
 :root[data-theme='medieval'] .gerente-paper-wrap:nth-child(3n) { transform: rotate(-0.3deg); }
 :root[data-theme='medieval'] .gerente-paper-wrap:nth-child(5n) { transform: rotate(1.1deg); }
-:root[data-theme='medieval'] .gerente-paper-wrap::before {
-  content: '';
-  position: absolute;
-  top: 0.55rem;
-  left: 50%;
-  z-index: 2;
-  width: 0.95rem;
-  height: 0.95rem;
-  margin-left: -0.475rem;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff9a8a 0 12%, #c0392b 38%, #6e140d 100%);
-  box-shadow: 1px 3px 3px rgb(0 0 0 / 0.6);
-}
 :root[data-theme='medieval'] .gerente-paper.gerente-paper {
   border: 0;
   border-image: none;

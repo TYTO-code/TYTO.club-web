@@ -4,6 +4,7 @@ import { CheckCircle2, XCircle, Loader2, Landmark, ScrollText } from 'lucide-rea
 import { useCountryLoans } from '../../hooks/useNationalLoans';
 import { approveLoan, vetoLoan } from '../../services/nationalLoanService';
 import { useAlertModal } from '../AlertModalProvider';
+import PapelPendulo from '../PapelPendulo';
 
 interface LoanApprovalQueueProps {
   countryCode?: string;
@@ -87,7 +88,8 @@ export default function LoanApprovalQueue({ countryCode, representativeUid, onAu
       ) : (
         <div className="space-y-3">
           {loans.map((loan) => (
-            <div key={loan.id} className="p-4 cmd-card papel-sem-moldura">
+            <PapelPendulo key={loan.id}>
+              <div className="p-4 cmd-card papel-sem-moldura">
               <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
                 <div>
                   <p className="text-sm font-bold text-white">{loan.projectName}</p>
@@ -157,7 +159,8 @@ export default function LoanApprovalQueue({ countryCode, representativeUid, onAu
                   </button>
                 </div>
               )}
-            </div>
+              </div>
+            </PapelPendulo>
           ))}
         </div>
       )}

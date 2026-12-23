@@ -7,6 +7,7 @@ import { useAlertModal } from '../AlertModalProvider';
 import { useCompanyTierRatification } from '../../hooks/useCompanyTierRatification';
 import type { DominatiumCase, DominatiumCaseKind, DominatiumCaseVote } from '../../types/dominatiumCase';
 import type { Dispute } from '../../types/dispute';
+import PapelPendulo from '../PapelPendulo';
 
 interface DominatiumCasesPanelProps {
   currentUid?: string;
@@ -201,7 +202,8 @@ export default function DominatiumCasesPanel({ currentUid, currentName, countryC
       ) : (
         <div className="flex flex-col gap-3">
           {myBallots.map((c) => (
-            <div key={c.id} className="p-4 cmd-card papel-sem-moldura">
+            <PapelPendulo key={c.id}>
+              <div className="p-4 cmd-card papel-sem-moldura">
               <p className="text-[10px] uppercase tracking-widest text-slate-500">{c.kind === 'constitutional_amendment' ? 'Emenda constitucional' : 'Caso'}</p>
               <p className="text-sm font-bold text-slate-200">{c.title}</p>
               <p className="text-xs text-slate-500 italic mt-1 mb-3">{c.description}</p>
@@ -220,7 +222,8 @@ export default function DominatiumCasesPanel({ currentUid, currentName, countryC
                   </button>
                 ))}
               </div>
-            </div>
+              </div>
+            </PapelPendulo>
           ))}
         </div>
       )}

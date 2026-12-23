@@ -1,6 +1,10 @@
 /* Cartão de aviso em papel, sem a moldura de madeira do Tema Medieval.
    Só muda o tema Medieval; nos outros temas o cartão segue o estilo Command. */
+/* Papel preso por pino (PapelPendulo): posição do pino e eixo do balanço (o centro do pino). */
 :root {
+  --papel-pino-tamanho: 0.95rem;
+  --papel-pino-topo: 0.55rem;
+  --papel-pino-eixo: calc(var(--papel-pino-topo) + var(--papel-pino-tamanho) / 2);
   --papel-sombra: 0 3px 10px rgb(0 0 0 / 0.4), inset 0 0 22px rgb(90 45 10 / 0.25);
 }
 
