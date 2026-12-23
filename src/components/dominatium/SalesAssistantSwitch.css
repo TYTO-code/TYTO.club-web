@@ -1,0 +1,36 @@
+/* Botão do Rex para o assistente de vendas. Cores e fontes vêm dos tokens do tema (famílias do Tailwind). */
+.sales-assistant {
+  @apply flex flex-col gap-3 bg-white/[0.03] border border-cyan-500/10 p-5;
+}
+
+.sales-assistant__title {
+  @apply text-sm font-bold text-white flex items-center gap-2;
+}
+
+.sales-assistant__hint {
+  @apply text-xs text-slate-500 leading-relaxed;
+}
+
+.sales-assistant__row {
+  @apply flex flex-wrap items-center gap-3;
+}
+
+.sales-assistant__badge {
+  @apply rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-widest;
+}
+
+.sales-assistant__badge--on {
+  @apply border-emerald-500/40 text-emerald-300;
+}
+
+.sales-assistant__badge--off {
+  @apply border-white/10 text-slate-400;
+}
+
+.sales-assistant__btn {
+  @apply inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs font-bold uppercase tracking-widest text-slate-200 transition-colors hover:border-cyan-400/50 hover:text-white disabled:opacity-40 disabled:hover:border-white/10;
+}
+
+.sales-assistant__warn {
+  @apply text-xs text-amber-300 leading-relaxed;
+}

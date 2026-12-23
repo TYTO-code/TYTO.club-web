@@ -14,6 +14,7 @@ import GlobalMintFeed from '../components/dominatium/GlobalMintFeed';
 import InstitutionalAlerts from '../components/dominatium/InstitutionalAlerts';
 import DominatiumCasesPanel from '../components/dominatium/DominatiumCasesPanel';
 import DiscordInvitePanel from '../components/dominatium/DiscordInvitePanel';
+import SalesAssistantSwitch from '../components/dominatium/SalesAssistantSwitch';
 import LedgerEntryDetailModal from '../components/modals/LedgerEntryDetailModal';
 import EconomicDisputeModal from '../components/modals/EconomicDisputeModal';
 import { useMyDominatiumWeight } from '../hooks/useCountryDominatiumWeights';
@@ -166,7 +167,12 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
                 id: 'comunidade',
                 label: 'Comunidade',
                 icon: MessageCircle,
-                content: <DiscordInvitePanel currentUid={uid} />,
+                content: (
+                  <>
+                    <DiscordInvitePanel currentUid={uid} />
+                    <SalesAssistantSwitch />
+                  </>
+                ),
               },
             ]}
           />
