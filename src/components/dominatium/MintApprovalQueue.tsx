@@ -6,6 +6,7 @@ import { approveNationalMintRequest, vetoNationalMintRequest } from '../../servi
 import { useAlertModal } from '../AlertModalProvider';
 import { MAX_MISSION_REWARD_XP } from '../../constants/economy';
 import type { NationalPot } from '../../types/nationalPot';
+import PapelPendulo from '../PapelPendulo';
 
 interface MintApprovalQueueProps {
   countryCode?: string;
@@ -87,7 +88,8 @@ export default function MintApprovalQueue({ countryCode, representativeUid, pot,
             const hasBalance = pot ? pot.balance >= request.rewardDracmas : false;
 
             return (
-              <div key={request.id} className="p-4 cmd-card papel-sem-moldura">
+              <PapelPendulo key={request.id}>
+                <div className="p-4 cmd-card papel-sem-moldura">
                 <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
                   <div>
                     <div className="flex items-center gap-2 mb-0.5">
@@ -186,7 +188,8 @@ export default function MintApprovalQueue({ countryCode, representativeUid, pot,
                     </button>
                   </div>
                 )}
-              </div>
+                </div>
+              </PapelPendulo>
             );
           })}
         </div>
