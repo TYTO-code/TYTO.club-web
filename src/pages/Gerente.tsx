@@ -13,7 +13,7 @@ import BulkConnect from '../components/gerente/BulkConnect';
 import ClickUpAccounts from '../components/gerente/ClickUpAccounts';
 import ClickUpTasks from '../components/gerente/ClickUpTasks';
 import TrackAllToggle from '../components/gerente/TrackAllToggle';
-import PapelPendulo, { PapelPenduloAtivar } from '../components/PapelPendulo';
+import PapelPendulo from '../components/PapelPendulo';
 
 /*
  * Painel do gerente dos projetos. A API (`GET /api/gerente/painel`) já manda só o que o cargo de
@@ -427,7 +427,6 @@ export default function Gerente() {
             <Empty text={g.noProjects} />
           ) : (
             <>
-            <PapelPenduloAtivar />
             <div className="gerente-mural grid gap-4 md:grid-cols-2">
               {view.projetos.map((p) => <ProjectCardView key={p.projectId} card={p} g={g} onChanged={reload} />)}
             </div>

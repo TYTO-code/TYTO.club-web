@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANGULO_MAXIMO, anguloAlvo, emRepouso, passoPendulo, type EstadoPendulo } from './papelPendulo';
+import { ANGULO_MAXIMO, anguloAlvo, emRepouso, impulsoDoPonteiro, passoPendulo, somarImpulso, type EstadoPendulo } from './papelPendulo';
 
 describe('anguloAlvo', () => {
   it('inclina o papel para o lado oposto ao do aparelho', () => {
@@ -43,5 +43,23 @@ describe('passoPendulo', () => {
   it('um passo enorme (aba voltando do fundo) não dá salto', () => {
     const parado = { angulo: 0, velocidade: 0 };
     expect(passoPendulo(parado, 20, 30)).toEqual(passoPendulo(parado, 20, 0.05));
+  });
+});
+
+describe('impulsoDoPonteiro', () => {
+  it('empurra o papel para o lado que o ponteiro vai (anti-horário se for para a direita)', () => {
+    expect(impulsoDoPonteiro(20, 0.8)).toBeLessThan(0);
+    expect(impulsoDoPonteiro(-20, 0.8)).toBeGreaterThan(0);
+  });
+  it('perto do pino a alavanca é menor, e o empurrão é limitado', () => {
+    expect(Math.abs(impulsoDoPonteiro(20, 0.1))).toBeLessThan(Math.abs(impulsoDoPonteiro(20, 1)));
+    expect(impulsoDoPonteiro(500, 1)).toBe(impulsoDoPonteiro(40, 1));
+  });
+  it('a velocidade acumulada tem teto e o papel assenta depois', () => {
+    let estado: EstadoPendulo = { angulo: 0, velocidade: 0 };
+    for (let i = 0; i < 20; i++) estado = somarImpulso(estado, -60);
+    expect(estado.velocidade).toBe(-120);
+    for (let t = 0; t < 360; t++) estado = passoPendulo(estado, 0, 1 / 60);
+    expect(emRepouso(estado, 0)).toBe(true);
   });
 });
