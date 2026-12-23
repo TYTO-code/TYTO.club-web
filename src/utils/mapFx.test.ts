@@ -17,6 +17,7 @@ import {
   connectionFromDoc,
   describeEffect,
   projectLinkEffects,
+  lastCommitByPolis,
   parsePolisLinks,
   MAX_PROJECT_LINKS,
   effectStyle,
@@ -221,7 +222,7 @@ describe('commits e pull requests (map_code_events)', () => {
 
   it('lê commit e PR só com a Pólis; posição vem da lista de Pólis', () => {
     expect(codeEventFromDoc('a', { kind: 'commit', polisId: 'natal', sizeTier: 3, startedAt: 10 }, resolve)).toEqual({
-      kind: 'commit', id: 'a', at: P, startedAt: 10, label: 'Natal', sizeTier: 3,
+      kind: 'commit', id: 'a', at: P, startedAt: 10, label: 'Natal', polisId: 'natal', sizeTier: 3,
     });
     expect(codeEventFromDoc('b', { kind: 'pull_request', polisId: 'natal', action: 'merged', startedAt: 10 }, resolve)).toEqual({
       kind: 'pullRequest', id: 'b', at: P, startedAt: 10, label: 'Natal', action: 'merged',
@@ -344,5 +345,16 @@ describe('ligações por projeto em comum', () => {
     const lines = projectLinkEffects(many, where, 0);
     expect(lines).toHaveLength(MAX_PROJECT_LINKS);
     expect(lines[0]!.projects).toBe(29);
+  });
+
+  it('a linha fica quieta e só a luz de um commit recente a percorre, uma vez', () => {
+    const link = [{ a: 'P1', b: 'P2', projects: 1, members: 2 }];
+    const [idle] = projectLinkEffects(link, where, 0);
+    expect(effectStyle(idle!, 50_000).lightT).toBeNull();
+    const commits = lastCommitByPolis([{ kind: 'commit', id: 'c', at: P, startedAt: 100_000, polisId: 'P2' }]);
+    const [lit] = projectLinkEffects(link, where, 0, commits);
+    expect(lit!.pulseAt).toBe(100_000);
+    expect(effectStyle(lit!, 100_000 + CONNECTION_SWEEP_MS / 2).lightT).toBeCloseTo(0.5);
+    expect(effectStyle(lit!, 100_000 + CONNECTION_SWEEP_MS + 1).lightT).toBeNull();
   });
 });
