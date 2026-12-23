@@ -5,7 +5,8 @@ import { useCountryOptions } from '../../hooks/useCountryOptions';
 import { useMapClients } from '../../hooks/useMapClients';
 import { useProjectMapColors } from '../../hooks/useProjectMapColors';
 import { addMapClient, removeMapClient, setProjectMapColor } from '../../services/mapClientService';
-import { resolveTeamColor, TEAM_PALETTE } from '../../utils/mapTeams';
+import { resolveTeamColor } from '../../utils/mapTeams';
+import { MAP_COLOR_GROUPS } from '../../utils/mapColors';
 import type { City } from '../../utils/cities';
 
 interface ProjectMapClientsProps {
@@ -84,25 +85,33 @@ export default function ProjectMapClients({ projectId, projectTitle, uid }: Proj
 
       <div className="mb-4">
         <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Cor da equipe no mapa</p>
-        <div className="flex flex-wrap gap-2">
-          {TEAM_PALETTE.map((color) => {
-            const takenByAnother = takenByOthers.has(color) && color !== myColor;
-            const selected = color === myColor;
-            return (
-              <button
-                key={color}
-                type="button"
-                disabled={takenByAnother || savingColor}
-                onClick={() => pickColor(color)}
-                title={takenByAnother ? 'Já em uso por outro projeto' : color}
-                aria-label={`${selected ? 'Cor atual' : 'Escolher cor'} ${color}${takenByAnother ? ' (indisponível, já em uso)' : ''}`}
-                className="relative h-7 w-7 rounded-full border-2 transition-all disabled:cursor-not-allowed disabled:opacity-30"
-                style={{ backgroundColor: color, borderColor: selected ? '#fff' : 'transparent' }}
-              >
-                {selected && <Check className="absolute inset-0 m-auto w-4 h-4 text-black/70" aria-hidden="true" />}
-              </button>
-            );
-          })}
+        <div className="space-y-2">
+          {MAP_COLOR_GROUPS.map((group) => (
+            <div key={group.id} role="group" aria-label={`Cores ${group.label.toLowerCase()}`}>
+              <p className="mb-1 text-[9px] font-bold uppercase tracking-widest text-slate-500">{group.label}</p>
+              <div className="grid grid-cols-[repeat(11,1.5rem)] gap-1.5">
+                {group.colors.map((color) => {
+                  const takenByAnother = takenByOthers.has(color) && color !== myColor;
+                  const selected = color === myColor;
+                  return (
+                    <button
+                      key={color}
+                      type="button"
+                      disabled={takenByAnother || savingColor}
+                      onClick={() => pickColor(color)}
+                      title={takenByAnother ? 'Já em uso por outro projeto' : color}
+                      aria-label={`${selected ? 'Cor atual' : 'Escolher cor'} ${color}${takenByAnother ? ' (indisponível, já em uso)' : ''}`}
+                      aria-pressed={selected}
+                      className="relative h-6 w-6 rounded-full border-2 transition-all disabled:cursor-not-allowed disabled:opacity-30"
+                      style={{ backgroundColor: color, borderColor: selected ? '#fff' : 'transparent' }}
+                    >
+                      {selected && <Check className="absolute inset-0 m-auto w-3.5 h-3.5 text-black/70" aria-hidden="true" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
         {colorError && <p role="alert" className="mt-2 text-xs text-rose-300">{colorError}</p>}
       </div>
