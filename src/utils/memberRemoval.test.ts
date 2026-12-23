@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { needsPurge, readEnvelope, summarizePlan, type PurgeablePlan } from './memberRemoval';
+import { needsPurge, readEnvelope, summarizePlan, type PurgeablePlan, removalTargets, decidingCountry } from './memberRemoval';
 
 const plan: PurgeablePlan = {
   targetUid: 'u1',
@@ -46,5 +46,24 @@ describe('readEnvelope', () => {
     expect(readEnvelope(200, true, { success: true, data: 1 })).toBe(1);
     expect(() => readEnvelope(409, false, { success: false, message: 'Remoção bloqueada' })).toThrow('Remoção bloqueada');
     expect(() => readEnvelope(500, false, null)).toThrow('HTTP 500');
+  });
+});
+
+describe('removalTargets', () => {
+  const docs = [
+    { uid: 'br', countryCode: 'BR' },
+    { uid: 'in', countryCode: 'IN' },
+    { uid: 'loja', countryCode: 'IN', accountType: 'merchant' },
+    { uid: 'ao-conselheiro', countryCode: 'AO', conselheiro: true },
+    { uid: 'ao', countryCode: 'AO' },
+  ];
+
+  it('inclui Colônia sem Conselho e deixa de fora a que já decide por si', () => {
+    expect(removalTargets(docs, 'BR').map((t) => t.uid)).toEqual(['br', 'in']);
+  });
+
+  it('a solicitação é do reino que decide', () => {
+    expect(decidingCountry({ countryCode: 'IN', deciderCountryCode: 'BR' })).toBe('BR');
+    expect(decidingCountry({ countryCode: 'BR' })).toBe('BR');
   });
 });

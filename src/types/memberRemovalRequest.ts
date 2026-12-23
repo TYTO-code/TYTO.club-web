@@ -14,7 +14,10 @@ export interface MemberRemovalRequest {
   id: string;
   targetUid: string;
   targetName: string;
+  /** Reino do alvo (o Pote que recebe o saldo). */
   countryCode: string;
+  /** Só quando quem decide é a Metrópole: o alvo é de uma Colônia sem Conselho próprio. */
+  deciderCountryCode?: string;
   reason: string;
   requestedByUid: string;
   requestedByName: string;
