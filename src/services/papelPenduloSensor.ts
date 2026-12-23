@@ -3,11 +3,12 @@
  * Um só ouvinte e um só laço de animação para a página inteira: o ângulo vai para a variável CSS
  * `--papel-giro` no <html>, e cada papel só aplica `rotate`. O sensor liga enquanto houver ao menos um
  * papel montado e nunca roda com "reduzir movimento" ligado. Sem sensor (desktop), nada acontece.
- * No iOS o navegador pede permissão, e só um toque do membro pode pedi-la (`pedirPermissaoPapel`).
+ * Onde o navegador exige permissão (iOS), ela é pedida em silêncio no primeiro toque do membro na página,
+ * sem botão: só um gesto pode pedi-la, e o aparelho mostra o próprio aviso uma vez.
  */
 import { anguloAlvo, emRepouso, passoPendulo, type EstadoPendulo } from '../utils/papelPendulo';
 
-export type StatusPapel = 'inativo' | 'precisa-permissao' | 'ativo' | 'indisponivel';
+type StatusPapel = 'inativo' | 'ativo' | 'indisponivel';
 
 type OrientacaoComPermissao = typeof DeviceOrientationEvent & { requestPermission?: () => Promise<'granted' | 'denied'> };
 
@@ -16,28 +17,16 @@ const VARIAVEL = '--papel-giro';
 
 let usos = 0;
 let status: StatusPapel = 'inativo';
-const ouvintes = new Set<() => void>();
 let estado: EstadoPendulo = { angulo: 0, velocidade: 0 };
 let alvo = 0;
 let quadro = 0;
 let ultimo = 0;
 let escutando = false;
 let movimentoReduzido: MediaQueryList | null = null;
-let esperaPermissao = 0;
-const ESPERA_SENSOR_MS = 1500;
+let pedindoNoToque = false;
 
 function mudarStatus(novo: StatusPapel) {
-  if (novo === status) return;
   status = novo;
-  ouvintes.forEach((avisar) => avisar());
-}
-
-export const statusPapel = () => status;
-export function assinarStatusPapel(avisar: () => void) {
-  ouvintes.add(avisar);
-  return () => {
-    ouvintes.delete(avisar);
-  };
 }
 
 function escrever(angulo: number) {
@@ -84,7 +73,7 @@ function escutar() {
 }
 
 function parar() {
-  window.clearTimeout(esperaPermissao);
+  soltarToque();
   if (escutando) window.removeEventListener('deviceorientation', aoOrientar);
   escutando = false;
   if (quadro) cancelAnimationFrame(quadro);
@@ -106,12 +95,24 @@ function iniciar() {
     return;
   }
   escutar();
-  // iOS: o navegador só entrega eventos depois da permissão. Se nada chegar logo, oferece o botão.
+  // iOS: o navegador só entrega eventos depois da permissão, que só um gesto pode pedir.
   if (typeof (DeviceOrientationEvent as OrientacaoComPermissao).requestPermission === 'function') {
-    esperaPermissao = window.setTimeout(() => {
-      if (status === 'inativo') mudarStatus('precisa-permissao');
-    }, ESPERA_SENSOR_MS);
+    pedindoNoToque = true;
+    GESTOS.forEach((gesto) => window.addEventListener(gesto, aoTocar, { capture: true, passive: true }));
   }
+}
+
+const GESTOS = ['touchend', 'click'] as const;
+
+function soltarToque() {
+  if (!pedindoNoToque) return;
+  pedindoNoToque = false;
+  GESTOS.forEach((gesto) => window.removeEventListener(gesto, aoTocar, { capture: true }));
+}
+
+function aoTocar() {
+  soltarToque();
+  if (status !== 'ativo') void pedirPermissaoPapel();
 }
 
 function aoMudarMovimento() {
@@ -136,18 +137,12 @@ export function usarPapelPendulo(): () => void {
   };
 }
 
-/** iOS: chamar só dentro de um toque do membro. */
-export async function pedirPermissaoPapel(): Promise<void> {
+async function pedirPermissaoPapel(): Promise<void> {
   const pedir = (DeviceOrientationEvent as OrientacaoComPermissao).requestPermission;
   if (!pedir) return;
   try {
-    const resposta = await pedir.call(DeviceOrientationEvent);
-    if (resposta === 'granted') {
-      mudarStatus('inativo');
-      escutar();
-    } else {
-      mudarStatus('indisponivel');
-    }
+    // O ouvinte já está ligado (escutar): concedida, os eventos começam a chegar.
+    if ((await pedir.call(DeviceOrientationEvent)) !== 'granted') mudarStatus('indisponivel');
   } catch {
     mudarStatus('indisponivel');
   }

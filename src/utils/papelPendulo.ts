@@ -41,3 +41,21 @@ export function passoPendulo(estado: EstadoPendulo, alvo: number, dt: number): E
 export function emRepouso(estado: EstadoPendulo, alvo: number): boolean {
   return Math.abs(estado.angulo - alvo) < LIMITE_REPOUSO && Math.abs(estado.velocidade) < LIMITE_REPOUSO;
 }
+
+const IMPULSO_POR_PIXEL = 1.5;
+const DESLOCAMENTO_MAXIMO = 40;
+const VELOCIDADE_MAXIMA = 120;
+
+/**
+ * Empurrão (graus/s) que o ponteiro dá ao papel ao passar `dx` pixels na horizontal. `alturaRelativa` é onde
+ * o ponteiro está entre o pino (0) e a base do papel (1): quanto mais longe do pino, maior a alavanca.
+ * Empurrar para a direita embaixo do pino gira o papel no sentido anti-horário (ângulo negativo).
+ */
+export function impulsoDoPonteiro(dx: number, alturaRelativa: number): number {
+  const alavanca = limitar(alturaRelativa, 0.25, 1);
+  return -limitar(dx, -DESLOCAMENTO_MAXIMO, DESLOCAMENTO_MAXIMO) * IMPULSO_POR_PIXEL * alavanca;
+}
+
+export function somarImpulso(estado: EstadoPendulo, impulso: number): EstadoPendulo {
+  return { ...estado, velocidade: limitar(estado.velocidade + impulso, -VELOCIDADE_MAXIMA, VELOCIDADE_MAXIMA) };
+}

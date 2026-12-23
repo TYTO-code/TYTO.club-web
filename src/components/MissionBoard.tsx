@@ -26,7 +26,7 @@ import { useUserData } from "../hooks/useUserData";
 import { useMissionParticipants } from "../hooks/useMissionParticipants";
 import { auth, db } from "../services/firebase";
 import { useAlertModal } from "./AlertModalProvider";
-import PapelPendulo, { PapelPenduloAtivar } from "./PapelPendulo";
+import PapelPendulo from "./PapelPendulo";
 import {
   MISSION_CATEGORIES,
   resolveMissionCategory,
@@ -389,7 +389,6 @@ export default function MissionBoard({
         </div>
       ) : (
         <>
-        <PapelPenduloAtivar />
         <div className="gerente-mural grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredMissions.map(
             (mission) => {
