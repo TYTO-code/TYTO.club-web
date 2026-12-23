@@ -1,5 +1,5 @@
 import type { GlobeMarker } from '../components/map/PolisGlobe';
-import { PROJECT_LINK_COLOR, type ConnectionEffect } from './mapFx';
+import { PROJECT_LINK_COLOR, validLinkColor, type ConnectionEffect } from './mapFx';
 
 /** Resposta de `GET /api/public/mapa`: só pontos já arredondados pelo servidor. */
 export interface PublicPoint {
@@ -29,9 +29,9 @@ export function publicMarkers(points: PublicPoint[]): GlobeMarker[] {
 
 /**
  * Linhas do mapa público: pares de pontos (já arredondados pelo servidor) cujas cidades compartilham projetos.
- * Lê só `a` e `b` (lat/lng): contagem, nome ou qualquer outro campo é ignorado, mesmo que o servidor envie.
+ * Lê só `a`, `b` (lat/lng) e a cor `#rrggbb` do projeto: contagem, nome ou qualquer outro campo é ignorado, mesmo que o servidor envie.
  */
-export function parsePublicLinks(body: unknown): Array<{ a: PublicPoint; b: PublicPoint }> {
+export function parsePublicLinks(body: unknown): Array<{ a: PublicPoint; b: PublicPoint; color?: string }> {
   const raw = (body as { data?: { links?: unknown } } | null)?.data?.links;
   if (!Array.isArray(raw)) return [];
   const valid = (value: unknown): PublicPoint | null => {
@@ -43,20 +43,21 @@ export function parsePublicLinks(body: unknown): Array<{ a: PublicPoint; b: Publ
   return raw.flatMap((item) => {
     const a = valid((item as { a?: unknown } | null)?.a);
     const b = valid((item as { b?: unknown } | null)?.b);
-    return a && b ? [{ a, b }] : [];
+    const color = validLinkColor((item as { color?: unknown } | null)?.color);
+    return a && b ? [{ a, b, ...(color ? { color } : {}) }] : [];
   });
 }
 
 /** Linhas permanentes do globo público (mesmo estilo das ligações por projeto, mas sem peso por quantidade). */
-export function publicLinkEffects(links: Array<{ a: PublicPoint; b: PublicPoint }>, startedAt: number): ConnectionEffect[] {
-  return links.map(({ a, b }) => ({
+export function publicLinkEffects(links: Array<{ a: PublicPoint; b: PublicPoint; color?: string }>, startedAt: number): ConnectionEffect[] {
+  return links.map(({ a, b, color }) => ({
     kind: 'connection',
     id: `public_${a.lat},${a.lng}_${b.lat},${b.lng}`,
     from: a,
     to: b,
     startedAt,
     state: 'active',
-    color: PROJECT_LINK_COLOR,
+    color: color ?? PROJECT_LINK_COLOR,
     link: 'project',
     projects: 1,
   }));

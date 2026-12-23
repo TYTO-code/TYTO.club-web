@@ -357,4 +357,13 @@ describe('ligações por projeto em comum', () => {
     expect(effectStyle(lit!, 100_000 + CONNECTION_SWEEP_MS / 2).lightT).toBeCloseTo(0.5);
     expect(effectStyle(lit!, 100_000 + CONNECTION_SWEEP_MS + 1).lightT).toBeNull();
   });
+
+  it('a linha usa a cor do projeto; sem cor (ou torta) cai no ciano', () => {
+    expect(parsePolisLinks([{ a: 'P1', b: 'P2', projects: 1, members: 2, color: '#FB7185' }])[0]!.color).toBe('#fb7185');
+    expect(parsePolisLinks([{ a: 'P1', b: 'P2', projects: 1, members: 2, color: 'red' }])[0]).not.toHaveProperty('color');
+    const [colored] = projectLinkEffects([{ a: 'P1', b: 'P2', projects: 1, members: 2, color: '#fb7185' }], where, 0);
+    const [plain] = projectLinkEffects([{ a: 'P1', b: 'P2', projects: 1, members: 2 }], where, 0);
+    expect(colored!.color).toBe('#fb7185');
+    expect(plain!.color).toBe('#22d3ee');
+  });
 });
