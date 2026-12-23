@@ -87,7 +87,7 @@ export default function MintApprovalQueue({ countryCode, representativeUid, pot,
             const hasBalance = pot ? pot.balance >= request.rewardDracmas : false;
 
             return (
-              <div key={request.id} className="p-4 cmd-card">
+              <div key={request.id} className="p-4 cmd-card papel-sem-moldura">
                 <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
                   <div>
                     <div className="flex items-center gap-2 mb-0.5">

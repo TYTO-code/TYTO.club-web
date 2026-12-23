@@ -87,7 +87,7 @@ export default function LoanApprovalQueue({ countryCode, representativeUid, onAu
       ) : (
         <div className="space-y-3">
           {loans.map((loan) => (
-            <div key={loan.id} className="p-4 cmd-card">
+            <div key={loan.id} className="p-4 cmd-card papel-sem-moldura">
               <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
                 <div>
                   <p className="text-sm font-bold text-white">{loan.projectName}</p>
