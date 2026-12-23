@@ -409,7 +409,7 @@ export default function MissionBoard({
                 );
 
               return (
-                <PapelPendulo key={mission.id} className="gerente-paper-wrap">
+                <PapelPendulo key={mission.id} className="gerente-paper-wrap" animado={!completed}>
                 <div
                   data-tutorial="mission-card"
                   onClick={() =>

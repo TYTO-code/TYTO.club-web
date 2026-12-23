@@ -33,6 +33,8 @@ interface PapelPenduloProps {
   className?: string;
   /** Mostra o pino vermelho (o balanço é em torno dele). Padrão: sim. */
   pino?: boolean;
+  /** Falso deixa o papel parado (sem sensor, mouse nem camada própria), ex.: missão já concluída. Padrão: sim. */
+  animado?: boolean;
 }
 
 /**
@@ -41,7 +43,7 @@ interface PapelPenduloProps {
  * fica parado. O sensor e a física são únicos para a página (`papelPenduloSensor`). No desktop, o mouse
  * passando sobre o papel também o balança (`--papel-balanco`, um pêndulo por papel, que para ao assentar).
  */
-export default function PapelPendulo({ children, className = '', pino = true }: PapelPenduloProps) {
+export default function PapelPendulo({ children, className = '', pino = true, animado = true }: PapelPenduloProps) {
   const raiz = useRef<HTMLDivElement>(null);
   const balanco = useRef<{ estado: EstadoPendulo; quadro: number; ultimo: number; x: number | null }>({
     estado: { angulo: 0, velocidade: 0 },
@@ -50,8 +52,8 @@ export default function PapelPendulo({ children, className = '', pino = true }: 
     x: null,
   });
 
-  useEffect(() => usarPapelPendulo(), []);
-  useEffect(() => (raiz.current ? observar(raiz.current) : undefined), []);
+  useEffect(() => (animado ? usarPapelPendulo() : undefined), [animado]);
+  useEffect(() => (animado && raiz.current ? observar(raiz.current) : undefined), [animado]);
   useEffect(() => {
     const dados = balanco.current;
     return () => cancelAnimationFrame(dados.quadro);
@@ -75,7 +77,7 @@ export default function PapelPendulo({ children, className = '', pino = true }: 
   }
 
   function aoPassarMouse(evento: PointerEvent<HTMLDivElement>) {
-    if (evento.pointerType !== 'mouse') return;
+    if (!animado || evento.pointerType !== 'mouse') return;
     const dados = balanco.current;
     const anterior = dados.x;
     dados.x = evento.clientX;
