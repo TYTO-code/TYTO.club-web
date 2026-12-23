@@ -12,6 +12,7 @@ export interface MissionProposalsContent {
   weight: string;
   loose: string;
   review: string;
+  quickCreate: string;
   cancel: string;
   missionTitle: string;
   description: string;
@@ -35,7 +36,8 @@ export const MISSION_PROPOSALS_CONTENT: Record<Locale, MissionProposalsContent> 
     tasks: 'tasks',
     weight: 'peso',
     loose: 'Tasks sem par (ficam de fora)',
-    review: 'Revisar',
+    review: 'Ajustar antes',
+    quickCreate: 'Atena, criar missão',
     cancel: 'Cancelar',
     missionTitle: 'Título',
     description: 'Descrição',
@@ -57,7 +59,8 @@ export const MISSION_PROPOSALS_CONTENT: Record<Locale, MissionProposalsContent> 
     tasks: 'tasks',
     weight: 'weight',
     loose: 'Tasks without a match (left out)',
-    review: 'Review',
+    review: 'Adjust first',
+    quickCreate: 'Atena, create it',
     cancel: 'Cancel',
     missionTitle: 'Title',
     description: 'Description',
@@ -79,7 +82,8 @@ export const MISSION_PROPOSALS_CONTENT: Record<Locale, MissionProposalsContent> 
     tasks: 'tareas',
     weight: 'peso',
     loose: 'Tareas sin pareja (quedan fuera)',
-    review: 'Revisar',
+    review: 'Ajustar antes',
+    quickCreate: 'Atena, crear misión',
     cancel: 'Cancelar',
     missionTitle: 'Título',
     description: 'Descripción',
