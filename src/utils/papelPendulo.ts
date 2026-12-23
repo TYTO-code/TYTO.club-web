@@ -29,6 +29,20 @@ export function anguloAlvo(gamma: number | null, beta: number | null, rotacaoTel
   return limitar(-gamma * FATOR_INCLINACAO, -ANGULO_MAXIMO, ANGULO_MAXIMO) * peso;
 }
 
+/**
+ * Mesmo alvo, a partir do acelerômetro (`accelerationIncludingGravity`, padrão do Chrome: em repouso aponta
+ * para cima, então com a borda direita para baixo `x` é negativo). Serve onde o aparelho não entrega
+ * `deviceorientation` (sem giroscópio). Sem gravidade medível (queda livre, sensor mudo), fica reto.
+ */
+export function anguloAlvoPorAceleracao(x: number | null, y: number | null, z: number | null, rotacaoTela = 0): number {
+  if (x === null || y === null || z === null) return 0;
+  const g = Math.hypot(x, y, z);
+  if (!Number.isFinite(g) || g < 3) return 0;
+  const rolagem = (Math.asin(limitar(-x / g, -1, 1)) * 180) / Math.PI;
+  const inclinacao = (Math.atan2(y, z) * 180) / Math.PI; // em pé ≈ 90, deitado ≈ 0
+  return anguloAlvo(rolagem, inclinacao, rotacaoTela);
+}
+
 /** Um passo de `dt` segundos (limitado, para uma aba que volta do fundo não dar um salto). */
 export function passoPendulo(estado: EstadoPendulo, alvo: number, dt: number): EstadoPendulo {
   const passo = limitar(dt, 0, PASSO_MAXIMO);

@@ -6,7 +6,7 @@
  * Onde o navegador exige permissão (iOS), ela é pedida em silêncio no primeiro toque do membro na página,
  * sem botão: só um gesto pode pedi-la, e o aparelho mostra o próprio aviso uma vez.
  */
-import { anguloAlvo, emRepouso, passoPendulo, type EstadoPendulo } from '../utils/papelPendulo';
+import { anguloAlvo, anguloAlvoPorAceleracao, emRepouso, passoPendulo, type EstadoPendulo } from '../utils/papelPendulo';
 
 type StatusPapel = 'inativo' | 'ativo' | 'indisponivel';
 
@@ -24,6 +24,9 @@ let ultimo = 0;
 let escutando = false;
 let movimentoReduzido: MediaQueryList | null = null;
 let pedindoNoToque = false;
+/** Última vez que `deviceorientation` trouxe leitura; o acelerômetro só entra quando ele cala. */
+let ultimaOrientacao = -Infinity;
+const SILENCIO_ORIENTACAO_MS = 800;
 
 function mudarStatus(novo: StatusPapel) {
   status = novo;
@@ -56,13 +59,27 @@ function rotacaoDaTela(): number {
   return window.screen?.orientation?.angle ?? 0;
 }
 
+function ativar() {
+  if (status === 'ativo') return;
+  document.documentElement.setAttribute(ATRIBUTO, '');
+  mudarStatus('ativo');
+}
+
 function aoOrientar(evento: DeviceOrientationEvent) {
   if (evento.gamma === null) return; // navegador de mesa dispara um evento vazio
-  if (status !== 'ativo') {
-    document.documentElement.setAttribute(ATRIBUTO, '');
-    mudarStatus('ativo');
-  }
+  ultimaOrientacao = performance.now();
+  ativar();
   alvo = anguloAlvo(evento.gamma, evento.beta, rotacaoDaTela());
+  acordar();
+}
+
+/** Aparelhos sem giroscópio não entregam `deviceorientation`, mas têm acelerômetro. */
+function aoMover(evento: DeviceMotionEvent) {
+  const a = evento.accelerationIncludingGravity;
+  if (!a || a.x === null || a.y === null || a.z === null) return;
+  if (performance.now() - ultimaOrientacao < SILENCIO_ORIENTACAO_MS) return;
+  ativar();
+  alvo = anguloAlvoPorAceleracao(a.x, a.y, a.z, rotacaoDaTela());
   acordar();
 }
 
@@ -70,11 +87,16 @@ function escutar() {
   if (escutando) return;
   escutando = true;
   window.addEventListener('deviceorientation', aoOrientar);
+  window.addEventListener('devicemotion', aoMover);
 }
 
 function parar() {
   soltarToque();
-  if (escutando) window.removeEventListener('deviceorientation', aoOrientar);
+  if (escutando) {
+    window.removeEventListener('deviceorientation', aoOrientar);
+    window.removeEventListener('devicemotion', aoMover);
+  }
+  ultimaOrientacao = -Infinity;
   escutando = false;
   if (quadro) cancelAnimationFrame(quadro);
   quadro = 0;
