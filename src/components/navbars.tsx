@@ -13,7 +13,6 @@ import {
   X,
   Landmark,
   Handshake,
-  HandCoins,
   Vote,
   Gavel,
   Headphones,
@@ -177,11 +176,6 @@ const Navbars = () => {
                 <span className="sr-only min-[1800px]:not-sr-only">{t.nav.missions}</span>
               </a>
             </button>
-
-            <a href="/carteira" {...current('/carteira')} className="flex items-center gap-2 text-slate-400 hover:text-amber-400 transition-colors text-xs font-bold uppercase tracking-widest">
-              <HandCoins size={16} />
-              <span className="sr-only min-[1800px]:not-sr-only">{t.nav.carteira}</span>
-            </a>
 
             <a href="/gerente" {...current('/gerente')} className="flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors text-xs font-bold uppercase tracking-widest">
               <ClipboardList size={16} />
@@ -458,14 +452,6 @@ const Navbars = () => {
                 >
                   <Target size={16} />
                   <span>{t.nav.missions}</span>
-                </a>
-                <a
-                  href="/carteira" {...current('/carteira')}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3 text-slate-300 hover:text-amber-400 py-2 border-b border-white/5 transition-colors text-xs font-bold uppercase tracking-widest"
-                >
-                  <HandCoins size={16} />
-                  <span>{t.nav.carteira}</span>
                 </a>
                 <a
                   href="/gerente" {...current('/gerente')}
