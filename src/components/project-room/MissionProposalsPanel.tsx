@@ -24,6 +24,7 @@ export default function MissionProposalsPanel({ projectId }: { projectId: string
   const [openId, setOpenId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [busy, setBusy] = useState(false);
+  const [quickPools, setQuickPools] = useState<Record<string, string>>({});
 
   const fail = (error: unknown) => showAlert(error instanceof Error ? error.message : String(error), { type: 'error' });
 
@@ -44,21 +45,22 @@ export default function MissionProposalsPanel({ projectId }: { projectId: string
     setForm({ ...emptyForm, title: proposal.title, description: proposal.description });
   };
 
+  const isPool = (value: number) => Number.isInteger(value) && value >= 1;
   const pool = Number(form.pool);
-  const valid = Number.isInteger(pool) && pool >= 1 && form.title.trim() !== '' && form.description.trim() !== '';
+  const valid = isPool(pool) && form.title.trim() !== '' && form.description.trim() !== '';
 
-  const approve = async (e: React.FormEvent, proposal: MissionProposal) => {
-    e.preventDefault();
-    if (!valid || busy) return;
-    if (!(await showConfirm(c.confirm.replace('{n}', String(pool)), { confirmLabel: c.approve }))) return;
+  const create = async (proposal: MissionProposal, input: typeof emptyForm) => {
+    const amount = Number(input.pool);
+    if (busy || !isPool(amount)) return;
+    if (!(await showConfirm(c.confirm.replace('{n}', String(amount)), { confirmLabel: c.approve }))) return;
     setBusy(true);
     try {
       await approveMissionProposal(projectId, {
-        title: form.title,
-        description: form.description,
-        category: form.category,
-        minTier: form.minTier,
-        rewardDracmas: pool,
+        title: input.title,
+        description: input.description,
+        category: input.category,
+        minTier: input.minTier,
+        rewardDracmas: amount,
         taskIds: proposal.tasks.map((t) => t.id),
       });
       showAlert(c.created, { type: 'success' });
@@ -103,8 +105,42 @@ export default function MissionProposalsPanel({ projectId }: { projectId: string
             ))}
           </ul>
 
+          {openId !== proposal.id && (
+            <form
+              className="mission-proposals__quick"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void create(proposal, {
+                  ...emptyForm,
+                  title: proposal.title,
+                  description: proposal.description,
+                  pool: quickPools[proposal.id] ?? '',
+                });
+              }}
+            >
+              <input
+                type="number"
+                min={1}
+                step={1}
+                placeholder={c.pool}
+                aria-label={c.pool}
+                value={quickPools[proposal.id] ?? ''}
+                onChange={(e) => setQuickPools({ ...quickPools, [proposal.id]: e.target.value })}
+              />
+              <button type="submit" className="mission-proposals__btn" disabled={busy || !isPool(Number(quickPools[proposal.id]))}>
+                {c.quickCreate}
+              </button>
+            </form>
+          )}
+
           {openId === proposal.id && (
-            <form className="mission-proposals__form" onSubmit={(e) => void approve(e, proposal)}>
+            <form
+              className="mission-proposals__form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (valid) void create(proposal, form);
+              }}
+            >
               <label>
                 <span>{c.missionTitle}</span>
                 <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />

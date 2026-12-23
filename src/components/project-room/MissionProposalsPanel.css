@@ -43,6 +43,18 @@
   @apply hover:text-cyan-300;
 }
 
+.mission-proposals__quick {
+  @apply flex flex-col sm:flex-row sm:items-center gap-2 border-t border-white/10 pt-3;
+}
+
+.mission-proposals__quick input {
+  @apply w-full sm:w-52 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none focus:border-cyan-500/50;
+}
+
+.mission-proposals__quick button {
+  @apply self-stretch sm:self-auto;
+}
+
 .mission-proposals__form {
   @apply flex flex-col gap-3 border-t border-white/10 pt-3;
 }
