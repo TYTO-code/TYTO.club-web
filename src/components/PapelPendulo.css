@@ -30,12 +30,13 @@
 /* Cartão solto (sem o clip-path do mural) ganha respiro para o pino não cobrir o texto. */
 :root[data-theme='medieval'] .papel-pendulo--pino > .papel-sem-moldura { padding-top: 1.9rem; }
 
-/* O ângulo do celular (global) e o balanço do mouse (por papel) somam; `will-change` só enquanto mexe. */
+/* O ângulo do celular (global) e o balanço do mouse (por papel) somam; só o papel que está na tela gira
+   (`data-visivel`) e só ele ganha camada própria (`will-change`), senão a página com muitos papéis trava. */
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-theme='medieval'] .papel-pendulo {
+  :root[data-theme='medieval'] .papel-pendulo[data-visivel] {
     rotate: calc(var(--papel-giro, 0deg) + var(--papel-balanco, 0deg));
   }
-  :root[data-theme='medieval'][data-papel-pendulo] .papel-pendulo,
+  :root[data-theme='medieval'][data-papel-pendulo] .papel-pendulo[data-visivel],
   :root[data-theme='medieval'] .papel-pendulo[data-balancando] {
     will-change: rotate;
   }

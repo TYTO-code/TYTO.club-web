@@ -3,6 +3,30 @@ import { usarPapelPendulo } from '../services/papelPenduloSensor';
 import { emRepouso, impulsoDoPonteiro, passoPendulo, somarImpulso, type EstadoPendulo } from '../utils/papelPendulo';
 import './PapelPendulo.css';
 
+/**
+ * Um só observador para todos os papéis: só o que está na tela (com folga) recebe `data-visivel`, e só esse
+ * gira e ganha camada própria. Dezenas de papéis girando fora da tela travavam a página de missões.
+ */
+let observador: IntersectionObserver | null = null;
+function observar(elemento: HTMLElement): () => void {
+  if (typeof IntersectionObserver === 'undefined') {
+    elemento.setAttribute('data-visivel', '');
+    return () => undefined;
+  }
+  observador ??= new IntersectionObserver(
+    (entradas) => {
+      for (const entrada of entradas) {
+        if (entrada.isIntersecting) entrada.target.setAttribute('data-visivel', '');
+        else entrada.target.removeAttribute('data-visivel');
+      }
+    },
+    { rootMargin: '120px 0px' },
+  );
+  const o = observador;
+  o.observe(elemento);
+  return () => o.unobserve(elemento);
+}
+
 interface PapelPenduloProps {
   children: ReactNode;
   /** Classes do invólucro (ex.: a inclinação fixa de cada papel do mural). */
@@ -27,6 +51,7 @@ export default function PapelPendulo({ children, className = '', pino = true }: 
   });
 
   useEffect(() => usarPapelPendulo(), []);
+  useEffect(() => (raiz.current ? observar(raiz.current) : undefined), []);
   useEffect(() => {
     const dados = balanco.current;
     return () => cancelAnimationFrame(dados.quadro);
