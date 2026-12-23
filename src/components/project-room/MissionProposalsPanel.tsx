@@ -11,6 +11,8 @@ import {
   type MissionProposal,
   type MissionProposalList,
 } from '../../services/projectRoomService';
+import { AUTO_MISSIONS_CONTENT } from '../../content/autoMissions';
+import AutoMissionsSettings from './AutoMissionsSettings';
 import './MissionProposalsPanel.css';
 
 const emptyForm = { title: '', description: '', category: 'Web', minTier: CLAN_TIERS[0].label as string, pool: '' };
@@ -19,6 +21,7 @@ const emptyForm = { title: '', description: '', category: 'Web', minTier: CLAN_T
 export default function MissionProposalsPanel({ projectId }: { projectId: string }) {
   const { locale } = useTranslation();
   const c = MISSION_PROPOSALS_CONTENT[locale] ?? MISSION_PROPOSALS_CONTENT.pt;
+  const aiBadge = (AUTO_MISSIONS_CONTENT[locale] ?? AUTO_MISSIONS_CONTENT.pt).aiBadge;
   const { showAlert, showConfirm } = useAlertModal();
   const [list, setList] = useState<MissionProposalList | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -75,6 +78,7 @@ export default function MissionProposalsPanel({ projectId }: { projectId: string
 
   return (
     <div className="mission-proposals">
+      <AutoMissionsSettings projectId={projectId} />
       <p className="mission-proposals__hint">{c.hint}</p>
       <button type="button" className="mission-proposals__btn" disabled={busy} onClick={() => void load()}>
         {busy && <Loader2 size={14} className="animate-spin" />} {c.load}
@@ -89,7 +93,7 @@ export default function MissionProposalsPanel({ projectId }: { projectId: string
           <header className="mission-proposals__head">
             <div>
               <h4>{proposal.title}</h4>
-              <span>{proposal.tasks.length} {c.tasks} · {c.weight} {proposal.totalWeight}</span>
+              <span>{proposal.tasks.length} {c.tasks} · {c.weight} {proposal.totalWeight}{proposal.titleSource === 'ai' ? ` · ${aiBadge}` : ''}</span>
             </div>
             <button type="button" className="mission-proposals__btn" onClick={() => (openId === proposal.id ? setOpenId(null) : review(proposal))}>
               {openId === proposal.id ? c.cancel : c.review}

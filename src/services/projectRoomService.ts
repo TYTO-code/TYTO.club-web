@@ -97,6 +97,8 @@ export interface MissionProposal {
   id: string;
   title: string;
   description: string;
+  /** Quem deu o título: a IA (se o líder ligou e o Rex mantém ligada) ou a regra. */
+  titleSource?: 'ai' | 'rule';
   totalWeight: number;
   tasks: ProposedTask[];
 }
@@ -117,4 +119,33 @@ export function approveMissionProposal(
   input: { title: string; description: string; category: string; minTier: string; rewardDracmas: number; taskIds: string[] }
 ): Promise<{ missionId: string }> {
   return request(`/api/gerente/projetos/${enc(projectId)}/propostas/aprovar`, { method: 'POST', body: input });
+}
+
+export interface AutoMissionState {
+  aiNaming: boolean;
+  autoCreate: boolean;
+  potPerMission: number;
+  category: string;
+  minTier: string;
+  privacyAccepted: boolean;
+  llmOn: boolean;
+  feeDracmas: number;
+  perDay: number;
+  perWeek: number;
+  createdToday: number;
+  createdThisWeek: number;
+  minPot: number;
+  maxPot: number;
+}
+
+export type AutoMissionInput = Partial<
+  Pick<AutoMissionState, 'aiNaming' | 'autoCreate' | 'potPerMission' | 'category' | 'minTier' | 'privacyAccepted'>
+>;
+
+export function getAutoMissions(projectId: string): Promise<AutoMissionState> {
+  return request(`/api/gerente/projetos/${enc(projectId)}/missoes-automaticas`);
+}
+
+export function saveAutoMissions(projectId: string, input: AutoMissionInput): Promise<AutoMissionState> {
+  return request(`/api/gerente/projetos/${enc(projectId)}/missoes-automaticas`, { method: 'PUT', body: input });
 }

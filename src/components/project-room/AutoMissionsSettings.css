@@ -1,0 +1,41 @@
+/* Ajustes da IA nas propostas e da criação automática (aba Gestão, líder). */
+.auto-missions {
+  @apply flex flex-col gap-2 rounded-lg border border-white/10 bg-black/20 p-4;
+}
+
+.auto-missions__title {
+  @apply text-sm font-bold text-white;
+}
+
+.auto-missions__warn {
+  @apply text-xs text-amber-300;
+}
+
+.auto-missions__hint {
+  @apply text-xs text-slate-500;
+}
+
+.auto-missions__check {
+  @apply flex items-center gap-2 text-sm text-slate-200;
+}
+
+.auto-missions__check input:disabled + span {
+  @apply opacity-50;
+}
+
+.auto-missions__fields {
+  @apply flex flex-col gap-2;
+}
+
+.auto-missions__fields label {
+  @apply flex flex-col gap-1 text-xs text-slate-400;
+}
+
+.auto-missions__fields input,
+.auto-missions__fields select {
+  @apply rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white;
+}
+
+.auto-missions__btn {
+  @apply inline-flex items-center justify-center gap-2 self-start rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold uppercase tracking-widest text-emerald-200 transition-colors hover:border-emerald-400 disabled:opacity-40;
+}
