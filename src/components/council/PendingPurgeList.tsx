@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Loader2, Trash2 } from 'lucide-react';
 import { useApprovedUnpurgedRemovals } from '../../hooks/useMemberRemovalRequests';
 import { executeMemberRemovalPurge, previewMemberRemovalPurge } from '../../services/memberRemovalApi';
-import { summarizePlan } from '../../utils/memberRemoval';
+import { decidingCountry, summarizePlan } from '../../utils/memberRemoval';
 import { useAlertModal } from '../AlertModalProvider';
 
 /**
@@ -13,7 +13,7 @@ import { useAlertModal } from '../AlertModalProvider';
 export default function PendingPurgeList({ countryCode }: { countryCode?: string }) {
   const { showAlert, showConfirm } = useAlertModal();
   const all = useApprovedUnpurgedRemovals();
-  const requests = countryCode ? all.filter((r) => r.countryCode === countryCode) : all;
+  const requests = countryCode ? all.filter((r) => decidingCountry(r) === countryCode) : all;
   const [busyId, setBusyId] = useState<string | null>(null);
 
   if (requests.length === 0) return null;
