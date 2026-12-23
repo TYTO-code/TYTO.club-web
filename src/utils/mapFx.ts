@@ -571,15 +571,23 @@ export interface PolisLinkData {
   b: string;
   projects: number;
   members: number;
+  /** Cor (`#rrggbb`) do projeto da ligação; sem ela, a linha usa o ciano padrão. */
+  color?: string;
+}
+
+/** Aceita só `#rrggbb`: o resto (vindo do documento) é ignorado. */
+export function validLinkColor(value: unknown): string | undefined {
+  return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value) ? value.toLowerCase() : undefined;
 }
 
 /** Lê `links` do documento `map_project_links/current` sem confiar nele: só pares com ids e contagens válidos. */
 export function parsePolisLinks(raw: unknown): PolisLinkData[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((item) => {
-    const { a, b, projects, members } = (item ?? {}) as Record<string, unknown>;
+    const { a, b, projects, members, color } = (item ?? {}) as Record<string, unknown>;
     if (typeof a !== 'string' || typeof b !== 'string' || typeof projects !== 'number' || typeof members !== 'number') return [];
-    return [{ a, b, projects, members }];
+    const linkColor = validLinkColor(color);
+    return [{ a, b, projects, members, ...(linkColor ? { color: linkColor } : {}) }];
   });
 }
 
@@ -616,7 +624,7 @@ export function projectLinkEffects(
       state: 'active',
       fromLabel: from.cityName,
       toLabel: to.cityName,
-      color: PROJECT_LINK_COLOR,
+      color: validLinkColor(link.color) ?? PROJECT_LINK_COLOR,
       link: 'project',
       projects: link.projects,
       pulseAt: latestOf(lastCommit.get(link.a), lastCommit.get(link.b)),
