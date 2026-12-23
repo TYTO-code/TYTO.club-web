@@ -2,12 +2,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { deleteField, doc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
 import { Loader2, Save, Trash2, UserPlus } from 'lucide-react';
 import { useAlertModal } from '../AlertModalProvider';
+import MissionProposalsPanel from './MissionProposalsPanel';
 import ClickUpConnectPanel from '../clickup/ClickUpConnectPanel';
 import ProjectLogoEditor from '../project-dashboard/ProjectLogoEditor';
 import ProjectMapClients from '../project-dashboard/ProjectMapClients';
 import ProjectProductsPanel from '../project-dashboard/ProjectProductsPanel';
 import ProjectSellersPanel from '../project-dashboard/ProjectSellersPanel';
+import { MISSION_PROPOSALS_CONTENT } from '../../content/missionProposals';
 import type { ProjectRoomContent } from '../../content/projectRoom';
+import { useTranslation } from '../../hooks/useTranslation';
 import { db } from '../../services/firebase';
 import type { PublicUser } from '../../services/userService';
 import { calculateProjectIpt } from '../../utils/companyTier';
@@ -47,6 +50,8 @@ interface Props {
  */
 export default function ProjectManagePanel({ project, uid, isAdmin, users, names, c, onChanged }: Props) {
   const { showAlert, showConfirm } = useAlertModal();
+  const { locale } = useTranslation();
+  const proposalsTitle = (MISSION_PROPOSALS_CONTENT[locale] ?? MISSION_PROPOSALS_CONTENT.pt).title;
   const [live, setLive] = useState<Record<string, unknown> | null>(null);
   const [newMember, setNewMember] = useState('');
   const [memberSearch, setMemberSearch] = useState('');
@@ -267,6 +272,13 @@ export default function ProjectManagePanel({ project, uid, isAdmin, users, names
             scopeKind={data.clickupScopeKind as string | undefined}
             workspaceId={data.clickupWorkspaceId as string | undefined}
           />
+        </section>
+      )}
+
+      {isLeader && Boolean(data.clickupConnected) && (
+        <section className="project-manage__card">
+          <h3 className="project-manage__title">{proposalsTitle}</h3>
+          <MissionProposalsPanel key={project.id} projectId={project.id} />
         </section>
       )}
 

@@ -84,3 +84,37 @@ export function addClientInteraction(projectId: string, clientId: string, input:
 export function deleteClientInteraction(projectId: string, clientId: string, id: string): Promise<{ id: string }> {
   return request(`/api/projects/${enc(projectId)}/clients/${enc(clientId)}/interactions/${enc(id)}`, { method: 'DELETE' });
 }
+
+export interface ProposedTask {
+  id: string;
+  name: string;
+  url: string;
+  status: string;
+  weight: number;
+}
+
+export interface MissionProposal {
+  id: string;
+  title: string;
+  description: string;
+  totalWeight: number;
+  tasks: ProposedTask[];
+}
+
+export interface MissionProposalList {
+  connected: boolean;
+  proposals: MissionProposal[];
+  loose: ProposedTask[];
+  truncated: boolean;
+}
+
+export function listMissionProposals(projectId: string): Promise<MissionProposalList> {
+  return request(`/api/gerente/projetos/${enc(projectId)}/propostas`);
+}
+
+export function approveMissionProposal(
+  projectId: string,
+  input: { title: string; description: string; category: string; minTier: string; rewardDracmas: number; taskIds: string[] }
+): Promise<{ missionId: string }> {
+  return request(`/api/gerente/projetos/${enc(projectId)}/propostas/aprovar`, { method: 'POST', body: input });
+}
