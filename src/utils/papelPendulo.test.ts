@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANGULO_MAXIMO, anguloAlvo, emRepouso, impulsoDoPonteiro, passoPendulo, somarImpulso, type EstadoPendulo } from './papelPendulo';
+import { ANGULO_MAXIMO, anguloAlvo, anguloAlvoPorAceleracao, emRepouso, impulsoDoPonteiro, passoPendulo, somarImpulso, type EstadoPendulo } from './papelPendulo';
 
 describe('anguloAlvo', () => {
   it('inclina o papel para o lado oposto ao do aparelho', () => {
@@ -61,5 +61,21 @@ describe('impulsoDoPonteiro', () => {
     expect(estado.velocidade).toBe(-120);
     for (let t = 0; t < 360; t++) estado = passoPendulo(estado, 0, 1 / 60);
     expect(emRepouso(estado, 0)).toBe(true);
+  });
+});
+
+describe('anguloAlvoPorAceleracao', () => {
+  it('concorda com a orientação: borda direita para baixo inclina o papel para o outro lado', () => {
+    // em pé, girado ~25° no sentido horário (x negativo no Chrome)
+    const alvo = anguloAlvoPorAceleracao(-9.81 * Math.sin(0.436), 9.81 * Math.cos(0.436), 0);
+    expect(alvo).toBeLessThan(0);
+    expect(alvo).toBeCloseTo(anguloAlvo(25, 90), 0);
+    expect(anguloAlvoPorAceleracao(4, 9, 0)).toBeGreaterThan(0);
+  });
+  it('em pé e reto, fica reto; deitado, some; sem leitura, fica reto', () => {
+    expect(anguloAlvoPorAceleracao(0, 9.81, 0)).toBeCloseTo(0);
+    expect(anguloAlvoPorAceleracao(-5, 0, 8)).toBeCloseTo(0);
+    expect(anguloAlvoPorAceleracao(null, 9, 0)).toBe(0);
+    expect(anguloAlvoPorAceleracao(0, 0, 0)).toBe(0);
   });
 });
