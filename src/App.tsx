@@ -69,7 +69,7 @@ import AppDownloadPage from './pages/AppDownload';
 import { OnboardingProvider } from './hooks/useOnboarding';
 import OnboardingLayer from './components/onboarding/OnboardingLayer';
 import TutorialTourRunner from './components/tutorials/TutorialTourRunner';
-import MapShortcut from './components/MapShortcut';
+import QuickShortcuts from './components/QuickShortcuts';
 
 
 /**
@@ -219,7 +219,7 @@ const App = () => {
       <OnboardingProvider enabled={!!user && !!userData && userData.accountType !== 'merchant'}>
       {user && userData && <OnboardingLayer userData={userData} />}
       {user && <TutorialTourRunner />}
-      {user && userData && <MapShortcut />}
+      {user && userData && <QuickShortcuts />}
       <RouteTransition>
       <Routes>
         {/* --- ROTAS PÚBLICAS --- */}
