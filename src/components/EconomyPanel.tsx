@@ -110,7 +110,7 @@ export default function EconomyPanel({
           Extrato
         </h4>
 
-        <div className="overflow-y-auto flex-1 max-h-[520px] pr-1 -mr-1">
+        <div className="flex flex-col flex-1 min-h-0 max-h-[520px]">
           <TransactionHistory
             transactions={transactions}
             currentUserId={userId}
