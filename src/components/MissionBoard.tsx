@@ -389,7 +389,7 @@ export default function MissionBoard({
         </div>
       ) : (
         <>
-        <div className="gerente-mural grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="gerente-mural grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredMissions.map(
             (mission) => {
               const isUnlocked =
