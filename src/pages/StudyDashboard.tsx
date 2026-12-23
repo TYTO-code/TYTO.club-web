@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Play, Pause, RotateCcw, FileText, Plus, Code,
-  Copy, Check, Trash2, BookOpen, Clock, Lightbulb,
+  Copy, Check, Trash2, Clock, Lightbulb,
   Tv
 } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
@@ -211,13 +211,6 @@ export default function StudyDashboard() {
 
   const activeNote = notes.find(n => n.id === activeNoteId);
 
-  const currentDate = new Date().toLocaleDateString('pt-BR', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-
   return (
     <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-amber-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-10" />
@@ -228,26 +221,7 @@ export default function StudyDashboard() {
       <canvas ref={canvasRef} width={250} height={150} className="hidden" />
       <video ref={videoRef} className="hidden" muted playsInline />
 
-      <header className="h-20 bg-tyto-bg/90 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-20 relative">
-        <div className="holo-divider absolute bottom-0 left-0 right-0 opacity-70" />
-        <div className="flex items-center gap-4">
-          <div className="hud-corners-amber flex items-center gap-3 px-4 py-2 bg-tyto-panel border border-amber-500/15">
-            <BookOpen className="w-5 h-5 text-amber-400 shrink-0" />
-            <div>
-              <h1
-                className="glitch-text text-sm font-black text-white uppercase tracking-wider text-left"
-                data-text="Workspace de Estudos"
-              >
-                Workspace de Estudos
-              </h1>
-              <p className="text-[10px] font-mono text-slate-400 text-left mt-1">
-                Terminal de foco e documentação ativa. Notas e snippets ficam neste dispositivo; links de notas, na sua conta.
-              </p>
-            </div>
-          </div>
-          <p className="text-[11px] font-mono text-slate-400 hidden sm:block">{currentDate}</p>
-        </div>
-      </header>
+      <h1 className="sr-only">Workspace de Estudos</h1>
 
       <main className="p-6 space-y-6 max-w-[1600px] w-full mx-auto">
         {/* DASHBOARD GRID */}
