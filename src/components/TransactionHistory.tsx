@@ -53,7 +53,8 @@ export default function TransactionHistory({ transactions, currentUserId, loadin
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col min-h-0 flex-1">
+      <div className="space-y-4 overflow-y-auto flex-1 min-h-0 pr-1 -mr-1">
       {groupTransactionsByDay(pageItems).map((group) => (
         <section key={group.label} aria-label={group.label}>
           <h5 className="mb-1.5 text-[10px] font-black uppercase tracking-widest text-slate-500">{group.label}</h5>
@@ -92,7 +93,11 @@ export default function TransactionHistory({ transactions, currentUserId, loadin
           </ul>
         </section>
       ))}
-      <PaginationControls page={page} totalPages={totalPages} onPrev={goPrev} onNext={goNext} />
+      </div>
+      {/* Fora da área rolável: a navegação fica sempre visível no rodapé do card. */}
+      <div className="shrink-0">
+        <PaginationControls page={page} totalPages={totalPages} onPrev={goPrev} onNext={goNext} />
+      </div>
     </div>
   );
 }
