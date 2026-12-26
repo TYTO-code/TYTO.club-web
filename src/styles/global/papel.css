@@ -8,8 +8,56 @@
   --papel-sombra: 0 3px 10px rgb(0 0 0 / 0.4), inset 0 0 22px rgb(90 45 10 / 0.25);
 }
 
-:root[data-theme='medieval'] .cmd-card.papel-sem-moldura {
+:root[data-theme='medieval'] .cmd-card.papel-sem-moldura,
+:root[data-theme='medieval'] .retrato-overview__card.retrato-overview__card,
+:root[data-theme='medieval'] .retrato-overview__health.retrato-overview__health,
+:root[data-theme='medieval'] .retrato-deliveries__list.retrato-deliveries__list,
+:root[data-theme='medieval'] .retrato-outlook__card.retrato-outlook__card,
+:root[data-theme='medieval'] .retrato-people__card.retrato-people__card,
+:root[data-theme='medieval'] .project-manage__card.project-manage__card,
+:root[data-theme='medieval'] .project-clients__form.project-clients__form,
+:root[data-theme='medieval'] .project-clients__stage.project-clients__stage {
   border: 0;
   border-image: none;
   box-shadow: var(--papel-sombra);
+}
+
+/* Cards de "Meus projetos" no Medieval: papel sem moldura (a borda de status da saúde vira filete interno). */
+:root[data-theme='medieval'] .retrato-overview__health.retrato-overview__health--verde { box-shadow: var(--papel-sombra), inset 0 0 0 2px rgb(5 150 105 / 0.6); }
+:root[data-theme='medieval'] .retrato-overview__health.retrato-overview__health--amarelo { box-shadow: var(--papel-sombra), inset 0 0 0 2px rgb(217 119 6 / 0.6); }
+:root[data-theme='medieval'] .retrato-overview__health.retrato-overview__health--vermelho { box-shadow: var(--papel-sombra), inset 0 0 0 2px rgb(225 29 72 / 0.6); }
+
+/* Texto de estado/destaque claro (pensado para fundo escuro) fica escuro sobre o papel. */
+:root[data-theme='medieval'] .auto-missions__warn,
+:root[data-theme='medieval'] .project-clients__late,
+:root[data-theme='medieval'] .project-manage__ipt strong,
+:root[data-theme='medieval'] .retrato-outlook__trend--subindo,
+:root[data-theme='medieval'] .retrato-overview__health.retrato-overview__health--amarelo .retrato-overview__health-value,
+:root[data-theme='medieval'] .retrato-overview__warn,
+:root[data-theme='medieval'] .retrato-people__role--leader,
+:root[data-theme='medieval'] .retrato-people__warn { color: #92400e !important; }
+:root[data-theme='medieval'] .auto-missions__btn,
+:root[data-theme='medieval'] .mission-proposals__btn,
+:root[data-theme='medieval'] .project-clients__btn--primary,
+:root[data-theme='medieval'] .project-manage__btn,
+:root[data-theme='medieval'] .retrato-outlook__trend--caindo,
+:root[data-theme='medieval'] .retrato-overview__health.retrato-overview__health--verde .retrato-overview__health-value { color: #047857 !important; }
+:root[data-theme='medieval'] .project-clients__meta a,
+:root[data-theme='medieval'] .project-clients__meta button,
+:root[data-theme='medieval'] .project-clients__date,
+:root[data-theme='medieval'] .retrato-atena__level em,
+:root[data-theme='medieval'] .retrato-deliveries__mine,
+:root[data-theme='medieval'] .retrato-overview__link,
+:root[data-theme='medieval'] .retrato-people__role--partner { color: #5b21b6 !important; }
+:root[data-theme='medieval'] .retrato-overview__health.retrato-overview__health--vermelho .retrato-overview__health-value { color: #b91c1c !important; }
+
+/* Mesmos tons neutros do texto sobre papel que o tema usa em .cmd-card (branco/cinzas claros viram tinta). */
+:root[data-theme='medieval'] :is(.retrato-overview__card, .retrato-overview__health, .retrato-deliveries__list, .retrato-outlook__card, .retrato-people__card, .project-manage__card, .project-clients__form, .project-clients__stage) {
+  --pal-white: 21 21 26;
+  --pal-gray-100: 21 21 26;
+  --pal-gray-200: 21 21 26;
+  --pal-gray-300: 42 26 14;
+  --pal-gray-400: 59 60 70;
+  --pal-gray-500: 59 60 70;
+  --pal-gray-950: 248 244 225;
 }

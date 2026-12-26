@@ -4,7 +4,7 @@
 }
 
 .retrato-people__card {
-  @apply flex flex-col gap-3 bg-white/[0.03] border border-white/10 p-5;
+  @apply flex flex-col gap-3 p-5;
 }
 
 .retrato-people__title {

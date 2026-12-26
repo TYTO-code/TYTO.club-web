@@ -84,3 +84,43 @@
     transition: none;
   }
 }
+
+
+/*
+ * Vidro fosco: fundo escuro com desfoque forte, borda sutil e brilho dourado
+ * (token amber do tema) só no card em foco/hover, nos temas que não são o Medieval (lá os cards são papel sem moldura, ver papel.css). Usado nos cards de "Meus projetos";
+ * as classes da página entram no mesmo seletor porque o Tailwind 3 não deixa
+ * @apply de classe própria fora de @layer.
+ */
+:root:not([data-theme='medieval']) .card-frosted,
+:root:not([data-theme='medieval']) .retrato-overview__card,
+:root:not([data-theme='medieval']) .retrato-overview__health,
+:root:not([data-theme='medieval']) .retrato-deliveries__list,
+:root:not([data-theme='medieval']) .retrato-outlook__card,
+:root:not([data-theme='medieval']) .retrato-people__card,
+:root:not([data-theme='medieval']) .project-manage__card,
+:root:not([data-theme='medieval']) .project-clients__form,
+:root:not([data-theme='medieval']) .project-clients__stage {
+  @apply bg-slate-950/70 backdrop-blur-xl border border-white/10 shadow-lg shadow-black/30 transition-[border-color,box-shadow] duration-200;
+}
+
+:root:not([data-theme='medieval']) .card-frosted:hover,
+:root:not([data-theme='medieval']) .card-frosted:focus-within,
+:root:not([data-theme='medieval']) .retrato-overview__card:hover,
+:root:not([data-theme='medieval']) .retrato-overview__card:focus-within,
+:root:not([data-theme='medieval']) .retrato-overview__health:hover,
+:root:not([data-theme='medieval']) .retrato-overview__health:focus-within,
+:root:not([data-theme='medieval']) .retrato-deliveries__list:hover,
+:root:not([data-theme='medieval']) .retrato-deliveries__list:focus-within,
+:root:not([data-theme='medieval']) .retrato-outlook__card:hover,
+:root:not([data-theme='medieval']) .retrato-outlook__card:focus-within,
+:root:not([data-theme='medieval']) .retrato-people__card:hover,
+:root:not([data-theme='medieval']) .retrato-people__card:focus-within,
+:root:not([data-theme='medieval']) .project-manage__card:hover,
+:root:not([data-theme='medieval']) .project-manage__card:focus-within,
+:root:not([data-theme='medieval']) .project-clients__form:hover,
+:root:not([data-theme='medieval']) .project-clients__form:focus-within,
+:root:not([data-theme='medieval']) .project-clients__stage:hover,
+:root:not([data-theme='medieval']) .project-clients__stage:focus-within {
+  @apply border-amber-400/40 shadow-[0_0_24px_-6px] shadow-amber-400/30;
+}
