@@ -153,37 +153,22 @@
   color: rgb(255 255 255 / 0.55);
 }
 
-/* ---------- Tema Medieval: o balão é um pergaminho que se desenrola ----------
-   Mesma arte do `.cmd-card` / `.papel-sem-moldura` (pergaminho.webp e a sombra do papel), sem moldura de
-   madeira; texto em tinta escura. Os outros temas não mudam. */
-:root[data-theme='medieval'] .help-fab__bubble {
-  overflow: hidden;
-  padding-top: 1.25rem;
-  padding-bottom: 1.25rem;
-  color: #2a1a0e;
-  background: url('/themes/medieval/pergaminho.webp') center / cover;
-  border: 0;
-  border-radius: 0.2rem;
-  box-shadow: var(--papel-sombra);
-  transform-origin: top center;
-  animation: help-fab-unfurl 0.7s ease-out both;
+/* ---------- Tema Medieval: o balão reaproveita o rolo de pergaminho da lista de membros ----------
+   `.member-scroll-wrap` (src/index.css) desenha o rolo dourado e anima o desenrolar da folha; aqui só se tira o
+   visual do balão comum, se dá a folha (`.help-fab__sheet`) e a tinta escura do texto. Outros temas não mudam. */
+:root[data-theme='medieval'] .help-fab__bubble.member-scroll-wrap {
+  width: 17.5rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  animation: none;
 }
 
-/* Varas de madeira no topo e na base: a de baixo desce junto com o papel ao abrir. */
-:root[data-theme='medieval'] .help-fab__bubble::before,
-:root[data-theme='medieval'] .help-fab__bubble::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 0.5rem;
-  background: linear-gradient(180deg, #8a5a2b, #5a2d0a 55%, #3a1c06);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
-  pointer-events: none;
+.help-fab__sheet {
+  padding: 0.4rem 0.5rem 0.5rem;
 }
-
-:root[data-theme='medieval'] .help-fab__bubble::before { top: 0; }
-:root[data-theme='medieval'] .help-fab__bubble::after { bottom: 0; }
 
 :root[data-theme='medieval'] .help-fab__title { color: #5a2d0a; }
 :root[data-theme='medieval'] .help-fab__prompt { color: #2a1a0e; font-family: Cinzel, serif; }
@@ -202,11 +187,6 @@
 :root[data-theme='medieval'] .help-fab__option strong { color: #2a1a0e; }
 :root[data-theme='medieval'] .help-fab__option small { color: rgb(42 26 14 / 0.7); }
 :root[data-theme='medieval'] .help-fab__option:focus-visible { outline-color: #8b2424; }
-
-@keyframes help-fab-unfurl {
-  from { max-height: 1.1rem; opacity: 0.4; }
-  to { max-height: 15rem; opacity: 1; }
-}
 
 @keyframes help-fab-pop {
   from { opacity: 0; transform: scale(0.92) translateY(-6px); }
@@ -230,7 +210,6 @@
   .help-fab__btn,
   .help-fab__option { transition: none; }
   .help-fab__btn:hover { transform: none; }
-  .help-fab__bubble,
-  :root[data-theme='medieval'] .help-fab__bubble { animation: none; }
+  .help-fab__bubble { animation: none; }
   /* A rotação das runas (60 s por volta) é lenta e decorativa: segue ligada. */
 }
