@@ -1,0 +1,151 @@
+/* Ícone flutuante de ajuda (Atena): acima dos atalhos rápidos, canto direito. Cores vêm do tema. */
+.help-fab {
+  position: fixed;
+  right: 1rem;
+  bottom: 5.5rem;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.help-fab__btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  border-radius: 9999px;
+  color: rgb(var(--color-accent));
+  background: rgb(var(--color-surface) / 0.95);
+  border: 2px solid rgb(var(--color-accent) / 0.6);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.5), 0 0 16px rgb(var(--color-accent) / 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.help-fab__btn img {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  object-fit: cover;
+}
+
+/* Nome em cima do ícone ao passar o mouse ou focar com o teclado. */
+.help-fab__btn[data-label]::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgb(var(--color-accent));
+  background: rgb(var(--color-surface) / 0.97);
+  border: 1px solid rgb(var(--color-accent) / 0.4);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.help-fab__btn[data-label]:hover::after,
+.help-fab__btn[data-label]:focus-visible::after {
+  opacity: 1;
+  transform: translateX(-50%);
+}
+
+.help-fab__btn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.55), 0 0 22px rgb(var(--color-accent) / 0.45);
+}
+
+.help-fab__btn:focus-visible,
+.help-fab__option:focus-visible {
+  outline: 2px solid rgb(var(--color-accent));
+  outline-offset: 3px;
+}
+
+.help-fab__bubble {
+  position: relative;
+  width: min(16rem, calc(100vw - 2rem));
+  padding: 0.875rem;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+  background: rgb(var(--color-surface) / 0.97);
+  border: 1px solid rgb(var(--color-accent) / 0.4);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.55);
+  animation: help-fab-pop 0.18s ease-out;
+  transform-origin: bottom right;
+}
+
+.help-fab__title {
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(var(--color-accent));
+}
+
+.help-fab__prompt {
+  margin: 0.125rem 0 0.625rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.9);
+}
+
+.help-fab__option {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  border-radius: 0.75rem;
+  color: rgb(var(--color-accent));
+  background: rgb(255 255 255 / 0.04);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.help-fab__option:hover {
+  background: rgb(var(--color-accent) / 0.12);
+  border-color: rgb(var(--color-accent) / 0.5);
+}
+
+.help-fab__option strong {
+  display: block;
+  font-size: 0.85rem;
+  color: rgb(255 255 255 / 0.95);
+}
+
+.help-fab__option small {
+  display: block;
+  font-size: 0.7rem;
+  color: rgb(255 255 255 / 0.55);
+}
+
+@keyframes help-fab-pop {
+  from { opacity: 0; transform: scale(0.92) translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (min-width: 640px) {
+  .help-fab {
+    right: 1.5rem;
+    bottom: 6.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .help-fab__btn,
+  .help-fab__option { transition: none; }
+  .help-fab__btn:hover { transform: none; }
+  .help-fab__bubble { animation: none; }
+}
