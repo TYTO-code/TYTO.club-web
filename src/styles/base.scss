@@ -575,11 +575,6 @@ input[type="button"] {
     input[type='range'] { accent-color: #8b2424; background-color: transparent; }
   }
 
-  // Navbar em madeira escura.
-  nav.backdrop-blur-md {
-    background: linear-gradient(rgb(23 16 11 / 0.55), rgb(23 16 11 / 0.8)), url('/themes/medieval/madeira.webp') center / cover;
-  }
-
   .neon-text-magenta {
     color: rgb(var(--pal-brand-300));
     text-shadow: 0 0 10px rgb(var(--pal-brand-500) / 0.5);

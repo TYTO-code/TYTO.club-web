@@ -6,10 +6,10 @@ describe('parseMedievalNavStyle', () => {
     for (const style of MEDIEVAL_NAV_STYLES) expect(parseMedievalNavStyle(style)).toBe(style);
   });
 
-  it('volta ao padrão (madeira) com valor ausente ou desconhecido', () => {
-    expect(DEFAULT_MEDIEVAL_NAV).toBe('madeira');
-    for (const value of [null, undefined, '', 'pedra', 'FERRO', 3, {}]) {
-      expect(parseMedievalNavStyle(value)).toBe('madeira');
+  it('volta ao padrão (ferro) com valor ausente ou desconhecido', () => {
+    expect(DEFAULT_MEDIEVAL_NAV).toBe('ferro');
+    for (const value of [null, undefined, '', 'pedra', 'FERRO', 'madeira', 3, {}]) {
+      expect(parseMedievalNavStyle(value)).toBe('ferro');
     }
   });
 
