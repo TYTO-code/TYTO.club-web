@@ -8,7 +8,7 @@ import './HelpFab.css';
 
 /**
  * Ícone flutuante de ajuda (Atena) no canto direito. Ao clicar abre um balão com duas opções:
- * Vídeos (/videos) e Tutoriais (/tutoriais). Fica acima dos atalhos rápidos (Carteira e Mapa).
+ * Vídeos (/videos) e Tutoriais (/tutoriais). Fica fixo na borda direita, a 30% do topo.
  */
 const HelpFab = () => {
   const { locale } = useTranslation();

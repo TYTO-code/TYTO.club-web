@@ -1,12 +1,13 @@
-/* Ícone flutuante de ajuda (Atena): acima dos atalhos rápidos, canto direito. Cores vêm do tema. */
+/* Ícone flutuante de ajuda (Atena): fixo na borda direita, a 30% do topo. Cores vêm do tema. */
 .help-fab {
   position: fixed;
   left: auto;
   right: 1rem;
-  bottom: 5.75rem;
+  top: 30%;
   z-index: 40;
   display: flex;
-  flex-direction: column;
+  /* Ícone em cima e balão abrindo para baixo. */
+  flex-direction: column-reverse;
   align-items: flex-end;
   gap: 0.75rem;
 }
@@ -77,12 +78,12 @@
   position: relative;
   width: min(16rem, calc(100vw - 2rem));
   padding: 0.875rem;
-  border-radius: 1rem 1rem 0.25rem 1rem;
+  border-radius: 0.25rem 1rem 1rem 1rem;
   background: rgb(var(--color-surface) / 0.97);
   border: 1px solid rgb(var(--color-accent) / 0.4);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.55);
   animation: help-fab-pop 0.18s ease-out;
-  transform-origin: bottom right;
+  transform-origin: top right;
 }
 
 .help-fab__title {
@@ -133,14 +134,13 @@
 }
 
 @keyframes help-fab-pop {
-  from { opacity: 0; transform: scale(0.92) translateY(6px); }
+  from { opacity: 0; transform: scale(0.92) translateY(-6px); }
   to { opacity: 1; transform: none; }
 }
 
 @media (min-width: 640px) {
   .help-fab {
     right: 1.5rem;
-    bottom: 6.75rem;
   }
 }
 
