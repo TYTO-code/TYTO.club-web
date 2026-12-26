@@ -16,7 +16,7 @@
 }
 
 .retrato-deliveries__list {
-  @apply flex flex-col gap-2 bg-white/[0.03] border border-white/10 p-5;
+  @apply flex flex-col gap-2 p-5;
 }
 
 .retrato-deliveries__list--warn {

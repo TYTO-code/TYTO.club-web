@@ -5,18 +5,18 @@
 
 .retrato-overview__card,
 .retrato-overview__health {
-  @apply flex flex-col gap-3 bg-white/[0.03] border border-white/10 p-5;
+  @apply flex flex-col gap-3 p-5;
 }
 
-.retrato-overview__health--verde {
+.retrato-overview__health.retrato-overview__health--verde {
   @apply border-emerald-500/40;
 }
 
-.retrato-overview__health--amarelo {
+.retrato-overview__health.retrato-overview__health--amarelo {
   @apply border-amber-500/40;
 }
 
-.retrato-overview__health--vermelho {
+.retrato-overview__health.retrato-overview__health--vermelho {
   @apply border-rose-500/40;
 }
 

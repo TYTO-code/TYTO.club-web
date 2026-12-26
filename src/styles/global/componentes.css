@@ -84,3 +84,43 @@
     transition: none;
   }
 }
+
+
+/*
+ * Vidro fosco: fundo escuro com desfoque forte, borda sutil e brilho dourado
+ * (token amber do tema) só no card em foco/hover. Usado nos cards de "Meus projetos";
+ * as classes da página entram no mesmo seletor porque o Tailwind 3 não deixa
+ * @apply de classe própria fora de @layer.
+ */
+.card-frosted,
+.retrato-overview__card,
+.retrato-overview__health,
+.retrato-deliveries__list,
+.retrato-outlook__card,
+.retrato-people__card,
+.project-manage__card,
+.project-clients__form,
+.project-clients__stage {
+  @apply bg-slate-950/70 backdrop-blur-xl border border-white/10 shadow-lg shadow-black/30 transition-[border-color,box-shadow] duration-200;
+}
+
+.card-frosted:hover,
+.card-frosted:focus-within,
+.retrato-overview__card:hover,
+.retrato-overview__card:focus-within,
+.retrato-overview__health:hover,
+.retrato-overview__health:focus-within,
+.retrato-deliveries__list:hover,
+.retrato-deliveries__list:focus-within,
+.retrato-outlook__card:hover,
+.retrato-outlook__card:focus-within,
+.retrato-people__card:hover,
+.retrato-people__card:focus-within,
+.project-manage__card:hover,
+.project-manage__card:focus-within,
+.project-clients__form:hover,
+.project-clients__form:focus-within,
+.project-clients__stage:hover,
+.project-clients__stage:focus-within {
+  @apply border-amber-400/40 shadow-[0_0_24px_-6px] shadow-amber-400/30;
+}
