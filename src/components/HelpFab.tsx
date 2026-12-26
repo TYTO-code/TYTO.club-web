@@ -71,6 +71,7 @@ const HelpFab = () => {
         aria-expanded={open}
         data-sound-silent
       >
+        <img className="help-fab__ring" src="/atena-runas.webp" alt="" aria-hidden="true" draggable={false} />
         {open ? (
           <X aria-hidden="true" size={22} />
         ) : (
