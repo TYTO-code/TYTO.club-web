@@ -2,14 +2,14 @@
 .help-fab {
   position: fixed;
   left: auto;
-  right: 1rem;
+  right: 1.75rem;
   top: 30%;
   z-index: 40;
   display: flex;
   /* Ícone em cima e balão abrindo para baixo. */
   flex-direction: column-reverse;
   align-items: flex-end;
-  gap: 0.75rem;
+  gap: 1.25rem;
 }
 
 .help-fab__btn {
@@ -17,8 +17,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 3.75rem;
-  height: 3.75rem;
+  width: 3.5rem;
+  height: 3.5rem;
   padding: 0;
   border-radius: 9999px;
   color: rgb(var(--color-accent));
@@ -35,11 +35,31 @@
   object-fit: cover;
 }
 
+/* Borda de runas ao redor do ícone (a imagem tem o círculo interno de ~75% do tamanho). */
+.help-fab__btn .help-fab__ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5rem;
+  height: 5rem;
+  max-width: none;
+  border-radius: 0;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: help-fab-spin 60s linear infinite;
+  filter: drop-shadow(0 0 6px rgb(var(--color-accent) / 0.5));
+}
+
+@keyframes help-fab-spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
 /* Nome em cima do ícone ao passar o mouse ou focar com o teclado. */
 .help-fab__btn[data-label]::after {
   content: attr(data-label);
   position: absolute;
-  bottom: calc(100% + 0.5rem);
+  bottom: calc(100% + 1.25rem);
   left: 50%;
   transform: translateX(-50%) translateY(4px);
   padding: 0.2rem 0.6rem;
@@ -147,7 +167,7 @@
 
 @media (min-width: 640px) {
   .help-fab {
-    right: 1.5rem;
+    right: 2.25rem;
   }
 }
 
@@ -156,4 +176,5 @@
   .help-fab__option { transition: none; }
   .help-fab__btn:hover { transform: none; }
   .help-fab__bubble { animation: none; }
+  .help-fab__ring { animation: none; }
 }
