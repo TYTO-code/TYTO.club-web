@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { PlayCircle, GraduationCap, X } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
@@ -38,7 +39,8 @@ const HelpFab = () => {
     navigate(to);
   };
 
-  return (
+  // Portal no <body>: um ancestral com transform/filter (temas, transição de rota) quebraria o `fixed`.
+  return createPortal(
     <div className="help-fab" ref={rootRef} data-help-fab>
       {open && (
         <div className="help-fab__bubble" role="dialog" aria-label={text.title}>
@@ -72,10 +74,11 @@ const HelpFab = () => {
         {open ? (
           <X aria-hidden="true" size={22} />
         ) : (
-          <img src="/atena-ajuda.webp" alt="" width={56} height={56} draggable={false} />
+          <img src="/atena-ajuda.webp" alt="" width={60} height={60} draggable={false} />
         )}
       </button>
-    </div>
+    </div>,
+    document.body,
   );
 };
 
