@@ -138,6 +138,13 @@
   to { opacity: 1; transform: none; }
 }
 
+/* No celular o ícone não aparece (poluiria a tela); só de 640px para cima. */
+@media (max-width: 639px) {
+  .help-fab {
+    display: none;
+  }
+}
+
 @media (min-width: 640px) {
   .help-fab {
     right: 1.5rem;
