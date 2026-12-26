@@ -70,6 +70,7 @@ import { OnboardingProvider } from './hooks/useOnboarding';
 import OnboardingLayer from './components/onboarding/OnboardingLayer';
 import TutorialTourRunner from './components/tutorials/TutorialTourRunner';
 import QuickShortcuts from './components/QuickShortcuts';
+import HelpFab from './components/HelpFab';
 
 
 /**
@@ -220,6 +221,7 @@ const App = () => {
       {user && userData && <OnboardingLayer userData={userData} />}
       {user && <TutorialTourRunner />}
       {user && userData && <QuickShortcuts />}
+      {user && userData && <HelpFab />}
       <RouteTransition>
       <Routes>
         {/* --- ROTAS PÚBLICAS --- */}
