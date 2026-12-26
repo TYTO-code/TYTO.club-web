@@ -47,7 +47,7 @@
   object-fit: contain;
   transform: translate(-50%, -50%);
   pointer-events: none;
-  animation: help-fab-spin 60s linear infinite;
+  animation: help-fab-spin 12s linear infinite;
   filter: drop-shadow(0 0 6px rgb(var(--color-accent) / 0.5));
 }
 
@@ -176,5 +176,6 @@
   .help-fab__option { transition: none; }
   .help-fab__btn:hover { transform: none; }
   .help-fab__bubble { animation: none; }
-  .help-fab__ring { animation: none; }
+  /* Rotação decorativa mantida, mas bem mais lenta. */
+  .help-fab__ring { animation-duration: 60s; }
 }
