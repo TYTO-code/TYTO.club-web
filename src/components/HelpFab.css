@@ -176,5 +176,5 @@
   .help-fab__option { transition: none; }
   .help-fab__btn:hover { transform: none; }
   .help-fab__bubble { animation: none; }
-  .help-fab__ring { animation: none; }
+  /* A rotação das runas (60 s por volta) é lenta e decorativa: segue ligada. */
 }
