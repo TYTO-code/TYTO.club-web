@@ -722,7 +722,7 @@
   border-image: url('/themes/medieval/rolo-dourado.png') 62 64 66 64 fill / 31px 26px 33px 26px stretch;
   filter: drop-shadow(0 8px 8px rgb(0 0 0 / 0.5));
 }
-:root[data-theme='medieval'] .member-scroll-wrap > ul.cmd-card {
+:root[data-theme='medieval'] .member-scroll-wrap > :is(ul.cmd-card, .help-fab__sheet) {
   margin: 0;
   padding: 0.2rem 0.35rem;
   border: 0;
@@ -732,6 +732,7 @@
   box-shadow: none;
   clip-path: none;
   max-height: 13rem;
+  overflow-y: auto;
 }
 /* A folha se desenrola entre os dois rolos quando a lista abre: o rolo de cima fica parado, a folha cresce e o de baixo
    desce junto (a lista só existe no DOM enquanto está aberta, então a animação roda a cada abertura). */
@@ -739,7 +740,7 @@
   from { max-height: 0; opacity: 0.4; overflow: hidden; }
   to { max-height: 13rem; opacity: 1; overflow: hidden; }
 }
-:root[data-theme='medieval'] .member-scroll-wrap > ul.cmd-card {
+:root[data-theme='medieval'] .member-scroll-wrap > :is(ul.cmd-card, .help-fab__sheet) {
   animation: member-scroll-unroll 0.6s cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
 }
 /* Ao escolher o membro ou fechar a lista, a folha se enrola de volta entre os rolos (o inverso da abertura). */
@@ -747,13 +748,13 @@
   from { max-height: 13rem; opacity: 1; overflow: hidden; }
   to { max-height: 0; opacity: 0.4; overflow: hidden; }
 }
-:root[data-theme='medieval'] .member-scroll-wrap.is-closing > ul.cmd-card {
+:root[data-theme='medieval'] .member-scroll-wrap.is-closing > :is(ul.cmd-card, .help-fab__sheet) {
   animation: member-scroll-roll-up 0.45s cubic-bezier(0.5, 0, 0.75, 0.3) forwards;
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  :root[data-theme='medieval'] .member-scroll-wrap > ul.cmd-card,
-  :root[data-theme='medieval'] .member-scroll-wrap.is-closing > ul.cmd-card { animation: none; }
+  :root[data-theme='medieval'] .member-scroll-wrap > :is(ul.cmd-card, .help-fab__sheet),
+  :root[data-theme='medieval'] .member-scroll-wrap.is-closing > :is(ul.cmd-card, .help-fab__sheet) { animation: none; }
 }
 :root[data-theme='medieval'] .member-scroll-wrap > ul [role='option'][aria-selected='true'] {
   background: rgb(120 70 20 / 0.2);
