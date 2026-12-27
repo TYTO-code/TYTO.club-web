@@ -1,0 +1,98 @@
+/* Painel "Meus assistentes" (/configuracoes). */
+.assistants {
+  @apply flex flex-col gap-3;
+}
+
+.assistants__hint {
+  @apply text-xs text-slate-500;
+}
+
+.assistants__warn {
+  @apply text-xs text-amber-300;
+}
+
+.assistants__token {
+  @apply flex flex-col gap-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-4;
+}
+
+.assistants__token-title {
+  @apply text-sm font-bold text-white;
+}
+
+.assistants__code {
+  @apply block break-all rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-xs text-emerald-200;
+}
+
+.assistants__list {
+  @apply flex flex-col gap-2;
+}
+
+.assistants__item {
+  @apply flex flex-col gap-1 rounded-lg border border-white/10 bg-black/20 p-4;
+}
+
+.assistants__item--revoked,
+.assistants__item--expired {
+  @apply opacity-60;
+}
+
+.assistants__item-head {
+  @apply flex items-center justify-between gap-2;
+}
+
+.assistants__name {
+  @apply text-sm font-bold text-white;
+}
+
+.assistants__badge {
+  @apply rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-slate-300;
+}
+
+.assistants__meta {
+  @apply text-xs text-slate-400;
+}
+
+.assistants__actions {
+  @apply mt-2 flex flex-wrap gap-2;
+}
+
+.assistants__btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-xs font-bold uppercase tracking-widest text-slate-200 transition-colors hover:border-white/40 disabled:opacity-40;
+}
+
+.assistants__btn--primary {
+  @apply self-start border-emerald-500/40 text-emerald-200 hover:border-emerald-400;
+}
+
+.assistants__btn--danger {
+  @apply border-rose-500/40 text-rose-200 hover:border-rose-400;
+}
+
+.assistants__btn--ghost {
+  @apply text-slate-400;
+}
+
+.assistants__form {
+  @apply flex flex-col gap-3 rounded-lg border border-white/10 bg-black/20 p-4;
+}
+
+.assistants__field {
+  @apply flex flex-col gap-1 text-xs text-slate-400;
+}
+
+.assistants__field input,
+.assistants__field select {
+  @apply rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white;
+}
+
+.assistants__scopes {
+  @apply flex flex-col gap-2 text-xs text-slate-400;
+}
+
+.assistants__check {
+  @apply flex items-start gap-2 text-sm text-slate-200;
+}
+
+.assistants__check input {
+  @apply mt-1;
+}
