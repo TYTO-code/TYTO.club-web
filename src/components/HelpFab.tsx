@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { PlayCircle, GraduationCap, X } from 'lucide-react';
+import { PlayCircle, GraduationCap } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
 import { HELP_FAB_CONTENT } from '../content/helpFab';
 import { SCROLL_CLOSE_MS, shouldAnimateScrollClose } from '../utils/memberScroll';
@@ -107,11 +107,7 @@ const HelpFab = () => {
         data-sound-silent
       >
         <img className="help-fab__ring" src="/atena-runas.webp" alt="" aria-hidden="true" draggable={false} />
-        {open ? (
-          <X aria-hidden="true" size={22} />
-        ) : (
-          <img src="/atena-ajuda.webp" alt="" width={60} height={60} draggable={false} />
-        )}
+        <img src="/atena-ajuda.webp" alt="" width={60} height={60} draggable={false} />
       </button>
     </div>,
     document.body,
