@@ -3,14 +3,13 @@
  * fica só no navegador (como o tema) e vira `data-medieval-nav` no <html>, lido por
  * `src/components/navbars.css`. Fora do Tema Medieval não muda nada.
  */
-export const MEDIEVAL_NAV_STYLES = ['madeira', 'ferro', 'estandarte'] as const;
+export const MEDIEVAL_NAV_STYLES = ['ferro', 'estandarte'] as const;
 
 export type MedievalNavStyle = (typeof MEDIEVAL_NAV_STYLES)[number];
 
-export const DEFAULT_MEDIEVAL_NAV: MedievalNavStyle = 'madeira';
+export const DEFAULT_MEDIEVAL_NAV: MedievalNavStyle = 'ferro';
 
 export const MEDIEVAL_NAV_OPTIONS: { id: MedievalNavStyle; name: string; description: string }[] = [
-  { id: 'madeira', name: 'Madeira', description: 'A barra de madeira escura de sempre.' },
   {
     id: 'ferro',
     name: 'Ferro forjado',
@@ -23,7 +22,7 @@ export const MEDIEVAL_NAV_OPTIONS: { id: MedievalNavStyle; name: string; descrip
   },
 ];
 
-/** Valor salvo (localStorage) → estilo válido; qualquer outra coisa volta ao padrão. */
+/** Valor salvo (localStorage) → estilo válido; qualquer outra coisa (inclusive o antigo 'madeira', removido) volta ao padrão. */
 export function parseMedievalNavStyle(value: unknown): MedievalNavStyle {
   return MEDIEVAL_NAV_STYLES.includes(value as MedievalNavStyle) ? (value as MedievalNavStyle) : DEFAULT_MEDIEVAL_NAV;
 }

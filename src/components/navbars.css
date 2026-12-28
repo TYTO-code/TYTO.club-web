@@ -1,6 +1,6 @@
 /*
  * Estilos opcionais da Navbar no Tema Medieval (o membro escolhe em /configuracoes; ver
- * src/utils/medievalNav.ts). "madeira" é o padrão e mora em src/styles/base.scss; aqui ficam
+ * src/utils/medievalNav.ts). o padrão é "ferro"; aqui ficam
  * "ferro" (ferro forjado, página aberta em brasa) e "estandarte" (barra de pedra, página aberta
  * pendurada como estandarte com o brasão). A página aberta é o link com aria-current="page".
  * Só valem com data-theme="medieval" e data-medieval-nav no <html> (useTheme).
