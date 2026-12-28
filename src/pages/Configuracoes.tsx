@@ -8,6 +8,7 @@ import { useTranslation, type Locale } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
 import EmailPreferencesSection from '../components/EmailPreferencesSection';
 import BackgroundPicker from '../components/BackgroundPicker';
+import AssistantsPanel from '../components/assistants/AssistantsPanel';
 import { shouldOpenFromHash } from '../utils/tutorial';
 import { TUTORIALS_HREF } from '../data/tutorials';
 import { auth, db } from '../services/firebase';
@@ -175,6 +176,12 @@ export default function ConfiguracoesPage({ userBackground }: { userBackground?:
                   currentLogo={project.logoUrl}
                 />
               ))}
+            </section>
+          )}
+
+          {uid && (
+            <section className="cmd-panel p-6 mt-6">
+              <AssistantsPanel />
             </section>
           )}
 
