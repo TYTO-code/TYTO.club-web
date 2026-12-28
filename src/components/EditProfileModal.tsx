@@ -11,7 +11,7 @@ import {
   updatePassword,
 } from 'firebase/auth';
 import { auth, db } from '../services/firebase';
-import { X, GitBranch, Camera, Link2, Upload, Activity, Globe, Code2, Plus, Kanban, Mail, KeyRound, ShieldCheck, Lock, MessageCircle, Phone, Sparkles } from 'lucide-react'; // Importado o Globe
+import { X, GitBranch, Camera, Link2, Upload, Activity, Globe, Code2, Plus, Kanban, Mail, KeyRound, ShieldCheck, Lock, Phone, Sparkles } from 'lucide-react'; // Importado o Globe
 import { useAlertModal } from './AlertModalProvider';
 import { normalizarWhatsapp } from '../utils/whatsapp';
 import AvatarEditorModal from './avatar/AvatarEditorModal';
