@@ -40,7 +40,9 @@ export function formatSize(bytes: number): string {
 /** Nome seguro para baixar: sem caminho nem caracteres de controle. */
 export function safeFileName(name: string): string {
   const base = name.split(/[\\/]/).pop() ?? '';
-  const clean = base.replace(/[\u0000-\u001f<>:"|?*]/g, '_').trim().slice(0, 120);
+  // Caracteres de controle (U+0000–U+001F) trocados à mão: a regex com \u0000 quebra `no-control-regex`.
+  const replaced = Array.from(base, (ch) => (ch.charCodeAt(0) <= 0x1f || '<>:"|?*'.includes(ch) ? '_' : ch)).join('');
+  const clean = replaced.trim().slice(0, 120);
   return clean || 'arquivo';
 }
 
