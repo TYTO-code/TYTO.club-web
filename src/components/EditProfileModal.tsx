@@ -1,5 +1,6 @@
 'use client'
 
+import DiscordLinkField from './DiscordLinkField';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { doc, updateDoc } from 'firebase/firestore';
@@ -55,7 +56,6 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
   const [status, setStatus] = useState(userData?.status || 'Available');
   const [websiteUrl, setWebsiteUrl] = useState(userData?.websiteUrl || ''); // Novo Estado para o Website
   const [clickupEmail, setClickupEmail] = useState(userData?.clickupEmail || '');
-  const [discordId, setDiscordId] = useState(userData?.discordId || '');
   const [whatsapp, setWhatsapp] = useState(userData?.whatsapp || '');
   const [techStack, setTechStack] = useState<string[]>(userData?.techStack || []);
   const [techInput, setTechInput] = useState('');
@@ -115,7 +115,6 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
       setStatus(userData.status || 'Available');
       setWebsiteUrl(userData.websiteUrl || ''); // Sincroniza o website vindo do banco
       setClickupEmail(userData.clickupEmail || '');
-      setDiscordId(userData.discordId || '');
       setWhatsapp(userData.whatsapp || '');
       setTechStack(userData.techStack || []);
     }
@@ -168,7 +167,6 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
         status: status,
         websiteUrl: websiteUrl.trim(), // Salvando o website no Firestore
         clickupEmail: clickupEmail.trim().toLowerCase(),
-        discordId: discordId.trim(),
         whatsapp: whatsappNormalizado,
         techStack
       });
@@ -430,21 +428,8 @@ export default function EditProfileModal({ isOpen, onClose, userData, userId }: 
             <p className="mt-1 text-[10px] text-slate-500 ml-0.5">Usado para identificar suas demandas no ClickUp.</p>
           </div>
 
-          {/* Discord ID */}
-          <div>
-            <label className="text-[10px] uppercase tracking-widest font-bold text-slate-400 block mb-1 ml-0.5">ID do Discord</label>
-            <div className="relative flex items-center">
-              <MessageCircle size={16} className="absolute left-3 text-slate-500 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="ex: 123456789012345678"
-                value={discordId}
-                onChange={(e) => setDiscordId(e.target.value)}
-                className="field-search"
-              />
-            </div>
-            <p className="mt-1 text-[10px] text-slate-500 ml-0.5">Usado para vincular sua conta ao servidor do Discord.</p>
-          </div>
+          {/* Discord (vínculo por código; só a API grava) */}
+          <DiscordLinkField discordId={userData?.discordId} verified={userData?.discordVerified} />
 
           {/* WhatsApp */}
           <div>
