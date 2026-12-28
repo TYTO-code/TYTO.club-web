@@ -140,6 +140,10 @@ link fora do alcance; `role_videos` e a antiga `explainer_videos` são fechadas 
 `src/utils/roleVideos.ts` só tem rótulos e leitura defensiva da resposta. Vídeo restrito deve ser "Não listado" no
 YouTube (quem vê pode repassar o link). Regressão: `npm run e2e:videos-bateria` na API e a bateria de regras.
 
+### Meus assistentes (`/configuracoes`)
+
+`AssistantsPanel` (`src/components/assistants/`) deixa o membro conectar um assistente virtual externo dele aos dados da TYTO: nome, acessos (`perfil`, `tasks`, `projetos`, `gemeo`) e validade; o token sai uma vez (copiar na hora), com girar e revogar. Tudo pela `TYTO.club-API` (`/api/assistants`, `src/services/memberAssistantService.ts`), que guarda só o hash e decide o que a ponte `/api/bridge` entrega (sempre só o que o papel do dono permite, sem dado por pessoa). `src/utils/assistants.ts` tem só rótulos e leitura defensiva; textos pt/en/es em `src/content/assistants.ts` (teste confere). Doc da ponte: `TYTO.club-API/docs/ASSISTENTES.md`.
+
 ### Links de notas (`/study`)
 
 O painel "Links de Notas" (`src/components/study/StudyLinksPanel.tsx`) guarda atalhos para notas do membro no GitHub, Notion, Obsidian (Publish ou `obsidian://` do cofre local), Google Docs etc., com tags no formato do Obsidian. Fica na conta, via `TYTO.club-API` (`/api/study-links`, `src/services/studyLinkService.ts`) — quem valida URL, deduz plataforma e decide privacidade é a API; `src/utils/studyLinks.ts` tem só a prévia da plataforma, a leitura de frontmatter/#tags de uma nota colada (nada é enviado), filtro e autocomplete. A "Central de Notas" e os snippets continuam só no `localStorage`.
