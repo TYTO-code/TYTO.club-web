@@ -39,9 +39,8 @@ export interface HeroTrailsContent {
   skillPick: string;
   skillBranch: string;
   mapLabel: string;
-  hubLabel: string;
-  hubHint: string;
-  hubBack: string;
+  forceHint: string;
+  forceFit: string;
   mapHint: string;
 }
 
@@ -84,9 +83,8 @@ export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
     skillPick: 'Toque numa habilidade para ver e marcar.',
     skillBranch: 'Ramo',
     mapLabel: 'Mapa geral das trilhas',
-    hubLabel: 'Ramos da trilha',
-    hubHint: 'Toque num ramo para ver as habilidades dele.',
-    hubBack: 'Voltar aos ramos',
+    forceHint: 'Arraste os nós, mova o fundo e use o zoom',
+    forceFit: 'Enquadrar o grafo',
     mapHint: 'Toque num ramo para abrir a trilha.',
   },
   en: {
@@ -127,9 +125,8 @@ export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
     skillPick: 'Tap a skill to see it and check it off.',
     skillBranch: 'Branch',
     mapLabel: 'Overview map of the paths',
-    hubLabel: 'Branches of the path',
-    hubHint: 'Tap a branch to see its skills.',
-    hubBack: 'Back to branches',
+    forceHint: 'Drag the nodes, pan the background and zoom',
+    forceFit: 'Fit the graph',
     mapHint: 'Tap a branch to open the path.',
   },
   es: {
@@ -170,9 +167,8 @@ export const HERO_TRAILS_CONTENT: Record<HeroLang, HeroTrailsContent> = {
     skillPick: 'Toca una habilidad para verla y marcarla.',
     skillBranch: 'Rama',
     mapLabel: 'Mapa general de las rutas',
-    hubLabel: 'Ramas de la ruta',
-    hubHint: 'Toca una rama para ver sus habilidades.',
-    hubBack: 'Volver a las ramas',
+    forceHint: 'Arrastra los nodos, mueve el fondo y usa el zoom',
+    forceFit: 'Encuadrar el grafo',
     mapHint: 'Toca una rama para abrir la ruta.',
   },
 };

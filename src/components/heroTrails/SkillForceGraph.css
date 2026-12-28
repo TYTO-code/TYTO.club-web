@@ -1,0 +1,106 @@
+/* Grafo flutuante de habilidades (nós com física, estilo grafo do Obsidian). */
+.skill-force {
+  @apply flex flex-col gap-2 bg-white/[0.03] border border-white/10 p-3;
+}
+
+.skill-force__bar {
+  @apply flex items-center justify-between gap-2;
+}
+
+.skill-force__hint {
+  @apply text-[10px] font-bold uppercase tracking-widest text-slate-400;
+}
+
+.skill-force__fit {
+  @apply p-1.5 border border-white/10 text-slate-300 hover:text-white hover:border-white/30;
+}
+
+.skill-force__svg {
+  @apply w-full select-none bg-slate-950/60;
+  /* o gesto é do grafo (arrastar e pinça), não da rolagem da página */
+  touch-action: none;
+  cursor: grab;
+}
+
+.skill-force__svg:active {
+  cursor: grabbing;
+}
+
+.skill-force__link {
+  @apply stroke-slate-600;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transition: opacity 0.2s;
+}
+
+.skill-force__link--done {
+  @apply stroke-cyan-400;
+}
+
+.skill-force__node {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.2s;
+}
+
+.skill-force__disc {
+  /* opaco: mistura a cor do ramo com o fundo, para as ligações não aparecerem através do núcleo */
+  fill: color-mix(in srgb, var(--node-color) 30%, #020617);
+  stroke: var(--node-color);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.15s;
+}
+
+.skill-force__node--branch .skill-force__disc,
+.skill-force__node--trail .skill-force__disc {
+  fill: color-mix(in srgb, var(--node-color) 55%, #020617);
+}
+
+.skill-force__node--done .skill-force__disc {
+  fill: var(--node-color);
+}
+
+.skill-force__node:hover .skill-force__disc,
+.skill-force__node:focus-visible .skill-force__disc {
+  @apply stroke-white;
+}
+
+.skill-force__halo {
+  fill: none;
+  @apply stroke-white;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.skill-force__label {
+  @apply fill-slate-200 font-bold;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgb(2 6 23 / 0.9);
+  stroke-width: 3px;
+}
+
+.skill-force__dim {
+  opacity: 0.15;
+}
+
+.skill-force__points {
+  @apply flex items-baseline gap-2;
+}
+
+.skill-force__points-number {
+  @apply font-black text-2xl text-cyan-300;
+}
+
+.skill-force__points-label {
+  @apply text-[10px] font-bold uppercase tracking-widest text-slate-400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-force__node,
+  .skill-force__link,
+  .skill-force__disc {
+    transition: none;
+  }
+}
