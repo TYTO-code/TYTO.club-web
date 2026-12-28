@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { Send, Smartphone, Paperclip, Download } from 'lucide-react';
 import { useTranslation } from '../../hooks/useTranslation';
+import { useTheme } from '../../hooks/useTheme';
+import { basePaletteVars, hexToTriplet } from '../../config/themePalettes';
 import { useDeviceTransfer } from '../../hooks/useDeviceTransfer';
 import { DEVICE_TRANSFER_TEXT } from '../../content/deviceTransfer';
 import { formatSize } from '../../utils/deviceTransfer';
@@ -17,7 +19,14 @@ import {
 } from './DevToolsUI';
 import './DeviceTransferTool.css';
 
+/** Paleta padrão (escura) aplicada só ao painel de pedra, para o texto não virar tinta de pergaminho. */
+const STONE_PALETTE: React.CSSProperties = Object.fromEntries(
+  Object.entries(basePaletteVars()).map(([name, hex]) => [name, hexToTriplet(hex)]),
+);
+
 export default function DeviceTransferTool() {
+  const { themeId } = useTheme();
+  const stone = themeId === 'medieval';
   const { locale } = useTranslation();
   const tx = DEVICE_TRANSFER_TEXT[locale];
   const transfer = useDeviceTransfer();
@@ -29,7 +38,13 @@ export default function DeviceTransferTool() {
   const active = status !== 'idle' && status !== 'error' && status !== 'refused';
 
   return (
-    <ToolPanel icon={Smartphone} title={tx.name} description={tx.description}>
+    <ToolPanel
+      icon={Smartphone}
+      title={tx.name}
+      description={tx.description}
+      surfaceClass={stone ? 'device-stone-panel' : undefined}
+      style={stone ? STONE_PALETTE : undefined}
+    >
       <div className="space-y-4">
         <FieldGroup label={tx.keyLabel}>
           <div className="flex gap-2">

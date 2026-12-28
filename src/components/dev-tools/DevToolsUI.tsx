@@ -43,11 +43,17 @@ interface ToolPanelProps {
   title: string;
   description: string;
   children: React.ReactNode;
+  /** Classe no lugar de `cmd-card` (ex.: painel de pedra no tema Medieval). */
+  surfaceClass?: string;
+  style?: React.CSSProperties;
 }
 
-export function ToolPanel({ icon: Icon, title, description, children }: ToolPanelProps) {
+export function ToolPanel({ icon: Icon, title, description, children, surfaceClass = 'cmd-card', style }: ToolPanelProps) {
   return (
-    <div className="p-5 sm:p-6 shadow-[0_0_40px_rgba(139,92,246,0.06)] animate-in fade-in duration-300 cmd-card">
+    <div
+      className={`p-5 sm:p-6 shadow-[0_0_40px_rgba(139,92,246,0.06)] animate-in fade-in duration-300 ${surfaceClass}`}
+      style={style}
+    >
       <div className="flex items-center gap-3 mb-6">
         <div className="p-2.5 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-300 shrink-0">
           <Icon className="h-5 w-5" />
