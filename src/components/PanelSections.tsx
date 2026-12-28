@@ -92,7 +92,7 @@ export default function PanelSections({
               tabIndex={on ? 0 : -1}
               onClick={() => select(s.id)}
               onKeyDown={(e) => onKeyDown(e, index)}
-              className={`flex items-center justify-center sm:justify-start gap-2 px-4 py-2.5 border text-xs font-bold uppercase tracking-widest transition-colors ${
+              className={`${on ? 'medieval-bronze' : 'medieval-stone'} flex items-center justify-center sm:justify-start gap-2 px-4 py-2.5 border text-xs font-bold uppercase tracking-widest transition-colors ${
                 on ? ACTIVE[accent] : 'border-white/10 bg-white/[0.03] text-slate-400 hover:text-white hover:border-white/25'
               }`}
             >

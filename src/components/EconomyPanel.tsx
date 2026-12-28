@@ -65,7 +65,7 @@ export default function EconomyPanel({
             Saldo Atual
           </p>
 
-          <DracmaAmount value={dracmas} tone="gold" size="xl" className="font-black" />
+          <DracmaAmount value={dracmas} tone="gold" size="xl" className="dracma-balance font-black" />
         </div>
 
         <TransferPanel
@@ -110,7 +110,7 @@ export default function EconomyPanel({
           Extrato
         </h4>
 
-        <div className="overflow-y-auto flex-1 max-h-[520px] pr-1 -mr-1">
+        <div className="flex flex-col flex-1 min-h-0 max-h-[520px]">
           <TransactionHistory
             transactions={transactions}
             currentUserId={userId}

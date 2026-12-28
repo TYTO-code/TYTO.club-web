@@ -1,0 +1,18 @@
+/* A runa só existe no Medieval; nos outros temas fica o raio. */
+.xp-icon-rune {
+  display: none;
+}
+
+:root[data-theme='medieval'] .xp-icon-bolt {
+  display: none;
+}
+
+:root[data-theme='medieval'] .xp-icon-rune {
+  display: inline-block;
+  font-family: 'Noto Sans Runic', 'Segoe UI Historic', 'Segoe UI Symbol', 'Noto Sans Symbols', serif;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: #1f5fbf;
+  -webkit-text-stroke: 0.5px #1f5fbf;
+  text-shadow: 0 0 5px rgb(90 170 255 / 0.55);
+}

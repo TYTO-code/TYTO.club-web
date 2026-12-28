@@ -57,3 +57,38 @@ export function readEnvelope<T>(status: number, ok: boolean, parsed: unknown): T
   }
   return body.data;
 }
+
+export interface RemovalCandidateDoc {
+  uid: string;
+  name?: string;
+  tier?: string;
+  countryCode?: string;
+  accountType?: string;
+  suspended?: boolean;
+  conselheiro?: boolean;
+}
+
+export interface RemovalTarget {
+  uid: string;
+  name: string;
+  tier: string;
+  countryCode: string;
+}
+
+/**
+ * Quem aparece na busca do Rex: membros do próprio reino e das Colônias dele. Colônia que já tem
+ * Conselheiro em exercício decide por conta própria e sai da lista (mesma regra da API).
+ */
+export function removalTargets(docs: RemovalCandidateDoc[], rexCountryCode: string): RemovalTarget[] {
+  const selfGoverned = new Set(
+    docs.filter((d) => d.conselheiro === true && d.suspended !== true && d.countryCode !== rexCountryCode).map((d) => d.countryCode)
+  );
+  return docs
+    .filter((d) => d.accountType !== 'merchant' && d.suspended !== true && !selfGoverned.has(d.countryCode))
+    .map((d) => ({ uid: d.uid, name: d.name ?? 'Membro', tier: d.tier ?? '—', countryCode: d.countryCode ?? rexCountryCode }));
+}
+
+/** Reino cujo Conselho decide a solicitação: a Metrópole quando o alvo é de uma Colônia. */
+export function decidingCountry(request: { countryCode: string; deciderCountryCode?: string }): string {
+  return request.deciderCountryCode ?? request.countryCode;
+}

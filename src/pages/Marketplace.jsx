@@ -8,11 +8,12 @@ import {
   onSnapshot,
   doc,
   updateDoc,
+  deleteDoc,
   addDoc,
   serverTimestamp,
   Timestamp,
 } from 'firebase/firestore';
-import { Shield, User, Users, Coins, Sparkles, ShoppingCart, PlusCircle, X, Loader2, Search, Repeat, Store, Handshake } from 'lucide-react';
+import { Shield, User, Users, Coins, Sparkles, ShoppingCart, PlusCircle, X, Loader2, Search, Repeat, Store, Handshake, Trash2 } from 'lucide-react';
 import Navbars from '../components/navbars.tsx';
 import SnowEffect from '../components/SnowEffect';
 import { useUserData } from '../hooks/useUserData';
@@ -21,6 +22,7 @@ import { transferDracmas } from '../services/economyService';
 import { createNotificationsForUsers } from '../services/notificationService';
 import { proposeNationalMarketplacePurchase } from '../services/nationalMintRequestService';
 import { useAlertModal } from '../components/AlertModalProvider';
+import { canDeleteOffer } from '../utils/marketplace';
 import CreateListingModal from '../components/marketplace/CreateListingModal';
 import CheckoutModal from '../components/marketplace/CheckoutModal';
 
@@ -115,7 +117,7 @@ export default function Marketplace() {
 
   const { userData, loading: loadingUserData } = useUserData();
   const { pots } = useNationalPots();
-  const { showAlert } = useAlertModal();
+  const { showAlert, showConfirm } = useAlertModal();
   const userBalance = userData?.dracmas ?? 0;
   const currentUser = auth.currentUser;
   const isConselheiro = userData?.conselheiro === true;
@@ -348,6 +350,27 @@ export default function Marketplace() {
     }
   };
 
+  // Excluir de vez uma oferta já encerrada: o anúncio some do Marketplace. Quem já assinou ou comprou
+  // mantém o próprio registro (a compra guarda o nome do serviço).
+  const handleDeleteOffer = async (listing) => {
+    if (!canDeleteOffer(listing, currentUser?.uid)) return;
+    const confirmed = await showConfirm(
+      `Excluir "${listing.resourceName}" de vez? O serviço some do Marketplace e não dá para desfazer. Quem já comprou ou assinou mantém o registro.`,
+      { title: 'Excluir serviço', confirmLabel: 'Excluir', tone: 'danger' }
+    );
+    if (!confirmed) return;
+    setProcessingId(listing.id);
+    try {
+      await deleteDoc(doc(db, 'marketplaceListings', listing.id));
+      showAlert('Serviço excluído.', { type: 'success' });
+    } catch (error) {
+      console.error(error);
+      showAlert('Não foi possível excluir o serviço. Tente novamente.', { type: 'error' });
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
   // --- Checkout: pagamento da carteira pessoal (chamado pelo CheckoutModal) ---
 
   const payForRequestListing = async (listing) => {
@@ -452,7 +475,7 @@ export default function Marketplace() {
     const canCancel = currentUser && isRequester && ['OPEN', 'PENDING_PAYMENT'].includes(item.status);
 
     return (
-      <div key={item.id} className="p-5 rounded-xl border border-white/10 bg-white/5 hover:border-cyan-500/50 hover:bg-white/[0.07] transition-all flex flex-col justify-between gap-5">
+      <div key={item.id} className="market-card p-5 rounded-xl border border-white/10 bg-white/5 hover:border-cyan-500/50 hover:bg-white/[0.07] transition-all flex flex-col justify-between gap-5">
         <div>
           <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
             <div className="flex flex-wrap items-center gap-2">
@@ -531,7 +554,7 @@ export default function Marketplace() {
               <button
                 onClick={() => handleAcceptRequest(item)}
                 disabled={processingId === item.id}
-                className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 transition text-white px-3 py-2 rounded-xl text-xs font-bold uppercase disabled:opacity-50"
+                className="medieval-bronze flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 transition text-white px-3 py-2 rounded-xl text-xs font-bold uppercase disabled:opacity-50"
               >
                 {processingId === item.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <ShoppingCart className="h-3 w-3" />}
                 Atender
@@ -540,7 +563,7 @@ export default function Marketplace() {
             {canPay && (
               <button
                 onClick={() => setCheckout({ mode: 'pay_request', listing: item })}
-                className="flex items-center gap-1.5 bg-cyan-600 hover:bg-cyan-500 transition text-white px-3 py-2 rounded-xl text-xs font-bold uppercase"
+                className="medieval-bronze flex items-center gap-1.5 bg-cyan-600 hover:bg-cyan-500 transition text-white px-3 py-2 rounded-xl text-xs font-bold uppercase"
               >
                 <Coins className="h-3 w-3" />
                 {renewalDue ? 'Renovar' : 'Pagar'}
@@ -550,7 +573,7 @@ export default function Marketplace() {
               <button
                 onClick={() => handleCancelRequest(item)}
                 disabled={processingId === item.id}
-                className="flex items-center gap-1 bg-red-600/10 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/20 transition px-3 py-2 rounded-xl text-xs font-bold uppercase disabled:opacity-50"
+                className="medieval-wine flex items-center gap-1 bg-red-600/10 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/20 transition px-3 py-2 rounded-xl text-xs font-bold uppercase disabled:opacity-50"
               >
                 <X className="h-3 w-3" /> Cancelar
               </button>
@@ -569,7 +592,7 @@ export default function Marketplace() {
     const canBuy = currentUser && !isOfferer && item.status === 'ACTIVE' && (!purchase || renewalDue);
 
     return (
-      <div key={item.id} className="p-5 rounded-xl border border-white/10 bg-white/5 hover:border-emerald-500/50 hover:bg-white/[0.07] transition-all flex flex-col justify-between gap-5">
+      <div key={item.id} className="market-card p-5 rounded-xl border border-white/10 bg-white/5 hover:border-emerald-500/50 hover:bg-white/[0.07] transition-all flex flex-col justify-between gap-5">
         <div>
           <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
             <div className="flex flex-wrap items-center gap-2">
@@ -640,7 +663,7 @@ export default function Marketplace() {
               <button
                 onClick={() => handleToggleOfferStatus(item)}
                 disabled={processingId === item.id}
-                className={`flex items-center gap-1.5 transition px-3 py-2 rounded-xl text-xs font-bold uppercase disabled:opacity-50 ${
+                className={`${item.status === 'ACTIVE' ? 'medieval-wine' : 'medieval-bronze'} flex items-center gap-1.5 transition px-3 py-2 rounded-xl text-xs font-bold uppercase disabled:opacity-50 ${
                   item.status === 'ACTIVE'
                     ? 'bg-red-600/10 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/20'
                     : 'bg-emerald-600 hover:bg-emerald-500 text-white'
@@ -650,10 +673,19 @@ export default function Marketplace() {
                 {item.status === 'ACTIVE' ? 'Encerrar' : 'Reativar'}
               </button>
             )}
+            {canDeleteOffer(item, currentUser?.uid) && (
+              <button
+                onClick={() => handleDeleteOffer(item)}
+                disabled={processingId === item.id}
+                className="medieval-wine flex items-center gap-1.5 transition px-3 py-2 rounded-xl text-xs font-bold uppercase disabled:opacity-50 bg-red-600 hover:bg-red-500 text-white"
+              >
+                <Trash2 className="h-3 w-3" /> Excluir
+              </button>
+            )}
             {canBuy && (
               <button
                 onClick={() => setCheckout({ mode: 'buy_offer', listing: item })}
-                className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 transition text-white px-3 py-2 rounded-xl text-xs font-bold uppercase"
+                className="medieval-bronze flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 transition text-white px-3 py-2 rounded-xl text-xs font-bold uppercase"
               >
                 <ShoppingCart className="h-3 w-3" />
                 {renewalDue ? 'Renovar' : isMonthly ? 'Assinar' : 'Comprar'}
@@ -666,7 +698,7 @@ export default function Marketplace() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-slate-200 font-sans selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-neon-abyss text-slate-200 font-sans selection:bg-cyan-500/30">
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] pointer-events-none opacity-20"></div>
       <SnowEffect />
 
@@ -685,7 +717,7 @@ export default function Marketplace() {
             <div className="flex items-center gap-4 flex-wrap">
               <button
                 onClick={openCreateModal}
-                className={`font-black text-xs uppercase tracking-wider py-4 px-6 rounded-2xl flex items-center gap-2 transition-all transform hover:-translate-y-0.5 text-slate-950 ${
+                className={`medieval-bronze font-black text-xs uppercase tracking-wider py-4 px-6 rounded-2xl flex items-center gap-2 transition-all transform hover:-translate-y-0.5 text-slate-950 ${
                   listingTab === 'REQUEST'
                     ? 'bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-[0_0_25px_rgba(168,85,247,0.4)]'
                     : 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 shadow-[0_0_25px_rgba(16,185,129,0.4)]'
@@ -726,32 +758,32 @@ export default function Marketplace() {
           </div>
 
           {/* Cards de Resumo */}
-          <section className="grid gap-4 grid-cols-1 sm:grid-cols-3">
-            <article className="rounded-xl bg-slate-900/50 border border-white/5 p-5">
-              <p className="text-xs uppercase tracking-widest text-slate-500 font-mono">
-                {listingTab === 'REQUEST' ? 'Pedidos ativos' : 'Ofertas disponíveis'}
+          <section className="member-stats-row market-stats-row grid gap-4 grid-cols-1 sm:grid-cols-3">
+            <article className="member-stat member-stat--verde rounded-xl bg-slate-900/50 border border-white/5 p-5">
+              <p className="member-stat-label text-xs uppercase tracking-widest text-slate-500 font-mono">
+                {listingTab === 'REQUEST' ? 'Pedidos ativos' : 'Disponíveis'}
               </p>
-              <p className="mt-2 text-3xl font-black text-slate-100">
+              <p className="member-stat-value mt-2 text-3xl font-black text-slate-100">
                 {listingTab === 'REQUEST' ? listings.filter((i) => i.status !== 'CANCELLED').length : summary.total}
               </p>
             </article>
-            <article className="rounded-xl bg-slate-900/50 border border-white/5 p-5">
-              <p className="text-xs uppercase tracking-widest text-slate-500 font-mono">
-                {listingTab === 'REQUEST' ? 'Pedidos aguardando' : 'Minhas assinaturas/compras'}
+            <article className="member-stat member-stat--vermelha rounded-xl bg-slate-900/50 border border-white/5 p-5">
+              <p className="member-stat-label text-xs uppercase tracking-widest text-slate-500 font-mono">
+                {listingTab === 'REQUEST' ? 'Aguardando' : 'Assinaturas'}
               </p>
-              <p className="mt-2 text-3xl font-black text-slate-100">{summary.secondary}</p>
+              <p className="member-stat-value mt-2 text-3xl font-black text-slate-100">{summary.secondary}</p>
             </article>
-            <article className="rounded-xl bg-slate-900/50 border border-white/5 p-5">
-              <p className="text-xs uppercase tracking-widest text-slate-500 font-mono">
+            <article className="member-stat member-stat--azul rounded-xl bg-slate-900/50 border border-white/5 p-5">
+              <p className="member-stat-label text-xs uppercase tracking-widest text-slate-500 font-mono">
                 {listingTab === 'REQUEST' ? 'Meus pedidos' : 'Minhas ofertas'}
               </p>
-              <p className="mt-2 text-3xl font-black text-slate-100">{summary.mine}</p>
+              <p className="member-stat-value mt-2 text-3xl font-black text-slate-100">{summary.mine}</p>
             </article>
           </section>
 
           {/* Minhas Assinaturas */}
           {activeSubscriptions.length > 0 && (
-            <section className="rounded-xl bg-slate-900/50 border border-white/5 p-5">
+            <section className="mission-bar rounded-xl bg-slate-900/50 border border-white/5 p-5">
               <p className="text-xs uppercase tracking-widest text-slate-500 font-mono mb-3 flex items-center gap-2">
                 <Repeat className="h-3.5 w-3.5" /> Minhas Assinaturas
               </p>
@@ -774,7 +806,7 @@ export default function Marketplace() {
           )}
 
           {/* Filtros e Busca */}
-          <section className="flex flex-col lg:flex-row gap-4 bg-white/5 border border-white/10 p-4 rounded-xl items-stretch lg:items-center justify-between">
+          <section className="mission-bar flex flex-col lg:flex-row gap-4 bg-white/5 border border-white/10 p-4 rounded-xl items-stretch lg:items-center justify-between">
             <div className="flex flex-wrap items-center gap-3">
               {/* Escopo */}
               <div className="flex flex-wrap max-w-full bg-black/20 p-1 rounded-lg border border-white/10">
@@ -839,7 +871,7 @@ export default function Marketplace() {
                 type="search"
                 value={searchKeyword}
                 onChange={(e) => setSearchKeyword(e.target.value)}
-                placeholder="Buscar recurso, categoria ou membro..."
+                placeholder="Buscar recurso ou membro..."
                 className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-11 pr-4 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/50 transition-all"
               />
             </div>

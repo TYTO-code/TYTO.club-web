@@ -1,0 +1,78 @@
+/* Propostas de missão (aba Gestão, líder). */
+.mission-proposals {
+  @apply flex flex-col gap-3;
+}
+
+.mission-proposals__hint {
+  @apply text-xs text-slate-500;
+}
+
+.mission-proposals__btn {
+  @apply inline-flex items-center justify-center gap-2 self-start shrink-0 rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold uppercase tracking-widest text-emerald-200 transition-colors hover:border-emerald-400 disabled:opacity-40;
+}
+
+.mission-proposals__item {
+  @apply flex flex-col gap-3 rounded-lg border border-white/10 bg-black/20 p-4;
+}
+
+.mission-proposals__head {
+  @apply flex items-start justify-between gap-3;
+}
+
+.mission-proposals__head > div {
+  @apply min-w-0;
+}
+
+.mission-proposals__head h4 {
+  @apply text-sm font-bold text-white break-words;
+}
+
+.mission-proposals__head span {
+  @apply text-[10px] font-mono uppercase tracking-widest text-slate-400;
+}
+
+.mission-proposals__tasks {
+  @apply flex flex-col gap-1 text-sm text-slate-300;
+}
+
+.mission-proposals__tasks li {
+  @apply flex items-start justify-between gap-3 break-words min-w-0;
+}
+
+.mission-proposals__tasks a {
+  @apply hover:text-cyan-300;
+}
+
+.mission-proposals__quick {
+  @apply flex flex-col sm:flex-row sm:items-center gap-2 border-t border-white/10 pt-3;
+}
+
+.mission-proposals__quick input {
+  @apply w-full sm:w-52 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none focus:border-cyan-500/50;
+}
+
+.mission-proposals__quick button {
+  @apply self-stretch sm:self-auto;
+}
+
+.mission-proposals__form {
+  @apply flex flex-col gap-3 border-t border-white/10 pt-3;
+}
+
+.mission-proposals__form label {
+  @apply flex flex-col gap-1;
+}
+
+.mission-proposals__form label span {
+  @apply text-[10px] font-mono uppercase tracking-widest text-slate-400;
+}
+
+.mission-proposals__form input,
+.mission-proposals__form select,
+.mission-proposals__form textarea {
+  @apply w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none focus:border-cyan-500/50;
+}
+
+.mission-proposals__loose summary {
+  @apply cursor-pointer text-xs text-slate-400;
+}

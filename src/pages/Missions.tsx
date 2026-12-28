@@ -150,7 +150,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
                 <button
                   data-tutorial="mission-launch"
                   onClick={() => setIsModalOpen(true)}
-                  className="hidden md:flex mech-button shrink-0 text-cyan-300 font-black text-xs uppercase tracking-wider py-4 px-6 flex items-center gap-2 transition-all whitespace-nowrap"
+                  className="hidden md:flex mech-button medieval-stone shrink-0 text-cyan-300 font-black text-xs uppercase tracking-wider py-4 px-6 flex items-center gap-2 transition-all whitespace-nowrap"
                 >
                   <Plus size={16} strokeWidth={3} />
                   {t.missions.launchMission}
@@ -159,7 +159,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
 
               <Link
                 to="/teams"
-                className="hidden md:flex shrink-0 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 font-black text-xs uppercase tracking-wider py-4 px-6 rounded-2xl items-center gap-2 transition-all whitespace-nowrap"
+                className="medieval-bronze hidden md:flex shrink-0 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 font-black text-xs uppercase tracking-wider py-4 px-6 rounded-2xl items-center gap-2 transition-all whitespace-nowrap"
               >
                 <Trophy size={16} strokeWidth={3} />
                 {t.missions.teams}
@@ -170,7 +170,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
                 role="switch"
                 aria-checked={showCompleted}
                 onClick={() => setShowCompleted((prev) => !prev)}
-                className={`hidden md:flex shrink-0 items-center gap-3 rounded-2xl border px-4 py-4 text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap ${
+                className={`medieval-stone hidden md:flex shrink-0 items-center gap-3 rounded-2xl border px-4 py-4 text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap ${showCompleted ? 'is-on' : ''} ${
                   showCompleted
                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                     : 'bg-white/5 border-white/10 text-slate-400 hover:text-slate-200'
@@ -195,7 +195,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
 
           {/* Filtros: Separação de Missões Públicas / Projetos */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div className="bg-white/5 border border-white/10 p-2 rounded-xl flex gap-2" data-tutorial="mission-scope">
+            <div className="mission-bar bg-white/5 border border-white/10 p-2 rounded-xl flex gap-2" data-tutorial="mission-scope">
               <button
                 onClick={() => {
                   setMissionScope('all')
@@ -239,7 +239,7 @@ export default function MissionsPage({ user }: MissionsPageProps) {
               </button>
             </div>
 
-            <div className="md:col-span-2 flex items-center gap-3 bg-white/5 border border-white/10 p-2 rounded-xl">
+            <div className="mission-bar md:col-span-2 flex items-center gap-3 bg-white/5 border border-white/10 p-2 rounded-xl">
               <span className="text-xs font-bold uppercase text-slate-500 px-2 flex items-center gap-1 whitespace-nowrap">
                 <Users size={14} /> {t.missions.yourProjects}
               </span>

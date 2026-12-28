@@ -7,6 +7,7 @@ import {
   emissionFromDoc,
   connectionFromDoc,
   projectLinkEffects,
+  lastCommitByPolis,
   pulseFromDoc,
   parsePolisLinks,
   type PolisLinkData,
@@ -117,7 +118,7 @@ export function useMapEffects(polisList: Polis[] = []): MapEffect[] {
       stop();
     };
   }, []);
-  const projectLines = useMemo(() => projectLinkEffects(projectLinks, resolvePolis, linksSince), [projectLinks, resolvePolis, linksSince]);
+  const projectLines = useMemo(() => projectLinkEffects(projectLinks, resolvePolis, linksSince, lastCommitByPolis(codeEvents)), [projectLinks, resolvePolis, linksSince, codeEvents]);
 
   return useMemo(
     () => [...connections, ...projectLines, ...pulses, ...transfers, ...emissions, ...codeEvents],

@@ -21,3 +21,60 @@
 .contract-finish-button:not(:disabled):hover .contract-finish-button__icon {
   @apply scale-110;
 }
+
+/* Medieval: o Finalizar vira botão de pedra vinho (a regra vem de `.medieval-wine` em index.css). A luz que gira
+   na borda (.border-light-sweep) usa o mesmo ::before dos cravos de bronze, então aqui ela é desligada. */
+:root[data-theme='medieval'] .contract-finish-button.border-light-sweep::before {
+  -webkit-mask: none;
+  mask: none;
+  filter: none;
+  transition: none;
+}
+
+/* ==================== Tema Medieval: contrato em pergaminho com runa mágica ==================== */
+/* A runa só existe no Medieval; nos outros temas fica escondida. */
+.contract-rune-icon {
+  display: none;
+}
+
+/* A runa azul no lugar do raio: maior que ele (1rem) e com brilho azul próprio. */
+:root[data-theme='medieval'] .contract-card .contract-zap {
+  display: none;
+}
+
+:root[data-theme='medieval'] .contract-rune-icon {
+  display: inline-block;
+  font-family: 'Noto Sans Runic', 'Segoe UI Historic', 'Segoe UI Symbol', 'Noto Sans Symbols', serif;
+  font-size: 1.9rem;
+  line-height: 1;
+  color: #1f5fbf;
+  -webkit-text-stroke: 0.7px #1f5fbf;
+  animation: contract-rune-glow-blue 2.8s ease-in-out infinite;
+}
+
+@keyframes contract-rune-glow-blue {
+  0%, 100% { text-shadow: 0 0 3px rgb(80 160 255 / 0.4); opacity: 0.8; }
+  50% { text-shadow: 0 0 6px rgb(90 170 255 / 1), 0 0 16px rgb(70 150 255 / 0.75), 0 0 28px rgb(60 130 255 / 0.45); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='medieval'] .contract-rune-icon {
+    animation: none;
+    text-shadow: 0 0 8px rgb(90 170 255 / 0.8);
+  }
+}
+
+/* Botão Finalizar menor no cartão, para não espremer o título (o padrão da pedra é grande). */
+:root[data-theme='medieval'] .contract-finish-button.medieval-wine {
+  padding: 0.6rem 1.1rem;
+  font-size: 0.72rem;
+}
+
+/* Medieval: a recompensa fica direto no pergaminho, sem a caixa escura. */
+:root[data-theme='medieval'] .contract-reward {
+  background: none;
+  border: 0;
+  padding-inline: 0;
+  flex-wrap: wrap;
+}
+:root[data-theme='medieval'] .contract-reward > span { white-space: nowrap; }

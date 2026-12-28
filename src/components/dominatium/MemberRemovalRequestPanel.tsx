@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Ban, Loader2 } from 'lucide-react';
-import { useCountryRoster, type CountryRosterMember } from '../../hooks/useCountryRoster';
+import { useRemovalTargets } from '../../hooks/useRemovalTargets';
+import { decidingCountry, type RemovalTarget } from '../../utils/memberRemoval';
 import { useOpenMemberRemovalRequests } from '../../hooks/useMemberRemovalRequests';
 import { requestMemberRemoval } from '../../services/memberRemovalService';
 import PendingPurgeList from '../council/PendingPurgeList';
@@ -13,19 +14,19 @@ interface MemberRemovalRequestPanelProps {
 }
 
 /**
- * O Rex propõe a remoção de uma conta do próprio reino — só propõe; quem decide é o Conselho, por
+ * O Rex propõe a remoção de uma conta do próprio reino ou de uma Colônia que ele administra — só propõe; quem decide é o Conselho, por
  * maioria do roster inteiro, no painel do Conselheiro (`MemberRemovalVotingPanel.tsx`). Aprovada, a
  * conta é suspensa e apagada pela `TYTO.club-API`; se a exclusão não concluir, `PendingPurgeList`
  * mostra "Concluir remoção" aqui e no painel do Conselheiro.
  */
 export default function MemberRemovalRequestPanel({ countryCode, currentUid, currentName }: MemberRemovalRequestPanelProps) {
   const { showAlert, showConfirm } = useAlertModal();
-  const { roster } = useCountryRoster(countryCode);
+  const roster = useRemovalTargets(countryCode);
   const { requests } = useOpenMemberRemovalRequests();
-  const countryRequests = requests.filter((r) => r.countryCode === countryCode);
+  const countryRequests = requests.filter((r) => decidingCountry(r) === countryCode);
   const pendingUids = new Set(countryRequests.map((r) => r.targetUid));
 
-  const [target, setTarget] = useState<CountryRosterMember | null>(null);
+  const [target, setTarget] = useState<RemovalTarget | null>(null);
   const [search, setSearch] = useState('');
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -99,7 +100,7 @@ export default function MemberRemovalRequestPanel({ countryCode, currentUid, cur
                     }}
                     className="w-full text-left px-3 py-2 hover:bg-white/5 transition-colors text-sm text-slate-100"
                   >
-                    {m.name} <span className="text-slate-500 font-mono text-[10px]">· {m.tier}</span>
+                    {m.name} <span className="text-slate-500 font-mono text-[10px]">· {m.tier}{m.countryCode !== countryCode && ` · Colônia ${m.countryCode}`}</span>
                   </button>
                 ))
               )}

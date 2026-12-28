@@ -1,6 +1,6 @@
 import { API_URL } from './api';
 import { auth } from './firebase';
-import type { PolisLinkData } from '../utils/mapFx';
+import { parsePolisLinks, type PolisLinkData } from '../utils/mapFx';
 
 interface LinksResponse {
   success: boolean;
@@ -21,7 +21,5 @@ export async function fetchPolisLinks(): Promise<PolisLinkData[]> {
   });
   const body = (await response.json()) as LinksResponse;
   if (!response.ok || !body.success) throw new Error(body.message ?? `Erro HTTP ${response.status}.`);
-  return (body.data?.links ?? []).filter(
-    (l) => typeof l.a === 'string' && typeof l.b === 'string' && Number.isFinite(l.projects) && Number.isFinite(l.members),
-  );
+  return parsePolisLinks(body.data?.links);
 }

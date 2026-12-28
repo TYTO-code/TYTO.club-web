@@ -538,6 +538,8 @@ input[type="button"] {
   .cmd-card,
   .cmd-panel,
   .cmd-metal,
+  .contract-card,
+  .market-card,
   .armored-panel,
   [class*='hud-panel-'],
   [class*='hud-corners-'][class*='bg-slate-900'] {
@@ -571,11 +573,6 @@ input[type="button"] {
     [class*='bg-white/'] { background-color: rgb(90 45 10 / 0.14); }
     input[type='checkbox'] { accent-color: #8b2424; }
     input[type='range'] { accent-color: #8b2424; background-color: transparent; }
-  }
-
-  // Navbar em madeira escura.
-  nav.backdrop-blur-md {
-    background: linear-gradient(rgb(23 16 11 / 0.55), rgb(23 16 11 / 0.8)), url('/themes/medieval/madeira.webp') center / cover;
   }
 
   .neon-text-magenta {
@@ -815,7 +812,7 @@ html, body { overflow-x: clip; }
 // ---------- Plano de fundo escolhido pelo membro ----------
 // `data-user-bg` no <html> (useUserBackground, a partir de `users/{uid}.background`) troca o fundo
 // das páginas — por último no arquivo para vencer o salão do castelo do Tema Medieval (mesma
-// especificidade). A imagem vem só da galeria do site; o véu escuro já está em `--user-bg-image`.
+// especificidade). A imagem é só a que o membro enviou (blob do aparelho); o véu escuro já está em `--user-bg-image`.
 :root[data-user-bg] {
   body,
   .bg-neon-abyss {

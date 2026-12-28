@@ -39,9 +39,11 @@ service cloud.firestore {
     // que o dono conseguia gravar `tier` direto; a varredura que motivou esta troca achou os demais.
     // Mantenha esta lista igual ao que `EditProfileModal.tsx`/`CustomSidebar.tsx`/`Configuracoes.tsx`
     // de fato gravam — campo novo nessas telas entra aqui na mesma mudança.
+    // `discordId`/`discordVerified` NÃO estão aqui: só a API grava, depois do código de pareamento do
+    // Discord (`POST /api/users/me/discord/pair`), senão qualquer membro poria o ID de outra pessoa.
     function selfEditableUserFields() {
       return ['name', 'photoUrl', 'githubUrl', 'linkedinUrl', 'status', 'websiteUrl', 'clickupEmail',
-              'discordId', 'whatsapp', 'techStack', 'sidebarLinks', 'locale', 'email'];
+              'whatsapp', 'techStack', 'sidebarLinks', 'locale', 'email'];
     }
 
     function isOnlySelfEditableUserFields() {
@@ -216,7 +218,12 @@ service cloud.firestore {
          request.resource.data.status in ['ACTIVE', 'CANCELLED'] &&
          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']))
       ));
-      allow delete: if false;
+      // Excluir de vez: só o dono de uma OFERTA já encerrada (CANCELLED) ou o admin. Oferta ativa e
+      // pedido não se apagam; quem comprou mantém o registro em marketplacePurchases.
+      allow delete: if isAdmin() || (isAuthenticated() &&
+        resource.data.get('listingType', '') == 'OFFER' &&
+        resource.data.get('offererId', '') == request.auth.uid &&
+        resource.data.get('status', '') == 'CANCELLED');
     }
 
     match /marketplacePurchases/{purchaseId} {

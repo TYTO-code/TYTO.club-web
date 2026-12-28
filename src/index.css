@@ -195,7 +195,7 @@
  * bronze (borda + inset) + quatro cravos (::before) + brilho de tocha (::after).
  */
 .medieval-btn,
-:root[data-theme='medieval'] a.bg-tyto-violet, :root[data-theme='medieval'] button.bg-tyto-violet, :root[data-theme='medieval'] .medieval-stone {
+:root[data-theme='medieval'] a:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine), :root[data-theme='medieval'] button:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine), :root[data-theme='medieval'] .medieval-stone {
   --mb-stone-top: #6b625a;
   --mb-stone-bottom: #3b342e;
   --mb-trim: #b8863b;
@@ -244,7 +244,7 @@
 
 /* Cravos de bronze nos quatro cantos. */
 .medieval-btn::before,
-:root[data-theme='medieval'] a.bg-tyto-violet::before, :root[data-theme='medieval'] button.bg-tyto-violet::before, :root[data-theme='medieval'] .medieval-stone::before {
+:root[data-theme='medieval'] a:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine)::before, :root[data-theme='medieval'] button:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine)::before, :root[data-theme='medieval'] .medieval-stone::before {
   content: '';
   position: absolute;
   inset: 5px;
@@ -258,7 +258,7 @@
 
 /* Brilho de tocha — sobe de baixo no hover, acende no clique. */
 .medieval-btn::after,
-:root[data-theme='medieval'] a.bg-tyto-violet::after, :root[data-theme='medieval'] button.bg-tyto-violet::after, :root[data-theme='medieval'] .medieval-stone::after {
+:root[data-theme='medieval'] a:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine)::after, :root[data-theme='medieval'] button:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine)::after, :root[data-theme='medieval'] .medieval-stone::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -271,21 +271,21 @@
 
 .medieval-btn:hover,
 .medieval-btn:focus-visible,
-:root[data-theme='medieval'] a.bg-tyto-violet:hover, :root[data-theme='medieval'] button.bg-tyto-violet:hover, :root[data-theme='medieval'] .medieval-stone:hover,
-:root[data-theme='medieval'] a.bg-tyto-violet:focus-visible, :root[data-theme='medieval'] button.bg-tyto-violet:focus-visible, :root[data-theme='medieval'] .medieval-stone:focus-visible {
+:root[data-theme='medieval'] a:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine):hover, :root[data-theme='medieval'] button:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine):hover, :root[data-theme='medieval'] .medieval-stone:hover,
+:root[data-theme='medieval'] a:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine):focus-visible, :root[data-theme='medieval'] button:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine):focus-visible, :root[data-theme='medieval'] .medieval-stone:focus-visible {
   filter: brightness(1.12);
   outline: none;
 }
 
 .medieval-btn:hover::after,
 .medieval-btn:focus-visible::after,
-:root[data-theme='medieval'] a.bg-tyto-violet:hover::after, :root[data-theme='medieval'] button.bg-tyto-violet:hover::after, :root[data-theme='medieval'] .medieval-stone:hover::after,
-:root[data-theme='medieval'] a.bg-tyto-violet:focus-visible::after, :root[data-theme='medieval'] button.bg-tyto-violet:focus-visible::after, :root[data-theme='medieval'] .medieval-stone:focus-visible::after {
+:root[data-theme='medieval'] a:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine):hover::after, :root[data-theme='medieval'] button:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine):hover::after, :root[data-theme='medieval'] .medieval-stone:hover::after,
+:root[data-theme='medieval'] a:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine):focus-visible::after, :root[data-theme='medieval'] button:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine):focus-visible::after, :root[data-theme='medieval'] .medieval-stone:focus-visible::after {
   opacity: 1;
 }
 
 .medieval-btn:focus-visible,
-:root[data-theme='medieval'] a.bg-tyto-violet:focus-visible, :root[data-theme='medieval'] button.bg-tyto-violet:focus-visible, :root[data-theme='medieval'] .medieval-stone:focus-visible {
+:root[data-theme='medieval'] a:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine):focus-visible, :root[data-theme='medieval'] button:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine):focus-visible, :root[data-theme='medieval'] .medieval-stone:focus-visible {
   box-shadow:
     inset 0 0 0 1px var(--mb-trim),
     inset 0 2px 0 1px rgb(255 255 255 / 0.12),
@@ -295,7 +295,7 @@
 }
 
 .medieval-btn:active,
-:root[data-theme='medieval'] a.bg-tyto-violet:active, :root[data-theme='medieval'] button.bg-tyto-violet:active, :root[data-theme='medieval'] .medieval-stone:active {
+:root[data-theme='medieval'] a:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine):active, :root[data-theme='medieval'] button:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine):active, :root[data-theme='medieval'] .medieval-stone:active {
   transform: translateY(3px) scale(0.98);
   box-shadow:
     inset 0 0 0 1px var(--mb-trim),
@@ -307,8 +307,8 @@
 
 .medieval-btn:disabled,
 .medieval-btn[aria-disabled='true'],
-:root[data-theme='medieval'] a.bg-tyto-violet:disabled, :root[data-theme='medieval'] button.bg-tyto-violet:disabled, :root[data-theme='medieval'] .medieval-stone:disabled,
-:root[data-theme='medieval'] a.bg-tyto-violet[aria-disabled='true'], :root[data-theme='medieval'] button.bg-tyto-violet, :root[data-theme='medieval'] .medieval-stone[aria-disabled='true'] {
+:root[data-theme='medieval'] a:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine):disabled, :root[data-theme='medieval'] button:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine):disabled, :root[data-theme='medieval'] .medieval-stone:disabled,
+:root[data-theme='medieval'] a:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine)[aria-disabled='true'], :root[data-theme='medieval'] .medieval-stone[aria-disabled='true'] {
   cursor: not-allowed;
   filter: grayscale(0.6) brightness(0.7);
   transform: none;
@@ -341,8 +341,8 @@
 }
 
 /* Botões primários do app (bg-tyto-violet) e os marcados com .medieval-stone viram pedra com friso de bronze no tema Medieval. */
-:root[data-theme='medieval'] a.bg-tyto-violet,
-:root[data-theme='medieval'] button.bg-tyto-violet, :root[data-theme='medieval'] .medieval-stone {
+:root[data-theme='medieval'] a:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine),
+:root[data-theme='medieval'] button:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine), :root[data-theme='medieval'] .medieval-stone {
   font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
   color: var(--mb-text);
   border-radius: 6px;
@@ -352,16 +352,101 @@
 /* Dentro do pergaminho o texto escuro é remapeado; o botão de pedra mantém o texto claro. */
 :root[data-theme='medieval'] .medieval-stone,
 :root[data-theme='medieval'] .medieval-stone *,
-:root[data-theme='medieval'] a.bg-tyto-violet,
-:root[data-theme='medieval'] a.bg-tyto-violet *,
-:root[data-theme='medieval'] button.bg-tyto-violet,
-:root[data-theme='medieval'] button.bg-tyto-violet * {
+:root[data-theme='medieval'] a:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine),
+:root[data-theme='medieval'] a:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine) *,
+:root[data-theme='medieval'] button:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine),
+:root[data-theme='medieval'] button:is(.bg-tyto-violet,.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze,.medieval-wine) * {
   color: var(--mb-text) !important;
+}
+
+
+/* Variantes do botão de pedra aplicadas sozinhas no Medieval (pedido do Dayvid, 18/12): vermelho sólido vira
+   vinho (risco/destrutivo) e âmbar/amarelo sólido vira bronze (ação principal), como no /medieval-lab.
+   Só botões e links com a cor sólida; os translúcidos (bg-rose-500/10) seguem como estão. */
+:root[data-theme='medieval'] a:is(.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.medieval-wine),
+:root[data-theme='medieval'] button:is(.bg-rose-600,.bg-rose-500,.bg-red-600,.bg-red-500,.medieval-wine) {
+  --mb-stone-top: #8e2a2a;
+  --mb-stone-bottom: #4d1414;
+  --mb-trim: #c8913f;
+  --mb-trim-dark: #2e0a0a;
+  --mb-glow: 255 110 70;
+}
+:root[data-theme='medieval'] a:is(.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze),
+:root[data-theme='medieval'] button:is(.bg-amber-600,.bg-amber-500,.bg-yellow-600,.bg-yellow-500,.medieval-bronze) {
+  --mb-stone-top: #d9a85a;
+  --mb-stone-bottom: #8a5a22;
+  --mb-trim: #f5d08a;
+  --mb-trim-dark: #4a2f0e;
+  --mb-text: #2a1a08;
+  text-shadow: 0 1px 0 rgb(255 225 160 / 0.6);
 }
 
 /* Estilos globais reutilizáveis (antes inline nos componentes). */
 .clip-cut-corner {
   clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+/* Saldo no Tema Medieval: tinta vermelha de manuscrito sobre o pergaminho, com leve borrão de pena
+   (pedido do Dayvid, 18/12). !important vence o remapeamento de texto escuro do pergaminho. */
+:root[data-theme='medieval'] .dracma-balance {
+  color: #8b1414 !important;
+  text-shadow: 0 0 0.6px rgb(139 20 20 / 0.7), 0.6px 0.8px 0 rgb(70 8 8 / 0.35), 0 0 6px rgb(139 20 20 / 0.12);
+}
+
+/* Medieval: o card de membro não mostra os contadores de Projetos e Techs (pedido do Dayvid, 18/12); a lista
+   de projetos e as etiquetas de tecnologia continuam. */
+:root[data-theme='medieval'] .member-stats {
+  display: none;
+}
+
+/* Especialidade do membro no Tema Medieval: só o texto em neon, sem borda nem fundo, uma cor por área (pedido do
+   Dayvid, 18/12; os outros temas mantêm a etiqueta com borda de `researchFields.ts`). As cores têm hex próprio
+   porque as famílias cyan/indigo/violet/teal/stone do Tailwind viram bronze e madeira no Medieval e as áreas
+   deixariam de se distinguir; o tom é escuro para ler no pergaminho. */
+:root[data-theme='medieval'] .research-neon {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 10px;
+  color: var(--neon-ink) !important;
+  text-shadow: 0 0 5px color-mix(in srgb, var(--neon-ink) 40%, transparent);
+}
+
+.research-neon--computer_science { --neon: #22d3ee; --neon-ink: #0e7490; }
+.research-neon--software_engineering { --neon: #60a5fa; --neon-ink: #1d4ed8; }
+.research-neon--cybersecurity { --neon: #f87171; --neon-ink: #b91c1c; }
+.research-neon--data_science_ai { --neon: #e879f9; --neon-ink: #a21caf; }
+.research-neon--physics { --neon: #818cf8; --neon-ink: #4338ca; }
+.research-neon--mathematics { --neon: #a78bfa; --neon-ink: #6d28d9; }
+.research-neon--electrical_engineering { --neon: #fbbf24; --neon-ink: #b45309; }
+.research-neon--mechanical_engineering { --neon: #fb923c; --neon-ink: #c2410c; }
+.research-neon--civil_engineering { --neon: #a3e635; --neon-ink: #4d7c0f; }
+.research-neon--production_engineering { --neon: #34d399; --neon-ink: #047857; }
+.research-neon--chemistry { --neon: #4ade80; --neon-ink: #15803d; }
+.research-neon--biology { --neon: #2dd4bf; --neon-ink: #0f766e; }
+
+:root[data-theme='medieval'] .member-chip {
+  /* Chips de projeto e tecnologia sem a capa escura: texto em tinta direto no pergaminho (pedido do Dayvid, 18/12). */
+  background: transparent;
+  border-color: rgb(90 45 10 / 0.35);
+  color: #3a2412 !important;
+}
+
+:root[data-theme='medieval'] .member-chip svg {
+  color: #7a4a1c;
+}
+
+:root[data-theme='medieval'] .member-rank-box.cmd-card {
+  border: 0;
+  border-image: none;
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+}
+
+/* No Tema Medieval o botão é pedra inteira: sem o canto cortado do estilo Command (pedido do Dayvid, 18/12). */
+:root[data-theme='medieval'] .clip-cut-corner {
+  clip-path: none;
 }
 
 @keyframes aurora-drift {
@@ -378,3 +463,299 @@
 }
 .anim-aurora-drift { animation: aurora-drift 5s ease-in-out infinite; }
 .anim-pulse-line { animation: pulse-line 3s ease-in-out infinite; }
+
+/* Medieval: contadores da página de Membros como três placas (verde, vermelha, azul) numa linha só:
+   o número dentro do losango e o rótulo dentro do retângulo. Nos outros temas continuam os cards. */
+:root[data-theme='medieval'] .member-stats-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+:root[data-theme='medieval'] .member-stats-row .member-stat {
+  display: flex;
+  align-items: center;
+  aspect-ratio: 640 / 200;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: center / 100% 100% no-repeat transparent;
+  clip-path: none;
+}
+:root[data-theme='medieval'] .member-stats-row .member-stat--verde { background-image: url('/themes/medieval/placa-verde.svg'); }
+:root[data-theme='medieval'] .member-stats-row .member-stat--vermelha { background-image: url('/themes/medieval/placa-vermelha.svg'); }
+:root[data-theme='medieval'] .member-stats-row .member-stat--azul { background-image: url('/themes/medieval/placa-azul.svg'); }
+:root[data-theme='medieval'] .member-stat-value {
+  order: -1;
+  flex: 0 0 29.7%;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(0.9rem, 3vw, 2rem);
+  line-height: 1;
+  color: #fff7dc !important;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+}
+:root[data-theme='medieval'] .member-stat-label {
+  flex: 1;
+  margin: 0 5% 0 2%;
+  text-align: center;
+  font-size: clamp(0.45rem, 1.3vw, 0.85rem);
+  letter-spacing: 0.14em;
+  color: #f3e3b8 !important;
+  white-space: nowrap;
+}
+/* Mercado: rótulos mais longos ("Minhas assinaturas/compras") cabem na placa: menos espaçamento e fonte menor. */
+:root[data-theme='medieval'] .market-stats-row .member-stat-label {
+  margin: 0 9% 0 1%;
+  font-size: clamp(0.4rem, 0.95vw, 0.72rem);
+  letter-spacing: 0.06em;
+}
+
+/* Command: os mesmos três contadores como placas HUD (hexágono com o número, placa com o rótulo),
+   cada uma com um traço de cor. Os demais temas (fora Medieval, que tem as próprias placas) seguem com cards. */
+:root[data-theme='command'] .member-stats-row:not(.market-stats-row) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+:root[data-theme='command'] .member-stats-row:not(.market-stats-row) .member-stat {
+  display: flex;
+  align-items: center;
+  aspect-ratio: 640 / 200;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: center / 100% 100% no-repeat transparent;
+}
+:root[data-theme='command'] .member-stats-row:not(.market-stats-row) .member-stat--verde { background-image: url('/themes/hud-placa-verde.svg'); }
+:root[data-theme='command'] .member-stats-row:not(.market-stats-row) .member-stat--vermelha { background-image: url('/themes/hud-placa-vermelha.svg'); }
+:root[data-theme='command'] .member-stats-row:not(.market-stats-row) .member-stat--azul { background-image: url('/themes/hud-placa-azul.svg'); }
+:root[data-theme='command'] .member-stats-row:not(.market-stats-row) .member-stat-value {
+  order: -1;
+  flex: 0 0 31%;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(0.9rem, 3vw, 2rem);
+  line-height: 1;
+}
+:root[data-theme='command'] .member-stats-row:not(.market-stats-row) .member-stat-label {
+  flex: 1;
+  margin: 0 7% 0 5%;
+  text-align: center;
+  font-size: clamp(0.45rem, 1.3vw, 0.85rem);
+  letter-spacing: 0.2em;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+/* Medieval: a engrenagem de configuração do card de membro (só o Rex a vê) é só o ícone, em brasa:
+   laranja incandescente com brilho que pulsa, sem caixa de botão. */
+:root[data-theme='medieval'] .member-config-btn {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none !important;
+  box-shadow: none;
+  color: #ff6a1a !important;
+}
+:root[data-theme='medieval'] .member-config-btn svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 2px #ffb347) drop-shadow(0 0 6px #ff5a00) drop-shadow(0 0 12px rgb(255 70 0 / 0.7));
+  animation: member-config-ember 2.4s ease-in-out infinite;
+}
+:root[data-theme='medieval'] .member-config-btn:hover { color: #ffd27a !important; }
+:root[data-theme='medieval'] .member-config-btn:hover svg {
+  filter: drop-shadow(0 0 3px #fff1c2) drop-shadow(0 0 9px #ff8a1f) drop-shadow(0 0 18px rgb(255 90 0 / 0.9));
+}
+@keyframes member-config-ember {
+  0%, 100% { opacity: 0.82; }
+  45% { opacity: 1; }
+  70% { opacity: 0.9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='medieval'] .member-config-btn svg { animation: none; }
+}
+
+/* Medieval: barra de filtros da página de Membros como placa escura de bronze, com o estandarte da
+   coruja à esquerda, campos de borda dourada (arte de referência do Dayvid). */
+:root[data-theme='medieval'] .members-filter-bar.cmd-card {
+  position: relative;
+  padding: 1.25rem 1.5rem 1.25rem 7.2rem;
+  border: 2px solid #9c7048;
+  border-image: none;
+  border-radius: 0.5rem;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgb(120 70 200 / 0.18), transparent 55%),
+    linear-gradient(180deg, #1b1526, #120e1a);
+  box-shadow: inset 0 0 0 1px rgb(224 176 122 / 0.35), inset 0 0 26px rgb(0 0 0 / 0.6), 0 6px 18px rgb(0 0 0 / 0.55);
+  color: #e8d6b4;
+  overflow: visible;
+}
+:root[data-theme='medieval'] .members-filter-bar.cmd-card::before {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  top: -0.75rem;
+  width: 4.9rem;
+  aspect-ratio: 250 / 332;
+  background: url('/themes/medieval/estandarte-coruja.png') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.7));
+}
+:root[data-theme='medieval'] .members-filter-bar label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  color: #e3c9a0 !important;
+}
+:root[data-theme='medieval'] .members-filter-bar select,
+:root[data-theme='medieval'] .members-filter-bar input[type='text'] {
+  background-color: #0f0b16 !important;
+  border: 1.5px solid #b98a5a !important;
+  border-radius: 0.55rem !important;
+  color: #f1e2c3 !important;
+  box-shadow: inset 0 0 0 1px rgb(120 70 200 / 0.4), inset 0 2px 8px rgb(0 0 0 / 0.7);
+  font-family: 'Cinzel', serif;
+}
+:root[data-theme='medieval'] .members-filter-bar select option { background: #17121f; color: #f1e2c3; }
+:root[data-theme='medieval'] .members-filter-bar input::placeholder { color: #9a8a74 !important; font-style: italic; }
+:root[data-theme='medieval'] .members-filter-bar select:focus,
+:root[data-theme='medieval'] .members-filter-bar input[type='text']:focus {
+  border-color: #f0c261 !important;
+  box-shadow: 0 0 0 2px rgb(240 194 97 / 0.35), inset 0 2px 8px rgb(0 0 0 / 0.7);
+  outline: none;
+}
+:root[data-theme='medieval'] .members-filter-bar .members-filter-search svg { color: #d8b88a; }
+:root[data-theme='medieval'] .members-filter-bar .members-filter-search svg { left: 0.9rem; }
+:root[data-theme='medieval'] .members-filter-bar .members-filter-search input { padding-left: 2.4rem; }
+@media (max-width: 640px) {
+  :root[data-theme='medieval'] .members-filter-bar.cmd-card { padding: 1.1rem; }
+  :root[data-theme='medieval'] .members-filter-bar.cmd-card::before { display: none; }
+}
+
+/* Medieval: o Contrato ativo e os cards de missões disponíveis ficam só em pergaminho, sem a moldura
+   de madeira (pedido do Dayvid, 18/12). Um fio de tinta marca a borda do papel. */
+:root[data-theme='medieval'] .contract-card.contract-card,
+:root[data-theme='medieval'] .mission-card.cmd-metal.cmd-metal,
+:root[data-theme='medieval'] .market-card.market-card {
+  border: 1px solid rgb(90 45 10 / 0.45);
+  border-image: none;
+  border-radius: 0.25rem;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.5), inset 0 0 22px rgb(90 45 10 / 0.3);
+}
+
+/* Medieval: o filtro "Concluídas" ligado ganha um aro dourado, já que o botão de pedra não muda de cor. */
+:root[data-theme='medieval'] .medieval-stone.is-on { outline: 2px solid #f0c261; outline-offset: 2px; }
+
+/* Medieval: as barras de escopo e de projetos da página de Missões ficam em preto acinzentado, sem
+   transparência, para o texto não se perder sobre o salão do castelo (pedido do Dayvid, 18/12). */
+:root[data-theme='medieval'] .mission-bar {
+  background: rgb(26 26 30 / 0.94);
+  border-color: rgb(185 138 90 / 0.35);
+  box-shadow: inset 0 0 14px rgb(0 0 0 / 0.55), 0 3px 10px rgb(0 0 0 / 0.45);
+}
+
+/* Medieval: a página do Gerente é um mural. Cada projeto é um papel rasgado preso com um alfinete. A sombra fica no
+   invólucro porque o clip-path do papel cortaria a do próprio papel; a borda picotada tem três formatos e a
+   inclinação varia por posição, para nenhum papel parecer carimbado. */
+:root[data-theme='medieval'] .gerente-mural {
+  gap: 2rem 1.75rem;
+  padding: 2.25rem 1.5rem 2rem;
+  border-radius: 0;
+  /* Moldura: a mesma madeira dos pergaminhos, mais grossa. Fundo: a madeira escurecida, com juntas entre as tábuas. */
+  border: 16px solid #5a2d0a;
+  border-image: url('/themes/medieval/madeira.webp') 80 / 16px stretch;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 158px, rgb(0 0 0 / 0.4) 158px 161px),
+    linear-gradient(rgb(20 9 3 / 0.62), rgb(20 9 3 / 0.74)),
+    url('/themes/medieval/madeira.webp') center / 100% auto;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.6), inset 0 0 44px rgb(0 0 0 / 0.7);
+}
+:root[data-theme='medieval'] .gerente-paper-wrap {
+  position: relative;
+  filter: drop-shadow(2px 5px 5px rgb(0 0 0 / 0.55));
+  transform: rotate(-0.7deg);
+  transition: transform 0.2s ease;
+}
+/* Cartão de missão do mural de recompensas, no mesmo papel rasgado do mural do Gerente. */
+:root[data-theme='medieval'] .mission-card.cmd-metal.cmd-metal.gerente-paper {
+  border: 0;
+  box-shadow: none;
+}
+:root[data-theme='medieval'] .gerente-paper-wrap:nth-child(2n) { transform: rotate(0.8deg); }
+:root[data-theme='medieval'] .gerente-paper-wrap:nth-child(3n) { transform: rotate(-0.3deg); }
+:root[data-theme='medieval'] .gerente-paper-wrap:nth-child(5n) { transform: rotate(1.1deg); }
+:root[data-theme='medieval'] .gerente-paper.gerente-paper {
+  border: 0;
+  border-image: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding-top: 2.1rem;
+  padding-bottom: 1.75rem;
+  clip-path: polygon(0 1.6%, 4% 0, 9% 1.4%, 15% 0.1%, 22% 1.3%, 30% 0, 38% 1.7%, 46% 0.3%, 55% 1.5%, 63% 0, 71% 1.4%, 79% 0.2%, 87% 1.6%, 94% 0, 100% 1.4%, 100% 97.6%, 95% 99.4%, 88% 98%, 80% 99.7%, 72% 98.2%, 64% 99.6%, 55% 98%, 47% 99.5%, 38% 98.1%, 30% 99.8%, 21% 98.3%, 13% 99.6%, 6% 98%, 0 99.3%);
+}
+:root[data-theme='medieval'] .gerente-paper-wrap:nth-child(3n + 2) .gerente-paper.gerente-paper {
+  clip-path: polygon(0 0.8%, 6% 1.8%, 12% 0.2%, 19% 1.6%, 27% 0, 34% 1.5%, 43% 0.1%, 52% 1.9%, 60% 0.3%, 68% 1.5%, 76% 0, 84% 1.7%, 91% 0.2%, 100% 1.2%, 99% 40%, 100% 62%, 99.4% 98.4%, 93% 99.6%, 85% 98.1%, 77% 99.8%, 69% 98.4%, 61% 99.5%, 52% 98%, 44% 99.7%, 35% 98.2%, 26% 99.5%, 17% 98.3%, 9% 99.8%, 3% 98.4%, 0.6% 60%, 0 38%);
+}
+:root[data-theme='medieval'] .gerente-paper-wrap:nth-child(3n) .gerente-paper.gerente-paper {
+  clip-path: polygon(0 2%, 5% 0.3%, 11% 1.7%, 18% 0, 25% 1.4%, 33% 0.2%, 41% 1.8%, 49% 0, 58% 1.6%, 66% 0.3%, 74% 1.9%, 82% 0.1%, 90% 1.5%, 100% 0.4%, 100% 96.8%, 94% 98.6%, 87% 97.2%, 79% 99.2%, 70% 97.6%, 62% 99.4%, 53% 97.4%, 45% 99.3%, 36% 97.7%, 27% 99.5%, 19% 97.9%, 10% 99.4%, 4% 98%, 0 99%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme='medieval'] .gerente-paper-wrap:hover { transform: rotate(0deg) translateY(-3px); }
+}
+@media (max-width: 767px) {
+  :root[data-theme='medieval'] .gerente-mural { padding: 1.75rem 0.75rem 1.5rem; }
+}
+
+/* Medieval: a lista de membros (Enviar Dracmas) é o rolo de pergaminho dourado (rolo-dourado.png, rolos nas pontas
+   e folha lisa): a imagem é esticada em nove partes, então os rolos mantêm a altura e a folha cresce com a lista.
+   A sombra fica no invólucro e a lista rola por dentro, sem fundo próprio. */
+:root[data-theme='medieval'] .member-scroll-wrap {
+  border-style: solid;
+  border-width: 31px 26px 33px 26px;
+  border-color: transparent;
+  border-image: url('/themes/medieval/rolo-dourado.png') 62 64 66 64 fill / 31px 26px 33px 26px stretch;
+  filter: drop-shadow(0 8px 8px rgb(0 0 0 / 0.5));
+}
+:root[data-theme='medieval'] .member-scroll-wrap > :is(ul.cmd-card, .help-fab__sheet) {
+  margin: 0;
+  padding: 0.2rem 0.35rem;
+  border: 0;
+  border-image: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+  max-height: 13rem;
+  overflow-y: auto;
+}
+/* A folha se desenrola entre os dois rolos quando a lista abre: o rolo de cima fica parado, a folha cresce e o de baixo
+   desce junto (a lista só existe no DOM enquanto está aberta, então a animação roda a cada abertura). */
+@keyframes member-scroll-unroll {
+  from { max-height: 0; opacity: 0.4; overflow: hidden; }
+  to { max-height: 13rem; opacity: 1; overflow: hidden; }
+}
+:root[data-theme='medieval'] .member-scroll-wrap > :is(ul.cmd-card, .help-fab__sheet) {
+  animation: member-scroll-unroll 0.6s cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
+}
+/* Ao escolher o membro ou fechar a lista, a folha se enrola de volta entre os rolos (o inverso da abertura). */
+@keyframes member-scroll-roll-up {
+  from { max-height: 13rem; opacity: 1; overflow: hidden; }
+  to { max-height: 0; opacity: 0.4; overflow: hidden; }
+}
+:root[data-theme='medieval'] .member-scroll-wrap.is-closing > :is(ul.cmd-card, .help-fab__sheet) {
+  animation: member-scroll-roll-up 0.45s cubic-bezier(0.5, 0, 0.75, 0.3) forwards;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='medieval'] .member-scroll-wrap > :is(ul.cmd-card, .help-fab__sheet),
+  :root[data-theme='medieval'] .member-scroll-wrap.is-closing > :is(ul.cmd-card, .help-fab__sheet) { animation: none; }
+}
+:root[data-theme='medieval'] .member-scroll-wrap > ul [role='option'][aria-selected='true'] {
+  background: rgb(120 70 20 / 0.2);
+}

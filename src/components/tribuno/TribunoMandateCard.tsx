@@ -57,7 +57,7 @@ export default function TribunoMandateCard({ polis, currentUid }: TribunoMandate
         );
       })}
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-start gap-3">
         <div>
           <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Mandato</p>
           <p className="text-xs text-slate-400 max-w-xl">

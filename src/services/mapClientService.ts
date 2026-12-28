@@ -1,7 +1,7 @@
 import { addDoc, collection, deleteDoc, doc, getDocs, query, serverTimestamp, updateDoc, where } from 'firebase/firestore';
 import { db } from './firebase';
 import { isValidCoordinate } from '../utils/cities';
-import { TEAM_PALETTE } from '../utils/mapTeams';
+import { isMapColorChoice } from '../utils/mapColors';
 
 /**
  * Cliente de um projeto divulgado no Mapa das Pólis. Só o líder cria (a regra do Firestore confere), e criar é o
@@ -27,12 +27,12 @@ export async function removeMapClient(id: string): Promise<void> {
 
 /**
  * Cor da equipe no Mapa das Pólis, escolhida pelo líder do projeto (`project_stats.mapColor`),
- * dentre `TEAM_PALETTE` — sem repetir a cor de outro projeto (checagem melhor-esforço, sem
+ * dentre `MAP_COLOR_CHOICES` (`utils/mapColors.ts`) — sem repetir a cor de outro projeto (checagem melhor-esforço, sem
  * transação: risco de corrida é baixo e o pior caso é duas equipes raramente coincidirem a cor por
  * um instante, nada financeiro). A regra do Firestore confere que só o líder grava.
  */
 export async function setProjectMapColor(projectId: string, color: string): Promise<void> {
-  if (!TEAM_PALETTE.includes(color as (typeof TEAM_PALETTE)[number])) {
+  if (!isMapColorChoice(color)) {
     throw new Error('Cor inválida — escolha uma das cores da paleta.');
   }
   const snap = await getDocs(query(collection(db, 'project_stats'), where('mapColor', '==', color)));

@@ -7,6 +7,7 @@ import { useAlertModal } from '../AlertModalProvider';
 import { useCompanyTierRatification } from '../../hooks/useCompanyTierRatification';
 import type { DominatiumCase, DominatiumCaseKind, DominatiumCaseVote } from '../../types/dominatiumCase';
 import type { Dispute } from '../../types/dispute';
+import PapelPendulo from '../PapelPendulo';
 
 interface DominatiumCasesPanelProps {
   currentUid?: string;
@@ -201,7 +202,8 @@ export default function DominatiumCasesPanel({ currentUid, currentName, countryC
       ) : (
         <div className="flex flex-col gap-3">
           {myBallots.map((c) => (
-            <div key={c.id} className="p-4 cmd-card">
+            <PapelPendulo key={c.id}>
+              <div className="p-4 cmd-card papel-sem-moldura">
               <p className="text-[10px] uppercase tracking-widest text-slate-500">{c.kind === 'constitutional_amendment' ? 'Emenda constitucional' : 'Caso'}</p>
               <p className="text-sm font-bold text-slate-200">{c.title}</p>
               <p className="text-xs text-slate-500 italic mt-1 mb-3">{c.description}</p>
@@ -220,7 +222,8 @@ export default function DominatiumCasesPanel({ currentUid, currentName, countryC
                   </button>
                 ))}
               </div>
-            </div>
+              </div>
+            </PapelPendulo>
           ))}
         </div>
       )}
@@ -237,7 +240,7 @@ export default function DominatiumCasesPanel({ currentUid, currentName, countryC
         ) : (
           <div className="flex flex-col gap-2">
             {contestableDisputes.map((d) => (
-              <div key={d.id} className="flex items-center justify-between gap-3 p-3 cmd-card">
+              <div key={d.id} className="flex items-center justify-between gap-3 p-3 cmd-card papel-sem-moldura">
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-slate-200 truncate">{d.missionTitle}</p>
                   <p className="text-[10px] text-slate-500">{d.status === 'resolved_uphold' ? 'Aceita - conclusão revertida' : 'Rejeitada - conclusão mantida'}</p>

@@ -26,6 +26,7 @@ import { useUserData } from "../hooks/useUserData";
 import { useMissionParticipants } from "../hooks/useMissionParticipants";
 import { auth, db } from "../services/firebase";
 import { useAlertModal } from "./AlertModalProvider";
+import PapelPendulo from "./PapelPendulo";
 import {
   MISSION_CATEGORIES,
   resolveMissionCategory,
@@ -387,7 +388,8 @@ export default function MissionBoard({
           filtros selecionados.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <>
+        <div className="gerente-mural grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredMissions.map(
             (mission) => {
               const isUnlocked =
@@ -407,19 +409,19 @@ export default function MissionBoard({
                 );
 
               return (
+                <PapelPendulo key={mission.id} className="gerente-paper-wrap" animado={!completed}>
                 <div
-                  key={mission.id}
                   data-tutorial="mission-card"
                   onClick={() =>
                     setSelectedMission(
                       mission
                     )
                   }
-                  className={`p-5 border transition-all group cursor-pointer relative overflow-hidden ${
+                  className={`gerente-paper p-5 border transition-all group cursor-pointer relative overflow-hidden ${
                     completed
                       ? "bg-amber-500/5 border-amber-500/20 opacity-80"
                       : isUnlocked
-                        ? "cmd-metal border-0 hover:brightness-110"
+                        ? "mission-card cmd-metal border-0 hover:brightness-110"
                         : "bg-black/20 border-white/5 opacity-60 grayscale"
                   }`}
                 >
@@ -475,10 +477,12 @@ export default function MissionBoard({
                       </p>
                     )}
                 </div>
+                </PapelPendulo>
               );
             }
           )}
         </div>
+        </>
       )}
 
       {selectedMission && (

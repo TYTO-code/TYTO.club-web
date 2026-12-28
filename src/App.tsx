@@ -17,7 +17,7 @@ import BootLoader from "./components/BootLoader";
 import RouteTransition from "./components/RouteTransition";
 import { auth, db } from "./services/firebase";
 import { applyMonthlyFee, type MonthlyFeeResult } from "./services/economyService";
-import { useAchievementEngine } from "./hooks/useAchievementEngine";
+import { useAchievementSync } from "./hooks/useAchievementSync";
 import { useMerchantAchievementEngine } from "./hooks/useMerchantAchievementEngine";
 import { useDuxMentorshipPayout } from "./hooks/useDuxMentorshipPayout";
 import RequireMemberAccount from "./components/RequireMemberAccount";
@@ -33,7 +33,7 @@ import ProjectsBoard from './pages/Projects';
 import MembersPage from './pages/Members';
 import Marketplace from './pages/Marketplace';
 import SpecialRoles from './pages/SpecialRoles';
-import ProjectDashboard from './pages/ProjectDashboard';
+import ProjectRoom from './pages/ProjectRoom';
 import StudyDashboard from './pages/StudyDashboard';
 import DeveloperTools from './pages/DeveloperTools';
 import TeamsPage from './pages/Teams';
@@ -69,6 +69,8 @@ import AppDownloadPage from './pages/AppDownload';
 import { OnboardingProvider } from './hooks/useOnboarding';
 import OnboardingLayer from './components/onboarding/OnboardingLayer';
 import TutorialTourRunner from './components/tutorials/TutorialTourRunner';
+import QuickShortcuts from './components/QuickShortcuts';
+import HelpFab from './components/HelpFab';
 
 
 /**
@@ -185,7 +187,7 @@ const App = () => {
   }, []);
 
   useUserBackground(user ? userData?.background : null);
-  useAchievementEngine(user, userData);
+  useAchievementSync(user);
   useMerchantAchievementEngine(user, userData);
   useDuxMentorshipPayout(userData);
 
@@ -218,6 +220,8 @@ const App = () => {
       <OnboardingProvider enabled={!!user && !!userData && userData.accountType !== 'merchant'}>
       {user && userData && <OnboardingLayer userData={userData} />}
       {user && <TutorialTourRunner />}
+      {user && userData && <QuickShortcuts />}
+      {user && userData && <HelpFab />}
       <RouteTransition>
       <Routes>
         {/* --- ROTAS PÚBLICAS --- */}
@@ -292,7 +296,7 @@ const App = () => {
           element={
             user ? (
               <RequireMemberAccount userData={userData}>
-                <ProjectDashboard />
+                <ProjectRoom />
               </RequireMemberAccount>
             ) : (
               <Navigate to="/login" />

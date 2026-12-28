@@ -101,8 +101,8 @@ export async function storeDeviceBackground(file: File): Promise<Blob> {
     const quota = error instanceof DOMException && error.name === 'QuotaExceededError';
     throw new Error(
       quota
-        ? 'O armazenamento do navegador está cheio. Libere espaço ou escolha um fundo da galeria.'
-        : 'Este navegador não deixou guardar a imagem (modo anônimo?). Escolha um fundo da galeria.'
+        ? 'O armazenamento do navegador está cheio. Libere espaço ou escolha uma cor.'
+        : 'Este navegador não deixou guardar a imagem (modo anônimo?). Escolha uma cor.'
     );
   }
   return blob;

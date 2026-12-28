@@ -191,56 +191,56 @@ const pt: TutorialsContent = {
       },
     },
     'lead-project-panel': {
-      title: 'Painel do seu projeto',
-      summary: 'O que o líder controla no Dashboard de projetos: IPT, métricas, ClickUp, equipe, clientes, produtos e vendedores.',
+      title: 'Página do seu projeto',
+      summary: 'Como está o projeto, o que a Atena recomenda, os clientes e o que o líder controla na aba Gestão.',
       steps: {
         project: {
           title: 'Escolha o projeto',
-          text: 'Se você participa de mais de um projeto, troque aqui. As ferramentas de líder (métricas, ClickUp, equipe, clientes e vendedores) só aparecem no projeto que você lidera.',
+          text: 'Se você participa de mais de um projeto, troque aqui. Todo membro vê o retrato do projeto; a aba Gestão só aparece para líder, sócio e admin.',
         },
-        ipt: {
-          title: 'IPT e Tier',
-          text: 'O IPT mede o desempenho do projeto e define o Tier dele, de Oficina a Império. É o Tier que fixa o XP de cada missão do projeto: quanto melhor o projeto, mais XP a equipe ganha por missão.',
+        health: {
+          title: 'Saúde e progresso',
+          text: 'A Visão geral junta tasks do ClickUp, missões e o histórico semanal: saúde (verde, amarelo ou vermelho), progresso e o que mudou na semana.',
+        },
+        atena: {
+          title: 'Recomendações da Atena',
+          text: 'A aba Atena mostra o que ela recomenda hoje para o projeto. Ela só sugere e avisa: nunca mexe em Dracmas, tasks ou pessoas. Toque em Próximo e eu abro.',
+        },
+        clientsTab: {
+          title: 'Clientes do projeto',
+          text: 'Os clientes são do projeto, não de cada membro. Toque em Próximo e eu abro a aba.',
+        },
+        clients: {
+          title: 'Cadastro e histórico',
+          text: 'Só o líder cadastra e edita clientes; a equipe vê. Cada cliente tem etapa, valor por mês, próximo contato e um histórico de interações em texto curto. Vídeos e arquivos ficam num link externo, como o Google Drive.',
+        },
+        manage: {
+          title: 'Gestão',
+          text: 'Aqui ficam as ferramentas do líder. Toque em Próximo e eu abro.',
+        },
+        members: {
+          title: 'Equipe',
+          text: 'Adicione ou remova membros e defina o papel de cada um (sócio ou colaborador).',
         },
         metrics: {
           title: 'Métricas de negócio',
-          text: '"Editar" abre MRR, ARR, crescimento, retenção, ROI, CAC, LTV, burn rate e runway. São esses números que entram no IPT e no ranking de empresas, e o Conselho e o Tribuno também os veem.',
+          text: 'MRR, ARR, crescimento, retenção, ROI, CAC, LTV, burn rate e runway. Esses números entram no IPT e no ranking de empresas, e o Conselho e o Tribuno também os veem.',
+        },
+        ipt: {
+          title: 'IPT e Tier',
+          text: 'O IPT mede o desempenho do projeto e define o Tier dele, de Oficina a Império. É o Tier que fixa o XP de cada missão do projeto.',
         },
         clickup: {
           title: 'Conectar o ClickUp',
-          text: 'Ligue o projeto à lista (ou pasta, ou space) do ClickUp, de preferência pelo OAuth, sem colar token. Com o ClickUp conectado, você vincula tasks às missões e elas pagam quem concluiu. O token nunca volta ao navegador.',
-        },
-        team: {
-          title: 'Equipe',
-          text: 'A aba Equipe mostra o desempenho de cada membro do projeto. Toque em Próximo e eu abro para você.',
-        },
-        members: {
-          title: 'Gerenciar membros',
-          text: 'Adicione membros como sócio (partner) ou contribuidor e remova quem saiu. Só o líder gerencia a equipe, e o líder não pode remover a si mesmo.',
-        },
-        business: {
-          title: 'Negócios e clientes',
-          text: 'Toque em Próximo e eu abro a aba de negócios.',
-        },
-        clients: {
-          title: 'Clientes e mapa',
-          text: 'Cadastre clientes com porte, segmento e orçamento. Mais abaixo você escolhe, cidade a cidade, onde o projeto tem clientes no Mapa das Pólis, sem o nome do cliente: nada vai ao mapa sem você adicionar. O atalho para Leads (Mercúrio) também fica aqui.',
+          text: 'Ligue o projeto à lista (ou pasta, ou space) do ClickUp, de preferência pelo OAuth. É de lá que vêm as tasks do retrato e o pagamento das missões vinculadas.',
         },
         products: {
           title: 'Produtos',
-          text: 'Toque em Próximo e eu abro a aba de produtos.',
-        },
-        productsPanel: {
-          title: 'Produtos do projeto',
-          text: 'Cadastre o que o projeto entrega. Você e os sócios cadastram e editam, com registro de quem fez; só o que estiver marcado como público aparece na página /produtos.',
+          text: 'Cadastre os produtos do projeto. Os marcados como públicos aparecem em /produtos.',
         },
         sellers: {
           title: 'Vendedores',
-          text: 'Toque em Próximo e eu abro a aba de vendedores.',
-        },
-        sellersPanel: {
-          title: 'Quem vende o projeto',
-          text: 'Membros pedem para vender o seu projeto e você aprova ou recusa esses pedidos aqui. As vendas, que creditam Dracmas, são confirmadas por um admin.',
+          text: 'Escolha quem pode vender o projeto e acompanhe as vendas.',
         },
       },
     },
@@ -292,7 +292,7 @@ const pt: TutorialsContent = {
         },
         clickup: {
           title: 'ID do ClickUp',
-          text: 'Mostra a que lista, pasta ou space do ClickUp o projeto está ligado, e "Ver tasks" lista o que está disponível para as missões. Trocar o ID por aqui é do Conselho do reino ou de um admin; a sua conexão fica no Dashboard de projetos.',
+          text: 'Mostra a que lista, pasta ou space do ClickUp o projeto está ligado, e "Ver tasks" lista o que está disponível para as missões. Trocar o ID por aqui é do Conselho do reino ou de um admin; a sua conexão fica na aba Gestão de Meus projetos.',
         },
         links: {
           title: 'Vínculos e boas-vindas',
@@ -332,7 +332,7 @@ const pt: TutorialsContent = {
         },
         background: {
           title: 'Plano de fundo',
-          text: 'Escolha uma imagem da galeria, uma cor ou uma imagem do seu aparelho. A imagem do aparelho nunca sai dele.',
+          text: 'Escolha uma cor ou uma imagem do seu aparelho. A imagem do aparelho nunca sai dele.',
         },
         language: {
           title: 'Idioma',
@@ -516,56 +516,56 @@ const en: TutorialsContent = {
       },
     },
     'lead-project-panel': {
-      title: 'Your project panel',
-      summary: 'What a leader controls in the Project Dashboard: IPT, metrics, ClickUp, team, clients, products and sellers.',
+      title: 'Your project page',
+      summary: 'How the project is doing, what Atena recommends, the clients and what the leader controls in the Management tab.',
       steps: {
         project: {
           title: 'Pick the project',
-          text: 'If you are in more than one project, switch here. Leader tools (metrics, ClickUp, team, clients and sellers) only show on the project you lead.',
+          text: 'If you are in more than one project, switch here. Every member sees the project snapshot; the Management tab only shows for the leader, partners and admins.',
         },
-        ipt: {
-          title: 'IPT and Tier',
-          text: 'IPT measures how the project is doing and sets its Tier, from Oficina to Império. The Tier fixes the XP of every project mission: the better the project, the more XP the team earns per mission.',
+        health: {
+          title: 'Health and progress',
+          text: 'The Overview brings together ClickUp tasks, missions and the weekly history: health (green, yellow or red), progress and what changed this week.',
+        },
+        atena: {
+          title: 'Atena\'s recommendations',
+          text: 'The Atena tab shows what she recommends for the project today. She only suggests and notifies: she never touches Dracmas, tasks or people. Press Next and I will open it.',
+        },
+        clientsTab: {
+          title: 'Project clients',
+          text: 'Clients belong to the project, not to each member. Press Next and I will open the tab.',
+        },
+        clients: {
+          title: 'Records and history',
+          text: 'Only the leader adds and edits clients; the team can see them. Each client has a stage, monthly value, next contact and a history of interactions in short text. Videos and files go in an external link, such as Google Drive.',
+        },
+        manage: {
+          title: 'Management',
+          text: 'This is where the leader\'s tools live. Press Next and I will open it.',
+        },
+        members: {
+          title: 'Team',
+          text: 'Add or remove members and set each one\'s role (partner or contributor).',
         },
         metrics: {
           title: 'Business metrics',
-          text: '"Edit" opens MRR, ARR, growth, retention, ROI, CAC, LTV, burn rate and runway. These numbers feed the IPT and the company ranking, and the Council and the Tribune can see them.',
+          text: 'MRR, ARR, growth, retention, ROI, CAC, LTV, burn rate and runway. These numbers feed the IPT and the company ranking, and the Council and the Tribune can see them.',
+        },
+        ipt: {
+          title: 'IPT and Tier',
+          text: 'IPT measures how the project is doing and sets its Tier, from Oficina to Império. The Tier fixes the XP of every project mission.',
         },
         clickup: {
           title: 'Connect ClickUp',
-          text: 'Link the project to its ClickUp list (or folder, or space), preferably through OAuth, with no token to paste. Once connected, you link tasks to missions and they pay whoever finished them. The token never comes back to the browser.',
-        },
-        team: {
-          title: 'Team',
-          text: 'The Team tab shows how each project member is doing. Press Next and I will open it for you.',
-        },
-        members: {
-          title: 'Manage members',
-          text: 'Add members as partner or contributor and remove whoever left. Only the leader manages the team, and the leader cannot remove themselves.',
-        },
-        business: {
-          title: 'Business and clients',
-          text: 'Press Next and I will open the business tab.',
-        },
-        clients: {
-          title: 'Clients and map',
-          text: 'Register clients with size, segment and budget. Further down you choose, city by city, where the project has clients on the Polis Map, without the client name: nothing goes on the map unless you add it. The shortcut to Leads (Mercúrio) is here too.',
+          text: 'Link the project to its ClickUp list (or folder, or space), preferably through OAuth. That is where the snapshot\'s tasks and the payment of linked missions come from.',
         },
         products: {
           title: 'Products',
-          text: 'Press Next and I will open the products tab.',
-        },
-        productsPanel: {
-          title: 'Project products',
-          text: 'Register what the project delivers. You and the partners add and edit, with a record of who did it; only what is marked public shows on the /produtos page.',
+          text: 'Add the project\'s products. The ones marked public show on /produtos.',
         },
         sellers: {
           title: 'Sellers',
-          text: 'Press Next and I will open the sellers tab.',
-        },
-        sellersPanel: {
-          title: 'Who sells the project',
-          text: 'Members ask to sell your project and you approve or decline those requests here. Sales, which credit Dracmas, are confirmed by an admin.',
+          text: 'Choose who can sell the project and follow the sales.',
         },
       },
     },
@@ -617,7 +617,7 @@ const en: TutorialsContent = {
         },
         clickup: {
           title: 'ClickUp ID',
-          text: 'Shows which ClickUp list, folder or space the project is linked to, and "View tasks" lists what is available for missions. Changing the ID here is for the realm Council or an admin; your connection lives in the Project Dashboard.',
+          text: 'Shows which ClickUp list, folder or space the project is linked to, and "View tasks" lists what is available for missions. Changing the ID here is for the realm Council or an admin; your connection lives in the Management tab of My projects.',
         },
         links: {
           title: 'Links and welcome',
@@ -657,7 +657,7 @@ const en: TutorialsContent = {
         },
         background: {
           title: 'Background',
-          text: 'Pick an image from the gallery, a color or an image from your device. The device image never leaves it.',
+          text: 'Pick a color or an image from your device. The device image never leaves it.',
         },
         language: {
           title: 'Language',
@@ -841,56 +841,56 @@ const es: TutorialsContent = {
       },
     },
     'lead-project-panel': {
-      title: 'Panel de tu proyecto',
-      summary: 'Lo que el líder controla en el Dashboard de proyectos: IPT, métricas, ClickUp, equipo, clientes, productos y vendedores.',
+      title: 'Página de tu proyecto',
+      summary: 'Cómo va el proyecto, qué recomienda Atena, los clientes y lo que el líder controla en la pestaña Gestión.',
       steps: {
         project: {
           title: 'Elige el proyecto',
-          text: 'Si participas en más de un proyecto, cámbialo aquí. Las herramientas de líder (métricas, ClickUp, equipo, clientes y vendedores) solo aparecen en el proyecto que lideras.',
+          text: 'Si participas en más de un proyecto, cámbialo aquí. Todo miembro ve el retrato del proyecto; la pestaña Gestión solo aparece para el líder, los socios y los admins.',
         },
-        ipt: {
-          title: 'IPT y Tier',
-          text: 'El IPT mide el desempeño del proyecto y define su Tier, de Oficina a Império. El Tier fija el XP de cada misión del proyecto: cuanto mejor el proyecto, más XP gana el equipo por misión.',
+        health: {
+          title: 'Salud y progreso',
+          text: 'La Visión general reúne las tareas de ClickUp, las misiones y el historial semanal: salud (verde, amarillo o rojo), progreso y qué cambió en la semana.',
+        },
+        atena: {
+          title: 'Recomendaciones de Atena',
+          text: 'La pestaña Atena muestra lo que ella recomienda hoy para el proyecto. Solo sugiere y avisa: nunca toca Dracmas, tareas ni personas. Pulsa Siguiente y la abro.',
+        },
+        clientsTab: {
+          title: 'Clientes del proyecto',
+          text: 'Los clientes son del proyecto, no de cada miembro. Pulsa Siguiente y abro la pestaña.',
+        },
+        clients: {
+          title: 'Registro e historial',
+          text: 'Solo el líder registra y edita clientes; el equipo los ve. Cada cliente tiene etapa, valor mensual, próximo contacto y un historial de interacciones en texto corto. Videos y archivos van en un enlace externo, como Google Drive.',
+        },
+        manage: {
+          title: 'Gestión',
+          text: 'Aquí están las herramientas del líder. Pulsa Siguiente y la abro.',
+        },
+        members: {
+          title: 'Equipo',
+          text: 'Agrega o quita miembros y define el papel de cada uno (socio o colaborador).',
         },
         metrics: {
           title: 'Métricas de negocio',
-          text: '"Editar" abre MRR, ARR, crecimiento, retención, ROI, CAC, LTV, burn rate y runway. Estos números entran en el IPT y en el ranking de empresas, y el Consejo y el Tribuno también los ven.',
+          text: 'MRR, ARR, crecimiento, retención, ROI, CAC, LTV, burn rate y runway. Estos números entran en el IPT y en el ranking de empresas, y el Consejo y el Tribuno también los ven.',
+        },
+        ipt: {
+          title: 'IPT y Tier',
+          text: 'El IPT mide el desempeño del proyecto y define su Tier, de Oficina a Império. El Tier fija el XP de cada misión del proyecto.',
         },
         clickup: {
           title: 'Conectar ClickUp',
-          text: 'Vincula el proyecto a su lista (o carpeta, o space) de ClickUp, mejor por OAuth, sin pegar token. Con ClickUp conectado, vinculas tareas a las misiones y pagan a quien las terminó. El token nunca vuelve al navegador.',
-        },
-        team: {
-          title: 'Equipo',
-          text: 'La pestaña Equipo muestra el desempeño de cada miembro del proyecto. Pulsa Siguiente y la abro por ti.',
-        },
-        members: {
-          title: 'Gestionar miembros',
-          text: 'Añade miembros como socio (partner) o colaborador y quita a quien salió. Solo el líder gestiona el equipo, y el líder no puede quitarse a sí mismo.',
-        },
-        business: {
-          title: 'Negocios y clientes',
-          text: 'Pulsa Siguiente y abro la pestaña de negocios.',
-        },
-        clients: {
-          title: 'Clientes y mapa',
-          text: 'Registra clientes con tamaño, segmento y presupuesto. Más abajo eliges, ciudad por ciudad, dónde el proyecto tiene clientes en el Mapa de las Pólis, sin el nombre del cliente: nada va al mapa si no lo añades. El acceso a Leads (Mercúrio) también está aquí.',
+          text: 'Vincula el proyecto a su lista (o carpeta, o space) de ClickUp, mejor por OAuth. De ahí vienen las tareas del retrato y el pago de las misiones vinculadas.',
         },
         products: {
           title: 'Productos',
-          text: 'Pulsa Siguiente y abro la pestaña de productos.',
-        },
-        productsPanel: {
-          title: 'Productos del proyecto',
-          text: 'Registra lo que el proyecto entrega. Tú y los socios registran y editan, con registro de quién lo hizo; solo lo marcado como público aparece en la página /produtos.',
+          text: 'Registra los productos del proyecto. Los marcados como públicos aparecen en /produtos.',
         },
         sellers: {
           title: 'Vendedores',
-          text: 'Pulsa Siguiente y abro la pestaña de vendedores.',
-        },
-        sellersPanel: {
-          title: 'Quién vende el proyecto',
-          text: 'Los miembros piden vender tu proyecto y aquí apruebas o rechazas esas solicitudes. Las ventas, que acreditan Dracmas, las confirma un admin.',
+          text: 'Elige quién puede vender el proyecto y sigue las ventas.',
         },
       },
     },
@@ -942,7 +942,7 @@ const es: TutorialsContent = {
         },
         clickup: {
           title: 'ID de ClickUp',
-          text: 'Muestra a qué lista, carpeta o space de ClickUp está vinculado el proyecto, y "Ver tareas" lista lo disponible para las misiones. Cambiar el ID aquí es del Consejo del reino o de un admin; tu conexión está en el Dashboard de proyectos.',
+          text: 'Muestra a qué lista, carpeta o space de ClickUp está vinculado el proyecto, y "Ver tareas" lista lo disponible para las misiones. Cambiar el ID aquí es del Consejo del reino o de un admin; tu conexión está en la pestaña Gestión de Mis proyectos.',
         },
         links: {
           title: 'Vínculos y bienvenida',
@@ -982,7 +982,7 @@ const es: TutorialsContent = {
         },
         background: {
           title: 'Fondo',
-          text: 'Elige una imagen de la galería, un color o una imagen de tu dispositivo. La imagen del dispositivo nunca sale de él.',
+          text: 'Elige un color o una imagen de tu dispositivo. La imagen del dispositivo nunca sale de él.',
         },
         language: {
           title: 'Idioma',

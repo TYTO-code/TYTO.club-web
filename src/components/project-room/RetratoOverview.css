@@ -1,0 +1,105 @@
+/* Aba Visão geral da página de projetos. Cores pelos tokens do tema (famílias do Tailwind). */
+.retrato-overview {
+  @apply grid gap-4 md:grid-cols-2 xl:grid-cols-3;
+}
+
+.retrato-overview__card,
+.retrato-overview__health {
+  @apply flex flex-col gap-3 bg-white/[0.03] border border-white/10 p-5;
+}
+
+.retrato-overview__health--verde {
+  @apply border-emerald-500/40;
+}
+
+.retrato-overview__health--amarelo {
+  @apply border-amber-500/40;
+}
+
+.retrato-overview__health--vermelho {
+  @apply border-rose-500/40;
+}
+
+.retrato-overview__label {
+  @apply flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-slate-400;
+}
+
+.retrato-overview__health-value {
+  @apply text-3xl font-black uppercase tracking-tight text-white;
+}
+
+.retrato-overview__health--verde .retrato-overview__health-value {
+  @apply text-emerald-300;
+}
+
+.retrato-overview__health--amarelo .retrato-overview__health-value {
+  @apply text-amber-300;
+}
+
+.retrato-overview__health--vermelho .retrato-overview__health-value {
+  @apply text-rose-300;
+}
+
+.retrato-overview__reasons {
+  @apply text-xs text-slate-400 list-disc pl-4 space-y-1;
+}
+
+.retrato-overview__bar {
+  @apply h-1.5 w-full bg-white/10 overflow-hidden;
+}
+
+.retrato-overview__bar-fill {
+  @apply h-full bg-emerald-400/80;
+}
+
+.retrato-overview__stats {
+  @apply grid grid-cols-2 sm:grid-cols-4 gap-3;
+}
+
+.retrato-overview__stats div {
+  @apply flex flex-col gap-1;
+}
+
+.retrato-overview__stats dt {
+  @apply text-[10px] font-mono uppercase tracking-wider text-slate-500;
+}
+
+.retrato-overview__stats dd {
+  @apply text-xl font-bold text-white tabular-nums;
+}
+
+.retrato-overview__warn {
+  @apply !text-amber-300;
+}
+
+.retrato-overview__hint {
+  @apply text-xs text-slate-400 flex flex-wrap items-center gap-1;
+}
+
+.retrato-overview__atena {
+  @apply md:col-span-2 xl:col-span-1;
+}
+
+.retrato-overview__recs {
+  @apply flex flex-col gap-2;
+}
+
+.retrato-overview__rec {
+  @apply text-sm text-slate-200 border-l-2 pl-3;
+}
+
+.retrato-overview__rec--alerta {
+  @apply border-rose-400;
+}
+
+.retrato-overview__rec--atencao {
+  @apply border-amber-400;
+}
+
+.retrato-overview__rec--info {
+  @apply border-cyan-400;
+}
+
+.retrato-overview__link {
+  @apply self-start text-xs font-bold uppercase tracking-widest text-cyan-300 hover:text-cyan-200;
+}

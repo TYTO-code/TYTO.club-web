@@ -46,6 +46,8 @@ export interface ConnectionEffect extends EffectBase {
    */
   link?: 'project';
   projects?: number;
+  /** Só para `link: 'project'`: instante do último commit de uma das duas Pólis. A luz percorre a linha uma vez a partir daí. */
+  pulseAt?: number;
 }
 
 /** Um ponto acende na cor de uma equipe (cliente novo). */
@@ -79,6 +81,8 @@ export interface TransferEffect extends EffectBase {
 export interface CommitEffect extends EffectBase {
   kind: 'commit';
   at: GeoPoint;
+  /** Pólis do autor: as linhas de projeto dessa Pólis acendem a cada commit. */
+  polisId?: string;
   label?: string;
   /** Faixa da quantidade de commits do push (1–4), nunca o número exato — ver `commitSizeTier` na API. */
   sizeTier?: 1 | 2 | 3 | 4;
@@ -229,6 +233,12 @@ export function effectStyle(effect: MapEffect, now: number): EffectStyle {
       if (closing) {
         const sinceEnd = now - (effect.endedAt as number);
         return { progress: 0, alpha: base * (1 - clamp01(sinceEnd / CONNECTION_CLOSE_MS)), scale: 1, lightT: null, dashed: pending, closing: true };
+      }
+      if (effect.link === 'project') {
+        // Linha de projeto fica quieta; só a luz de um commit recente a percorre, uma vez.
+        const since = effect.pulseAt === undefined ? Infinity : now - effect.pulseAt;
+        const lit = since >= 0 && since < CONNECTION_SWEEP_MS;
+        return { progress: 0, alpha: base * fadeIn * (lit ? 1.5 : 1), scale: 1, lightT: lit ? since / CONNECTION_SWEEP_MS : null, dashed: false, closing: false };
       }
       return {
         progress: 0,
@@ -446,7 +456,7 @@ export function codeEventFromDoc(
   if (data.kind === 'commit') {
     const raw = data.sizeTier;
     const sizeTier = raw === 1 || raw === 2 || raw === 3 || raw === 4 ? raw : 1;
-    return { kind: 'commit', ...base, sizeTier };
+    return { kind: 'commit', ...base, polisId, sizeTier };
   }
   if (data.kind === 'pull_request') {
     if (data.action !== 'opened' && data.action !== 'merged') return null;
@@ -561,17 +571,27 @@ export interface PolisLinkData {
   b: string;
   projects: number;
   members: number;
+  /** Cor (`#rrggbb`) do projeto da ligação; sem ela, a linha usa o ciano padrão. */
+  color?: string;
+}
+
+/** Aceita só `#rrggbb`: o resto (vindo do documento) é ignorado. */
+export function validLinkColor(value: unknown): string | undefined {
+  return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value) ? value.toLowerCase() : undefined;
 }
 
 /** Lê `links` do documento `map_project_links/current` sem confiar nele: só pares com ids e contagens válidos. */
 export function parsePolisLinks(raw: unknown): PolisLinkData[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((item) => {
-    const { a, b, projects, members } = (item ?? {}) as Record<string, unknown>;
+    const { a, b, projects, members, color } = (item ?? {}) as Record<string, unknown>;
     if (typeof a !== 'string' || typeof b !== 'string' || typeof projects !== 'number' || typeof members !== 'number') return [];
-    return [{ a, b, projects, members }];
+    const linkColor = validLinkColor(color);
+    return [{ a, b, projects, members, ...(linkColor ? { color: linkColor } : {}) }];
   });
 }
+
+const latestOf = (x?: number, y?: number) => (x === undefined ? y : y === undefined ? x : Math.max(x, y));
 
 /** Quantas linhas de projeto o globo desenha (as mais fortes): o resto da lista fica no teto de efeitos. */
 export const MAX_PROJECT_LINKS = 12;
@@ -585,6 +605,8 @@ export function projectLinkEffects(
   links: PolisLinkData[],
   resolvePolis: (polisId: string) => { point: GeoPoint; cityName?: string } | null,
   startedAt: number,
+  /** Instante do último commit por Pólis (`lastCommitByPolis`); sem ele a linha nunca pulsa. */
+  lastCommit: ReadonlyMap<string, number> = new Map(),
 ): ConnectionEffect[] {
   const effects: ConnectionEffect[] = [];
   const ranked = [...links].sort((x, y) => y.projects - x.projects || y.members - x.members || x.a.localeCompare(y.a) || x.b.localeCompare(y.b));
@@ -602,10 +624,21 @@ export function projectLinkEffects(
       state: 'active',
       fromLabel: from.cityName,
       toLabel: to.cityName,
-      color: PROJECT_LINK_COLOR,
+      color: validLinkColor(link.color) ?? PROJECT_LINK_COLOR,
       link: 'project',
       projects: link.projects,
+      pulseAt: latestOf(lastCommit.get(link.a), lastCommit.get(link.b)),
     });
   }
   return effects;
+}
+
+/** Último commit por Pólis, a partir dos eventos de código já lidos. */
+export function lastCommitByPolis(events: MapEffect[]): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const e of events) {
+    if (e.kind !== 'commit' || !e.polisId) continue;
+    if (e.startedAt > (out.get(e.polisId) ?? -Infinity)) out.set(e.polisId, e.startedAt);
+  }
+  return out;
 }

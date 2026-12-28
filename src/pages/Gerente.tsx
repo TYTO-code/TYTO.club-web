@@ -12,6 +12,8 @@ import ClickUpImport from '../components/gerente/ClickUpImport';
 import BulkConnect from '../components/gerente/BulkConnect';
 import ClickUpAccounts from '../components/gerente/ClickUpAccounts';
 import ClickUpTasks from '../components/gerente/ClickUpTasks';
+import TrackAllToggle from '../components/gerente/TrackAllToggle';
+import PapelPendulo from '../components/PapelPendulo';
 
 /*
  * Painel do gerente dos projetos. A API (`GET /api/gerente/painel`) já manda só o que o cargo de
@@ -219,6 +221,9 @@ function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; 
           </div>
         </form>
       )}
+      {!editing && !importing && card.acompanhamento && (
+        <TrackAllToggle card={card} g={g} onChanged={onChanged} />
+      )}
       {showTasks && !editing && !importing && <ClickUpTasks projectId={card.projectId} g={g} />}
       {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
     </div>
@@ -228,7 +233,8 @@ function ClickUpField({ card, g, onChanged }: { card: GerenteProjectCard; g: G; 
 function ProjectCardView({ card, g, onChanged }: { card: GerenteProjectCard; g: G; onChanged: () => Promise<void> }) {
   const h = card.health;
   return (
-    <article data-tutorial="gerente-project" className="cmd-card p-5 space-y-3">
+    <PapelPendulo className="gerente-paper-wrap">
+    <article data-tutorial="gerente-project" className="gerente-paper cmd-card p-5 space-y-3">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-base font-black text-white">{card.title}</h3>
@@ -277,6 +283,7 @@ function ProjectCardView({ card, g, onChanged }: { card: GerenteProjectCard; g: 
       )}
       <ClickUpField card={card} g={g} onChanged={onChanged} />
     </article>
+    </PapelPendulo>
   );
 }
 
@@ -419,9 +426,11 @@ export default function Gerente() {
           {view.projetos.length === 0 ? (
             <Empty text={g.noProjects} />
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
+            <>
+            <div className="gerente-mural grid gap-4 md:grid-cols-2">
               {view.projetos.map((p) => <ProjectCardView key={p.projectId} card={p} g={g} onChanged={reload} />)}
             </div>
+            </>
           )}
         </>,
     });

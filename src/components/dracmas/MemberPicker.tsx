@@ -1,6 +1,7 @@
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import type { PublicUser } from '../../services/userService';
+import { SCROLL_CLOSE_MS, shouldAnimateScrollClose } from '../../utils/memberScroll';
 
 interface MemberPickerProps {
   label: string;
@@ -32,6 +33,12 @@ export default function MemberPicker({ label, members, selectedUid, onSelect, lo
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  }, []);
 
   const selected = members.find((member) => member.uid === selectedUid);
 
@@ -41,10 +48,29 @@ export default function MemberPicker({ label, members, selectedUid, onSelect, lo
     return pool.slice(0, MAX_RESULTS);
   }, [members, query]);
 
+  // No Tema Medieval o rolo se enrola de volta antes de a lista sair; nos outros temas fecha na hora.
+  const closeList = (after?: () => void) => {
+    const finish = () => {
+      closeTimer.current = null;
+      setClosing(false);
+      setOpen(false);
+      after?.();
+    };
+    if (closeTimer.current) return;
+    const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (open && shouldAnimateScrollClose(document.documentElement.dataset.theme, reduced)) {
+      setClosing(true);
+      closeTimer.current = setTimeout(finish, SCROLL_CLOSE_MS);
+    } else {
+      finish();
+    }
+  };
+
   const choose = (uid: string) => {
-    onSelect(uid);
-    setQuery('');
-    setOpen(false);
+    closeList(() => {
+      onSelect(uid);
+      setQuery('');
+    });
   };
 
   if (selected) {
@@ -99,10 +125,11 @@ export default function MemberPicker({ label, members, selectedUid, onSelect, lo
           onChange={(event) => {
             setQuery(event.target.value);
             setActive(0);
+            setClosing(false);
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          onBlur={() => setTimeout(() => setOpen(false), 120)}
+          onBlur={() => setTimeout(() => closeList(), 120)}
           onKeyDown={(event) => {
             if (event.key === 'ArrowDown') {
               event.preventDefault();
@@ -115,7 +142,7 @@ export default function MemberPicker({ label, members, selectedUid, onSelect, lo
               event.preventDefault();
               choose(results[active].uid);
             } else if (event.key === 'Escape') {
-              setOpen(false);
+              closeList();
             }
           }}
           className="flex-1 min-w-0 h-full bg-transparent pr-3 text-sm text-white outline-none focus-visible:outline-none placeholder:text-slate-600"
@@ -123,7 +150,8 @@ export default function MemberPicker({ label, members, selectedUid, onSelect, lo
       </div>
 
       {open && !loading && (
-        <ul id={listId} role="listbox" aria-label="Membros" className="absolute z-50 left-0 right-0 top-full mt-1 max-h-60 overflow-y-auto cmd-card shadow-xl shadow-black/50">
+        <div className={`member-scroll-wrap absolute z-50 left-0 right-0 top-full mt-1${closing ? ' is-closing' : ''}`}>
+        <ul id={listId} role="listbox" aria-label="Membros" className="max-h-60 overflow-y-auto cmd-card shadow-xl shadow-black/50">
           {results.length === 0 ? (
             <li role="option" aria-selected="false" aria-disabled="true" className="px-3 py-3 text-sm text-slate-500">
               Nenhum membro encontrado
@@ -153,6 +181,7 @@ export default function MemberPicker({ label, members, selectedUid, onSelect, lo
             ))
           )}
         </ul>
+        </div>
       )}
     </div>
   );

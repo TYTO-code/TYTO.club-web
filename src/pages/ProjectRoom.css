@@ -1,0 +1,68 @@
+/* Página de projetos (sala de cada projeto). Cores pelos tokens do tema (famílias do Tailwind). */
+.project-room {
+  @apply mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 md:px-8;
+}
+
+.project-room__head {
+  @apply flex flex-col gap-4 md:flex-row md:items-end md:justify-between;
+}
+
+.project-room__title {
+  @apply text-2xl font-black uppercase tracking-tight text-white md:text-3xl;
+}
+
+.project-room__lead {
+  @apply max-w-2xl text-sm text-slate-400;
+}
+
+.project-room__picker {
+  @apply flex flex-wrap items-center gap-3;
+}
+
+.project-room__select {
+  @apply min-w-[14rem] border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white focus:border-cyan-500/60 focus:outline-none;
+}
+
+.project-room__status {
+  @apply border border-white/10 px-2 py-1 text-[10px] font-mono uppercase tracking-widest text-slate-300;
+}
+
+.project-room__empty {
+  @apply flex flex-col items-center gap-3 border border-white/10 bg-white/[0.03] p-10 text-center text-sm text-slate-400;
+}
+
+.project-room__empty-title {
+  @apply text-lg font-black uppercase tracking-tight text-white;
+}
+
+.project-room__tabs {
+  @apply flex gap-1 overflow-x-auto border-b border-white/10;
+}
+
+.project-room__tab {
+  @apply flex shrink-0 items-center gap-2 border-b-2 border-transparent px-4 py-3 text-xs font-bold uppercase tracking-widest text-slate-400 transition-colors hover:text-white;
+}
+
+.project-room__tab--on {
+  @apply border-cyan-400 text-white;
+}
+
+.project-room__badge {
+  @apply bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-mono text-rose-300;
+}
+
+.project-room__refresh {
+  @apply flex items-center gap-2 border border-white/10 px-3 py-2 text-xs font-bold uppercase tracking-widest text-slate-300 transition-colors hover:border-cyan-500/50 hover:text-white disabled:opacity-50;
+}
+
+.project-room__sync {
+  @apply text-[10px] font-mono uppercase tracking-widest text-slate-500;
+}
+
+.project-room__error {
+  @apply flex flex-col items-start gap-3 border border-rose-500/40 bg-rose-500/10 p-5 text-sm text-rose-200;
+}
+
+.project-room__retry {
+  @apply border border-rose-500/40 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-rose-200 hover:bg-rose-500/20;
+}

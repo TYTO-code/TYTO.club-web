@@ -1,8 +1,7 @@
 'use client'
 
-import { formatDracmas } from '../utils/dracmas';
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Loader2, BookmarkCheck, ShieldAlert, TerminalSquare, FlaskConical, Wallet, ArrowRight, Map as MapIcon } from 'lucide-react';
+import { CheckCircle2, Loader2, BookmarkCheck, ShieldAlert, TerminalSquare, FlaskConical, ArrowRight, Map as MapIcon } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import Navbars from '../components/navbars.tsx';
@@ -19,6 +18,7 @@ import MentoriasPanel from "../components/MentoriasPanel";
 import PaginationControls from "../components/PaginationControls";
 import { usePagination } from "../hooks/usePagination";
 import ActivationChecklist from "../components/onboarding/ActivationChecklist";
+import ProjectBanners from "../components/ProjectBanners";
 import { useOnboarding } from "../hooks/useOnboarding";
 
 
@@ -157,9 +157,10 @@ export default function Dashboard({ userData }: DashboardProps) {
                 <span>{HERO_TRAILS_CONTENT[locale].title}</span>
               </a>
             </div>
-            <div className="text-sm text-slate-400 font-mono">
-              {t.dashboard.welcome}, <span className="font-bold text-slate-100">{userData?.displayName || userData?.name || t.common.user}</span>!
-            </div>
+            <ProjectBanners
+              userId={userData?.uid}
+              userName={userData?.displayName || userData?.name || t.common.user}
+            />
           </nav>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
@@ -248,23 +249,6 @@ export default function Dashboard({ userData }: DashboardProps) {
               </>
             )}
           </div>
-
-          <a
-            href="/carteira"
-            className="armored-panel w-full flex items-center justify-between gap-4 p-5 sm:p-6 hover:border-amber-500/40 transition-colors group"
-          >
-            <div className="flex items-center gap-3">
-              <Wallet className="w-6 h-6 text-amber-400 shrink-0" />
-              <div>
-                <p className="text-sm font-bold text-white">Carteira de Dracmas</p>
-                <p className="text-xs text-slate-500">
-                  Saldo: <span className="neon-text-magenta font-dracma font-bold">{formatDracmas(userData?.dracmas ?? 0)}</span>
-                  {' '}· extrato, propensão futura e crédito nacional
-                </p>
-              </div>
-            </div>
-            <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-amber-400 transition-colors shrink-0" />
-          </a>
 
           </div>
         </div>

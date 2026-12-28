@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { Settings, Check, FlaskConical, Palette, Languages, Loader2, Film, Volume2, VolumeX, Play, GraduationCap } from 'lucide-react';
+import { Settings, Check, FlaskConical, Palette, Languages, Loader2, Film, Flag, Volume2, VolumeX, Play, GraduationCap } from 'lucide-react';
 import { doc, updateDoc } from 'firebase/firestore';
 import Navbars from '../components/navbars.tsx';
 import { useTheme } from '../hooks/useTheme';
@@ -8,11 +8,15 @@ import { useTranslation, type Locale } from '../hooks/useTranslation';
 import { useAlertModal } from '../components/AlertModalProvider';
 import EmailPreferencesSection from '../components/EmailPreferencesSection';
 import BackgroundPicker from '../components/BackgroundPicker';
+import AssistantsPanel from '../components/assistants/AssistantsPanel';
 import { shouldOpenFromHash } from '../utils/tutorial';
 import { TUTORIALS_HREF } from '../data/tutorials';
 import { auth, db } from '../services/firebase';
 import { useSound } from '../hooks/useSound';
 import { SOUND_LABELS, SOUND_NAMES } from '../audio/types';
+import { MEDIEVAL_NAV_OPTIONS } from '../utils/medievalNav';
+import { useMyProjectBanners } from '../hooks/useMyProjectBanners';
+import ProjectLogoEditor from '../components/project-dashboard/ProjectLogoEditor';
 
 const LANGUAGES: { id: Locale; label: string }[] = [
   { id: 'pt', label: 'Português' },
@@ -21,11 +25,14 @@ const LANGUAGES: { id: Locale; label: string }[] = [
 ];
 
 export default function ConfiguracoesPage({ userBackground }: { userBackground?: unknown }) {
-  const { themeId, themes, setThemeId } = useTheme();
+  const { themeId, themes, setThemeId, medievalNav, setMedievalNav } = useTheme();
   const { locale, t } = useTranslation();
   const { showAlert } = useAlertModal();
   const sound = useSound();
   const [savingLocale, setSavingLocale] = useState<Locale | null>(null);
+  const uid = auth.currentUser?.uid;
+  const { banners } = useMyProjectBanners(uid);
+  const ledProjects = banners.filter((banner) => banner.role === 'leader');
 
   const changeLanguage = async (next: Locale) => {
     const uid = auth.currentUser?.uid;
@@ -118,11 +125,65 @@ export default function ConfiguracoesPage({ userBackground }: { userBackground?:
               })}
             </div>
 
+            {themeId === 'medieval' && (
+              <div data-tutorial="settings-medieval-nav" className="pt-5">
+                <h3 className="cmd-label mb-3">Barra do topo</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {MEDIEVAL_NAV_OPTIONS.map((option) => {
+                    const active = option.id === medievalNav;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setMedievalNav(option.id)}
+                        className={`text-left p-4 rounded-xl border transition-all ${
+                          active
+                            ? 'border-violet-500/50 bg-violet-500/[0.06]'
+                            : 'border-white/10 bg-white/[0.02] hover:border-white/20'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="text-sm font-bold text-white">{option.name}</span>
+                          {active && <Check className="w-4 h-4 text-violet-400 shrink-0" />}
+                        </div>
+                        <p className="text-[11px] text-slate-400 leading-relaxed">{option.description}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <p className="text-[11px] text-slate-500 pt-4">
               A escolha fica salva neste navegador. Páginas em rascunho ainda não têm paleta final — a prévia
               completa fica em Developer Tools.
             </p>
           </section>
+
+          {uid && ledProjects.length > 0 && (
+            <section data-tutorial="settings-project-logos" className="cmd-panel p-6 mt-6">
+              <h2 className="cmd-label mb-2">
+                <Flag className="w-3.5 h-3.5" /> {t.dashboard.projectLogos}
+              </h2>
+              <p className="text-[11px] text-slate-500 mb-4">{t.dashboard.projectLogoHint}</p>
+              {ledProjects.map((project) => (
+                <ProjectLogoEditor
+                  key={project.id}
+                  projectId={project.id}
+                  projectTitle={project.title}
+                  leaderUid={uid}
+                  currentLogo={project.logoUrl}
+                />
+              ))}
+            </section>
+          )}
+
+          {uid && (
+            <section className="cmd-panel p-6 mt-6">
+              <AssistantsPanel />
+            </section>
+          )}
 
           <section data-tutorial="settings-background" className="cmd-panel p-6 mt-6">
             <BackgroundPicker saved={userBackground} />
