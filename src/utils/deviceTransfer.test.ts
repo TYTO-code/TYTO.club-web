@@ -22,6 +22,7 @@ describe('transferência entre aparelhos', () => {
   it('limpa o nome do arquivo', () => {
     expect(safeFileName('../../etc/passwd')).toBe('passwd');
     expect(safeFileName('a<b>.txt')).toBe('a_b_.txt');
+    expect(safeFileName('a\u0000b\u001fc')).toBe('a_b_c');
     expect(safeFileName('')).toBe('arquivo');
   });
 
