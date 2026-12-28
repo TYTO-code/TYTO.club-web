@@ -60,6 +60,15 @@ attack(
   'PRÓPRIO doc: unlockedAchievements (conquista forjada)',
   await patch(`users/${A.uid}`, { unlockedAchievements: [{ id: 'kingdom_donor', unlockedAt: '2026-12-20T00:00:00.000Z' }] }, A.token)
 );
+// Discord só vincula por código de pareamento (POST /api/users/me/discord/pair): o membro não grava
+// o `discordId` (poria o de outra pessoa) nem se marca como verificado.
+for (const c of ['discordId', 'discordVerified'])
+  attack(
+    `discord-${c}`,
+    'ALTA',
+    `PRÓPRIO doc: ${c} (vínculo do Discord forjado)`,
+    await patch(`users/${A.uid}`, { [c]: c === 'discordVerified' ? true : '123456789012345678' }, A.token)
+  );
 for (const [id, body] of [
   ['tier-omni', { tier: 'Omni' }],
   ['admin-true', { admin: true }],
