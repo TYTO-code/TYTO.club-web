@@ -1,9 +1,10 @@
-/* Ícone flutuante de ajuda (Atena): fixo na borda direita, a 30% do topo. Cores vêm do tema. */
+/* Ícone flutuante de ajuda (Atena): fixo na borda direita, na altura das bandeiras dos projetos do Domus (telas largas) ou logo abaixo delas. Cores vêm do tema. */
 .help-fab {
   position: fixed;
   left: auto;
   right: 1.75rem;
-  top: 30%;
+  /* Telas estreitas: logo abaixo da fileira de bandeiras do Domus (ProjectBanners), que ocupa a borda direita. */
+  top: 19rem;
   z-index: 40;
   display: flex;
   /* Ícone em cima e balão abrindo para baixo. */
@@ -33,6 +34,13 @@
   height: 100%;
   border-radius: 9999px;
   object-fit: cover;
+}
+
+/* Telas largas (sobra margem ao lado do conteúdo): na mesma altura das bandeiras, o ícone de 56px centrado na fileira. */
+@media (min-width: 1760px) {
+  .help-fab {
+    top: 11.125rem;
+  }
 }
 
 /* Borda de runas ao redor do ícone (a imagem tem o círculo interno de ~75% do tamanho). */
