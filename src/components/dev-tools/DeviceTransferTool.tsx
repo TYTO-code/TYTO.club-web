@@ -64,9 +64,9 @@ export default function DeviceTransferTool() {
         {connected && <SuccessBanner message={`${tx.connected} · ${transfer.myLabel} ↔ ${transfer.peerLabel}`} />}
 
         {status === 'approving' && (
-          <div className="device-transfer__approve">
+          <div className="device-transfer__approve rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300">
             <p>{tx.approve(transfer.peerLabel)}</p>
-            <p className="device-transfer__code">{transfer.peerLabel}</p>
+            <p className="device-transfer__code text-amber-300">{transfer.peerLabel}</p>
             <div className="flex gap-2">
               <button type="button" className={buttonPrimaryClass} onClick={() => void transfer.approve(true)}>
                 {tx.accept}
@@ -80,11 +80,11 @@ export default function DeviceTransferTool() {
 
         {connected && (
           <>
-            <div className="device-transfer__log" aria-live="polite">
+            <div className="device-transfer__log rounded-xl border border-white/10 bg-black/10" aria-live="polite">
               {transfer.items.length === 0 && <p className="text-xs text-slate-500">{tx.empty}</p>}
               {transfer.items.map((item) => (
-                <div key={item.id} className={`device-transfer__item device-transfer__item--${item.from}`}>
-                  <span className="device-transfer__who">{item.from === 'me' ? tx.you : tx.other}</span>
+                <div key={item.id} className={`device-transfer__item device-transfer__item--${item.from} rounded-xl text-slate-100 ${item.from === 'me' ? 'bg-violet-500/20' : 'bg-black/20'}`}>
+                  <span className="device-transfer__who text-slate-400">{item.from === 'me' ? tx.you : tx.other}</span>
                   {item.kind === 'msg' ? (
                     <>
                       <p className="device-transfer__text">{item.text}</p>
@@ -97,7 +97,7 @@ export default function DeviceTransferTool() {
                         <span> · {tx.receiving} {Math.round(((item.done ?? 0) / Math.max(item.size ?? 1, 1)) * 100)}%</span>
                       )}
                       {item.url && (
-                        <a className="device-transfer__download" href={item.url} download={item.name}>
+                        <a className="device-transfer__download text-cyan-300" href={item.url} download={item.name}>
                           <Download className="h-3.5 w-3.5" /> {tx.download}
                         </a>
                       )}
