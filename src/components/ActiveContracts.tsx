@@ -28,7 +28,9 @@ import { createNotificationsForUsers } from "../services/notificationService";
 import { useAlertModal } from "./AlertModalProvider";
 
 import LevelUpModal from "./LevelUpModal";
+import DrachmaCoin from "./dracmas/DrachmaCoin";
 import MissionDetailModal from "./MissionDetailModal";
+import { missionFxAvailable, playMissionCompleteFx } from "./MissionCompleteFx";
 import { useOnboarding } from "../hooks/useOnboarding";
 
 interface ActiveContractsProps {
@@ -62,21 +64,28 @@ export default function ActiveContracts({
     setSelectedContract,
   ] = useState<UserMission | null>(null);
 
+  /**
+   * `origin` é de onde o efeito de missão concluída sai: o centro do modal (botão Finalizar do modal) ou
+   * o botão do cartão. Vindo do modal, o clique já é a confirmação e o modal continua aberto durante o efeito.
+   */
   const handleComplete = async (
-    contract: UserMission
+    contract: UserMission,
+    options: { fromModal?: boolean; origin?: { x: number; y: number } } = {}
   ) => {
     if (completingContractId) {
       return;
     }
 
-    const confirmed =
-      await showConfirm(
-        `Deseja finalizar o contrato "${contract.title}"?`,
-        { title: "Finalizar contrato", confirmLabel: "Finalizar" }
-      );
+    if (!options.fromModal) {
+      const confirmed =
+        await showConfirm(
+          `Deseja finalizar o contrato "${contract.title}"?`,
+          { title: "Finalizar contrato", confirmLabel: "Finalizar" }
+        );
 
-    if (!confirmed) {
-      return;
+      if (!confirmed) {
+        return;
+      }
     }
 
     setCompletingContractId(
@@ -93,6 +102,7 @@ export default function ActiveContracts({
 
       // Missão da comunidade (docs/XP.md Art. 3º §2º-B): nada pago ainda, aguarda confirmação.
       if (result.pendingReview) {
+        setSelectedContract(null);
         showAlert(
           `Conclusão enviada! Um Conselheiro ou o Rex vai confirmar "${contract.title}" e aí você recebe ${result.rewardXp.toLocaleString("pt-BR")} XP e o pool.`,
           { type: "success" }
@@ -118,6 +128,21 @@ export default function ActiveContracts({
         console.error("Erro ao notificar interessados na missão:", notifyError);
       }
 
+      if (missionFxAvailable() && options.origin) {
+        // Efeito sobre o modal; o modal fecha logo depois dos anéis e as moedas seguem até a carteira.
+        const fx = playMissionCompleteFx({
+          origin: options.origin,
+          rewardXp: result.rewardXp,
+          rewardDracmas: result.rewardDracmas,
+        });
+        window.setTimeout(() => setSelectedContract(null), 900);
+        if (result.leveledUp) {
+          void fx.then(() => setLevelUpTier(result.newTier));
+        }
+        return;
+      }
+
+      setSelectedContract(null);
       if (result.leveledUp) {
         setLevelUpTier(
           result.newTier
@@ -244,8 +269,9 @@ export default function ActiveContracts({
                           •
                         </span>
 
-                        <span className="text-xs text-yellow-500 font-black font-dracma">
-                          {contract.rewardDracmas} Ð
+                        <span className="inline-flex items-center gap-1 text-xs text-yellow-500 font-black font-dracma">
+                          {contract.rewardDracmas}
+                          <DrachmaCoin size={14} />
                         </span>
                       </div>
                     </div>
@@ -257,9 +283,10 @@ export default function ActiveContracts({
                       data-tutorial="contract-finish"
                       onClick={(event) => {
                         event.stopPropagation();
-                        void handleComplete(
-                          contract
-                        );
+                        const rect = event.currentTarget.getBoundingClientRect();
+                        void handleComplete(contract, {
+                          origin: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
+                        });
                       }}
                       disabled={
                         completingContractId !==
@@ -303,10 +330,14 @@ export default function ActiveContracts({
           selectedContract && (
             <button
               type="button"
-              onClick={() => {
+              onClick={(event) => {
                 const contract = selectedContract;
-                setSelectedContract(null);
-                void handleComplete(contract);
+                const dialog = event.currentTarget.closest<HTMLElement>('[role="dialog"]');
+                const rect = (dialog ?? event.currentTarget).getBoundingClientRect();
+                void handleComplete(contract, {
+                  fromModal: true,
+                  origin: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
+                });
               }}
               disabled={completingContractId !== null}
               className="w-full py-4 bg-tyto-violet hover:bg-tyto-violet-hover text-white font-black uppercase tracking-widest rounded-xl transition-all transform hover:scale-[1.02] active:scale-95 motion-reduce:transform-none shadow-[0_0_20px_rgba(140,4,236,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
