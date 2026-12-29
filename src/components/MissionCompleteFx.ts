@@ -1,4 +1,5 @@
 import './MissionCompleteFx.css';
+import coinArt from '../assets/dracma/moeda-96.webp';
 import {
   buildCoins,
   buildSparks,
@@ -52,9 +53,30 @@ function centerOf(el: HTMLElement): Point {
   return { x: r.left + Math.min(r.width / 2, 120), y: r.top + r.height / 2 };
 }
 
+let coinImage: HTMLImageElement | null = null;
+
+/** Carrega a arte da moeda uma vez; se falhar, as moedas voam desenhadas no canvas (vetor), como antes. */
+function loadCoinImage(): Promise<HTMLImageElement | null> {
+  if (coinImage) return Promise.resolve(coinImage);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      coinImage = img;
+      resolve(img);
+    };
+    img.onerror = () => resolve(null);
+    img.src = coinArt;
+  });
+}
+
 /** Toca o efeito. Resolve quando a última moeda pousa (ou na hora, se não houver como animar). */
-export function playMissionCompleteFx(options: MissionFxOptions): Promise<void> {
-  if (!missionFxAvailable()) return Promise.resolve();
+export async function playMissionCompleteFx(options: MissionFxOptions): Promise<void> {
+  if (!missionFxAvailable()) return;
+  const art = await loadCoinImage();
+  return runFx(options, art);
+}
+
+function runFx(options: MissionFxOptions, art: HTMLImageElement | null): Promise<void> {
 
   const plan = fxPlanFor({ xp: options.rewardXp, dracmas: options.rewardDracmas });
   const rand = seededRandom(Math.floor(options.origin.x * 31 + options.origin.y * 17 + plan.coins));
@@ -172,7 +194,7 @@ export function playMissionCompleteFx(options: MissionFxOptions): Promise<void> 
             ctx.restore();
           }
         }
-        drawCoin(ctx, pos.x, pos.y, pos.scale, (t - coin.delay) * 12);
+        drawCoin(ctx, pos.x, pos.y, pos.scale, (t - coin.delay) * 12, art);
       });
 
       if (t >= plan.duration || (landedPerCoin.every(Boolean) && t > 0.6)) {
@@ -185,10 +207,18 @@ export function playMissionCompleteFx(options: MissionFxOptions): Promise<void> 
   });
 }
 
-function drawCoin(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, spin: number) {
+function drawCoin(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, spin: number, art: HTMLImageElement | null) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale((Math.abs(Math.cos(spin)) * 0.8 + 0.2) * scale, scale);
+  if (art) {
+    // A mesma arte da DrachmaCoin: a moeda gira (largura varia) enquanto voa.
+    ctx.shadowColor = GOLD;
+    ctx.shadowBlur = 10;
+    ctx.drawImage(art, -13, -13, 26, 26);
+    ctx.restore();
+    return;
+  }
   ctx.shadowColor = GOLD;
   ctx.shadowBlur = 10;
   ctx.beginPath();
@@ -209,3 +239,6 @@ function drawCoin(ctx: CanvasRenderingContext2D, x: number, y: number, scale: nu
   ctx.fillText('Ð', 0, 1);
   ctx.restore();
 }
+
+// Pré-carrega a arte quando o Domus abre, para a primeira moeda não esperar o download.
+if (typeof window !== 'undefined') void loadCoinImage();
