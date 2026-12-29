@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { Dialog, DialogContent } from './ui/dialog';
-import { Star, Coins, X, CheckCircle2 } from 'lucide-react';
+import { Star, X, CheckCircle2 } from 'lucide-react';
+import DrachmaCoin from './dracmas/DrachmaCoin';
 
 export interface MissionDetailModalMission {
   id: string;
@@ -78,7 +79,7 @@ export default function MissionDetailModal({
             <div className="flex flex-col">
               <span className="text-[10px] text-slate-500 uppercase font-bold">Recompensa em Dracmas</span>
               <span className="text-emerald-400 font-black flex items-center gap-1 text-lg">
-                <Coins className="w-4 h-4" />
+                <DrachmaCoin size={16} />
                 {mission.rewardDracmas ?? 0}
               </span>
             </div>

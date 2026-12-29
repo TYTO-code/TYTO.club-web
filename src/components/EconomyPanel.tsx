@@ -1,9 +1,9 @@
 import { MONTHLY_FEE, CHARGE_DAY } from "../constants/economy";
-import { Coins } from "lucide-react";
 import TransactionHistory from "../components/TransactionHistory";
 import { useTransactions } from "../hooks/useTransactions";
 import TransferPanel from "./dracmas/TransferPanel";
 import DracmaAmount from "./dracmas/DracmaAmount";
+import DrachmaCoin from "./dracmas/DrachmaCoin";
 
 interface EconomyPanelProps {
   dracmas: number;
@@ -52,7 +52,7 @@ export default function EconomyPanel({
   return (
     <section className="p-6 min-h-[600px] flex flex-col cmd-card">
       <div className="flex items-center gap-2 mb-6 shrink-0">
-        <Coins className="text-yellow-500 w-5 h-5" />
+        <DrachmaCoin size={16} />
 
         <h3 className="text-sm font-bold text-yellow-500/80 uppercase tracking-widest">
           Dracmas

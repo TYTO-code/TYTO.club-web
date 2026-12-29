@@ -1,0 +1,20 @@
+/* Moeda de ouro dos Dracmas (DrachmaCoin.tsx): alinha com o texto e destaca do fundo escuro. */
+
+.drachma-coin {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.18em;
+  /* Sombra projetada: a luz vem do topo esquerdo, então a sombra cai para baixo e para a direita. */
+  filter: drop-shadow(0.06em 0.1em 0.12em rgb(0 0 0 / 0.55));
+  overflow: visible;
+}
+
+/* Em tamanho pequeno a sombra mais leve evita borrar a moeda. */
+.drachma-coin--small {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.5));
+}
+
+.drachma-coin__glyph {
+  font-family: var(--font-dracma, 'Oxanium', 'Segoe UI', sans-serif);
+  font-weight: 800;
+}

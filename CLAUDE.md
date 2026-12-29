@@ -222,7 +222,7 @@ Dark "cyberpunk" theme used consistently across pages: near-black backgrounds (`
 
 **Bandeiras dos projetos no Domus** (18/12/2026, no lugar do "Bem-vindo"): `ProjectBanners` mostra os projetos em que o membro está (`project_stats.members`, até 6 + "mais N"), com a logo do projeto (`project_stats.logoUrl`, só `https://`, o líder define em `/configuracoes` → "Logos dos seus projetos" (`ProjectLogoEditor`, um por projeto que lidera)) ou as iniciais. No Medieval são estandartes (vermelho = líder, azul = sócio, verde = colaborador); nos outros temas, círculos com borda metálica. Sem projeto, volta o "Bem-vindo". Lógica pura em `src/utils/projectBanners.ts`.
 
-**Valores em Dracmas** usam `font-dracma` (token `fonts.dracma` do tema → `--font-dracma`: Oxanium, futurista e com algarismos de largura fixa; Cinzel no Medieval), nunca `font-mono`. O jeito padrão é `<DracmaAmount>` (`src/components/dracmas/`); texto solto com `formatDracmas()` em destaque leva a classe `font-dracma`.
+**Valores em Dracmas** usam `font-dracma` (token `fonts.dracma` do tema → `--font-dracma`: Oxanium, futurista e com algarismos de largura fixa; Cinzel no Medieval), nunca `font-mono`. O jeito padrão é `<DracmaAmount>` (`src/components/dracmas/`), que mostra o número e a moeda de ouro `<DrachmaCoin size>` (SVG com relevo e brilho; sem serrilhado nem escovado abaixo de 28 px) no lugar do símbolo Ð em texto; ícone de moeda avulso também usa `<DrachmaCoin>`, não o `Coins` do lucide; texto solto com `formatDracmas()` em destaque leva a classe `font-dracma`.
 
 ## Harness (`.claude/`)
 

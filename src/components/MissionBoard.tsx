@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from "react";
 import {
   Star,
-  Coins,
   Terminal,
   Server,
   BrainCircuit,
@@ -15,6 +14,7 @@ import {
   Users,
   User,
 } from "lucide-react";
+import DrachmaCoin from "./dracmas/DrachmaCoin";
 
 import { doc, setDoc, arrayUnion } from "firebase/firestore";
 import { checkAccess } from "../utils/tierValidation";
@@ -595,7 +595,7 @@ export default function MissionBoard({
                   </span>
 
                   <span className="neon-text-magenta font-black flex items-center gap-1 text-lg">
-                    <Coins className="w-4 h-4" />
+                    <DrachmaCoin size={16} />
                     {
                       selectedMission
                         .rewardDracmas

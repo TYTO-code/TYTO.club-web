@@ -28,6 +28,7 @@ import { createNotificationsForUsers } from "../services/notificationService";
 import { useAlertModal } from "./AlertModalProvider";
 
 import LevelUpModal from "./LevelUpModal";
+import DrachmaCoin from "./dracmas/DrachmaCoin";
 import MissionDetailModal from "./MissionDetailModal";
 import { missionFxAvailable, playMissionCompleteFx } from "./MissionCompleteFx";
 import { useOnboarding } from "../hooks/useOnboarding";
@@ -268,8 +269,9 @@ export default function ActiveContracts({
                           •
                         </span>
 
-                        <span className="text-xs text-yellow-500 font-black font-dracma">
-                          {contract.rewardDracmas} Ð
+                        <span className="inline-flex items-center gap-1 text-xs text-yellow-500 font-black font-dracma">
+                          {contract.rewardDracmas}
+                          <DrachmaCoin size={14} />
                         </span>
                       </div>
                     </div>
