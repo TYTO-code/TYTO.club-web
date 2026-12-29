@@ -35,7 +35,6 @@ import Marketplace from './pages/Marketplace';
 import SpecialRoles from './pages/SpecialRoles';
 import ProjectRoom from './pages/ProjectRoom';
 import StudyDashboard from './pages/StudyDashboard';
-import DeveloperTools from './pages/DeveloperTools';
 import TeamsPage from './pages/Teams';
 import VagasPage from './pages/Vagas';
 import DominatiumCentral from './pages/DominatiumCentral';
@@ -443,12 +442,12 @@ const App = () => {
         <Route path="/configuracoes" element={user ? <ConfiguracoesPage userBackground={userData?.background} /> : <Navigate to="/login" />} />
         <Route path="/app" element={user ? <AppDownloadPage /> : <Navigate to="/login" />} />
         <Route path="/study" element={user ? <StudyDashboard /> : <Navigate to="/login" />} />
-        <Route path="/dev-tools" element={user ? <DeveloperTools /> : <Navigate to="/login" />} />
+        <Route path="/dev-tools" element={<Navigate to="/research-lab?c=dev" replace />} />
         <Route path="/sales-hub" element={user ? <SalesHub userData={userData} /> : <Navigate to="/login" />} />
         <Route path="/leads" element={user ? <Leads /> : <Navigate to="/login" />} />
         <Route path="/meu-gemeo" element={user ? <MeuGemeo /> : <Navigate to="/login" />} />
         <Route path="/gerente" element={user ? <Gerente /> : <Navigate to="/login" />} />
-        <Route path="/research-lab" element={user ? <ResearchLab userData={userData} /> : <Navigate to="/login" />} />
+        <Route path="/research-lab/:toolId?" element={user ? <ResearchLab userData={userData} /> : <Navigate to="/login" />} />
         <Route path="/videos" element={user ? <VideosPage /> : <Navigate to="/login" />} />
         <Route path="/trilhas" element={user ? <HeroTrailsPage /> : <Navigate to="/login" />} />
 

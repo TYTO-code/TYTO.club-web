@@ -47,7 +47,7 @@ export default function HalftoneLab() {
       <header className="fixed top-0 left-0 w-full z-50 flex items-center justify-between px-6 py-5 border-b border-white/15 bg-black/90 backdrop-blur-sm">
         <button
           type="button"
-          onClick={() => navigate('/dev-tools')}
+          onClick={() => navigate('/research-lab?c=dev')}
           className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-white/70 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Dev Tools
@@ -157,7 +157,7 @@ export default function HalftoneLab() {
           <h2 className="text-4xl lg:text-6xl font-black uppercase tracking-tighter mb-8">
             Pronto para imprimir?
           </h2>
-          <HalftoneButton variant="solid" onClick={() => navigate('/dev-tools')}>
+          <HalftoneButton variant="solid" onClick={() => navigate('/research-lab?c=dev')}>
             Voltar ao seletor de tema
           </HalftoneButton>
         </HalftoneReveal>

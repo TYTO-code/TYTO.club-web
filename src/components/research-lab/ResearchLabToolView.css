@@ -1,0 +1,49 @@
+/* Tela de uma ferramenta do Research Lab (cabeçalho com voltar e favorita; o corpo é o laboratório). */
+.rl-tool {
+  @apply mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 md:px-8;
+}
+
+.rl-tool__head {
+  @apply flex flex-col gap-3;
+}
+
+.rl-tool__back {
+  @apply flex w-fit items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-slate-400 transition-colors hover:text-violet-300;
+}
+
+.rl-tool__title-row {
+  @apply flex items-start justify-between gap-4;
+}
+
+.rl-tool__title {
+  @apply text-2xl font-black tracking-tight text-white md:text-3xl;
+}
+
+.rl-tool__desc {
+  @apply mt-1 max-w-2xl text-sm text-slate-400;
+}
+
+.rl-tool__star {
+  @apply shrink-0 rounded-lg border border-white/10 p-2 text-slate-500 transition-colors hover:text-amber-300;
+}
+
+.rl-tool__star--on {
+  @apply border-amber-400/40 text-amber-400;
+}
+
+/* Os laboratórios antigos foram feitos para rolar dentro de uma tela cheia; aqui a página rola. */
+.rl-tool__body > div {
+  @apply overflow-visible p-0 sm:p-0;
+}
+
+.rl-tool__missing {
+  @apply p-10 text-center;
+}
+
+.rl-tool__missing h1 {
+  @apply text-lg font-black text-white;
+}
+
+.rl-tool__missing p {
+  @apply mt-2 text-sm text-slate-400;
+}

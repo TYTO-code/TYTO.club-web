@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Loader2, BookmarkCheck, ShieldAlert, TerminalSquare, FlaskConical, ArrowRight, Map as MapIcon } from 'lucide-react';
+import { CheckCircle2, Loader2, BookmarkCheck, ShieldAlert, FlaskConical, ArrowRight, Map as MapIcon } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import Navbars from '../components/navbars.tsx';
@@ -116,7 +116,6 @@ export default function Dashboard({ userData }: DashboardProps) {
                 { key: 'projects', label: t.dashboard.projectDashboard, href: '/project-dashboard', icon: <ShieldAlert size={16} /> },
                 { key: 'study', label: 'Study Workspace', href: '/study', icon: <ShieldAlert size={16} /> },
                 { key: 'trails', label: HERO_TRAILS_CONTENT[locale].title, href: '/trilhas', icon: <MapIcon size={16} /> },
-                { key: 'dev', label: 'Developer Tools', href: '/dev-tools', icon: <TerminalSquare size={16} /> },
                 { key: 'lab', label: 'Lab', href: '/research-lab', icon: <FlaskConical size={16} /> },
               ]}
             />
@@ -134,13 +133,6 @@ export default function Dashboard({ userData }: DashboardProps) {
               >
                 <ShieldAlert size={16} />
                 <span>Study Workspace</span>
-              </a>
-              <a
-                href="/dev-tools"
-                className="clip-cut-corner inline-flex items-center gap-2 bg-tyto-violet px-6 py-3 font-heading text-sm font-semibold text-tyto-text transition-colors hover:bg-tyto-violet-hover motion-reduce:transition-none outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tyto-amber"
-              >
-                <TerminalSquare size={16} />
-                <span>Developer Tools</span>
               </a>
               <a
                 href="/research-lab"

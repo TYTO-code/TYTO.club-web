@@ -44,7 +44,7 @@ export default function MedievalLab() {
       >
         <button
           type="button"
-          onClick={() => navigate('/dev-tools')}
+          onClick={() => navigate('/research-lab?c=dev')}
           className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] transition-colors"
           style={{ color: rgb(colors.textSecondary) }}
         >
