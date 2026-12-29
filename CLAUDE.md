@@ -204,6 +204,10 @@ centralizado. Não grava nada (sem "tutorial visto"). Tutorial novo = entrada em
 + texto nos três idiomas (`src/utils/tutorials.test.ts` confere); mexeu numa tela com `data-tutorial`, mantenha o atributo.
 `/configuracoes#tutorial` (link antigo) redireciona para `/tutoriais`.
 
+### Efeito de missão concluída
+
+Ao finalizar um contrato no Domus (`ActiveContracts`; o botão do modal da missão ou o do cartão), `playMissionCompleteFx` (`src/components/MissionCompleteFx.ts`, camada `fixed` própria) toca anéis de onda de choque na cor do tema, faíscas e uma tremidinha leve do modal (só missão grande), e depois as moedas Ð voam até o saldo (`data-fx="wallet-balance"` no `EconomyPanel`), que pulsa a cada uma. Sem confete (decisão de 29/12/2026). Missão pequena usa a versão enxuta; limiares e matemática em `src/utils/missionCompleteFx.ts` (testado). Com "reduzir movimento" cai no aviso de antes. O pulso do mapa (`drawPulse`) não mudou: halo/anéis simples.
+
 ### Modais: rolagem e trava da página
 
 Todo modal é um overlay `fixed inset-0` (que captura cliques). `src/styles/base.scss` faz esse overlay rolar sozinho quando o conteúdo é maior que a tela (`overflow-y: auto` + `margin-block: auto` nos filhos, para não cortar o topo), e `ModalScrollLock` (`src/hooks/useModalScrollLock.tsx`, em `main.tsx`) observa o DOM e trava a rolagem da página (`overflow: hidden` em `html`/`body`, com compensação da barra de rolagem) enquanto houver algum. Modais novos não precisam de nada especial — só usar `fixed inset-0`. Fundos decorativos fixos devem ter `pointer-events-none`, senão contam como modal e travam a página.

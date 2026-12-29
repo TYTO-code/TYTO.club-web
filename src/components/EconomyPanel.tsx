@@ -60,7 +60,7 @@ export default function EconomyPanel({
       </div>
 
       <div className="shrink-0 space-y-4">
-        <div data-tutorial="wallet-balance">
+        <div data-tutorial="wallet-balance" data-fx="wallet-balance">
           <p className="text-xs text-slate-400 uppercase tracking-widest">
             Saldo Atual
           </p>
