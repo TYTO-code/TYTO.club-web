@@ -18,3 +18,10 @@
   font-family: var(--font-dracma, 'Oxanium', 'Segoe UI', sans-serif);
   font-weight: 800;
 }
+
+/* Versão em imagem (tamanho grande): sem a sombra de contorno do SVG; a arte já traz relevo e luz. */
+.drachma-coin--image {
+  object-fit: contain;
+  user-select: none;
+  filter: drop-shadow(0 0.1em 0.14em rgb(0 0 0 / 0.5));
+}

@@ -1,5 +1,7 @@
 import { useId } from 'react';
 import './DrachmaCoin.css';
+import coin96 from '../../assets/dracma/moeda-96.webp';
+import coin192 from '../../assets/dracma/moeda-192.webp';
 
 interface DrachmaCoinProps {
   /** Lado da moeda: número em px ("16") ou medida CSS ("1.1em"). Padrão 16. */
@@ -22,20 +24,35 @@ export function coinLevel(size: number | string): Level {
   return 'tiny';
 }
 
-const KEY_UNITS = 24;
-/** Uma "chave grega" (meandro) na caixa 0..6.4 × 0..5; a linha de base une uma unidade à seguinte. */
-const KEY_PATH = 'M0 5 H6.4 M0.6 5 V0.4 H5 V3.6 H2.2 V2 H3.6';
-
 /**
  * Moeda de ouro dos Dracmas, no estilo da referência aprovada (29/12/2026): disco de ouro acetinado, borda estriada,
- * faixa de grega (meandro) em relevo e o símbolo Ð gravado no centro, luz do topo esquerdo. SVG puro: escala sem perder nitidez.
- * Três níveis de detalhe: grande (≥ 40 px) com a grega; médio (28–39 px) com aro liso duplo; pequeno (< 28 px) só disco e símbolo.
+ * faixa de grega (meandro) em relevo e o símbolo Ð gravado no centro, luz do topo esquerdo.
+ * Três níveis: grande (≥ 40 px) usa a própria arte da referência em WebP transparente (5 KB + 14 KB); médio (28–39 px) e pequeno
+ * (< 28 px) são SVG desenhado no código, com aro liso duplo no médio e só disco e símbolo no pequeno (legível ao lado de texto).
  */
 export default function DrachmaCoin({ size = 16, className = '', title }: DrachmaCoinProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const level = coinLevel(size);
   const dimension = typeof size === 'number' ? `${size}px` : size;
   const id = (name: string) => `${name}-${uid}`;
+  if (level === 'large') {
+    // Tamanho grande: a arte de referência (ouro com grega), WebP transparente de 96 px e 192 px (telas densas).
+    return (
+      <img
+        className={`drachma-coin drachma-coin--image ${className}`.trim()}
+        src={coin96}
+        srcSet={`${coin96} 96w, ${coin192} 192w`}
+        sizes={dimension}
+        width={dimension}
+        height={dimension}
+        alt={title ?? ''}
+        aria-hidden={title ? undefined : true}
+        decoding="async"
+        draggable={false}
+      />
+    );
+  }
+
   const detailed = level !== 'tiny';
   const serif = level !== 'tiny';
 
@@ -76,17 +93,6 @@ export default function DrachmaCoin({ size = 16, className = '', title }: Drachm
           <stop offset="0" stopColor="#fff" stopOpacity="0.8" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </radialGradient>
-        {level === 'large' && (
-          <filter id={id('brush')} x="0" y="0" width="100%" height="100%">
-            {/* Ouro acetinado: ruído esticado vira riscos finos, bem leves. */}
-            <feTurbulence type="fractalNoise" baseFrequency="0.015 0.7" numOctaves="2" seed="4" result="noise" />
-            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.22  0 0 0 0 0.04  0 0 0 0.4 -0.1" result="streaks" />
-            <feComposite in="streaks" in2="SourceGraphic" operator="in" />
-          </filter>
-        )}
-        <clipPath id={id('clip')}>
-          <circle cx="32" cy="32" r="22" />
-        </clipPath>
       </defs>
 
       {/* Borda estriada (serrilha fina) e chanfro externo. */}
@@ -99,7 +105,7 @@ export default function DrachmaCoin({ size = 16, className = '', title }: Drachm
           fill="none"
           stroke="#6e4510"
           strokeWidth="2"
-          strokeDasharray={level === 'large' ? '0.95 0.95' : '1.4 1.4'}
+          strokeDasharray="1.4 1.4"
           opacity="0.7"
         />
       )}
@@ -107,25 +113,7 @@ export default function DrachmaCoin({ size = 16, className = '', title }: Drachm
       <circle cx="32" cy="32" r="26.8" fill={`url(#${id('body')})`} />
       <circle cx="32" cy="32" r="26.8" fill="none" stroke="#6e4510" strokeOpacity="0.5" strokeWidth="0.9" />
 
-      {/* Faixa da grega (só no tamanho grande); nos demais, um aro duplo liso. */}
-      {level === 'large' && (
-        <g>
-          {Array.from({ length: KEY_UNITS }, (_, i) => {
-            const angle = (360 / KEY_UNITS) * i;
-            // Cada unidade é desenhada na horizontal no topo e girada em volta do centro.
-            const unit = `rotate(${angle} 32 32) translate(${32 - 3.2 * 0.88} 5.9) scale(0.88)`;
-            return (
-              <g key={i} transform={unit} fill="none" strokeLinecap="square" strokeLinejoin="miter">
-                <path d={KEY_PATH} stroke="#5b3a0c" strokeOpacity="0.75" strokeWidth="1.15" transform="translate(0.28 0.34)" />
-                <path d={KEY_PATH} stroke="#fff0b0" strokeOpacity="0.85" strokeWidth="0.8" transform="translate(-0.2 -0.22)" />
-                <path d={KEY_PATH} stroke="#d9a52c" strokeWidth="0.9" />
-              </g>
-            );
-          })}
-          <circle cx="32" cy="32" r="21.6" fill="none" stroke="#5b3a0c" strokeOpacity="0.6" strokeWidth="0.9" />
-          <circle cx="32" cy="32" r="22.6" fill="none" stroke="#fff0b0" strokeOpacity="0.6" strokeWidth="0.6" />
-        </g>
-      )}
+      {/* Aro duplo liso (tamanho médio). */}
       {level === 'medium' && (
         <g fill="none">
           <circle cx="32" cy="32" r="23.8" stroke="#fff0b0" strokeOpacity="0.7" strokeWidth="0.8" />
@@ -134,26 +122,21 @@ export default function DrachmaCoin({ size = 16, className = '', title }: Drachm
       )}
 
       {/* Campo central. */}
-      <circle cx={32} cy={32} r={level === 'large' ? 20.8 : 22} fill={`url(#${id('field')})`} />
-      {level === 'large' && (
-        <g clipPath={`url(#${id('clip')})`}>
-          <rect x="8" y="8" width="48" height="48" fill="#fff" filter={`url(#${id('brush')})`} />
-        </g>
-      )}
+      <circle cx={32} cy={32} r={22} fill={`url(#${id('field')})`} />
 
       {/* Símbolo Ð em relevo: sombra, realce e face. */}
       <g
         className="drachma-coin__glyph"
         textAnchor="middle"
-        fontSize={level === 'large' ? 27 : 31}
+        fontSize={31}
         fontWeight="800"
         fontFamily={serif ? "'Cinzel', Georgia, 'Times New Roman', serif" : undefined}
       >
-        <text x="33" y={level === 'large' ? 41.6 : 43.4} fill="#5b3406" opacity={detailed ? 0.8 : 0.65}>Ð</text>
-        {detailed && <text x="31.3" y={level === 'large' ? 39.9 : 41.7} fill="#fff6c4" opacity="0.9">Ð</text>}
+        <text x="33" y={43.4} fill="#5b3406" opacity={detailed ? 0.8 : 0.65}>Ð</text>
+        {detailed && <text x="31.3" y={41.7} fill="#fff6c4" opacity="0.9">Ð</text>}
         <text
           x="32"
-          y={level === 'large' ? 40.7 : 42.5}
+          y={42.5}
           fill={`url(#${id('glyph')})`}
           stroke="#8a5410"
           strokeWidth={detailed ? 0.45 : 0.35}
