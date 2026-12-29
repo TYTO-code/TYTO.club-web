@@ -1,0 +1,17 @@
+# Configuração do gitleaks (varredura de segredos no CI: .github/workflows/segredos.yml).
+# Parte das regras padrão e só acrescenta exceções ESTREITAS: cada uma vale para uma regra e
+# para arquivos de teste/ataque que contêm valores FALSOS de propósito. Nunca allowliste um
+# arquivo inteiro sem `targetRules` e nunca cole aqui um segredo real (nem para "silenciar" um achado:
+# se for real, revogue e gire a chave). Detalhes: docs/CI_SEGURANCA.md.
+title = "TYTO — gitleaks"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Valores falsos de teste/ataque (testes do hook bloquear-segredos, bateria de invasao das regras do Firestore)"
+targetRules = ["generic-api-key", "discord-client-id"]
+paths = [
+  '''(^|/)\.claude/hooks/test_bloquear_segredos\.py$''',
+  '''(^|/)scripts/security/bateria/ataques-firestore\.mjs$''',
+]

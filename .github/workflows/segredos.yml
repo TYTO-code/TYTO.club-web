@@ -1,0 +1,42 @@
+# Varredura de segredos (gitleaks) em todo o histórico do repositório, a cada PR e a cada push na main.
+# Barra o PR (exit 1) se achar segredo novo. Config e exceções: .gitleaks.toml. Guia: docs/CI_SEGURANCA.md.
+#
+# Sem secrets e sem Actions de terceiros: o gitleaks é compilado do código-fonte NA VERSÃO FIXADA (o Go
+# verifica o hash pelo go.sum/sumdb), então não há binário nem imagem baixados sem checagem. A saída é
+# sempre --redact: o valor do segredo nunca vai para o log do CI.
+name: Segredos
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: segredos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Para atualizar: troque a versão, rode o job e confira que continua verde.
+      # (O módulo ainda se chama zricethezav/gitleaks no go.mod; é o mesmo projeto.)
+      GITLEAKS_VERSION: v8.30.1
+    steps:
+      # Actions fixadas por SHA do commit (a tag pode ser movida; o SHA não).
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0 # histórico inteiro: um segredo apagado depois ainda está nos commits antigos
+          persist-credentials: false
+
+      - name: Instalar gitleaks (versão fixada)
+        run: |
+          GOBIN="$RUNNER_TEMP/bin" go install "github.com/zricethezav/gitleaks/v8@${GITLEAKS_VERSION}"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Varrer o histórico
+        run: gitleaks git --config .gitleaks.toml --redact --no-banner --exit-code 1 --verbose .
