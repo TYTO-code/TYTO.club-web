@@ -61,7 +61,6 @@ import TutoriaisPage from './pages/Tutoriais';
 import { useUserBackground } from './hooks/useUserBackground';
 import VideosPage from './pages/Videos';
 import HeroTrailsPage from './pages/HeroTrails';
-import { HabboAvatarPage } from './modules/habbo';
 import { PetPage } from './modules/pets';
 import SkillsPage from './pages/Skills';
 import CommunityPage from './pages/Comunidade';
@@ -449,7 +448,6 @@ const App = () => {
         <Route path="/research-lab" element={user ? <ResearchLab userData={userData} /> : <Navigate to="/login" />} />
         <Route path="/videos" element={user ? <VideosPage /> : <Navigate to="/login" />} />
         <Route path="/trilhas" element={user ? <HeroTrailsPage /> : <Navigate to="/login" />} />
-        <Route path="/avatar-habbo" element={user ? <HabboAvatarPage /> : <Navigate to="/login" />} />
         <Route path="/pet" element={user ? <PetPage /> : <Navigate to="/login" />} />
 
         <Route path="*" element={<Navigate to={user ? "/" : "/login"} />} />
