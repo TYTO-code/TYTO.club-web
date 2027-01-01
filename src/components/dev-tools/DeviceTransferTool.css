@@ -51,3 +51,24 @@
   margin-left: 0.5rem;
   font-weight: 700;
 }
+
+/* Painel de pedra (tema Medieval): pedra escura com friso de bronze, letra clara. */
+.device-stone-panel {
+  position: relative;
+  color: #f3e6cf;
+  border: 3px solid #8a6a3a;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(112deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #4a423b, #2f2924 60%, #26211d);
+  box-shadow:
+    0 6px 18px rgb(0 0 0 / 0.55),
+    inset 0 0 0 1px rgb(184 134 59 / 0.45),
+    inset 0 0 28px rgb(0 0 0 / 0.45);
+}
+
+.device-stone-panel input:not([type='file']) {
+  background-color: #1d1916;
+  border-color: #6e4a1c;
+  color: #f3e6cf;
+}
