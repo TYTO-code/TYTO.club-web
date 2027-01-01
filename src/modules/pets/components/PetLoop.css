@@ -1,0 +1,5 @@
+/* Quadro do pet: só mostra um recorte da folha; o loop é feito no componente. */
+.pet-loop {
+  @apply shrink-0 bg-no-repeat;
+  image-rendering: pixelated;
+}

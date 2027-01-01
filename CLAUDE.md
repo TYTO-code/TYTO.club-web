@@ -178,6 +178,15 @@ Página de download do app Android, só para quem está logado (`src/pages/AppDo
 
 O membro pode montar um avatar no "Editar Perfil" (botão "Montar avatar"): uma **pessoa de corpo inteiro, de frente, em traço de anime** (contorno, olhos grandes com brilho, cabelo em mechas, sombra cel; não é personagem de fantasia), com tipo de corpo, tom de pele, cabelo, barba, roupa de cima e de baixo (com cor), calçado, acessório e insígnia. Sem avatar aparece a foto e, sem foto, as iniciais (`MemberAvatar` decide e mostra o busto — use-o em qualquer lista ou perfil novo; o corpo inteiro é `AvatarImage framing="full"`, no editor e no `MemberDetailModal`). O desenho é SVG em camadas no navegador: cada camada é um arquivo em `public/avatar/v2/` (viewBox `0 0 400 800`, cabeça ampliada a partir do pescoço, `<g id="layer">`, cabelo com `back`/`front`, usados via `<use>`; roupa e calçado têm um arquivo por tipo de corpo), gerado por `scripts/gerar-avatares.mjs` — não edite à mão; cores são variáveis CSS (`--avatar-skin`, `--avatar-hair`, `--avatar-top`, `--avatar-bottom`), sem arquivo. Animação simples de respiração (`.avatar-idle` em `base.scss`, respeita `prefers-reduced-motion`). A `TYTO.club-API` (`/api/avatar`) guarda só o JSON (um id por encaixe) e decide o que está liberado pela patente; `src/utils/avatar.ts` tem ordem das camadas, paletas e caminhos (pura, testada). Id novo entra na API (`src/domain/avatar.ts`), no gerador e aqui juntos. Listas pedem em lote (`useMemberAvatars`, uma requisição por leva). **Pintura por IA** (opcional, desligada): as mesmas escolhas desenhadas com camadas pintadas geradas por IA e recortadas por `scripts/avatar-anime/recortar.py`, ligadas por `src/data/avatarAnimeManifest.json` (`enabled`), tingidas no navegador; cenário animado em `AvatarScene` — ver `docs/AVATAR_ANIME.md`.
 
+### Pet do membro (`src/modules/pets`, `/pet`)
+
+O membro copia o prompt da TYTO (texto em `content.ts`, pt/en/es, botão "Copiar"), cola na IA de imagem **dele** junto com a
+descrição do personagem e traz a imagem de volta: a TYTO não chama IA nenhuma. O site tira o fundo liso (`sheet.ts`, puro e
+testado), usa o mesmo recorte em todos os quadros, monta a folha (células 192 × 208, WebP ≤ 650 KB — `normalize.ts`, só canvas),
+mostra a prévia do loop (`PetLoop`, troca `background-position`; parado com `prefers-reduced-motion`) e envia para
+`/api/pets` (`api.ts`). Quem guarda, valida tipo/tamanho e decide a revisão (`PET_REVIEW_REQUIRED`) é a API; pet pendente só o dono vê.
+Estilo: um `.css` por componente. Ainda não aparece no perfil, na navbar nem no app.
+
 ### i18n
 
 `src/hooks/useTranslation.tsx` provides a `LanguageProvider`/`useTranslation` pair resolving `pt`/`en` from the user's `locale` field (fallback: browser language, default `en`). Strings live in `src/config/locales.ts`.

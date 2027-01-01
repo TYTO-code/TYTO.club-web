@@ -1,0 +1,28 @@
+/* Envio do pet: escolher imagem, ajustar grade e fundo, prévia e salvar. */
+.pet-uploader {
+  @apply flex flex-col gap-4;
+}
+.pet-uploader__pick {
+  @apply flex flex-col gap-2 rounded-xl border border-dashed border-white/20 bg-white/[0.03] p-4 text-sm text-slate-300;
+}
+.pet-uploader__grid {
+  @apply grid grid-cols-2 gap-3 sm:grid-cols-5;
+}
+.pet-uploader__field {
+  @apply flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-slate-400;
+}
+.pet-uploader__field input[type='number'] {
+  @apply rounded-lg border border-white/10 bg-slate-950 px-2 py-1 text-sm text-white;
+}
+.pet-uploader__preview {
+  @apply flex flex-col items-start gap-3 rounded-2xl border border-violet-500/30 bg-gradient-to-b from-violet-950 to-slate-950 p-4;
+}
+.pet-uploader__label {
+  @apply text-xs font-black uppercase tracking-widest text-slate-400;
+}
+.pet-uploader__save {
+  @apply rounded-xl bg-violet-600 px-4 py-2 text-sm font-black uppercase tracking-wider text-white disabled:opacity-50;
+}
+.pet-uploader__error {
+  @apply rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-200;
+}

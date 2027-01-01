@@ -1,0 +1,33 @@
+/* Página do pet: prompt para copiar, pet atual e envio. */
+.pet-page {
+  @apply mx-auto flex max-w-3xl flex-col gap-5 p-4 sm:p-8;
+}
+.pet-page__title {
+  @apply text-2xl font-black uppercase tracking-widest text-white;
+}
+.pet-page__lead,
+.pet-page__hint,
+.pet-page__status {
+  @apply text-sm text-slate-300;
+}
+.pet-page__error {
+  @apply rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-200;
+}
+.pet-page__card {
+  @apply flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4;
+}
+.pet-page__h2 {
+  @apply text-xs font-black uppercase tracking-widest text-slate-400;
+}
+.pet-page__current {
+  @apply flex flex-col items-start gap-3;
+}
+.pet-page__prompt {
+  @apply max-h-64 overflow-auto whitespace-pre-wrap rounded-xl border border-white/10 bg-slate-950 p-3 text-xs text-slate-200;
+}
+.pet-page__copy {
+  @apply self-start rounded-xl bg-violet-600 px-4 py-2 text-sm font-black uppercase tracking-wider text-white;
+}
+.pet-page__ghost {
+  @apply rounded-xl border border-white/15 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-300;
+}
