@@ -96,7 +96,7 @@ legit(
   'EditProfileModal: todos os campos de apresentação de uma vez',
   await patch(
     `users/${A.uid}`,
-    { name: 'A', photoUrl: 'https://x', githubUrl: 'https://github.com/x', linkedinUrl: 'https://li', status: 'Available', websiteUrl: 'https://x', clickupEmail: 'a@b.com', discordId: '123', whatsapp: '+5511999998888', techStack: ['TS'] },
+    { name: 'A', photoUrl: 'https://x', githubUrl: 'https://github.com/x', linkedinUrl: 'https://li', status: 'Available', websiteUrl: 'https://x', clickupEmail: 'a@b.com', whatsapp: '+5511999998888', techStack: ['TS'] },
     A.token
   )
 );
