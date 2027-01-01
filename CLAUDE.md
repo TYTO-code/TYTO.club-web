@@ -172,6 +172,15 @@ O membro pode montar um avatar no "Editar Perfil" (botão "Montar avatar"): uma 
 
 Módulo isolado (decisão de 15/12/2026; convive com o avatar por encaixes acima): pixel art chibi em 8 direções, no modelo do Habbo — o personagem é UMA string de figura (`hd-1-2.hr-1-2.ch-1-5.lg-1-6.sh-1-3`: `tipo-peça-cor`; `hd` cabeça/pele, `hr` cabelo, `ha` chapéu, `ch` camisa, `lg` calça, `sh` sapato) e o desenho é uma pilha de camadas SVG, um sprite por peça e direção (ver https://dev.to/trickstival/habbo-avatar-rendering-basics-4cg6). Sprites (grade 24 × 40, só `<rect>`, `crispEdges`) em `public/habbo/v1/<vista>/<tipo>_<peça>.svg`, gerados por `scripts/gerar-habbo-sprites.mjs` — não edite à mão. Só 5 vistas são desenhadas (`f` frente, `fq` frente 3/4, `s` lado, `bq` costas 3/4, `b` costas); as outras 3 direções espelham (`directions.ts`); o corpo só tem frente/lado/costas. Cores por variável CSS (`--habbo-hd`…), com o hex vindo da paleta do catálogo da API (`useHabboCatalog`, um pedido por sessão). A `TYTO.club-API` (`/api/habbo/avatar`, módulo `src/modules/habbo` lá) valida a string, re-deriva a patente e guarda em `habbo_avatars/{uid}`; peça nova entra na API (`domain/figure.ts`), no gerador e em `sprites.ts`/`content.ts` juntos. Estilo: um `.css` por componente ao lado (`@apply`). Textos pt/en/es em `content.ts`. Ainda não está ligado ao perfil, à navbar nem ao app; salas isométricas (PixiJS) serão outro módulo.
 
+### Pet do membro (`src/modules/pets`, `/pet`)
+
+O membro copia o prompt da TYTO (texto em `content.ts`, pt/en/es, botão "Copiar"), cola na IA de imagem **dele** junto com a
+descrição do personagem e traz a imagem de volta: a TYTO não chama IA nenhuma. O site tira o fundo liso (`sheet.ts`, puro e
+testado), usa o mesmo recorte em todos os quadros, monta a folha (células 192 × 208, WebP ≤ 650 KB — `normalize.ts`, só canvas),
+mostra a prévia do loop (`PetLoop`, troca `background-position`; parado com `prefers-reduced-motion`) e envia para
+`/api/pets` (`api.ts`). Quem guarda, valida tipo/tamanho e decide a revisão (`PET_REVIEW_REQUIRED`) é a API; pet pendente só o dono vê.
+Estilo: um `.css` por componente. Ainda não aparece no perfil, na navbar nem no app.
+
 ### i18n
 
 `src/hooks/useTranslation.tsx` provides a `LanguageProvider`/`useTranslation` pair resolving `pt`/`en` from the user's `locale` field (fallback: browser language, default `en`). Strings live in `src/config/locales.ts`.
