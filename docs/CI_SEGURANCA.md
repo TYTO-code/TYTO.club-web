@@ -9,6 +9,7 @@ fica barrado. A saída usa `--redact`: o valor nunca aparece no log.
   em `GITLEAKS_VERSION` (o Go confere o hash do módulo); `actions/checkout` está fixada por SHA.
 - **Config:** `.gitleaks.toml` parte das regras padrão (`useDefault`) e só acrescenta exceções estreitas.
 - **Exceções hoje** (varredura de 29/12/2026: só falsos positivos): os valores falsos do teste do hook `bloquear-segredos` e da bateria de ataques às regras do Firestore.
+- **Achados antigos já avaliados** ficam em `.gitleaksignore` (por commit:arquivo:regra:linha, com o motivo de cada um). A varredura completa de 01/01/2027 achou 8 no histórico do site (texto de doc, tokens de demonstração, a chave web pública do Firebase num `.env` antigo e uma URL pré-assinada já expirada): nenhum utilizável.
 
 ## Se o job falhar
 
