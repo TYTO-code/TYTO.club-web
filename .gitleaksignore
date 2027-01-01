@@ -1,0 +1,19 @@
+# Achados do gitleaks JÁ AVALIADOS no histórico (varredura completa de 01/01/2027), um por linha:
+# commit:arquivo:regra:linha. Nenhum é segredo utilizável; cada grupo diz por quê.
+# Achado novo NUNCA entra aqui sem avaliar: se for real, revogue/gire a chave (docs/CI_SEGURANCA.md).
+
+# Falso positivo: trecho de texto de documentação ("cédula secreta"), não é chave.
+a09f0cbe8cda349d3f6e545654a2e3a15ba71263:docs/checklist/DESBLOQUEIOS_REINO_CONSELHO_REX.md:generic-api-key:59
+
+# Dados de demonstração: shareToken de exemplo ("shr-...") na semente do hub de vendas, sem acesso a nada.
+6a600c4b090c28180572517fcfee4048aac21eef:src/data/salesHubSeed.ts:generic-api-key:453
+6a600c4b090c28180572517fcfee4048aac21eef:src/data/salesHubSeed.ts:generic-api-key:480
+6a600c4b090c28180572517fcfee4048aac21eef:src/data/salesHubSeed.ts:generic-api-key:505
+6a600c4b090c28180572517fcfee4048aac21eef:src/data/salesHubSeed.ts:generic-api-key:533
+
+# Chave WEB do Firebase (VITE_FIREBASE_API_KEY) num .env commitado em março/2026. Não é segredo: vai no bundle
+# do site por desenho; quem protege é o firestore.rules + restrição de domínio da chave no console do Google.
+4942cfba7c31ae1fce2ee811727256b94d892655:.env:gcp-api-key:1
+
+# URL pré-assinada de imagem do GitHub colada numa tela (X-Amz-Expires=300, gerada em 16/05/2026): já expirada.
+3676ce097f11658fb232e90855319bca22c0800c:src/pages/Login.tsx:aws-access-token:107
