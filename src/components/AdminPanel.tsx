@@ -7,11 +7,12 @@ import {
   createMissionWithRewardPool,
   type CreateMissionInput,
 } from '../services/missionService';
-import { Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus, Globe, Store, Ban, Gavel, Building2, Coins, LineChart } from 'lucide-react';
+import { Terminal, ShieldCheck, UserPlus, Swords, Mail, Lock, User, Loader2, FolderPlus, Globe, Store, Ban, Gavel, Building2, Coins, LineChart, Wrench } from 'lucide-react';
 import CreateProjectModal from './CreateProjectModal';
 import CMTPanel from './CMTPanel';
 import CMTVisibilityDashboard from './cmt-dashboard/CMTVisibilityDashboard';
 import EmailBroadcastPanel from './EmailBroadcastPanel';
+import MissionPoolRepairPanel from './MissionPoolRepairPanel';
 import { MISSION_CATEGORIES_LIST } from '../constants/registry';
 import { CLAN_TIERS } from '../constants/tiers';
 import { useCountryOptions } from '../hooks/useCountryOptions';
@@ -39,7 +40,7 @@ export default function AdminPanel() {
   const COUNTRY_OPTIONS = useCountryOptions();
   const { showAlert, showConfirm } = useAlertModal();
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'missions' | 'users' | 'projects' | 'suspended' | 'council' | 'cmt' | 'cmt-dashboard' | 'email'>('missions');
+  const [activeTab, setActiveTab] = useState<'missions' | 'users' | 'projects' | 'suspended' | 'council' | 'cmt' | 'cmt-dashboard' | 'email' | 'pool-repair'>('missions');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCreateProjectModalOpen, setIsCreateProjectModalOpen] = useState(false);
 
@@ -374,6 +375,18 @@ export default function AdminPanel() {
               <Mail className="w-3.5 h-3.5" />
               Comunicado
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('pool-repair')}
+              className={`shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
+                activeTab === 'pool-repair'
+                  ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Wrench className="w-3.5 h-3.5" />
+              Reparar pool
+            </button>
           </div>
         </div>
 
@@ -656,6 +669,7 @@ export default function AdminPanel() {
       )}
 
       {activeTab === 'email' && <EmailBroadcastPanel />}
+      {activeTab === 'pool-repair' && <MissionPoolRepairPanel />}
 
       {activeTab === 'suspended' && (
         <div className="flex flex-col gap-3">
