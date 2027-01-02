@@ -6,9 +6,9 @@
  */
 import type { Locale } from '../hooks/useTranslation';
 
-export type RoomTab = 'overview' | 'deliveries' | 'people' | 'outlook' | 'atena' | 'clients' | 'manage';
+export type RoomTab = 'overview' | 'milestones' | 'deliveries' | 'people' | 'outlook' | 'atena' | 'clients' | 'manage';
 
-export const ROOM_TABS: RoomTab[] = ['overview', 'deliveries', 'people', 'outlook', 'atena', 'clients', 'manage'];
+export const ROOM_TABS: RoomTab[] = ['overview', 'milestones', 'deliveries', 'people', 'outlook', 'atena', 'clients', 'manage'];
 
 export const RECOMMENDATION_CODES = [
   'sem_lider',
@@ -202,6 +202,7 @@ const pt: ProjectRoomContent = {
   neverSynced: 'ClickUp ainda não sincronizado',
   tabs: {
     overview: 'Visão geral',
+    milestones: 'Marcos',
     deliveries: 'Entregas',
     people: 'Pessoas',
     outlook: 'Perspectiva',
@@ -400,6 +401,7 @@ const en: ProjectRoomContent = {
   neverSynced: 'ClickUp not synced yet',
   tabs: {
     overview: 'Overview',
+    milestones: 'Milestones',
     deliveries: 'Deliveries',
     people: 'People',
     outlook: 'Outlook',
@@ -598,6 +600,7 @@ const es: ProjectRoomContent = {
   neverSynced: 'ClickUp aún no sincronizado',
   tabs: {
     overview: 'Visión general',
+    milestones: 'Hitos',
     deliveries: 'Entregas',
     people: 'Personas',
     outlook: 'Perspectiva',

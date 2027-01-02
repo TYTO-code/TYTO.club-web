@@ -1,7 +1,8 @@
 import { Fragment, useState } from 'react';
-import { Building2, ClipboardCheck, Inbox, Coins, Crown, Landmark, LayoutDashboard, Loader2, LogOut, Map, Megaphone, Scale, ShieldOff, Trophy, Users, Vote } from 'lucide-react';
+import { Building2, ClipboardCheck, Inbox, Coins, Crown, Flag, Landmark, LayoutDashboard, Loader2, LogOut, Map, Megaphone, Scale, ShieldOff, Trophy, Users, Vote } from 'lucide-react';
 import PanelSections from '../components/PanelSections';
 import PendingVotesInbox from '../components/council/PendingVotesInbox';
+import RealmMilestonesPanel from '../components/milestones/RealmMilestonesPanel';
 import { usePendingVotes } from '../hooks/usePendingVotes';
 import Navbars from '../components/navbars.tsx';
 import CouncilCompositionPanel from '../components/council/CouncilCompositionPanel';
@@ -299,6 +300,17 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                       </div>
                     </a>
                   )}
+                </>
+              ),
+            },
+            {
+              id: 'projetos',
+              label: 'Projetos',
+              icon: Flag,
+              content: (
+                <>
+                  {territorySelector}
+                  {activeCountryCode && <RealmMilestonesPanel key={activeCountryCode} countryCode={activeCountryCode} />}
                 </>
               ),
             },
