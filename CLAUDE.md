@@ -70,9 +70,19 @@ A generic registry pattern: the `DEV_TOOLS` array (id, name, description, icon, 
 
 `ConselheiroPanel`, `TribunoPanel` e `DominatiumCentral` (Rex) dividem o conteúdo em seções acessadas por botões, em vez de uma rolagem única. Painel novo com muitas áreas usa o mesmo componente.
 
+### Missões do Conselho (`/conselho` → Missões)
+
+Abertura do painel do Conselheiro (02/01/2027): os problemas do reino como uma lista, separada do quadro de missões comum, para cada
+Conselheiro escolher e resolver sozinho (`CouncilMissionsPanel`, `src/components/council-missions/`). Mostra quem já está em cada missão
+com o contato do perfil, as que esperam confirmação e como está cada projeto (sem dados do ClickUp = "sem dados", nunca "em dia"). Lista,
+urgência, XP (2.500 por missão confirmada) e permissões vêm da `TYTO.club-API` (`/api/council-missions`,
+`src/services/councilMissionService.ts`); `src/utils/councilMissions.ts` só lê e agrupa. Textos pt/en/es em
+`src/content/councilMissions.ts`. O líder pede ao Conselho e confirma entregas em Meus projetos → Visão geral (`ProjectCouncilPanel`). Dali
+o Conselheiro também traz clientes, para um projeto ou para a soft house (`softhouse-XX`), com o mesmo `ProjectClientsPanel`.
+
 ### Pendências de voto (Conselho e Rex)
 
-A primeira seção de `/conselho` e de `/dominatium` é "Pendências" (`PendingVotesInbox`): tudo o que o usuário ainda precisa votar ou decidir, vindo de `GET /api/pending-votes` da `TYTO.club-API` (que decide o que entra: roster congelado, voto já dado, prazo, impedimento por participação no Projeto). A caixa não vota — cada item leva à seção onde o voto já acontece (`PENDING_VOTE_TARGETS` em `src/utils/pendingVotes.ts`). O menu mostra o contador (`usePendingVotes`, uma requisição compartilhada, atualiza a cada minuto e no foco). Fluxo de voto novo: some na API (`domain/pendingVotes.ts`) e no mapa de destinos aqui.
+A segunda seção de `/conselho` e a primeira de `/dominatium` é "Pendências" (`PendingVotesInbox`): tudo o que o usuário ainda precisa votar ou decidir, vindo de `GET /api/pending-votes` da `TYTO.club-API` (que decide o que entra: roster congelado, voto já dado, prazo, impedimento por participação no Projeto). A caixa não vota — cada item leva à seção onde o voto já acontece (`PENDING_VOTE_TARGETS` em `src/utils/pendingVotes.ts`). O menu mostra o contador (`usePendingVotes`, uma requisição compartilhada, atualiza a cada minuto e no foco). Fluxo de voto novo: some na API (`domain/pendingVotes.ts`) e no mapa de destinos aqui.
 
 ### Trilhas do herói (`/trilhas`)
 
@@ -160,7 +170,7 @@ Globo de pontos em canvas 2D, sem biblioteca (`src/components/map/PolisGlobe.tsx
 
 ### Meus projetos (`/project-dashboard`)
 
-Página de cada projeto do membro (20/12/2026, no lugar do antigo Dashboard de projetos), em abas: Visão geral, Entregas, Pessoas, Perspectiva, Atena, Clientes e Gestão (`src/pages/ProjectRoom.tsx`, componentes em `src/components/project-room/`, um `.css` por componente). Tudo vem do "retrato do projeto" da `TYTO.club-API` (`GET /api/gerente/projetos/:id/retrato`, `src/services/projectRoomService.ts`): saúde, progresso, mudanças da semana, entregas do ClickUp, pessoas, perspectiva em faixa (sem histórico mínimo = "insuficiente") e recomendações da Atena como código + números, traduzidas em `src/content/projectRoom.ts` (pt/en/es). A API decide o que cada papel vê (líder nunca vê "quem está parado"); a leitura é defensiva em `src/utils/projectRetrato.ts` (código desconhecido não aparece). A Atena só sugere e avisa. Clientes (`/api/projects/:id/clients`) são do projeto: só o líder (ou admin) cadastra, a equipe vê; histórico de interações só em texto leve, anexo como link `https://` externo (`src/utils/projectClients.ts`). A aba Gestão (líder, sócio ou admin) reúne status, membros, métricas/IPT, ClickUp, logo, produtos, vendedores e clientes no mapa (`src/utils/projectManage.ts`). Com o ClickUp conectado, o líder vê ali as **propostas de missão** da Atena (`MissionProposalsPanel`, `GET/POST /api/gerente/projetos/:id/propostas`): digita o pote e a Atena cria a missão como sugeriu, com um botão (ou ajusta antes).
+Página de cada projeto do membro (20/12/2026, no lugar do antigo Dashboard de projetos), em abas: Visão geral, Entregas, Pessoas, Perspectiva, Atena, Clientes e Gestão (`src/pages/ProjectRoom.tsx`, componentes em `src/components/project-room/`, um `.css` por componente). Tudo vem do "retrato do projeto" da `TYTO.club-API` (`GET /api/gerente/projetos/:id/retrato`, `src/services/projectRoomService.ts`): saúde, progresso, mudanças da semana, entregas do ClickUp, pessoas, perspectiva em faixa (sem histórico mínimo = "insuficiente") e recomendações da Atena como código + números, traduzidas em `src/content/projectRoom.ts` (pt/en/es). A API decide o que cada papel vê (líder nunca vê "quem está parado"); a leitura é defensiva em `src/utils/projectRetrato.ts` (código desconhecido não aparece). A Atena só sugere e avisa. Clientes (`/api/projects/:id/clients`) são do projeto: o líder (ou admin) cadastra, a equipe vê e o Conselheiro do reino traz e acompanha os dele, sem aprovação (a API manda `canCreate`/`canEdit`); histórico de interações só em texto leve, anexo como link `https://` externo (`src/utils/projectClients.ts`). A aba Gestão (líder, sócio ou admin) reúne status, membros, métricas/IPT, ClickUp, logo, produtos, vendedores e clientes no mapa (`src/utils/projectManage.ts`). Com o ClickUp conectado, o líder vê ali as **propostas de missão** da Atena (`MissionProposalsPanel`, `GET/POST /api/gerente/projetos/:id/propostas`): digita o pote e a Atena cria a missão como sugeriu, com um botão (ou ajusta antes).
 
 ### Marcos dos projetos
 

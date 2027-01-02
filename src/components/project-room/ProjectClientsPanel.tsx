@@ -35,20 +35,25 @@ interface Props {
   projectId: string;
   c: ProjectRoomContent;
   locale: Locale;
+  /** Texto do topo para quem não é da equipe (o Conselheiro que traz clientes). */
+  intro?: string;
+  /** Cliente criado, editado ou apagado. */
+  onChanged?: () => Promise<void>;
 }
 
 const EMPTY_INTERACTION = { date: todayKey(), summary: '', participants: '', nextSteps: '', link: '' };
 
 /**
- * Clientes do projeto (decisão de 20/12/2026): o cliente é do projeto; só o líder cadastra, edita e
- * apaga, e toda a equipe vê. O histórico guarda só texto leve; anexo é link externo (Drive etc.).
+ * Clientes do projeto (decisão de 20/12/2026): o cliente é do projeto; o líder cadastra, edita e
+ * apaga, e toda a equipe vê; desde 02/01/2027 o Conselheiro do reino também traz clientes e acompanha os dele. O histórico guarda só texto leve; anexo é link externo (Drive etc.).
  * Quem decide e valida é a TYTO.club-API.
  */
-export default function ProjectClientsPanel({ projectId, c, locale }: Props) {
+export default function ProjectClientsPanel({ projectId, c, locale, intro, onChanged }: Props) {
   const { showAlert, showConfirm } = useAlertModal();
   const [clients, setClients] = useState<ProjectClient[]>([]);
   const [legacy, setLegacy] = useState<LegacyClient[]>([]);
   const [canManage, setCanManage] = useState(false);
+  const [canCreate, setCanCreate] = useState(false);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState<ClientForm | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -69,6 +74,7 @@ export default function ProjectClientsPanel({ projectId, c, locale }: Props) {
       setClients(data.clients);
       setLegacy(data.legacy);
       setCanManage(data.canManage);
+      setCanCreate(data.canCreate ?? data.canManage);
     } catch (error) {
       console.error('Erro ao carregar clientes do projeto:', error);
       showAlert(error instanceof Error ? error.message : c.loadError, { type: 'error' });
@@ -114,6 +120,7 @@ export default function ProjectClientsPanel({ projectId, c, locale }: Props) {
       setForm(null);
       setEditingId(null);
       await load();
+      await onChanged?.();
     } catch (error) {
       showAlert(error instanceof Error ? error.message : c.loadError, { type: 'error' });
     } finally {
@@ -127,6 +134,7 @@ export default function ProjectClientsPanel({ projectId, c, locale }: Props) {
       await deleteProjectClient(projectId, client.id);
       showAlert(c.clientDeleted, { type: 'success' });
       await load();
+      await onChanged?.();
     } catch (error) {
       showAlert(error instanceof Error ? error.message : c.loadError, { type: 'error' });
     }
@@ -209,8 +217,8 @@ export default function ProjectClientsPanel({ projectId, c, locale }: Props) {
   return (
     <div className="project-clients" data-tutorial="project-clients">
       <header className="project-clients__head">
-        <p className="project-clients__hint">{canManage ? c.clientsIntro : c.clientsReadOnly}</p>
-        {canManage && !form && (
+        <p className="project-clients__hint">{intro ?? (canManage ? c.clientsIntro : c.clientsReadOnly)}</p>
+        {canCreate && !form && (
           <button
             type="button"
             className="project-clients__btn project-clients__btn--primary"
@@ -277,7 +285,7 @@ export default function ProjectClientsPanel({ projectId, c, locale }: Props) {
                       </span>
                     )}
                   </span>
-                  {canManage && (
+                  {(client.canEdit ?? canManage) && (
                     <span className="project-clients__tools">
                       <button
                         type="button"
@@ -330,7 +338,7 @@ export default function ProjectClientsPanel({ projectId, c, locale }: Props) {
                                   <ExternalLink size={12} /> {c.openLink}
                                 </a>
                               )}
-                              {canManage && (
+                              {(client.canEdit ?? canManage) && (
                                 <button type="button" title={c.deleteInteraction} onClick={() => void removeInteraction(client.id, i.id)}>
                                   <Trash2 size={12} />
                                 </button>
@@ -341,7 +349,7 @@ export default function ProjectClientsPanel({ projectId, c, locale }: Props) {
                       </ul>
                     )}
 
-                    {canManage && (
+                    {(client.canEdit ?? canManage) && (
                       <form className="project-clients__interaction" onSubmit={(e) => void saveInteraction(e, client.id)}>
                         <div className="project-clients__grid">
                           <label className="project-clients__field">

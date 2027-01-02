@@ -1,6 +1,6 @@
 /*
- * Clientes do projeto (decisão de 20/12/2026: o cliente é do projeto; só o líder cadastra, a equipe
- * vê). Quem valida e guarda é a TYTO.club-API (`/api/projects/:id/clients`); aqui só os tipos, as
+ * Clientes do projeto (decisão de 20/12/2026: o cliente é do projeto; o líder cadastra, a equipe
+ * vê e o Conselheiro do reino traz os dele). Quem valida e guarda é a TYTO.club-API (`/api/projects/:id/clients`); aqui só os tipos, as
  * listas de opções (iguais às da API) e a conversão do formulário.
  */
 
@@ -33,6 +33,8 @@ export interface ProjectClient extends ProjectClientInput {
   updatedByName: string;
   createdAt: string | null;
   updatedAt: string | null;
+  /** Decidido pela API: o líder edita todos; o Conselheiro, os que ele trouxe. */
+  canEdit?: boolean;
 }
 
 export interface LegacyClient {

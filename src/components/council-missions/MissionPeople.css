@@ -1,0 +1,20 @@
+/* Pessoas de uma missão (ou o líder do projeto) e como falar com elas. */
+.mission-people {
+  @apply flex flex-wrap gap-x-4 gap-y-1 text-sm;
+}
+
+.mission-people li {
+  @apply flex flex-wrap items-center gap-x-2;
+}
+
+.mission-people__name {
+  @apply text-slate-200;
+}
+
+.mission-people__none {
+  @apply text-slate-500;
+}
+
+.mission-people a {
+  @apply font-bold text-cyan-300 hover:text-cyan-200;
+}

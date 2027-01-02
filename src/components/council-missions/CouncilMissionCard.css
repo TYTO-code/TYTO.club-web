@@ -1,0 +1,73 @@
+/* Uma missão do Conselho. A cor da borda é a urgência (cores de estado são fixas em todos os temas). */
+.council-mission {
+  @apply flex flex-col gap-4 border-l-2 border-white/15 p-5 md:flex-row md:items-start md:justify-between md:gap-8;
+}
+
+.council-mission.council-mission--u0 {
+  @apply border-l-rose-400;
+}
+
+.council-mission.council-mission--u1 {
+  @apply border-l-amber-400;
+}
+
+.council-mission__body {
+  @apply flex min-w-0 flex-col gap-1.5;
+}
+
+.council-mission__meta {
+  @apply text-sm text-slate-400;
+}
+
+.council-mission__title {
+  @apply break-words text-base font-bold text-white;
+}
+
+.council-mission__detail {
+  @apply max-w-prose whitespace-pre-line break-words text-sm text-slate-300;
+}
+
+.council-mission__returned {
+  @apply text-sm text-amber-300;
+}
+
+.council-mission__people {
+  @apply flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400;
+}
+
+.council-mission__links {
+  @apply flex flex-wrap gap-4 text-sm empty:hidden;
+}
+
+.council-mission__links a,
+.council-mission__links button {
+  @apply font-bold text-cyan-300 hover:text-cyan-200;
+}
+
+.council-mission__actions {
+  @apply flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 empty:hidden md:justify-end;
+}
+
+.council-mission__main {
+  @apply border border-cyan-500/50 bg-cyan-500/10 px-4 py-2 text-sm font-bold text-cyan-100 transition-colors hover:bg-cyan-500/20 disabled:opacity-50;
+}
+
+.council-mission__link {
+  @apply py-2 text-sm text-slate-400 hover:text-white disabled:opacity-50;
+}
+
+.council-mission__wait {
+  @apply text-sm text-slate-400;
+}
+
+.council-mission__ask {
+  @apply flex w-full flex-col gap-3 md:w-80 md:shrink-0;
+}
+
+.council-mission__ask textarea {
+  @apply w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2.5 text-sm text-white outline-none focus:border-cyan-500/50;
+}
+
+.council-mission__ask .council-mission__actions {
+  @apply md:justify-start;
+}

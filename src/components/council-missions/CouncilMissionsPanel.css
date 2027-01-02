@@ -1,0 +1,84 @@
+/* Painel "Missões do Conselho". Cores pelos tokens do tema; as de estado são fixas. */
+.council-missions {
+  @apply flex flex-col gap-8;
+}
+
+.council-missions__heading {
+  @apply flex items-center gap-2 text-xl font-bold text-white;
+}
+
+.council-missions__intro {
+  @apply mt-1 text-sm text-slate-400;
+}
+
+.council-missions__note {
+  @apply flex flex-wrap items-center gap-3 border border-white/10 bg-white/[0.03] p-5 text-sm text-slate-400;
+}
+
+.council-missions__group {
+  @apply flex flex-col gap-3;
+}
+
+.council-missions__subheading {
+  @apply text-base font-bold text-white;
+}
+
+.council-missions__subheading span {
+  @apply ml-1 font-normal tabular-nums text-slate-500;
+}
+
+summary.council-missions__subheading {
+  @apply cursor-pointer;
+}
+
+details.council-missions__group[open] > summary {
+  @apply mb-3;
+}
+
+.council-missions__list {
+  @apply flex flex-col divide-y divide-white/10 border border-white/10 bg-white/[0.03];
+}
+
+.council-missions__project {
+  @apply flex scroll-mt-24 flex-col gap-5 p-5;
+}
+
+.council-missions__facts {
+  @apply grid gap-3 md:grid-cols-[14rem_1fr_auto] md:gap-8;
+}
+
+.council-missions__name {
+  @apply text-base font-bold text-white;
+}
+
+.council-missions__health {
+  @apply text-sm text-slate-400;
+}
+
+.council-missions__health--ok {
+  @apply text-emerald-300;
+}
+
+.council-missions__health--attention {
+  @apply text-amber-300;
+}
+
+.council-missions__health--stalled {
+  @apply text-rose-300;
+}
+
+.council-missions__info {
+  @apply flex min-w-0 flex-col gap-1 text-sm text-slate-400;
+}
+
+.council-missions__leader {
+  @apply flex flex-wrap items-center gap-x-2;
+}
+
+.council-missions__buttons {
+  @apply flex flex-wrap gap-x-5 gap-y-2 md:flex-col md:items-end;
+}
+
+.council-missions__link {
+  @apply text-sm font-bold text-cyan-300 hover:text-cyan-200;
+}

@@ -1,0 +1,24 @@
+/* Bloco "Conselho" na visão geral do projeto. */
+.project-council {
+  @apply mt-6 flex flex-col gap-4 border border-white/10 bg-white/[0.03] p-5;
+}
+
+.project-council__head {
+  @apply flex flex-wrap items-center justify-between gap-3;
+}
+
+.project-council__title {
+  @apply text-base font-bold text-white;
+}
+
+.project-council__intro {
+  @apply text-sm text-slate-400;
+}
+
+.project-council__ask {
+  @apply border border-cyan-500/50 bg-cyan-500/10 px-4 py-2 text-sm font-bold text-cyan-100 transition-colors hover:bg-cyan-500/20;
+}
+
+.project-council__list {
+  @apply flex flex-col divide-y divide-white/10 border border-white/10;
+}

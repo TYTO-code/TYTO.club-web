@@ -8,6 +8,7 @@ import RetratoOutlook from '../components/project-room/RetratoOutlook';
 import RetratoAtena from '../components/project-room/RetratoAtena';
 import ProjectClientsPanel from '../components/project-room/ProjectClientsPanel';
 import ProjectManagePanel from '../components/project-room/ProjectManagePanel';
+import ProjectCouncilPanel from '../components/council-missions/ProjectCouncilPanel';
 import ProjectMilestonesPanel from '../components/milestones/ProjectMilestonesPanel';
 import { PROJECT_ROOM_CONTENT, ROOM_TABS, type RoomTab } from '../content/projectRoom';
 import { useProjectStats } from '../hooks/useProjectStats';
@@ -199,6 +200,7 @@ export default function ProjectRoom() {
             {retrato && activeTab === 'overview' && (
               <RetratoOverview retrato={retrato} c={c} locale={locale} onOpenAtena={() => selectTab('atena')} />
             )}
+            {activeTab === 'overview' && projectId && <ProjectCouncilPanel projectId={projectId} locale={locale} />}
             {retrato && activeTab === 'deliveries' && <RetratoDeliveries retrato={retrato} names={names} c={c} locale={locale} />}
             {retrato && activeTab === 'people' && <RetratoPeople
                 retrato={retrato}
