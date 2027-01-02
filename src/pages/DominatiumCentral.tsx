@@ -10,6 +10,7 @@ import AppointmentsPanel from '../components/dominatium/AppointmentsPanel';
 import MemberRemovalRequestPanel from '../components/dominatium/MemberRemovalRequestPanel';
 import MintApprovalQueue from '../components/dominatium/MintApprovalQueue';
 import LoanApprovalQueue from '../components/dominatium/LoanApprovalQueue';
+import OfficePrizeCard from '../components/office-prize/OfficePrizeCard';
 import RexMilestonesQueue from '../components/milestones/RexMilestonesQueue';
 import GlobalMintFeed from '../components/dominatium/GlobalMintFeed';
 import InstitutionalAlerts from '../components/dominatium/InstitutionalAlerts';
@@ -104,7 +105,12 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
                 id: 'mandato',
                 label: 'Mandato',
                 icon: Landmark,
-                content: <MandateHeader countryCode={countryCode} weight={weight} pot={pot} />,
+                content: (
+                  <>
+                    <MandateHeader countryCode={countryCode} weight={weight} pot={pot} />
+                    <OfficePrizeCard countryCode={countryCode} />
+                  </>
+                ),
               },
               {
                 id: 'aprovacoes',

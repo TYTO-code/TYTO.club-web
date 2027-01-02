@@ -17,6 +17,7 @@ import { createNotification } from '../services/notificationService';
 import { useAlertModal } from '../components/AlertModalProvider';
 import { useCountryOptions } from '../hooks/useCountryOptions';
 import DisputeVotingQueue from '../components/council/DisputeVotingQueue';
+import OfficePrizeCard from '../components/office-prize/OfficePrizeCard';
 import PolisMediationPanel from '../components/tribuno/PolisMediationPanel';
 import PolisCouncilRequestsPanel from '../components/tribuno/PolisCouncilRequestsPanel';
 import PolisLocalMissionsPanel from '../components/tribuno/PolisLocalMissionsPanel';
@@ -265,6 +266,7 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
               label: 'Visão geral',
               icon: LayoutDashboard,
               content: (
+                <>
                 <div className="grid gap-6 lg:grid-cols-3 items-stretch">
                   <div className="hud-panel-cyan p-6">
                     <p className="hud-label text-cyan-400 mb-1">Polis em exercício</p>
@@ -285,6 +287,8 @@ export default function TribunoPanel({ userData }: TribunoPanelProps) {
                     </div>
                   </a>
                 </div>
+                <OfficePrizeCard countryCode={activePolis.countryCode} />
+                </>
               ),
             },
             {
