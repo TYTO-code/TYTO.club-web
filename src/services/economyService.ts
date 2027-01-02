@@ -53,7 +53,8 @@ export interface EconomyTransaction {
     | "mission_reward_reversal"
     | "mission_pool"
     | "duel_payout"
-    | "pot_donation";
+    | "pot_donation"
+    | "office_prize";
   fromId?: string;
   fromName?: string;
   toId?: string;

@@ -3,6 +3,7 @@ import { Building2, ClipboardCheck, Inbox, Coins, Crown, Flag, Landmark, LayoutD
 import PanelSections from '../components/PanelSections';
 import PendingVotesInbox from '../components/council/PendingVotesInbox';
 import CouncilMissionsPanel from '../components/council-missions/CouncilMissionsPanel';
+import OfficePrizeCard from '../components/office-prize/OfficePrizeCard';
 import RealmMilestonesPanel from '../components/milestones/RealmMilestonesPanel';
 import { usePendingVotes } from '../hooks/usePendingVotes';
 import Navbars from '../components/navbars.tsx';
@@ -312,6 +313,7 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
                       </div>
                     </a>
                   )}
+                  <OfficePrizeCard countryCode={userData?.countryCode} />
                 </>
               ),
             },

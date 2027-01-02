@@ -8,6 +8,7 @@ import { donationCapProblem, kingdomAcceptsDonation, newDonationRequestId } from
 import AmountField from './AmountField';
 import DracmaAmount from './DracmaAmount';
 import PotDonationHistory from './PotDonationHistory';
+import OfficePrizeHistory from '../office-prize/OfficePrizeHistory';
 
 interface PotDonationPanelProps {
   /** Reino (país) do Pote que recebe a doação. */
@@ -98,6 +99,7 @@ export default function PotDonationPanel({ countryCode, countryName, currentBala
           <AmountField label="Quanto" value={amount} onChange={setAmount} balance={currentBalance} />
           {amount > 0 && donationCapProblem(amount) && <p role="alert" className="text-[11px] text-rose-400">{donationCapProblem(amount)}</p>}
           <PotDonationHistory countryCode={code} label={countryName} />
+          <OfficePrizeHistory countryCode={code} />
           <div className="flex gap-2">
             <button type="button" onClick={reset} className={secondaryButton}>Cancelar</button>
             <button

@@ -1,0 +1,28 @@
+/* Prêmios de cargo pagos pelo Pote Régio, mês a mês. */
+.office-history {
+  @apply flex flex-col gap-2 border-t border-white/10 pt-4;
+}
+
+.office-history__title {
+  @apply text-sm font-bold text-slate-300;
+}
+
+.office-history__note {
+  @apply text-sm text-slate-500;
+}
+
+.office-history__month summary {
+  @apply flex cursor-pointer items-center justify-between gap-3 py-1 text-sm text-slate-300;
+}
+
+.office-history__month summary em {
+  @apply not-italic text-amber-300;
+}
+
+.office-history__month ul {
+  @apply flex flex-col gap-1 border-l border-white/10 pb-2 pl-3;
+}
+
+.office-history__month li {
+  @apply flex items-center justify-between gap-3 text-sm text-slate-400;
+}

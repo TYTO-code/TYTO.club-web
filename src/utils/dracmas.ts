@@ -79,6 +79,8 @@ export function describeTransaction(tx: EconomyTransaction, uid: string): Transa
       return { label: 'Pote de missão', detail, direction: 'out', icon: 'pool' };
     case 'pot_donation':
       return { label: tx.toName ? `Doação ao ${tx.toName}` : 'Doação ao Pote Régio', direction: 'out', icon: 'fee' };
+    case 'office_prize':
+      return { label: 'Prêmio de cargo', detail, direction: 'in', icon: 'reward' };
     case 'duel_payout':
       return { label: 'Aposta de duelo', detail, direction: sent ? 'out' : 'in', icon: 'duel' };
     default:
