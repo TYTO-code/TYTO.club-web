@@ -1,4 +1,4 @@
-import type { PendingVoteKind } from '../types/pendingVotes';
+import type { PendingVoteKind, PendingVoteRole } from '../types/pendingVotes';
 
 export interface PendingVoteTarget {
   /** Rótulo curto do tipo de votação. */
@@ -31,9 +31,12 @@ export const PENDING_VOTE_TARGETS: Record<PendingVoteKind, PendingVoteTarget> = 
   loan_request: { label: 'Empréstimo a projeto', href: '/dominatium#aprovacoes', action: 'Aprovar ou vetar' },
   impeachment_abuse_flag: { label: 'Impeachment sinalizado por abuso', href: '/conselho#conselho', action: 'Decidir' },
   community_mission_review: { label: 'Missão da comunidade concluída', href: '/missions#confirmar-missoes', action: 'Confirmar' },
+  project_milestone: { label: 'Marco de projeto', href: '/conselho#projetos', action: 'Decidir' },
 };
 
-export function pendingVoteTarget(kind: string): PendingVoteTarget {
+export function pendingVoteTarget(kind: string, role?: PendingVoteRole): PendingVoteTarget {
+  // O mesmo marco é decidido em telas diferentes: o Rex aprova no Dominatium, o Conselho aceita e confere no painel dele.
+  if (kind === 'project_milestone' && role === 'rex') return { ...PENDING_VOTE_TARGETS.project_milestone, href: '/dominatium#aprovacoes', action: 'Aprovar ou vetar' };
   return (
     PENDING_VOTE_TARGETS[kind as PendingVoteKind] ?? { label: 'Votação', href: '/conselho', action: 'Abrir' }
   );

@@ -1,0 +1,25 @@
+/* Situação do marco. Cores de estado são fixas em todos os temas. */
+.milestone-badge {
+  @apply inline-flex shrink-0 items-center border px-2 py-1 text-[11px] font-bold whitespace-nowrap;
+}
+
+.milestone-badge--on_track,
+.milestone-badge--achieved {
+  @apply border-emerald-500/40 bg-emerald-500/10 text-emerald-300;
+}
+
+.milestone-badge--stalled {
+  @apply border-amber-500/40 bg-amber-500/10 text-amber-300;
+}
+
+.milestone-badge--late {
+  @apply border-rose-500/40 bg-rose-500/10 text-rose-300;
+}
+
+.milestone-badge--in_review {
+  @apply border-cyan-500/40 bg-cyan-500/10 text-cyan-300;
+}
+
+.milestone-badge--proposed {
+  @apply border-white/20 bg-white/5 text-slate-300;
+}

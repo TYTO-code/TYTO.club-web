@@ -8,6 +8,7 @@ import RetratoOutlook from '../components/project-room/RetratoOutlook';
 import RetratoAtena from '../components/project-room/RetratoAtena';
 import ProjectClientsPanel from '../components/project-room/ProjectClientsPanel';
 import ProjectManagePanel from '../components/project-room/ProjectManagePanel';
+import ProjectMilestonesPanel from '../components/milestones/ProjectMilestonesPanel';
 import { PROJECT_ROOM_CONTENT, ROOM_TABS, type RoomTab } from '../content/projectRoom';
 import { useProjectStats } from '../hooks/useProjectStats';
 import { useTranslation } from '../hooks/useTranslation';
@@ -177,7 +178,8 @@ export default function ProjectRoom() {
               </div>
             )}
 
-            {/* Clientes e Gestão não dependem do retrato: funcionam mesmo se ele falhar. */}
+            {/* Marcos, Clientes e Gestão não dependem do retrato: funcionam mesmo se ele falhar. */}
+            {activeTab === 'milestones' && projectId && <ProjectMilestonesPanel projectId={projectId} locale={locale} />}
             {activeTab === 'clients' && projectId && <ProjectClientsPanel projectId={projectId} c={c} locale={locale} />}
             {activeTab === 'manage' && project && retrato?.acesso.gestao && (
               <ProjectManagePanel

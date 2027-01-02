@@ -7,13 +7,15 @@ describe('pendingVoteTarget', () => {
   it('leva cada tipo ao painel onde o voto acontece', () => {
     expect(pendingVoteTarget('project_leader_change').href).toBe('/conselho#territorio');
     expect(pendingVoteTarget('mint_request').href).toBe('/dominatium#aprovacoes');
+    expect(pendingVoteTarget('project_milestone', 'conselho').href).toBe('/conselho#projetos');
+    expect(pendingVoteTarget('project_milestone', 'rex').href).toBe('/dominatium#aprovacoes');
     expect(pendingVoteTarget('eleicao_api').href).toBe('/eleicoes');
   });
   it('tipo desconhecido (API mais nova que o site) não quebra', () => {
     expect(pendingVoteTarget('novo_tipo')).toEqual({ label: 'Votação', href: '/conselho', action: 'Abrir' });
   });
   it('as seções citadas existem nos painéis', () => {
-    const conselho = ['visao', 'pendencias', 'conselho', 'territorio', 'economia', 'aprovacoes', 'comunidade'];
+    const conselho = ['visao', 'projetos', 'pendencias', 'conselho', 'territorio', 'economia', 'aprovacoes', 'comunidade'];
     const dominatium = ['pendencias', 'mandato', 'aprovacoes', 'alertas', 'nomeacoes', 'remocao', 'contestacoes', 'eventos', 'comunidade'];
     for (const { href } of Object.values(PENDING_VOTE_TARGETS)) {
       const [page, hash] = href.split('#');
