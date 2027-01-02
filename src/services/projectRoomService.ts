@@ -6,7 +6,7 @@ import { parseRetrato, type Retrato } from '../utils/projectRetrato';
 /*
  * Página de projetos (`/project-dashboard`) na TYTO.club-API:
  * - retrato do projeto (`/api/gerente/projetos/:id/retrato`): a API decide o que cada papel vê;
- * - clientes do projeto (`/api/projects/:id/clients`): membros veem, só o líder (ou admin) grava.
+ * - clientes do projeto (`/api/projects/:id/clients`): membros veem, o líder (ou admin) grava e o Conselheiro do reino traz os dele.
  */
 
 interface ApiResponse<T> {
@@ -50,7 +50,7 @@ export async function getRetrato(projectId: string): Promise<Retrato> {
   return parseRetrato(await request<unknown>(`/api/gerente/projetos/${enc(projectId)}/retrato`));
 }
 
-export function listProjectClients(projectId: string): Promise<{ clients: ProjectClient[]; legacy: LegacyClient[]; canManage: boolean }> {
+export function listProjectClients(projectId: string): Promise<{ clients: ProjectClient[]; legacy: LegacyClient[]; canManage: boolean; canCreate?: boolean }> {
   return request(`/api/projects/${enc(projectId)}/clients`);
 }
 

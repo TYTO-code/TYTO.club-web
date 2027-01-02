@@ -1,7 +1,8 @@
 import { Fragment, useState } from 'react';
-import { Building2, ClipboardCheck, Inbox, Coins, Crown, Flag, Landmark, LayoutDashboard, Loader2, LogOut, Map, Megaphone, Scale, ShieldOff, Trophy, Users, Vote } from 'lucide-react';
+import { Building2, ClipboardCheck, Inbox, Coins, Crown, Flag, Landmark, LayoutDashboard, Loader2, LogOut, Map, Megaphone, Scale, ShieldOff, Swords, Trophy, Users, Vote } from 'lucide-react';
 import PanelSections from '../components/PanelSections';
 import PendingVotesInbox from '../components/council/PendingVotesInbox';
+import CouncilMissionsPanel from '../components/council-missions/CouncilMissionsPanel';
 import RealmMilestonesPanel from '../components/milestones/RealmMilestonesPanel';
 import { usePendingVotes } from '../hooks/usePendingVotes';
 import Navbars from '../components/navbars.tsx';
@@ -208,6 +209,17 @@ export default function ConselheiroPanel({ userData }: ConselheiroPanelProps) {
           </div>
         ) : (
           <PanelSections accent="red" label="Seções do painel do Conselheiro" sections={[
+            {
+              id: 'missoes',
+              label: 'Missões',
+              icon: Swords,
+              content: (
+                <>
+                  {territorySelector}
+                  {activeCountryCode && <CouncilMissionsPanel key={activeCountryCode} countryCode={activeCountryCode} />}
+                </>
+              ),
+            },
             {
               id: 'pendencias',
               label: pendingCount > 0 ? `Pendências (${pendingCount})` : 'Pendências',
