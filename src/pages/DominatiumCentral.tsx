@@ -10,6 +10,7 @@ import AppointmentsPanel from '../components/dominatium/AppointmentsPanel';
 import MemberRemovalRequestPanel from '../components/dominatium/MemberRemovalRequestPanel';
 import MintApprovalQueue from '../components/dominatium/MintApprovalQueue';
 import LoanApprovalQueue from '../components/dominatium/LoanApprovalQueue';
+import RexMilestonesQueue from '../components/milestones/RexMilestonesQueue';
 import GlobalMintFeed from '../components/dominatium/GlobalMintFeed';
 import InstitutionalAlerts from '../components/dominatium/InstitutionalAlerts';
 import DominatiumCasesPanel from '../components/dominatium/DominatiumCasesPanel';
@@ -118,6 +119,7 @@ export default function DominatiumCentral({ userData }: DominatiumCentralProps) 
                       onAuditLedger={setAuditTransactionId}
                     />
                     <LoanApprovalQueue countryCode={countryCode} representativeUid={uid} onAuditLedger={setAuditTransactionId} />
+                    {countryCode && <RexMilestonesQueue countryCode={countryCode} />}
                   </>
                 ),
               },

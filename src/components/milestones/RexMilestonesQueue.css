@@ -1,0 +1,44 @@
+/* Marcos de projetos à espera do Rex. */
+.rex-milestones {
+  @apply mt-6 flex flex-col gap-3;
+}
+
+.rex-milestones__title {
+  @apply flex items-center gap-2 text-lg font-bold text-white;
+}
+
+.rex-milestones__intro {
+  @apply text-sm text-slate-400;
+}
+
+.rex-milestones__note {
+  @apply border border-white/10 bg-white/[0.03] p-5 text-sm text-slate-400;
+}
+
+.rex-milestones__note button {
+  @apply text-cyan-300 underline;
+}
+
+.rex-milestones__list {
+  @apply flex flex-col gap-3;
+}
+
+.rex-milestones__item {
+  @apply flex flex-col gap-4 border border-white/10 bg-white/[0.03] p-5 md:flex-row md:items-start md:gap-8;
+}
+
+.rex-milestones__name {
+  @apply text-base font-bold text-white;
+}
+
+.rex-milestones__meta {
+  @apply mt-1 text-sm text-slate-500;
+}
+
+.rex-milestones__criteria {
+  @apply mt-2 text-sm text-slate-300;
+}
+
+.rex-milestones__act {
+  @apply w-full md:w-48 md:shrink-0;
+}

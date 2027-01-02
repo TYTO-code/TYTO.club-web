@@ -35,7 +35,8 @@ export interface LedgerSourceRef {
     | 'signup'
     | 'community_migration'
     | 'pot_donation'
-    | 'polis_investment';
+    | 'polis_investment'
+    | 'project_milestone';
   id: string;
 }
 

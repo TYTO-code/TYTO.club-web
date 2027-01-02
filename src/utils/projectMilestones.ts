@@ -2,11 +2,14 @@
  * Marcos dos projetos: leitura defensiva do que a TYTO.club-API devolve e regras de exibição puras.
  * A situação do marco e quem pode agir vêm da API; aqui só se lê, ordena e conta.
  */
-export const MILESTONE_STATES = ['proposed', 'on_track', 'stalled', 'late', 'in_review', 'achieved'] as const;
+export const MILESTONE_STATES = ['proposed', 'awaiting_rex', 'on_track', 'stalled', 'late', 'in_review', 'achieved'] as const;
 export type MilestoneState = (typeof MILESTONE_STATES)[number];
-export type MilestoneAction = 'accept' | 'submit' | 'confirm';
+/** Na ordem em que os botões aparecem. */
+const ACTIONS = ['accept', 'approve', 'submit', 'confirm', 'veto', 'return', 'cancel'] as const;
+export type MilestoneAction = (typeof ACTIONS)[number];
 
-const ACTIONS: readonly MilestoneAction[] = ['accept', 'submit', 'confirm'];
+/** Ações que exigem motivo escrito (a API também confere). */
+export const needsReason = (action: MilestoneAction): boolean => action === 'veto' || action === 'return' || action === 'cancel';
 
 export interface Milestone {
   id: string;
@@ -21,13 +24,14 @@ export interface Milestone {
   leaderAccepted: boolean;
   councilAccepted: boolean;
   /** O que o usuário atual pode fazer neste marco (decidido pela API). */
-  action: MilestoneAction | null;
+  actions: MilestoneAction[];
 }
 
 export interface ProjectMilestones {
   projectId: string;
   title: string;
   leaderName: string;
+  canPropose: boolean;
   milestones: Milestone[];
 }
 
@@ -51,10 +55,31 @@ export function parseMilestones(raw: unknown): Milestone[] {
       state: m.state as MilestoneState,
       leaderAccepted: m.leaderAccepted === true,
       councilAccepted: m.councilAccepted === true,
-      action: (ACTIONS as readonly unknown[]).includes(m.action) ? (m.action as MilestoneAction) : null,
+      actions: ACTIONS.filter((a) => Array.isArray(m.actions) && m.actions.includes(a)),
     }))
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 }
+
+export interface ProjectMilestoneBoard {
+  canPropose: boolean;
+  team: { uid: string; name: string; leader: boolean }[];
+  milestones: Milestone[];
+}
+
+export function parseBoard(raw: unknown): ProjectMilestoneBoard {
+  const d = rec(raw);
+  return {
+    canPropose: d.canPropose === true,
+    team: (Array.isArray(d.team) ? d.team : [])
+      .map(rec)
+      .filter((p) => typeof p.uid === 'string')
+      .map((p) => ({ uid: p.uid as string, name: str(p.name, '—'), leader: p.leader === true })),
+    milestones: parseMilestones(d.milestones),
+  };
+}
+
+/** O que o usuário atual precisa decidir (desistir do marco é possível sempre e não conta). */
+export const pendingActions = (m: Milestone): MilestoneAction[] => m.actions.filter((a) => a !== 'cancel');
 
 export function parseProjects(raw: unknown): ProjectMilestones[] {
   return (Array.isArray(raw) ? raw : [])
@@ -64,21 +89,28 @@ export function parseProjects(raw: unknown): ProjectMilestones[] {
       projectId: p.projectId as string,
       title: str(p.title, '—'),
       leaderName: str(p.leaderName),
+      canPropose: p.canPropose === true,
       milestones: parseMilestones(p.milestones),
     }));
 }
 
-const ORDER: readonly MilestoneState[] = ['late', 'stalled', 'in_review', 'on_track', 'proposed', 'achieved'];
+const ORDER: readonly MilestoneState[] = ['late', 'stalled', 'in_review', 'awaiting_rex', 'on_track', 'proposed', 'achieved'];
 
-/** Menor = mais urgente. Proposta que espera o usuário atual passa na frente do que já anda no prazo. */
+/** Menor = mais urgente. O que espera o usuário atual passa na frente do que já anda no prazo. */
 function urgency(m: Milestone): number {
-  return m.state === 'proposed' && m.action ? ORDER.indexOf('on_track') - 0.5 : ORDER.indexOf(m.state);
+  return m.state === 'proposed' && pendingActions(m).length > 0 ? ORDER.indexOf('on_track') - 0.5 : ORDER.indexOf(m.state);
 }
 
 /** O marco que vale agora: o que pede mais atenção entre os não atingidos; empate, o de prazo mais próximo. */
 export function currentMilestone(milestones: readonly Milestone[]): Milestone | null {
   const open = milestones.filter((m) => m.state !== 'achieved');
   return [...open].sort((a, b) => urgency(a) - urgency(b) || a.dueDate.localeCompare(b.dueDate))[0] ?? null;
+}
+
+/** O marco atual e os outros que esperam uma decisão do usuário (nenhum fica escondido atrás do atual). */
+export function milestonesToShow(milestones: readonly Milestone[]): Milestone[] {
+  const current = currentMilestone(milestones);
+  return milestones.filter((m) => m === current || pendingActions(m).length > 0).sort((a, b) => urgency(a) - urgency(b));
 }
 
 /** Quem precisa de atenção primeiro; projeto sem marco em aberto vem por último. */
@@ -100,8 +132,8 @@ export function summarize(projects: readonly ProjectMilestones[]) {
     awaitingCouncil: all.filter((m) => m.state === 'in_review' || (m.state === 'proposed' && !m.councilAccepted)).length,
     onTrack: count('on_track'),
     withoutMilestone: projects.filter((p) => currentMilestone(p.milestones) === null).length,
-    /** Prêmio combinado e ainda não pago (proposta sem acordo não conta). */
-    rewardOpen: all.filter((m) => m.state !== 'achieved' && m.state !== 'proposed').reduce((s, m) => s + m.reward, 0),
+    /** Prêmio combinado e ainda não pago (o que ainda espera aceite ou o Rex não conta). */
+    rewardOpen: all.filter((m) => m.state !== 'achieved' && m.state !== 'proposed' && m.state !== 'awaiting_rex').reduce((s, m) => s + m.reward, 0),
     rewardPaid: all.filter((m) => m.state === 'achieved').reduce((s, m) => s + m.reward, 0),
   };
 }

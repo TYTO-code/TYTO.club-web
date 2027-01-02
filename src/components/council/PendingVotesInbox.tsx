@@ -61,7 +61,7 @@ export default function PendingVotesInbox({ role, data, loading, error, onRefres
       ) : (
         <ul className="flex flex-col gap-3">
           {items.map((vote) => {
-            const target = pendingVoteTarget(vote.kind);
+            const target = pendingVoteTarget(vote.kind, vote.role);
             const deadline = deadlineLabel(vote.closesAt);
             const urgent = isUrgent(vote.closesAt);
             return (

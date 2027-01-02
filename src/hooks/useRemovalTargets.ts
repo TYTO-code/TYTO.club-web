@@ -1,22 +1,14 @@
 import { useEffect, useState } from 'react';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '../services/firebase';
+import { useColonies } from './useColonies';
 import { removalTargets, type RemovalCandidateDoc, type RemovalTarget } from '../utils/memberRemoval';
 
 /** Contas que o Rex de `countryCode` pode propor remover: as do próprio reino e as das Colônias que
  * ele administra. Quem decide de fato é a API. */
 export function useRemovalTargets(countryCode: string) {
-  const [colonies, setColonies] = useState<string[]>([]);
+  const colonies = useColonies(countryCode);
   const [docs, setDocs] = useState<RemovalCandidateDoc[]>([]);
-
-  useEffect(() => {
-    setColonies([]);
-    return onSnapshot(
-      query(collection(db, 'reinos'), where('metropoleCountryCode', '==', countryCode)),
-      (snap) => setColonies(snap.docs.map((d) => d.id).sort()),
-      (error) => console.error('Erro ao carregar as Colônias do reino:', error)
-    );
-  }, [countryCode]);
 
   const countries = [countryCode, ...colonies].join(',');
 

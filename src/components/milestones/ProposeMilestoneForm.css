@@ -1,0 +1,39 @@
+/* Formulário de proposta de marco. */
+.propose-milestone {
+  @apply grid w-full max-w-2xl gap-4 border border-white/10 bg-white/[0.03] p-5 sm:grid-cols-2;
+}
+
+.propose-milestone__title {
+  @apply text-base font-bold text-white sm:col-span-2;
+}
+
+.propose-milestone__field {
+  @apply flex min-w-0 flex-col gap-1.5;
+}
+
+.propose-milestone__field--wide {
+  @apply sm:col-span-2;
+}
+
+.propose-milestone__field span {
+  @apply text-sm text-slate-400;
+}
+
+.propose-milestone__field input,
+.propose-milestone__field select,
+.propose-milestone__field textarea {
+  @apply w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2.5 text-sm text-white outline-none focus:border-cyan-500/50;
+  color-scheme: dark;
+}
+
+.propose-milestone__actions {
+  @apply flex items-center gap-4 sm:col-span-2;
+}
+
+.propose-milestone__send {
+  @apply border border-cyan-500/50 bg-cyan-500/10 px-4 py-2 text-sm font-bold text-cyan-100 transition-colors hover:bg-cyan-500/20 disabled:opacity-50;
+}
+
+.propose-milestone__back {
+  @apply text-sm text-slate-400 hover:text-white;
+}
