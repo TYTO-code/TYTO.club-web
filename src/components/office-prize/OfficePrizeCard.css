@@ -1,0 +1,40 @@
+/* Prêmio mensal de cargo nos painéis do Conselheiro, do Tribuno e do Rex. */
+.office-prize {
+  @apply flex flex-col gap-3 border border-white/10 bg-white/[0.03] p-6;
+}
+
+.office-prize__head {
+  @apply flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2;
+}
+
+.office-prize__title {
+  @apply text-lg font-bold text-white;
+}
+
+.office-prize__value {
+  @apply flex flex-wrap items-center gap-2 text-sm text-slate-400;
+}
+
+.office-prize__state {
+  @apply flex items-start gap-2 text-sm text-slate-200;
+}
+
+.office-prize__state svg {
+  @apply mt-0.5 shrink-0 text-amber-400;
+}
+
+.office-prize__state--done svg {
+  @apply text-emerald-400;
+}
+
+.office-prize__note {
+  @apply text-sm text-slate-400;
+}
+
+.office-prize__note button {
+  @apply text-cyan-300 underline;
+}
+
+.office-prize__rule {
+  @apply text-sm text-slate-500;
+}

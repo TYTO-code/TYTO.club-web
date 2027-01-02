@@ -170,6 +170,14 @@ O líder e o Conselho combinam marco, prazo e prêmio (02/01/2027): aba Marcos e
 ao líder técnico quando um Conselheiro confere. Quem decide permissão, situação e pagamento é a `TYTO.club-API` (`src/services/milestoneService.ts`; cada marco
 vem com `actions`, o que o usuário pode fazer); `src/utils/projectMilestones.ts` só lê e ordena. Textos pt/en/es em `src/content/projectMilestones.ts`.
 
+### Prêmio mensal de cargo
+
+Conselheiro (200 Ð), Tribuno (100 Ð) e Rex (250 Ð) recebem do Pote Régio na virada do mês (02/01/2027): quem calcula, confere a ação do mês e paga é a
+`TYTO.club-API` (`/api/office-prizes`, `src/services/officePrizeService.ts`). `OfficePrizeCard` (`src/components/office-prize/`) fica na Visão geral de
+`/conselho` e `/tribuno` e no Mandato de `/dominatium`; `OfficePrizeHistory` (aberto a todo membro) aparece também na doação do mapa. Leitura e escolha da
+mensagem em `src/utils/officePrize.ts`, textos pt/en/es em `src/content/officePrize.ts`. Regra: ADMINISTRACAO_REINO.md Art. 13º. Votação nova
+precisa entrar na tabela `ROUTE_ACTS` da API para contar como ação do cargo.
+
 ### Produtos (`/produtos`)
 
 Página pública (sem login) com o catálogo dos produtos da TYTO, no visual das páginas públicas (`SiteNav`, tokens `tyto-*`). A lista é estática em `src/data/products.ts` (texto para quem está de fora: sem nome de repositório nem detalhe de infraestrutura); agrupamento, contagem e validação de link são puros em `src/utils/products.ts`. Produto novo = uma entrada em `PRODUCTS`. Abaixo do catálogo fixo vem "Feito pelos projetos": produtos que o líder de cada projeto cadastra na aba **Gestão** de Meus projetos (`ProjectProductsPanel`, `src/services/projectProductService.ts`) e marca como públicos; a página lê `GET /api/public/produtos` (sem login) e, se a API falhar, só essa seção some. Quem pode cadastrar (líder, sócio ou admin; o card mostra quem cadastrou e quem editou) e o que vira público decide a `TYTO.club-API` (`project_products`); `src/utils/projectProducts.ts` só converte o formulário e lê a resposta.
